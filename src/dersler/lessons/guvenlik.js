@@ -21,7 +21,7 @@ export const guvenlik = {
     ['Acele ettiren, korkutan mesaj', 'Durun, düşünün, kimseye hemen bilgi vermeyin'],
     ['Şifre, kart bilgisi, SMS kodu', 'Bankanız ve devlet kurumları ASLA telefonla ya da SMS ile istemez'],
     ['Garip bağlantılar', 'Mesajdaki bağlantıya tıklamayın; siteyi kendiniz açın'],
-    ['“Polisiz / savcıyız / bankadanız, paranızı aktarın”', 'Kapatın. Hiçbiri telefonla para istemez, “güvenli hesaba” yollatmaz. Bankanızı kartın arkasındaki numaradan kendiniz arayın; 155'],
+    ['“Polisiz / savcıyız / bankadanız, paranızı aktarın”', 'Kapatın. Hiçbiri telefonla para istemez, “güvenli hesaba” yollatmaz. Bankanızı kartın arkasındaki numaradan kendiniz arayın; acil durum varsa 112'],
     ['“Şu programı kurun, ekranı paylaşın”', 'Kurmayın, paylaşmayın, gelen dosyayı açmayın. Kurduysanız interneti kesip bankayı arayın'],
     ['“Acil para lazım” diyen yakın', 'Önce bildiğiniz eski numarasından arayıp doğrulayın'],
     ['“Kısa sürede çok kazanç” reklamı', 'Ünlü kişinin adıyla bile olsa yatırım vaadine para yatırmayın; bankanız ya da SPK izinli bir aracı kurum dışında kimseye para yatırmayın'],
@@ -66,7 +66,7 @@ export const guvenlik = {
       title: 'Telefon araması: polis', kind: 'call', from: 'Görünen numara: bir emniyet numarası gibi',
       text: '“Ben Ankara Emniyeti\'nden komiser. Adınıza bir soruşturma var, paranız tehlikede. Hepsini <b>bizim verdiğimiz güvenli hesaba</b> aktarın. <b>Kimseye söylemeyin, telefonu kapatmayın.</b>”',
       correct: 'scam',
-      explain: 'Polis, savcı, banka ve devlet kurumları telefonda para istemez, “güvenli hesaba” da yollatmaz. “Kimseye söylemeyin” diyen kişi dolandırıcıdır. Ekranda görünen numara gerçek bir kurum numarası gibi olabilir, <b>görünene güvenmeyin</b>. Kapatın; bankanızı <b>kartın arkasındaki numaradan</b> kendiniz arayın, tehlike varsa 155\'i (jandarma bölgesinde 156) arayın. Bir yakınınıza da anlatın.',
+      explain: 'Polis, savcı, banka ve devlet kurumları telefonda para istemez, “güvenli hesaba” da yollatmaz. “Kimseye söylemeyin” diyen kişi dolandırıcıdır. Ekranda görünen numara gerçek bir kurum numarası gibi olabilir, <b>görünene güvenmeyin</b>. Kapatın; bankanızı <b>kartın arkasındaki numaradan</b> kendiniz arayın, acil tehlike varsa polis veya jandarma için 112’yi arayın. Bir yakınınıza da anlatın.',
     }),
     card({
       title: 'Telefon araması: destek', kind: 'call', from: 'Bilinmeyen numara',

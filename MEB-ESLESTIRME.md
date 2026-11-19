@@ -9,18 +9,18 @@ Bu tablo, sitedeki haftaların MEB Bilgisayar İşletmenliği kurs programının
 
 | MEB modülü | MEB (ders saati) | Sitedeki haftalar ve dersler | Sitedeki süre |
 |---|---|---|---|
-| Bilgisayara Giriş (Windows) | 52 | 1–7. hafta tamamı; 8. haftadan Program kurma, Yazıcı ve sürücüler, İnternet kesildi, İşletim sistemleri, İşletim sistemi kurulumu | 1951 dk ≈ 49 saat |
-| İnternet ve E-posta Yönetimi | 22 | 8. hafta (güvenlik ve Windows dersleri dışında), 9. hafta, 13. hafta (Çerezler dışında), 14. hafta | 1391 dk ≈ 35 saat |
-| Bilgi Güvenliği Bilinçlendirme | 17 | 15. hafta tamamı; 8. haftadan URL okuma, İnternetteki tuzaklar, Virüs taraması, Virüsler ve antivirüs; 13. haftadan Çerezler; Ek: İnternette güvenlik | 460 dk ≈ 12 saat |
+| Bilgisayara Giriş (Windows) | 52 | 1–7. hafta tamamı; 8. haftadan Program kurma, Yazıcı ve sürücüler, İnternet kesildi, İşletim sistemleri, İşletim sistemi kurulumu | 1962 dk ≈ 49 saat |
+| İnternet ve E-posta Yönetimi | 22 | 8. hafta (güvenlik ve Windows dersleri dışında; modem ve Wi-Fi şifresi dahil), 9. hafta, 13. hafta (Çerezler dışında), 14. hafta | 1411 dk ≈ 35 saat |
+| Bilgi Güvenliği Bilinçlendirme | 17 | 15. hafta tamamı; 8. haftadan URL okuma, İnternetteki tuzaklar, Windows Güvenliği araçları (Virüs taraması, güvenlik duvarı ve Disk Temizleme), Virüsler ve antivirüs; 13. haftadan Çerezler; Ek: İnternette güvenlik | 460 dk ≈ 12 saat |
 | Kelime İşlemci (Word) | 22 | 10. hafta | 741 dk ≈ 19 saat |
-| Elektronik Tablolama (Excel) | 35 | 11. hafta | 663 dk ≈ 17 saat |
+| Elektronik Tablolama (Excel) | 35 | 11. hafta | 678 dk ≈ 17 saat |
 | Sunu Hazırlama (PowerPoint) | 15 | 12. hafta | 512 dk ≈ 13 saat |
 | Genel (modül dışı) | – | Ek: Yapay zekâ, Yazma hızı, Büyük parkur, Kurs bitirme sınavı | 122 dk ≈ 3 saat |
-| **Toplam** | **163** | | **5840 dk ≈ 146 saat** |
+| **Toplam** | **163** | | **5886 dk ≈ 147 saat** |
 
 ## Ne anlama geliyor?
 
-- **İnternet/E-posta** MEB saatini aşıyor. **Windows** 52 saatin 49'unu karşılıyor: tekrar niteliğindeki oyun ve alıştırma dersleri çıkarıldı (MEB konusu kaybolmadı). Kalan süre haftalık ödevler ve gerçek bilgisayarda tekrarla doldurulur.
+- **İnternet/E-posta** MEB saatini aşıyor. **Windows** 52 saatin 49'unu karşılıyor: tekrar niteliğindeki oyun ve alıştırma dersleri çıkarıldı (MEB konusu kaybolmadı). Kalan süre haftalık ödevler ve gerçek bilgisayarda tekrarla doldurulur. Süreler, tabloda belirtilen ders kapsamları için `WEEKS` içindeki `minutes` değerlerinden hesaplanmıştır. Her ders bu toplamda yalnızca bir modüle atanmıştır; 8. haftadaki Windows Güvenliği araçları dersinde olduğu gibi bazı dersler birden çok MEB konusuna değinir.
 - **Excel** (35 saatin 17'si), **Word** (22'nin 19'u) ve **PowerPoint** (15'in 13'ü) sitede MEB saatinin altında kalıyor. Bu modüllerde fark, gerçek Office programında yapılacak ödev ve uygulamalarla kapatılmalı. Haftalık ödevler (`odevler.js`) ve MEB uygulama sınavına benzeyen görevler (ör. "dilekçe yaz, sayfa numarası koy, PDF kaydet") bu iş için kullanılabilir.
 - **Bilgi güvenliği** 15. hafta eklenince 17 saatin 12'sine çıktı. Kalan süre sınıfta tartışma ve örnek olaylarla doldurulabilir.
 

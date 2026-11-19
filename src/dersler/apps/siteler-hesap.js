@@ -14,6 +14,37 @@ const err = (st, k) => (st.err?.[k] ? `<small class="wf-err">⚠ ${st.err[k]}</s
 export const HESAP_ALAN = 'ornek.com';
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const KAYIT = ['/kayit', '/kayit/adres', '/kayit/sifre', '/kayit/telefon', '/kayit/kod', '/kayit/sartlar'];
+const DERS_ADI = 'ayse.yilmaz1958@ornek.com';
+const DERS_SIFRE = 'MaviKedi!Yol47';
+// app.js masaüstünü sıfırlayıp kaydedilen ders adımını açtığında, site state'i de sıfırdır.
+// Yalnızca bellekte tutulan sentetik önkoşulları yeniden kur; gerçek veriye erişilmez/yazılmaz.
+export function hazirlaHesapDersDevami(c, adim) {
+  const ws = (c.d.webState ||= {});
+  const st = (ws['e-hesabim.com.tr'] = {});
+  const kisi = { ad: 'Ayşe', soyad: 'Yılmaz', gun: '12', ay: '3', yil: '1958', user: 'ayse.yilmaz1958' };
+  const sonraki = { ad: 'Ayşe', soyad: 'Yılmaz', gun: '12', ay: '3', yil: '1958', user: 'ayse.yilmaz1958', p1: DERS_SIFRE, p2: DERS_SIFRE, tel: '05551234567', kurt: '' };
+  st.f = { ...kisi };
+  st.err = {};
+  st.sug = null;
+  st.ks = 0;
+  if (adim === 'user') st.ks = 1;
+  if (adim === 'oner') { st.ks = 1; st.f.user = 'ayse.yilmaz'; st.sug = ['ayse.yilmaz1958', 'ayse.yilmaz.58', 'ayseyilmaz1958']; }
+  if (adim === 'sifre') { st.ks = 2; st.f = { ...kisi, user: 'ayse.yilmaz1958' }; }
+  if (adim === 'telefon') { st.ks = 3; st.f = { ...sonraki }; st.demoPassSeeded = true; }
+  if (adim === 'kod') {
+    st.ks = 4; st.f = { ...sonraki }; st.demoPassSeeded = true;
+    st.code = String(Math.floor(100000 + Math.random() * 900000));
+    c.d.toast('SMS · E-HESABIM', `Alıştırma kodunuz: <b>${st.code}</b>. Bu kodu yalnızca bu sayfaya yazın.`, '💬', 40000);
+  }
+  if (adim === 'sartlar') { st.ks = 5; st.f = { ...sonraki }; st.demoPassSeeded = true; }
+  if (adim === 'giris') {
+    st.acct = { mail: DERS_ADI, pass: DERS_SIFRE, tel: '05551234567', demo: true };
+  }
+  if (adim !== 'sifre') st.sifre = adim === 'ad' || adim === 'user' || adim === 'oner' ? null : DERS_SIFRE;
+  st.sifreDenendi = false;
+  st.show = false;
+  c.L.mail = DERS_ADI;
+}
 const TR = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
 const sade = (t) => String(t || '').toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, (h) => TR[h]).replace(/[^a-z0-9]/g, '');
 const ALINMIS = ['ogrenci', 'kursiyer', 'ahmet.yilmaz', 'mehmet.kaya', 'ali.demir', 'fatma.kaya'];
@@ -66,11 +97,13 @@ const kayitSayfa = (path, st) => {
     return page('Telefon doğrulama', `${head}<form class="ed-login" data-act="k-kod">${adim(5)}<h1>Telefonunuzu doğrulayın</h1><p>Telefonunuza bir <b>SMS</b> gönderdik (ekranın sağ altında görünür). İçindeki <b>6 haneli kodu</b> yazın.</p>
       <label>Doğrulama kodu<input name="kod" maxlength="6" inputmode="numeric" autocomplete="off"></label>${err(st, 'kod')}<button class="ed-btn">Doğrula</button>
       <p class="ed-small">Kod gelmedi mi? <button type="button" class="ed-btn ghost small" data-act="k-tekrar">Yeniden gönder</button></p>
-      <p class="ed-small">⚠ Bu kodu <b>yalnızca bu sayfaya</b> yazın. Kimse sizi arayıp kodu istemez; isterse dolandırıcıdır.</p></form>`);
+      <p class="ed-small">⚠ Bu kodu <b>yalnızca bu sayfaya</b> yazın. Kimse sizi arayıp kodu istemez; isterse dolandırıcıdır.</p>
+      <p class="ed-small"><a data-href="www.e-hesabim.com.tr/kayit/telefon">← Telefon bilgisini gözden geçir</a></p></form>`);
   }
   return page('Şartlar', `${head}<form class="ed-login" data-act="k-sartlar">${adim(6)}<h1>Gizlilik ve şartlar</h1><p>Hesabı açmadan önce hizmet şartlarını kabul etmeniz gerekir. Metni aşağı kaydırarak okuyabilirsiniz.</p>
     <div style="max-height:9em;overflow:auto;border:1px solid #bbb;border-radius:6px;padding:0.5em 0.8em;background:#fafafa;font-size:0.9em"><p><b>Kullanım şartları (özet)</b></p><p>1. Hesabınızın şifresinden siz sorumlusunuz; şifrenizi başkalarıyla paylaşmayın.</p><p>2. Hesabı yasalara aykırı iş için kullanmayın.</p><p>3. Bilgileriniz, hizmeti sunmak ve hesabınızı korumak için işlenir.</p><p>4. Hesabınızı istediğiniz zaman kapatabilirsiniz.</p><p>5. Hizmet reklam gösterebilir.</p></div>
-    <label style="flex-direction:row;align-items:center;gap:0.5em;font-weight:600"><input type="checkbox" name="kabul"> Şartları okudum ve kabul ediyorum</label>${err(st, 'kabul')}<button class="ed-btn">Hesabı oluştur</button></form>`);
+    <label style="flex-direction:row;align-items:center;gap:0.5em;font-weight:600"><input type="checkbox" name="kabul"> Şartları okudum ve kabul ediyorum</label>${err(st, 'kabul')}<button class="ed-btn">Hesabı oluştur</button>
+    <p class="ed-small"><a data-href="www.e-hesabim.com.tr/kayit/kod">← Telefon doğrulamaya dön</a></p></form>`);
 };
 
 const kayitAct = (a, v, ctx, el, sms) => {
@@ -131,6 +164,7 @@ const kayitAct = (a, v, ctx, el, sms) => {
     st.sifreDenendi = true;
     if (neden) return yenile('acct-pass', { reason: neden, len: p1.length });
     st.sifre = p1;
+    st.demoPassSeeded = false;
     ctx.emit('acct-pass', { ok: true, len: p1.length, strength: strength(p1) });
     return ilerle(3, '/kayit/telefon');
   }
@@ -152,7 +186,8 @@ const kayitAct = (a, v, ctx, el, sms) => {
   }
   if (a === 'k-sartlar') {
     if (!v.kabul) { st.err.kabul = 'Devam etmek için şartları kabul etmelisiniz.'; return yenile('acct-terms', {}); }
-    st.acct = { mail: `${st.f.user}@${HESAP_ALAN}`, pass: st.sifre, tel: st.f.tel };
+    st.acct = { mail: `${st.f.user}@${HESAP_ALAN}`, pass: st.sifre, tel: st.f.tel, demo: !!st.demoPassSeeded };
+    delete st.demoPassSeeded;
     ctx.emit('acct-created', { mail: st.acct.mail, user: st.f.user, kurtarma: !!st.f.kurt });
     st.f = {};
     st.ks = 0;
@@ -171,7 +206,8 @@ const HESAP = {
     if (path === '/kayit/tamam') {
       if (!st.acct) return kayitSayfa('/kayit/sartlar', st);
       return page('Hesabınız hazır', `${head}<div class="ed"><h1>✅ Hesabınız hazır</h1><p>Yeni e-posta adresiniz:</p><p style="font-size:1.5em;font-weight:800;color:#c62828">${esc(st.acct.mail)}</p>
-        <div class="ed-note">📒 <b>Adresinizi ve şifrenizi</b> şimdi bir deftere yazın. Defteri <b>evde, güvenli bir yerde</b> saklayın; bilgisayarın yanına koymayın, ekrana ya da telefona fotoğraf diye kaydetmeyin.</div>
+        ${st.acct.demo ? `<div class="ed-note">Bu yeniden başlatılmış alıştırmanın örnek giriş bilgileri:<br>E-posta: <b>${esc(st.acct.mail)}</b><br>Uydurma şifre: <b>${esc(st.acct.pass)}</b>. Yalnızca bu benzetimde kullanılır.</div>` : ''}
+        <div class="ed-note">Bu yalnızca bir benzetim hesabıdır. Gerçek adres veya şifre girmeyin; alıştırma bilgilerini kaydetmeyin ya da paylaşmayın.</div>
         <p>Hazır olunca <a data-href="www.e-hesabim.com.tr">giriş sayfasına</a> gidip yeni adresinizle girin.</p></div>`);
     }
     if (path === '/kayit' || path.startsWith('/kayit/')) return kayitSayfa(path, st);

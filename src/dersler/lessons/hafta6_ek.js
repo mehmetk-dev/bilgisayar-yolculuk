@@ -29,6 +29,7 @@ const openTypeFiles = (c) => {
 
 export const dosyaTurleri = {
   id: 'dosya-turleri', icon: '🏷', title: 'Dosya türleri ve uzantılar', minutes: 25, stage: 'desktop',
+  progressVersion: 2,
   desktop: { settings: { exExtensions: false } },
   desc: 'Örnek dosyalarla uzantıları gösterin, dosya türünü bulun, farklı uygulamayla açın ve ZIP paketi ayıklayın.',
   summary: [

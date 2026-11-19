@@ -1,6 +1,6 @@
 // 15. hafta dersleri (Bilgi güvenliği): kişisel veriler ve KVKK'nın sade anlamı, ortak Wi-Fi (açık ağ, ağ profili);
 // “Dolandırıldım, ne yapmalıyım?” (kartı kapatmak, harcamaya itiraz, ekran alıntısıyla delil, şifre değiştirmek,
-// bilinmeyen cihazın oturumunu kapatmak, karakol / savcılık, 155, CİMER). Karar soruları rehberSoru kalıbıyladır.
+// bilinmeyen cihazın oturumunu kapatmak, karakol / savcılık, 112, CİMER). Karar soruları rehberSoru kalıbıyladır.
 import { K, desktopReady, maxed } from './common.js';
 import { rehberSoru } from './kalip.js';
 import { BANKA_HOST, BANKA_SIFRE } from '../apps/siteler-banka.js';
@@ -107,7 +107,7 @@ export const kisiselVeri = {
 
 export const dolandirildim = {
   id: 'dolandirildim', icon: '🆘', title: 'Dolandırıldım, ne yapmalıyım?', minutes: 35, stage: 'desktop',
-  desc: 'Kartı hemen kapatmak, harcamaya itiraz, ekran görüntüsüyle delil, şifreleri değiştirmek; karakol, savcılık, 155 ve CİMER.',
+  desc: 'Kartı hemen kapatmak, harcamaya itiraz, ekran görüntüsüyle delil, şifreleri değiştirmek; karakol, savcılık, 112 ve CİMER.',
   summary: [
     ['1. Kartı kapatın', 'İnternet şubesi → Kartlarım → Kartı geçici olarak kapat; ya da kartın arkasındaki numarayı arayın'],
     ['2. İtiraz edin', 'Tanımadığınız harcama için bankaya “ben yapmadım” deyin; ne kadar erken o kadar iyi'],
@@ -116,7 +116,7 @@ export const dolandirildim = {
     ['4. Şifreleri değiştirin', 'Sahte siteye yazdığınız şifreyi ve aynı şifreyi kullandığınız bütün hesapları'],
     ['5. Tanımadığınız cihaz', 'Ayarlar → Oturum açılan cihazlar → Oturumu kapat'],
     ['6. Şikâyet', 'Delillerle karakola, jandarmaya ya da Cumhuriyet Başsavcılığına gidin'],
-    ['155 / 156', 'Tehlike anında Polis İmdat (155), jandarma bölgesinde 156'],
+    ['112 Acil Çağrı Merkezi', 'Acil durumda polis veya jandarma için 112’yi arayın'],
     ['CİMER', 'Bir kamu kurumundan sonuç alamazsanız; başvuru numaranızı yazın'],
     ['e-Devlet', 'Kimliğiniz de gittiyse: adınıza hat ya da şirket açılmış mı bakın (14. hafta)'],
   ],
@@ -213,17 +213,17 @@ export const dolandirildim = {
       why: 'Doğru. Şikâyetinizle soruşturma başlar; bankanın itiraz sürecinde de bu şikâyet işe yarar. Yanınıza kimliğinizi, ekran görüntülerini ve hesap dökümünü alın.',
     }),
     rehberSoru({
-      title: '155 ne zaman?',
-      html: '<p><b>155 (Polis İmdat)</b>\'ı hangi durumda ararsınız?</p>',
+      title: '112 ne zaman?',
+      html: '<p>112’yi hangi durumda ararsınız?</p>',
       opts: ['“Polisiz” diyen biri şu an evime gelip para ya da altın istiyor', 'Bir haftalık şikâyetimin ne olduğunu sormak için', 'Kargo takip numarası öğrenmek için'], ok: 0,
-      wrong: '155 acil durum hattıdır; dosya takibi için karakola ya da savcılığa başvurulur.',
-      why: 'Doğru. Gerçek polis ve savcı telefonla para, altın ya da “güvenli hesaba” havale istemez. Böyle biri kapınızdaysa hemen 155\'i (jandarma bölgesinde 156) arayın.',
+      wrong: 'Polis ve jandarma için acil çağrı numarası 112’dir. Dosya takibi için karakola ya da savcılığa başvurulur.',
+      why: 'Doğru. Polis veya jandarma için acil durumda 112’yi arayın. Gerçek polis ve savcı telefonla para, altın ya da “güvenli hesaba” havale istemez.',
     }),
     rehberSoru({
       title: 'CİMER ne işe yarar?',
       html: '<p>Belediyeye ya da başka bir <b>kamu kurumuna</b> başvurdunuz, aylardır cevap gelmedi. Ne yaparsınız?</p>',
-      opts: ['CİMER\'e başvurup önceki başvuru numaramı yazarım', '155\'i ararım', 'Bankaya şikâyet ederim'], ok: 0,
-      wrong: '155 acil durumlar içindir. Kamu kurumlarından sonuç alamayınca CİMER\'e yazılır.',
+      opts: ['CİMER\'e başvurup önceki başvuru numaramı yazarım', '112\'yi ararım', 'Bankaya şikâyet ederim'], ok: 0,
+      wrong: '112 acil durumlar içindir. Kamu kurumlarından sonuç alamayınca CİMER\'e yazılır.',
       why: 'Doğru. CİMER, kamu kurumlarına yapılan başvurulardan sonuç alamayınca kullanılır (14. haftada denediğiniz gibi). Dolandırıcılık şikâyeti ise karakola ya da savcılığa yapılır.',
     }),
     rehberSoru({

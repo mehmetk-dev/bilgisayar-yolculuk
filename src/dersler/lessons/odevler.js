@@ -198,7 +198,7 @@ export const odev15 = odev(15, 'bilgi güvenliği', '🛡', [
   ['Arkadaş listesine bakın', 'Arkadaş listenizde aynı kişiden <b>iki hesap</b> var mı, tanımadığınız biri var mı bakın. Şüphelendiğiniz hesabı arkadaşlıktan çıkarın ya da gerçek kişiye telefonla sorun.', 'Yeni açılmış, ortak arkadaşı olmayan hesaplara dikkat.', '🤝'],
   ['Oturum açılan cihazlar', 'E-posta ya da sosyal medya hesabınızın güvenlik sayfasında <b>oturum açık cihazlar</b> listesine bakın. Tanımadığınız bir cihaz varsa oturumunu kapatıp şifrenizi değiştirin.', 'Listede kendi telefonunuz ve bilgisayarınız olmalı.', '💻'],
   ['Ortak Wi-Fi', 'Bir kafede ya da hastanede şifresiz Wi-Fi\'ye bağlanırsanız Windows\'un sorusuna <b>Hayır (Ortak ağ)</b> deyin. O ağda banka ve e-Devlet işlemi yapmayın.', 'Ayarlar → Ağ ve internet → Wi-Fi → ağın özellikleri: Ağ profili türü.', '📶'],
-  ['Acil numaraları yazın', 'Bankanızın kartın arkasında yazan numarasını ve acil durum numaralarını (155, 156, 112) telefon rehberinize ve bir kâğıda yazın. Kartınız çalınırsa ilk arayacağınız yer burası.', 'Bankanın numarasını mesajlardan değil, kartın arkasından ya da bankanın kendi sitesinden alın.', '🆘'],
+  ['Acil numaraları yazın', 'Bankanızın kartın arkasında yazan numarasını ve acil durumda polis veya jandarmayı aramak için 112’yi telefon rehberinize ve bir kâğıda yazın. Kartınız çalınırsa ilk arayacağınız yer bankanızdır.', 'Bankanın numarasını mesajlardan değil, kartın arkasından ya da bankanın kendi sitesinden alın.', '🆘'],
 ]);
 
 export const ODEVLER = [odev1, odev2, odev3, odev4, odev5, odev6, odev7, odev8, odev9, odev10, odev11, odev12, odev13, odev14, odev15];

@@ -274,8 +274,8 @@ const searchText = (text) => text.normalize('NFC').toLocaleLowerCase('tr-TR').no
 const searchableWeeks = WEEKS.map((week, i) => ({
   title: week.title, label: weekName(week), href: `#hafta/${i}`, titleText: searchText(week.title),
 }));
-const searchableLessons = WEEKS.flatMap((week) => realLessons(week).map((l) => ({
-  title: l.title, desc: l.desc, label: weekName(week), href: `#ders/${l.id}`,
+const searchableLessons = WEEKS.flatMap((week) => week.lessons.map((l) => ({
+  title: l.title, desc: l.desc, label: weekName(week), href: l.link || `#ders/${l.id}`,
   titleText: searchText(l.title), descText: searchText(l.desc || ''), aliasText: searchText(searchAliases.get(l.id) || ''),
 })));
 

@@ -1950,7 +1950,7 @@ S.append(slide('Ders 5 · Dolandırıldım', 'Sırayla ne yapmalı?', split(
           '<b>Şifreleri değiştirin:</b> aynı şifreyi kullandığınız bütün hesaplar.',
           '<b>Tanımadığınız cihaz:</b> Ayarlar → Oturum açılan cihazlar → Oturumu kapat.',
           '<b>Şikâyet:</b> delillerle karakola, jandarmaya ya da Cumhuriyet Başsavcılığına.'], 'small'),
-    table([['155 / 156', 'Tehlike anında Polis İmdat / jandarma; çoğu ilde 112’ye bağlanır'],
+    table([['112 Acil', 'Acil durumda polis veya jandarma için 112’yi arayın'],
            ['CİMER', 'Kamu kurumundan sonuç alamazsanız; başvuru numaranızı yazın'],
            ['e-Devlet', 'Kimliğiniz de gittiyse adınıza hat ya da şirket açılmış mı bakın']], 'kv tight') +
     note('Utanmayın: dolandırıcılık herkesin başına gelebilir. Ne kadar erken, o kadar iyi.'), 1.15, .85)))
@@ -1966,7 +1966,7 @@ S.append(slide('Özet', 'Bu hafta öğrendiklerimiz', ozet([
     ['Yedek kodlar', 'Kâğıtta, evde'], ['Gizlilik', 'Arkadaşlar; telefon yalnızca ben; konum kapalı'],
     ['Taklit hesap · çekiliş', 'Bildirin, tıklamayın'], ['Kişisel veri', 'Telefonda söylenmez'],
     ['Şifresiz Wi-Fi', 'Banka, e-Devlet, alışveriş yok'], ['Dolandırıldıysanız', 'Kartı kapat, itiraz, delil, şifre, şikâyet'],
-    ['155 · CİMER', 'Tehlike anı · kurumdan sonuç yoksa']],
+    ['112 · CİMER', 'Tehlike anı · kurumdan sonuç yoksa']],
     'sekiz küçük görev', 13)))
 write('hafta15', '15. Hafta', 'Bilgisayar İşletmenliği – 15. Hafta Alıştırmaları', S)
 
@@ -1978,7 +1978,7 @@ S.append(slide('Ek', 'Beş ders', table([
     ['<span class="num">2</span>&nbsp; Yapay zekâya soru soralım', '30 dk', 'Özet, tarif, dilekçe taslağı; kişisel bilgi yazmama kuralı'],
     ['<span class="num">3</span>&nbsp; Yazma hızı ölçümü', '10 dk', 'Dakikada kaç kelime? Her hafta tekrar edilebilir'],
     ['<span class="num">4</span>&nbsp; Büyük parkur', '40 dk', 'Torunun doğum günü: kursun tamamı tek bir günlük işte'],
-    ['<span class="num">5</span>&nbsp; Kurs bitirme sınavı', '38 dk', '14 haftadan 25 soru']], '', head=['Ders', 'Süre', 'Ne yapıyoruz'])))
+    ['<span class="num">5</span>&nbsp; Kurs bitirme sınavı', '42 dk', '15 haftadan 28 soru']], '', head=['Ders', 'Süre', 'Ne yapıyoruz'])))
 S.append(slide('Ders 1 · İnternette güvenlik', 'Dur · Düşün · Sor (20 dk)',
     ul(['<b>Acele ettirir:</b> “Hemen! Yoksa hesabınız kapanacak!”',
         '<b>Korkutur</b> ya da <b>ödül vaat eder</b>.',
@@ -2032,7 +2032,7 @@ S.append(slide('Ders 2 · Yapay zekâ', 'İki kural: özel bilgi yok, cevabı ko
 S.append(slide('Ders 3–5 · Kursu bitirirken', 'Yazma hızı, büyük parkur, sınav', table([
     ['Yazma hızı ölçümü', 'Kısa bir metni Not Defteri’ne yazın; süre ilk tuşta başlar, bitince Enter. Dakikada kaç kelime ve yüzde kaç doğru yazdığınız saklanır; her hafta tekrar edip ilerlemenizi görün. Önce doğru, sonra hızlı.'],
     ['Büyük parkur', 'Torununuz Elif’in doğum günü: 10 görev, yönlendirme yok, süre tutulur.'],
-    ['Kurs bitirme sınavı', '14 haftadan 25 soru. En az %70’ini ilk denemede bilirseniz <b>kurs bitirme belgenizi</b> yazdırabilirsiniz.']], 'kv')))
+    ['Kurs bitirme sınavı', '15 haftadan 28 soru. En az %70’ini ilk denemede bilirseniz <b>kurs bitirme belgenizi</b> yazdırabilirsiniz.']], 'kv')))
 S.append(slide('Ders 4 · Büyük parkur', 'Torunun doğum günü: 10 görev', ul([
     'Belgeler’de <b>Doğum Günü</b> klasörü', 'Kelime İşlemci: <b>DOĞUM GÜNÜ DAVETİ</b> ortalı, kalın; <b>Cumartesi saat 15.00</b>',
     'Davetiyeyi klasöre <b>davetiye</b> adıyla kaydedin', 'Hesap Tablosu: Pasta 450 · Balon 120 · İçecek 200; B4’te formülle toplam',
