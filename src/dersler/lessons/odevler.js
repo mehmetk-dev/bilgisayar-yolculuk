@@ -13,7 +13,7 @@ function odev(n, konu, icon, gorevler, ortam) {
     {
       title: baslik,
       html: `<p>${ortam?.giris || `Bu ödev <b>alıştırma bilgisayarında değil</b>, <b>kendi bilgisayarınızda</b> (ya da kurstaki gerçek bilgisayarda) yapılır. ${n}. haftada öğrendiğiniz <b>${konu}</b> konusunu gerçekte denersiniz.`}</p>
-        <p>${kac} küçük görev var. Her birini yapınca <b>Yaptım ✔</b>'ya basın. Hepsi bitince son ekranda yazdırılabilir <b>ödev kâğıdı</b> çıkar.</p>${ortam ? '' : KURAL}`,
+        ${ortam?.baslamadan || ''}<p>${kac} küçük görev var. Her birini yapınca <b>Yaptım ✔</b>'ya basın. Hepsi bitince son ekranda yazdırılabilir <b>ödev kâğıdı</b> çıkar.</p>${ortam?.giris ? '' : KURAL}`,
       scene: info(`<div class="sc-big">${icon}<br>💻</div><p>${n}. hafta ödevi: ${ortam?.kisa || 'kendi bilgisayarınızda'}</p>`),
     },
     ...gorevler.map(([t, h, ip, ic], i) => ({
@@ -40,9 +40,13 @@ export const odev1 = odev(1, 'açma-kapama ve fare', '🖱', [
   ['İmleci gezdirin', 'Fareyi tutup imleci (oku) masaüstünde gezdirin. Bir simgenin üzerine <b>tıklamadan</b> götürün, sonra <b>bir kez tıklayarak</b> seçin (renkleniyor).', 'Fare kayıyorsa fare altına kitap ya da fare altlığı koyun.', '🖱'],
   ['Çift tıklayıp kapatın', '<b>Dosya Gezgini</b>\'nde (ya da masaüstünde) bir klasöre (örneğin <b>Belgeler</b>) <b>çift tıklayarak</b> açın. Sonra pencerenin <b>sağ üstündeki ✕</b> ile kapatın.', 'Çift tıklamak zor geliyorsa: simgeyi bir kez tıklayıp Enter\'a basın. Hızı yavaşlatmak için: Ayarlar → Bluetooth ve cihazlar → Fare → Ek fare ayarları → Düğmeler sekmesi → “Çift tıklama hızı” çubuğunu sola çekin (Windows 10\'da: Ayarlar → Aygıtlar → Fare → Ek fare seçenekleri). 5. haftada bunu birlikte yapacağız.', '📂'],
   ['Sağ tık menüsü', 'Masaüstünün boş bir yerine <b>sağ tıklayın</b>. Açılan menüyü okuyun; <b>hiçbir şeye basmadan</b> klavyede <b>Esc</b> tuşuyla kapatın.', 'Menüyü kapatmak için boş bir yere sol tıklamak da olur.', '☰'],
+  ['Duyuruyu okuyup pencereye dönün', '<b>Örnek duyuru:</b> Bilgisayar dersi salı günü saat 14.00’te, 2. kattaki B-204 dersliğinde yapılacak.<br>Dersliğin kodunu bulun ve bir kâğıda yazın. Bu sayfanın açık olduğu tarayıcı penceresini sağ üstteki <b>— (Simge durumuna küçült)</b> düğmesiyle küçültün. Ekranın altındaki görev çubuğunda tarayıcı simgesine tıklayarak bu sayfaya dönün. Duyuruyla notunuzu karşılaştırın.', 'Küçültme düğmesi pencereyi görev çubuğuna indirir. Kapatma düğmesi ✕ işaretlidir.', '📌'],
   ['Pencereyi taşıyın', 'Bir programı (örneğin Hesap Makinesi) açın ve <b>başlık çubuğundan</b> tutup sürükleyerek masaüstünde başka yere taşıyın. Sonra kapatın.', 'Başlık çubuğu, pencerenin en üstündeki ad yazan çubuktur.', '🪟'],
   ['Doğru kapatın', 'İşiniz bitince bilgisayarı <b>güç düğmesiyle değil</b> menüden kapatın: <b>Başlat → ⏻ Güç → Kapat</b>. Ekran kararıp ışık sönene kadar bekleyin.', 'Dizüstüyse kapağı kapatmak bilgisayarı kapatmaz, uykuya alır.', '🔌'],
-]);
+], {
+  progressVersion: 1,
+  baslamadan: '<p>Yazılar küçükse tarayıcının sağ üst köşesindeki menüyü açın. <b>Yakınlaştır</b> satırında <b>+</b> düğmesine, yazıları rahat okuyana kadar basın.</p>',
+});
 
 export const odev2 = odev(2, 'klavye', '⌨', [
   ['Adınızı yazın', '<b>Not Defteri</b>\'ni açın ve adınızı soyadınızı yazın: ilk harfler büyük, kalanı küçük olsun (büyük harf için <b>Shift</b>).', 'Shift tuşunu basılı tutup harfe basın, sonra bırakın.', '✍'],
@@ -69,27 +73,28 @@ export const odev4 = odev(4, 'donanım ve yazılım', '🧰', [
   ['Bakım ve oturuş', 'Bilgisayar <b>kapalıyken</b> ekranı kuru, yumuşak bir bezle silin. Sonra oturuşunuza bakın: ekran bir kol boyu uzakta mı, sırtınız destekli, ayaklarınız yerde mi? Kablolar yürüme yolunda mı? Düzeltmeniz gerekenleri kâğıda yazın.', 'Ekrana cam sil püskürtmeyin; kasayı kendiniz açmayın.', '🧹'],
   ['Disk doluluğu', '<b>Dosya Gezgini → Bu bilgisayar</b>\'a gidip <b>C:</b> sürücüsünün ne kadar dolu olduğuna bakın (mavi çubuk).', 'Kırmızıya dönmüşse yer açmak gerekir.', '💽'],
   ['Pil ve şarj', 'Dizüstüyseniz sağ alttaki <b>pil simgesine</b> bakın: yüzde kaç? Şarj aleti takılı mı (⚡)? Masaüstüyseniz güç kablolarının sağlam takıldığını kontrol edin.', 'Pili %20\'nin altına düşürmemeye çalışın.', '🔋'],
-]);
+  ['Fareyi kontrol edip destek notu yazın', 'Fareyi hareket ettirmenize rağmen ekrandaki okun yerinden oynamadığını varsayın. <b>Kablolu farede</b> kablonun USB girişine tam oturup oturmadığına bakın. <b>Kablosuz farede</b> farenin altındaki açma düğmesini kontrol edin. Ardından bir kâğıda ya da Not Defteri’ne <b>ne zaman oldu, ne oldu ve neyi kontrol ettiniz</b> bilgilerini tek cümlede yazın.', 'Örnek not: Bugün saat 10.00’da fareyi hareket ettirdiğimde ekrandaki ok yerinden oynamadı, USB kablosunun tam oturduğunu kontrol ettim.', '🛠'],
+], { progressVersion: 1 });
 
 export const odev5 = odev(5, 'masaüstü, Başlat menüsü ve pencereler', '🪟', [
   ['Başlat ve arama', '<b>Başlat</b> düğmesine tıklayın, arama kutusuna <b>hesap</b> yazın ve <b>Hesap Makinesi</b>\'ni açıp bir toplama yapın.', 'Başlat menüsünü kapatmak için Esc ya da boş bir yere tıklayın.', '🔍'],
   ['Görev Yöneticisi', '<b>Ctrl + Shift + Esc</b> tuşlarına basın. <b>Performans</b> sekmesinde bellek (RAM) ve işlemci kullanım yüzdesine bakın. Sonra kapatın.', 'Yüzde sürekli %90\'ın üzerindeyse bilgisayar yoruluyor demektir.', '📊'],
   ['Yan yana yerleştirin', 'İki pencere açın. <b>⊞ Windows + ←</b> ile birini sola, <b>⊞ + →</b> ile ötekini sağa yapıştırın.', 'Kısayol çalışmazsa pencereyi başlık çubuğundan tutup ekranın sol ya da sağ kenarına sürükleyin; yarım ekran olur.', '↔'],
-  ['Klasör oluşturun', 'Masaüstünün boş yerine <b>sağ tık → Yeni → Klasör</b> deyin ve adını <b>Ödevlerim</b> yapıp Enter\'a basın.', 'Adı değiştirmek için klasörü seçip F2 tuşuna basın.', '📁'],
+  ['Ödevlerim klasörünü hazırlayın', 'Masaüstünün boş yerine <b>sağ tık → Yeni → Klasör</b> deyin ve adını <b>Ödevlerim</b> yapıp Enter’a basın. Klasör zaten varsa onu kullanın. Ardından <b>Dosya Gezgini → Belgeler</b> yoluyla 3. haftada kaydettiğiniz <b>Randevu notu</b> dosyasını bulun. Gelecek hafta bu dosyayı Ödevlerim’e kopyalayacaksınız.', 'Not yoksa Not Defteri’ni açın, <b>Randevu saati 10.00</b> yazın ve <b>Ctrl + S</b> ile <b>Belgeler</b> klasörüne <b>Randevu notu</b> adıyla kaydedin.', '📁'],
   ['Arka planı değiştirin', '<b>Başlat → Ayarlar → Kişiselleştirme → Arka plan</b> bölümünden bir resim seçin. Sonra tekrar eskisine döndürün.', 'Ortak bilgisayarda değiştirdiğiniz ayarı eski hâline getirin.', '🖼'],
   ['Alarm kurun', '<b>Başlat</b>\'ta <b>Saat</b> (Windows 10\'da <b>Alarmlar ve Saat</b>) yazıp açın; 5 dakika sonrasına <b>“Çay”</b> adında bir alarm kurun.', 'Alarm için bilgisayarın açık ve sesinin açık olması gerekir.', '⏰'],
 ]);
 
 export const odev6 = odev(6, 'dosyalar ve klasörler', '📁', [
   ['Klasör içinde klasör', '<b>Belgeler</b>\'in içinde <b>Faturalar</b> adında bir klasör açın; onun içinde de <b>2026</b> klasörü açın.', 'Üstteki adres çubuğunda yolu okuyun: Belgeler › Faturalar › 2026.', '🗂'],
-  ['Dosya kopyalayın', 'Not Defteri ile küçük bir dosya kaydedin (ör. <b>deneme.txt</b>). Dosyayı seçin, <b>Ctrl + C</b>; <b>2026</b> klasörüne girip <b>Ctrl + V</b> ile yapıştırın. İki yerde de duruyor mu?', 'Kopyalama dosyayı çoğaltır; Ctrl + X ile kesince taşınır.', '📄'],
-  ['Adını değiştirin', 'Dosyayı seçip <b>F2</b> tuşuna basın, adını <b>deneme-1.txt</b> yapın. <b>Uzantıya (.txt)</b> dokunmayın.', 'Sağ tık → Yeniden adlandır da aynı işi yapar.', '✏'],
-  ['Silin ve geri alın', 'Dosyayı seçip <b>Delete</b> ile silin. Masaüstündeki <b>Geri Dönüşüm Kutusu</b>\'nu açıp dosyayı bulun ve <b>sağ tık → Geri yükle</b> deyin.', 'Kutuyu boşaltırsanız dosyalar kalıcı olarak gider.', '🗑'],
+  ['Randevu notunu kopyalayıp iki yerden açın', '<b>Dosya Gezgini → Belgeler</b> içinde <b>Randevu notu</b> dosyasını seçip <b>Ctrl + C</b>’ye basın. <b>Masaüstü → Ödevlerim</b> klasörünü açıp <b>Ctrl + V</b> ile yapıştırın. Önce buradaki kopyayı, ardından <b>Belgeler</b> içindeki asıl dosyayı çift tıklayarak açın. Her ikisinde de <b>Randevu saati 10.00</b> yazısını ve dosyanın iki konumda da durduğunu kontrol edin.', 'Not yoksa Not Defteri’nde <b>Randevu saati 10.00</b> yazıp <b>Ctrl + S</b> ile <b>Belgeler</b>’e <b>Randevu notu</b> adıyla kaydedin. Ödevlerim yoksa masaüstünün boş yerine <b>sağ tık → Yeni → Klasör</b> deyip <b>Ödevlerim</b> adını verin.', '📄'],
+  ['Adını değiştirin', 'Açık notları kapatın. <b>Masaüstü → Ödevlerim</b> içindeki kopyayı seçip <b>F2</b> tuşuna basın. Adını <b>Randevu notu - çalışma kopyası</b> yapın. <b>.txt</b> uzantısı görünüyorsa olduğu gibi bırakın.', 'Sağ tık → Yeniden adlandır da aynı işi yapar.', '✏'],
+  ['Silin ve geri alın', '<b>Ödevlerim</b> içindeki <b>Randevu notu - çalışma kopyası</b> dosyasını seçip <b>Delete</b> ile silin. Masaüstündeki <b>Geri Dönüşüm Kutusu</b>’nu açıp bu dosyayı bulun ve <b>sağ tık → Geri yükle</b> deyin. Kopyanın Ödevlerim’e döndüğünü kontrol edin.', 'Kutuyu boşaltırsanız dosyalar kalıcı olarak gider.', '🗑'],
   ['Uzantıları gösterin', 'Dosya Gezgini\'nde <b>Görünüm → Göster → Dosya adı uzantıları</b>\'nı işaretleyin. Dosyaların sonundaki .txt, .jpg, .pdf yazılarını okuyun.', 'Sahte dosya hilesini (belge.pdf.exe) bu ayar sayesinde görürsünüz.', '🏷'],
   ['Bellekten kopyalayın', 'Varsa bir <b>USB bellek</b> takın; içindeki bir dosyayı <b>Belgeler</b>\'e kopyalayın. Sonra belleği tepsideki <b>⏏ Güvenle kaldır</b> ile çıkarın.', 'Belleği çekmeden önce mutlaka güvenle kaldırın.', '💾'],
   ['Birkaç dosya seçin', 'Resimler klasöründe <b>Ctrl</b>\'yi basılı tutup üç fotoğrafa tek tek tıklayın; üçü birden seçilsin. Sağ tıklayıp <b>Kopyala</b>, sonra yeni bir klasöre <b>Yapıştır</b>.', 'Shift ile tıklarsanız aradaki hepsi seçilir. Yanlış seçerseniz boş bir yere tıklayıp yeniden başlayın.', '🖱'],
   ['Son kullanılanlar', 'Dosya Gezgini\'ni açın; soldaki <b>Giriş</b> sayfasında (<b>Hızlı erişim</b> ve <b>Son kullanılanlar</b> burada) <b>son açtığınız dosyalara</b> bakın. Birine sağ tıklayıp <b>Dosya konumunu aç</b>\'ı seçin.', 'Nereye kaydettiğinizi unuttuğunuz dosyayı en hızlı buradan bulursunuz.', '🕵️'],
-]);
+], { progressVersion: 1 });
 
 export const odev7 = odev(7, 'Paint, ekran alıntısı ve ayarlar', '🎨', [
   ['Paint ile çizin', '<b>Paint</b>\'i açıp kalemle basit bir ev ya da çiçek çizin. <b>Ctrl + S</b> ile <b>Resimler</b> klasörüne <b>cizim.png</b> adıyla kaydedin.', 'Renk paletinden farklı renkler deneyin.', '🎨'],

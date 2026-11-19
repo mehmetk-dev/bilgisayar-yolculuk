@@ -39,8 +39,9 @@ def two(img1, cap1, img2, cap2):
     return f'<div class="twoimg">{fig(img1, cap1)}{fig(img2, cap2)}</div>'
 
 
-def slide(kick, title, body):
-    return f'<section class="slide"><p class="kick">{kick}</p><h1>{title}</h1>{body}</section>\n'
+def slide(kick, title, body, *, compact=False):
+    cls = "slide compact" if compact else "slide"
+    return f'<section class="{cls}"><p class="kick">{kick}</p><h1>{title}</h1>{body}</section>\n'
 
 
 def cover(title, sub, meta=''):
@@ -59,6 +60,9 @@ def write(name, foot, title, slides, css=''):
     with open(os.path.join(D, name + '.html'), 'w', encoding='utf-8') as f:
         f.write(page(foot, title, slides, css))
     print(name, len(slides), 'slayt')
+
+
+COMPACT = '.compact td,.compact th{padding-block:var(--slide-table-padding,3px)}'
 
 
 K = lambda *k: ' + '.join(f'<kbd>{x}</kbd>' for x in k)
@@ -114,7 +118,7 @@ S.append(slide('Bu hafta', 'Yedi ders', table([
     ['<span class="num">5</span>&nbsp; Pencereler', '20 dk', 'Hesap Makinesi ile küçült, büyüt, taşı'],
     ['<span class="num">6</span>&nbsp; Dizüstü ve touchpad', '30 dk', 'Touchpad hareketleri, pil ve şarj, kapak, Fn tuşları'],
     ['<span class="num">7</span>&nbsp; Fare parkuru', '15 dk', '11 görevlik tekrar, süre tutulur']], 'tight', head=['Ders', 'Süre', 'Alıştırma ve oyunlar']) +
-    hafta_sonu('altı küçük görev', 10)))
+    hafta_sonu('duyurudan dersliği bulup pencereye dönme dahil yedi görev', 10)))
 # 3
 S.append(slide('Başlamadan önce', 'Alıştırmalar nasıl işliyor?', '''
 <div class="cols">
@@ -374,7 +378,7 @@ S.append(slide('Özet', 'Bu hafta öğrendiklerimiz', table([
     ['Sürükle-bırak', 'Bas, tut, kaydır, bırak: taşır'], ['— ☐ ✕', 'Pencereyi küçültür, kaplar, kapatır'],
     ['Uyku / Yeniden başlat / Kapat', 'Kısa ara / bir şey ters gidince / gün sonu'],
     ['Touchpad', 'Tek parmak imleç, iki parmak dokunuş sağ tık, iki parmak kaydırma']], 'kv') +
-    odev_test('altı küçük görev', 10)))
+    odev_test('duyurudan dersliği bulup pencereye dönme dahil yedi görev', 10), compact=True))
 # 21
 S.append(slide('Evde tekrar', 'Kendi bilgisayarınızda deneyin', '''
 <ul>
@@ -384,7 +388,7 @@ S.append(slide('Evde tekrar', 'Kendi bilgisayarınızda deneyin', '''
   <li>Her gün birkaç dakika fareyle oynayın. Hız zamanla gelir.</li>
 </ul>'''))
 # hafta1'in elle yazılmış ilk sürümünde resimler sütunu tam kaplıyordu
-write('hafta1', '1. Hafta', 'Bilgisayar İşletmenliği – 1. Hafta Alıştırmaları', S, '.fig img{max-height:none;width:100%}')
+write('hafta1', '1. Hafta', 'Bilgisayar İşletmenliği – 1. Hafta Alıştırmaları', S, '.fig img{max-height:none;width:100%}.compact{--slide-table-padding:10px}' + COMPACT)
 
 # ================================================================ HAFTA 2
 S = []
@@ -584,7 +588,7 @@ S.append(slide('Bu hafta', 'Sekiz ders', plan([
     ('Bilgisayarın İçine Yolculuk', None), ('Donanım dersi: kasanın içi', None), ('Donanım mı, yazılım mı?', 15),
     ('Kasanın içi: parçalar', 25), ('Portlar ve kablolar', 20), ('Bilgisayar ilanını okuyalım', 20),
     ('Bakım, sağlıklı ve güvenli kullanım', 25), ('Bir şey çalışmıyor! İlk kontroller', 20)],
-    'altı küçük görev', '<b>10 soruluk test</b> ile <b>15 soruluk donanım testi</b>')))
+    'fareyi kontrol edip destek notu yazma dahil yedi görev', '<b>10 soruluk test</b> ile <b>15 soruluk donanım testi</b>')))
 S.append(slide('Ders 3 · Donanım ve yazılım', 'Donanım mı, yazılım mı? (15 dk)', split(
     ul(['<b>Donanım:</b> elle tutabildiğimiz parçalar. Klavye, fare, ekran, kasa…',
         '<b>Yazılım:</b> bilgisayarın içindeki programlar. Elle tutulmaz. Windows, Not Defteri, Paint…',
@@ -690,7 +694,7 @@ S.append(slide('Özet', 'Bu hafta öğrendiklerimiz', ozet([
     ['KB → MB → GB → TB', 'Her biri yaklaşık 1000 katı'],
     ['20-20-20', '20 dakikada bir, 20 saniye uzağa bakın'],
     ['Sorun olunca', 'Kablo, ses, pil, modem, yeniden başlat, danış']],
-    'altı küçük görev', '10 soru ve 15 soruluk donanım testi')))
+    'fareyi kontrol edip destek notu yazma dahil yedi görev', '10 soru ve 15 soruluk donanım testi')))
 write('hafta4', '4. Hafta', 'Bilgisayar İşletmenliği – 4. Hafta Alıştırmaları', S)
 
 # ================================================================ HAFTA 5
@@ -702,7 +706,7 @@ S.append(slide('Bu hafta', 'On üç ders', plan([
     ('Fareyi kendinize göre ayarlayın', 25), ('Büyüteç ve okuma kolaylıkları', 20), ('Ekran Klavyesi', 20),
     ('Program dondu! Görev Yöneticisi', 30), ('Görev Yöneticisi: kim yoruyor?', 25),
     ('İki pencereyi yan yana koymak', 20), ('Sanal masaüstleri', 25), ('Masaüstü parkuru', 20)],
-    'altı küçük görev', 11)))
+    'Ödevlerim klasörünü hazırlama ve Randevu notunu bulma dahil altı görev', 11)))
 S.append(slide('Ders 1 · Masaüstü', 'Masaüstünün parçaları (25 dk)', split(
     ul(['<b>Simgeler:</b> sol taraftaki küçük resimler.',
         '<b>Görev çubuğu:</b> en alttaki şerit.',
@@ -813,7 +817,7 @@ S.append(slide('Özet', 'Bu hafta öğrendiklerimiz', ozet([
     ['Ctrl + Shift + Esc', 'Görev Yöneticisi: Görevi sonlandır'],
     ['⊞ + ← / →', 'Pencereyi sola / sağa yasla'],
     ['⊞ + Tab', 'Görev Görünümü, sanal masaüstleri']],
-    'altı küçük görev', 11)))
+    'Ödevlerim klasörünü hazırlama ve Randevu notunu bulma dahil altı görev', 11)))
 write('hafta5', '5. Hafta', 'Bilgisayar İşletmenliği – 5. Hafta Alıştırmaları', S)
 
 # ================================================================ HAFTA 6
@@ -824,7 +828,7 @@ S.append(slide('Bu hafta', 'On bir ders', plan([
     ('Klasör içinde klasör', 25), ('Fotoğraflarla çalışmak', 25), ('Birden çok dosya seçmek', 20),
     ('Kayıp dosyayı bulmak', 20), ('Sıkıştırılmış (zip) dosyalar', 30), ('Geri Dönüşüm Kutusu', 20),
     ('Dosya parkuru', 25), ('Ne yapardınız? Dosya durumları', 20)],
-    'sekiz küçük görev', 12)))
+    'Randevu notunu Ödevlerim’e kopyalama, adını değiştirme ve silip geri alma dahil sekiz görev', 12)))
 S.append(slide('Ders 1 · Dosyalar ve klasörler', 'Dosya, klasör, Dosya Gezgini (30 dk)', split(
     ul(['<b>Dosya:</b> bir yazı, bir fotoğraf, bir şarkı. Bir <b>kâğıt</b> gibi.',
         '<b>Klasör:</b> dosyaları bir arada tutar. İçine başka klasör de konabilir.',
@@ -928,7 +932,7 @@ S.append(slide('Özet', 'Bu hafta öğrendiklerimiz', ozet([
     ['Uzantı', '.pdf, .jpg, .zip…; .exe programdır'], ['JPG · PNG', 'Fotoğraf · ekran alıntısı, çizim'],
     ['Adres çubuğu', 'Belgeler › Ev › Faturalar'], ['Ctrl + tık · Shift + tık', 'Tek tek · aradaki hepsi'],
     ['🏠 Giriş · Sırala: Tarih', 'Kayıp dosyayı bulmak'], ['Tümünü ayıkla', 'Zip paketini açmak']],
-    'sekiz küçük görev', 12)))
+    'Randevu notunu Ödevlerim’e kopyalama, adını değiştirme ve silip geri alma dahil sekiz görev', 12)))
 write('hafta6', '6. Hafta', 'Bilgisayar İşletmenliği – 6. Hafta Alıştırmaları', S)
 
 # ================================================================ HAFTA 7
@@ -1319,15 +1323,16 @@ write('hafta9', '9. Hafta', 'Bilgisayar İşletmenliği – 9. Hafta Alıştırm
 # ================================================================ HAFTA 10
 S = []
 S.append(cover('10. Hafta: Kelime işlemci (Word)', 'Alıştırmalar', 'Alıştırma bilgisayarında uygulamalı ders'))
-S.append(slide('Bu hafta', '24 kalem · ödev ve test dahil', plan([
+S.append(slide('Bu hafta', '25 kalem · ödev ve test dahil', plan([
     ('Dilekçe yazalım', 40), ('Apartman duyurusu', 40), ('Liste, tablo, resim', 40), ('Resim neden kaçıyor?', 25),
     ('Tablo incelikleri', 35), ('Başlıklar, bul-değiştir, yazım', 40), ('Biçim Boyacısı, satır aralığı', 25),
     ('Sayfa düzeni ve yazdırma', 35), ('Simgeler ve şekiller: ₺ °C ½ ©', 25), ('Adres mektup birleştirme', 30),
     ('Büyük/küçük harf, stiller, cetvel', 30), ('Şablondan özgeçmiş', 40), ('Üst/alt bilgi, dipnot, köprü', 35),
     ('Numaralandırma ve içindekiler', 35), ('Bülten: sütun, kenarlık, sekme', 30),
     ('Tutanak: izle ve açıklama', 30), ('Belgeyi parolayla korumak', 15), ('İlan: Metin Kutusu, WordArt', 30),
-    ('Dilekçe parkuru', 25), ('MEB provası: resmî yazı', 30), ('PDF ve e-posta', 25), ('Office yoksa ücretsiz seçenekler', 20)],
-    'on küçük görev', '24 soruluk test')))
+    ('Dilekçe parkuru', 25), ('MEB provası: resmî yazı', 30), ('PDF ve e-posta', 25), ('Office yoksa ücretsiz seçenekler', 20),
+    ('Word ile duyuru hazırlayın', 15)],
+    'on küçük görev', '24 soruluk test'), compact=True))
 S.append(slide('Ders 1 · Dilekçe', 'Kelime işlemci nedir?', split(
     ul(['Not Defteri düz yazı yazar; <b>kelime işlemci</b> (en bilineni Microsoft Word) yazıyı <b>biçimlendirir</b>.',
         'Kalın, büyük, ortalı başlıklar; renkler, listeler, tablolar, resimler.',
@@ -1476,21 +1481,23 @@ S.append(slide('Özet', 'Bu hafta öğrendiklerimiz', ozet([
     ['Ctrl + Enter', 'Yeni sayfa'], ['Postalar', 'Adres mektup birleştirme'],
     ['Aa▾ · PDF', 'BÜYÜK / küçük harf · gönderme'],
     ['Başlık 1 → İçindekiler Tablosu', 'Tabloyu Güncelleştir’i unutmayın'], ['Sütunlar · Sekmeler', 'Seçili yazı iki sütun · noktalı satırlar'],
-    ['Değişiklikleri İzle', 'Kabul Et / Reddet · parola']],
-    'on küçük görev', 24)))
-write('hafta10', '10. Hafta', 'Bilgisayar İşletmenliği – 10. Hafta Alıştırmaları', S)
+    ['Değişiklikleri İzle', 'Kabul Et / Reddet · parola'],
+    ['Word görevi', 'Bir duyuru hazırlayın. DOCX ve PDF’yi yeniden açın.']],
+    'on küçük görev', 24), compact=True))
+write('hafta10', '10. Hafta', 'Bilgisayar İşletmenliği – 10. Hafta Alıştırmaları', S, COMPACT)
 
 # ================================================================ HAFTA 11
 S = []
 S.append(cover('11. Hafta: Hesap tablosu (Excel)', 'Alıştırmalar', 'Alıştırma bilgisayarında uygulamalı ders'))
-S.append(slide('Bu hafta', '21 kalem · ödev ve test dahil', plan([
+S.append(slide('Bu hafta', '22 kalem · ödev ve test dahil', plan([
     ('Hücreler ve formüller', 40), ('Biçim, sıralama, grafik', 35), ('Kenarlık, dolgu ve hizalama', 30),
     ('Birleştir ve Ortala, Metni Kaydır, #####', 30), ('Otomatik doldurma, dondurma', 30),
     ('EĞER ve formül kopyalama', 40), ('Sabit başvuru, ETOPLA, filtre', 35), ('Yüzde hesabı ve mutlak başvuru', 35),
     ('DÜŞEYARA', 35), ('Excel hataları ve Özet Tablo', 35), ('Yazı işlevleri, YUVARLA, koruma', 35),
     ('Tarihler, yaş, sayma işlevleri', 35), ('Alt Toplam', 35), ('Açılır liste ve aidat takibi', 35),
     ('Çalışma sayfaları', 30), ('Excel’de yazdırma', 30), ('Ev bütçesi ve pasta grafiği', 35),
-    ('Excel’den Word’e tablo aktarın', 15), ('Tablo parkuru', 25)],
+    ('Excel’den Word’e tablo aktarın', 15), ('Tablo parkuru', 25),
+    ('Excel ile harcamaları takip edin', 20)],
     'on küçük görev', 22)))
 S.append(slide('Ders 1 · Hesap tablosu', 'Satır, sütun, hücre', split(
     table([['Sütun', 'Yukarıdan aşağı: <b>A, B, C</b>…'], ['Satır', 'Soldan sağa uzanır; numarası <b>1, 2, 3</b>…'],
@@ -1605,19 +1612,21 @@ S.append(slide('Özet', 'Bu hafta öğrendiklerimiz', ozet([
     ['=DÜŞEYARA', 'Listeden fiyat getir'], ['#DEĞER! · #AD? · #SAYI/0!', 'Yazı · yanlış ad · sıfıra bölme'],
     ['=BUGÜN · =ETARİHLİ', 'Bugünün tarihi · yaş hesabı'], ['=BAĞ_DEĞ_SAY · =BOŞLUKSAY', 'Sayıları say · boşları say'],
     ['🔢 Alt Toplam · 1 2 3', 'Sırala, grupla, özeti göster'],
-    ['❄ Dondur · ✔ Açılır Liste', 'Başlık sabit · seçenekli hücre'], ['Ctrl + P', 'Önizle, ölçeği ve kılavuz çizgilerini ayarla'], ['Excel → Word', 'Kopyala, düzenlenebilir tablo olarak yapıştır']],
-    'on küçük görev', 22)))
-write('hafta11', '11. Hafta', 'Bilgisayar İşletmenliği – 11. Hafta Alıştırmaları', S)
+    ['❄ Dondur · ✔ Açılır Liste', 'Başlık sabit · seçenekli hücre'], ['Ctrl + P', 'Önizle, ölçeği ve kılavuz çizgilerini ayarla'], ['Excel → Word', 'Kopyala, düzenlenebilir tablo olarak yapıştır'],
+    ['Excel görevi', 'Satır ekleyin, formülle toplamı bulun ve Market’e göre süzün.']],
+    'on küçük görev', 22), compact=True))
+write('hafta11', '11. Hafta', 'Bilgisayar İşletmenliği – 11. Hafta Alıştırmaları', S, COMPACT)
 
 # ================================================================ HAFTA 12
 S = []
 S.append(cover('12. Hafta: Sunu (PowerPoint)', 'Alıştırmalar', 'Alıştırma bilgisayarında uygulamalı ders'))
-S.append(slide('Bu hafta', '15 kalem · ödev ve test dahil', plan([
+S.append(slide('Bu hafta', '16 kalem · ödev ve test dahil', plan([
     ('Sunu hazırlayalım', 45), ('İyi bir sunu nasıl olur?', 25), ('Slayt düzenleri ve Slayt Sıralayıcı', 30),
     ('SmartArt: şema ve soy ağacı', 25), ('Asıl Slayt; tablo ve grafik', 40), ('Şekil, WordArt, video, köprü', 40),
     ('Animasyon ve süre ayarı', 30), ('Vurgu, çıkış, Animasyon Bölmesi', 40), ('Sunum anı: notlar, kısayollar', 30),
     ('Sunuya hazırlık: prova, kalem', 40), ('Aile ve anı albümü', 45), ('Sunu parkuru', 25),
-    ('MEB provası: 5 slaytlık sunu', 40)],
+    ('MEB provası: 5 slaytlık sunu', 40),
+    ('PowerPoint ile üç slayt sunun', 20)],
     'on küçük görev', 21)))
 S.append(slide('Ders 1 · Sunu hazırlayalım', 'Slaytlar ve slayt gösterisi', split(
     table([['Slayt', 'Sununun her bir sayfası'],
@@ -1731,18 +1740,21 @@ S.append(slide('Özet', 'Bu hafta öğrendiklerimiz', ozet([
     ['Animasyonlar', 'Maddeler tek tek gelir'], ['Animasyon Bölmesi', 'Vurgu, çıkış; sıra, Öncekiyle / Öncekinden Sonra'],
     ['Konuşmacı notları', 'Yalnızca siz görürsünüz'],
     ['B · W · 3 + Enter', 'Karart · beyaz · 3. slayda git'], ['PDF · Video', 'Paylaşılabilir dosyaları gerçek PowerPoint’te oluşturup açın'],
-    ['Ctrl + K · Eylem düğmesi', 'Köprü: siteye ya da slayda git'], ['Prova · Ctrl + P (gösteride)', 'Süreyi ölç · kalemle göster']],
+    ['Ctrl + K · Eylem düğmesi', 'Köprü: siteye ya da slayda git'], ['Prova · Ctrl + P (gösteride)', 'Süreyi ölç · kalemle göster'],
+    ['PowerPoint görevi', 'Üç slayt sunun. PPTX ve PDF’yi yeniden açın.']],
     'on küçük görev', 21)))
 write('hafta12', '12. Hafta', 'Bilgisayar İşletmenliği – 12. Hafta Alıştırmaları', S)
 
 # ================================================================ HAFTA 13
 S = []
 S.append(cover('13. Hafta: Günlük işler: bilgisayarda ve tarayıcıda', 'Alıştırmalar', 'Alıştırma bilgisayarında uygulamalı ders'))
-S.append(slide('Bu hafta', 'On bir ders', plan([
+S.append(slide('Bu hafta', 'On üç ders', plan([
     ('Günlük işler: tarayıcıda', 40), ('Telefondan bilgisayara fotoğraf', 30),
+    ('Belgeyi telefonla tarayıp bilgisayara alın', 28),
     ('Uzantılar, geçmiş, gizli pencere', 40), ('Sayfaya not, sık kullanılanlar', 25), ('Çerezler', 35),
     ('PDF dosyalarıyla çalışmak', 30), ('PDF formu doldurmak, yazdırmak', 40), ('Fotoğrafı küçültmek ve kırpmak', 25),
-    ('Haritalar ve yol tarifi', 25), ('WhatsApp Web (Mesajlaş Web)', 35), ('Günlük işler parkuru', 25)],
+    ('Haritalar ve yol tarifi', 25), ('WhatsApp Web (Mesajlaş Web)', 35),
+    ('Bir kursa başvurun', 15), ('Günlük işler parkuru', 25)],
     'sekiz küçük görev', 14)))
 S.append(slide('Ders 1–2 · Ekran resmi ve telefon', 'Ekran resmi, kopyalama, telefondan fotoğraf', split(
     table([['PrtSc (Print Screen)', 'Bütün ekranın resmi panoya; Paint’te ' + K('Ctrl', 'V')],
@@ -1762,7 +1774,7 @@ S.append(slide('Ders 1 · Tarayıcıda', 'İndirmek, kopyalamak, büyütmek', ta
     [K('Ctrl', 'Shift', 'S') + ' / ✂', 'Web yakalama: yalnızca sayfanın resmi'],
     [K('Ctrl', '+') + ' · ' + K('Ctrl', '−') + ' · ' + K('Ctrl', '0'), 'Büyüt · küçült · eski hâline getir'],
     ['☆ / ' + K('Ctrl', 'D'), 'Sayfayı sık kullanılanlara ekler']], 'kv')))
-S.append(slide('Ders 3–4 · Tarayıcı ayarları', 'Uzantılar, geçmiş, gizli pencere, not', split(
+S.append(slide('Ders 4–5 · Tarayıcı ayarları', 'Uzantılar, geçmiş, gizli pencere, not', split(
     table([['🧩 → Yeni uzantılar bul', 'Uzantı mağazası'],
            ['Eklemeden önce', 'Doğrulanmış yayımcı ✔, kullanıcı sayısı, puan, izinler'],
            ['⋯ → Uzantılar', 'Kapatmak ve kaldırmak'],
@@ -1772,14 +1784,14 @@ S.append(slide('Ders 3–4 · Tarayıcı ayarları', 'Uzantılar, geçmiş, gizl
            [K('Ctrl', 'F'), 'Sayfada bul: uzun sayfada bir kelime'],
            ['🗒 Yapışkan Not uzantısı', 'Sayfaya kendinize not; not sayfaya göre saklanır'],
            [K('Ctrl', 'Shift', 'B'), 'Sık kullanılanlar çubuğunu göster / gizle']], 'kv tight'), 1, 1)))
-S.append(slide('Ders 5 · Çerezler', 'Sizi hatırlayan küçük notlar', table([
+S.append(slide('Ders 6 · Çerezler', 'Sizi hatırlayan küçük notlar', table([
     ['Çerez', 'Sitenin tarayıcınıza bıraktığı küçük not: giriş, sepet, tercihler'],
     ['Birinci taraf', 'Gezdiğiniz sitenin kendi çerezi: çoğu zaman yararlı'],
     ['Üçüncü taraf', 'Sayfaya gömülü reklam şirketinin çerezi: sizi siteden siteye izler'],
     ['Çerez penceresi', '“Yalnızca gerekli olanlar” en güvenlisi; “Tümünü kabul et” izlemeye de izin verir'],
     ['Görmek, silmek', '⋯ → Ayarlar → Çerezler. Silince siteler sizi unutur: girişler, sepetler gider'],
     ['Ortak bilgisayar', 'Çıkış yapın; gerekirse verileri silin ya da gizli pencere kullanın']], 'kv')))
-S.append(slide('Ders 6–7 · PDF', 'Okumak, doldurmak, yazdırmak', split(
+S.append(slide('Ders 7–8 · PDF', 'Okumak, doldurmak, yazdırmak', split(
     table([['PDF', 'Fatura, tahlil, resmî yazı: her bilgisayarda aynı görünür; yazısı değiştirilemez'],
            ['◀ ▶ · 🔍 (' + K('Ctrl', 'F') + ')', 'Sayfalar arasında gezinmek · kelime aramak'],
            ['⟳ Döndür', 'Yan taranmış sayfayı düzeltir'],
@@ -1789,14 +1801,14 @@ S.append(slide('Ders 6–7 · PDF', 'Okumak, doldurmak, yazdırmak', split(
            ['💾 Kaydet', 'Doldurulmuş hâli yeni dosya; asıl form bozulmaz'],
            ['Yazdırma → Sayfalar', 'Yalnızca gereken sayfa: kâğıt ve mürekkep tasarrufu'],
            ['Kopya, iki yüz, renk', 'Kopya sayısı, iki yüze yazdırma, siyah-beyaz']], 'kv tight'), 1, 1)))
-S.append(slide('Ders 8 · Fotoğrafı küçültmek', '“2 MB’den büyük olamaz” hatası', split(
+S.append(slide('Ders 9 · Fotoğrafı küçültmek', '“2 MB’den büyük olamaz” hatası', split(
     adim(['Paint’te fotoğrafı açın.', '<b>⤡ Yeniden boyutlandır</b> → Yüzde: <b>50</b>; “En boy oranını koru” açık kalsın.',
           'Vesikalık için <b>⬚ Seç</b> ile yüzün çevresine dik bir dikdörtgen → <b>✂ Kırp</b>.',
           '<b>Farklı kaydet</b>: küçük kopya yeni adla; asıl fotoğraf bozulmasın.']),
     ul(['Telefon fotoğrafı 4000 × 3000 = 12 milyon nokta; yarıya inince dosya yaklaşık <b>dörtte birine</b> iner.',
         'Paint’in altında piksel boyutu ve MB yazar.', 'Yanlış kırptıysanız ' + K('Ctrl', 'Z') + '.',
         'Fotoğraflar uygulamasında: ⋯ → Resmi yeniden boyutlandır.'], 'small'), 1.1, .9)))
-S.append(slide('Ders 9–10 · Harita ve mesajlaşma', 'Yol tarifi ve bilgisayarda WhatsApp', split(
+S.append(slide('Ders 10–11 · Harita ve mesajlaşma', 'Yol tarifi ve bilgisayarda WhatsApp', split(
     table([['Arama kutusu', '“hastane”, “Menekşe Sokak 8”'], ['＋ / －', 'Yakınlaştır / uzaklaştır'],
            ['🛰 Uydu · 🗺 Harita', 'Yukarıdan fotoğraf · haritaya dönüş'],
            ['➜ Yol tarifi', 'Nereden – Nereye; 🚶 yürüyerek, 🚌 toplu taşıma, 🚗 arabayla'],
@@ -1808,7 +1820,7 @@ S.append(slide('Ders 9–10 · Harita ve mesajlaşma', 'Yol tarifi ve bilgisayar
            ['⋮ → Oturumu kapat', 'Ortak bilgisayarda iş bitince <b>mutlaka</b>'],
            ['Tanımadığınız numara + bağlantı', 'Tıklamayın; doğrulama istemek dolandırıcılıktır']], 'kv tight') +
     note('Alıştırmadaki site: <b>Mesajlaş Web</b>.'), 1, 1)))
-S.append(slide('Ders 11 · Tekrar', 'Günlük işler parkuru', ul([
+S.append(slide('Ders 13 · Tekrar', 'Günlük işler parkuru', ul([
     'Haritalar’da evinizden <b>Kültür Merkezi</b>’ne otobüsle yol tarifi', 'Ekranın resmini alın',
     'Paint’e yapıştırıp Resimler’e <b>yol tarifi</b> adıyla kaydedin', '<b>elektrik faturası.pdf</b>: son ödeme tarihini bulun',
     'Yalnızca o sayfayı yazdırın', 'Mesajlaş Web’i açıp telefonla bağlanın', 'Faturayı Ahmet’e gönderin',
@@ -1820,7 +1832,8 @@ S.append(slide('Özet', 'Bu hafta öğrendiklerimiz', ozet([
     ['Ctrl + D · Ctrl + H', 'Sık kullanılan · geçmiş'], ['Ctrl + Shift + N', 'Gizli pencere'],
     ['Çerez penceresi', '“Yalnızca gerekli olanlar”'], ['PDF: T Yazı ekle', 'Formu bilgisayarda doldur'],
     ['Yazdırma → Sayfalar', 'Yalnızca gereken sayfa'], ['Yeniden boyutlandır %50', '2 MB sınırına sığdır'],
-    ['➜ Yol tarifi · 🧍', 'Güzergâh · Sokak Görünümü'], ['Oturumu kapat', 'Ortak bilgisayarda WhatsApp Web']],
+    ['➜ Yol tarifi · 🧍', 'Güzergâh · Sokak Görünümü'], ['Oturumu kapat', 'Ortak bilgisayarda WhatsApp Web'],
+    ['Örnek kurs başvurusu', 'Şablonu doldurun, PDF’yi yükleyin ve onay numarasını kontrol edin.']],
     'sekiz küçük görev', 14)))
 write('hafta13', '13. Hafta', 'Bilgisayar İşletmenliği – 13. Hafta Alıştırmaları', S)
 

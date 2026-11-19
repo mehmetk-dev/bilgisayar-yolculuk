@@ -10,6 +10,7 @@ import { MESAJ_SITES } from './siteler-mesaj.js';
 import { HIZMET_SITES } from './siteler-hizmet.js';
 import { YZ_SITES } from './siteler-yz.js';
 import { BELGE_SITES } from './siteler-belge.js';
+import { BASVURU_SITES } from './siteler-basvuru.js';
 import { AG_SITES } from './siteler-ag.js';
 import { FOTO_SITES } from './siteler-foto.js';
 import { HARITA_SITES, HARITA_HOST } from './siteler-harita.js';
@@ -269,7 +270,7 @@ export const SITES = {
   },
 };
 
-Object.assign(SITES, GUNLUK_SITES, BULUT_SITE, MEDYA_SITES, HESAP_SITES, MESAJ_SITES, HIZMET_SITES, YZ_SITES, BELGE_SITES, AG_SITES, FOTO_SITES, HARITA_SITES, BANKA_SITES, KAMU_SITES, SOSYAL_SITES, SORUN_SITES, BUL_SITES);
+Object.assign(SITES, GUNLUK_SITES, BULUT_SITE, MEDYA_SITES, HESAP_SITES, MESAJ_SITES, HIZMET_SITES, YZ_SITES, BELGE_SITES, BASVURU_SITES, AG_SITES, FOTO_SITES, HARITA_SITES, BANKA_SITES, KAMU_SITES, SOSYAL_SITES, SORUN_SITES, BUL_SITES);
 
 
 // Adres çubuğunda arama sözcüğü: boşluk "+" olarak gösterilir (www.google.com/search?q=börek+tarifi)

@@ -601,7 +601,7 @@ export function word({ desk, body, args, emit, setTitle }) {
       const base = (fileName || 'Belge1').replace(/\.docx$/i, '');
       const r = await desk.dialogs.file({ mode: 'save', fs: fsApi, folder, name: base + '.pdf', ext: '.pdf', typeLabel: 'PDF (*.pdf)' });
       if (!r) return;
-      desk.fs.write(r.folder, r.name, content());
+      desk.fs.write(r.folder, r.name, { ...content(), format: 'pdf' });
       desk.toast('PDF olarak kaydedildi', esc(r.name), '📕');
       emit('doc-pdf', { name: r.name, folder: r.folder });
     }
