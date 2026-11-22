@@ -138,8 +138,8 @@ function liveRows(list) {
 const countFlat = (list) => list.reduce((n, b) => n + (b.c === 'loop' ? b.n * countFlat(b.body) : 1), 0);
 export const loopPic = (str) => `<div class="uwrap">${codePic(str)}<span class="uarr">➜</span>${unrollPic(str)}</div>`;
 
-// Adım adım görevde bir adımın şartı: tam yazım, düzenli ifade ya da (yazım, imlecin derinliği, listedeki konumu) işlevi
-const fits = (w, s, d, i) => (w == null ? false : typeof w === 'function' ? w(s, d, i) : w instanceof RegExp ? w.test(s) : w === s);
+// Adım adım görevde bir adımın şartı: tam yazım, düzenli ifade ya da (yazım, imlecin derinliği, listedeki konumu, kutunun bölmesi) işlevi
+const fits = (w, s, d, i, slot) => (w == null ? false : typeof w === 'function' ? w(s, d, i, slot) : w instanceof RegExp ? w.test(s) : w === s);
 const HUES = ['#ff5d8f', '#2f8cff', '#ffb000', '#16b364', '#a259ff', '#ff7a1a', '#00b8d9', '#e0457b', '#7cb518'];
 
 const within = (root, list) => root === list || root.some((b) => (SLOTS[b.c] || []).some((s) => within(b[s], list)));
@@ -319,18 +319,23 @@ export function renderGrid(el, step, done, prev, where = {}) {
 
   // --- adım adım tarif: sıradaki işi işaretler, basılacak yeri parmakla gösterir ---
   let tutAt = null;
-  const listDepth = (list, L = prog, d = 0) => {
-    if (L === list) return d;
-    for (const b of L) for (const s of SLOTS[b.c] || []) { const r = listDepth(list, b[s], d + 1); if (r >= 0) return r; }
-    return -1;
-  };
+  function caretLocation(list, depth = 0, slot = null) {
+    if (list === caret.list) return { depth, slot };
+    for (const block of list) {
+      for (const childSlot of SLOTS[block.c] || []) {
+        const location = caretLocation(block[childSlot], depth + 1, childSlot);
+        if (location) return location;
+      }
+    }
+    return null;
+  }
   function tutStage() {
     const s = serProg(prog);
-    const d = listDepth(caret.list);
+    const { depth, slot } = caretLocation(prog) || { depth: -1, slot: null };
     if (!s) return 0;
     for (let k = T.length - 1; k >= 0; k--) {
-      if (fits(T[k].want, s, d, caret.i)) return Math.min(k + 1, T.length - 1);
-      if (fits(T[k].wip, s, d, caret.i)) return k;
+      if (fits(T[k].want, s, depth, caret.i, slot)) return Math.min(k + 1, T.length - 1);
+      if (fits(T[k].wip, s, depth, caret.i, slot)) return k;
     }
     return -1;
   }

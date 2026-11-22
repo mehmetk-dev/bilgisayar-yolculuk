@@ -14,21 +14,31 @@ const lesEl = $('#lesson');
 const crumb = $('#crumb');
 const KEY = 'robo-ilerleme-v2';
 const progress = load(KEY, {});
-// Yeni bonusları yeniden aç. Eski giriş sürümünden kalan yarım bölümlerde değişen giriş adımlarını da aç.
-for (const [no, introStart, bonusStart] of [[6, 2, 7], [7, 1, 9]]) {
+// Etkinliği değişen eski adımları yeniden aç, bitmiş ana bölümlerin kaydını koru.
+const revised = {
+  6: { revision: 2, firstChanged: 2, firstBonus: 7, introRevision: 1 },
+  7: { revision: 2, firstChanged: 1, firstBonus: 9, introRevision: 1 },
+  8: { revision: 3, firstChanged: 1, firstBonus: 6 },
+  9: { revision: 3, firstChanged: 2, firstBonus: 7 },
+  10: { revision: 3, firstChanged: 3, firstBonus: 5 },
+  11: { revision: 3, firstChanged: 2, firstBonus: 5 },
+  12: { revision: 3, firstChanged: 1, firstBonus: 5 },
+};
+for (const [no, { revision, firstChanged, firstBonus, introRevision }] of Object.entries(revised)) {
   const saved = progress[no];
-  if (!saved || saved.revision === 2) continue;
-  const first = saved.done || saved.revision === 1 ? bonusStart : introStart;
+  if (!saved || saved.revision >= revision) continue;
+  const introDone = introRevision != null && saved.revision === introRevision;
+  const first = saved.done || introDone ? firstBonus : firstChanged;
   for (const i of Object.keys({ ...saved.steps, ...saved.score })) {
     if (+i < first) continue;
     delete saved.steps[i];
     if (saved.score) delete saved.score[i];
   }
-  saved.revision = 2;
+  saved.revision = revision;
   psave(KEY, progress);
 }
 const rec = (no) => {
-  const r = (progress[no] ||= { steps: {}, done: false, revision: 2 });
+  const r = (progress[no] ||= { steps: {}, done: false, revision: revised[no]?.revision });
   r.score ||= {};
   return r;
 };

@@ -1,11 +1,11 @@
 // 3. hafta sunumu: fonksiyon, eğer, eğer-değilse, olana kadar tekrarla
-import { boardPic, codePic, chips } from '../board.js';
+import { boardPic, codePic } from '../board.js';
 
 export const s3 = {
   slides: [
     { k: 'kavram', title: '🧩 Fonksiyon nedir?',
       text: '<p>Bir grup komuta <b>ad</b> verirsek bu <b>fonksiyon</b> olur.</p><p>Bir kez yazarız, istediğimiz kadar <b>çağırırız</b>.</p>',
-      pic: codePic('fff', 'FLFR', 'Basamak') },
+      pic: codePic('ff', 'FLFR', 'Basamak') },
     { k: 'kavram', title: '🛠️ Hata varsa tek yerde düzelt',
       text: '<p>Fonksiyondaki hatayı düzeltince onu çağıran <b>her yer</b> birden düzelir.</p>',
       pic: codePic('ff', 'FFR', 'Kenar') },
@@ -29,9 +29,9 @@ export const s3 = {
     { k: 'soru', q: '<b>Fonksiyon</b> nedir?',
       opts: ['Bir grup komuta verilen ad', 'Robo\'nun pili', 'Haritadaki bir engel'], a: 0,
       why: 'Fonksiyon, komutlara verdiğimiz addır; adını söyleyince hepsi çalışır.' },
-    { k: 'soru', q: 'Robo bu programda toplam kaç kez <b>ileri gider</b>?', pic: codePic('ff', 'FFR', 'Kenar'),
-      opts: ['6', '2', '4'], a: 2,
-      why: 'Kenar’da 2 ileri var ve 2 kez çağrılıyor: 2 × 2 = 4.' },
+    { k: 'soru', q: 'Robo iki kez Basamak bloğuna geliyor. Kaç basamak çıkar?', pic: codePic('ff', 'FLFR', 'Basamak'),
+      opts: ['Bir basamak', 'İki basamak'], a: 1,
+      why: 'Her Basamak bloğu pembe kutuyu bir kez çalıştırır. Bir blok bir basamak.' },
     { k: 'soru', q: 'Fonksiyonun içindeki bir komut yanlışsa ne yaparız?',
       opts: ['Robo\'yu yeniden başlatırız', 'Her çağrıyı tek tek düzeltiriz', 'Fonksiyonu bir kez düzeltiriz'], a: 2,
       why: 'Fonksiyon tek yerde durur; düzeltince onu çağıran her yer düzelir.' },
