@@ -59,8 +59,8 @@ const slides = [
   L2.s({ title: 'Önce ilerle, sonra dön',
     body: player({ map: ['S...', '###G'], prog: '3(F)RF', lr: true, size: 100 }),
     note: 'Dönüş bloğu kutunun altında. Robo üç adımı bitirince bir kez sağa döner.' }),
-  L2.pc(['👀 İzle: Üç adım', '🔁 İlk döngün', '➡ Köşeye kadar git', '⭐ Merdiven ve diğer görevler'],
-    'İlk döngüyü birlikte kurun. Köşeli yolda çocuklar sadece sayıyı 3 yapacak. Ardından Bitir’e basabilirler.'),
+  L2.pc(['👀 İzle: Üç adım', '🔁 İlk döngün', '➡ Köşeye kadar git', '⭐ Bonus: İki basamak'],
+    'İlk döngüyü birlikte kurun. Köşeli yolda çocuklar sadece sayıyı 3 yapacak. Ardından Bitir’e basabilirler. Bonus merdivende bloklar hazır; yalnızca sayıyı 2 yaparlar.'),
 
   /* ---------------- 7. BÖLÜM: İÇ İÇE DÖNGÜ ---------------- */
   L3.cover('Çantadan kalem kutusunu çıkararak “iç içe”yi gösterin. Ardından sınıfla iki tur ritim oynayın.'),
@@ -75,8 +75,8 @@ const slides = [
     note: 'Küçük kutuyu gösterip “Her yıldıza giderken 1, 2” deyin. Büyük kutu bu işi iki yıldız için tekrarlar. En alttaki tek adım Robo’yu pile götürür.' }),
   L3.s({ body: quiz({ q: 'Robo ilk yıldızı aldı. İkinci yıldıza giderken kaç adım atar?',
     opts: ['Yine iki adım', 'Bir adım'], a: 0, why: 'Küçük döngü baştan çalışır. Yine iki adım!' }) }),
-  L3.pc(['👀 İzle: İki yıldız', '⬆ Küçük kutuyu doldur', '🔁 Bu kez üç yıldız'],
-    'İlk görevde boş küçük kutuya tıklayıp bir İleri git bloğu koyun. Üç yıldızlı görevde çocuklar yalnızca büyük kutunun sayısını 3 yapacak. Sonra Bitir’e basabilirler. Yıldız tarlası ve göl görevleri bonus.'),
+  L3.pc(['👀 İzle: İki yıldız', '⬆ Küçük kutuyu doldur', '🔁 Bu kez üç yıldız', '⭐ Bonus: Yıldızlar biraz uzakta'],
+    'İlk görevde boş küçük kutuya tıklayıp bir İleri git bloğu koyun. Üç yıldızlı görevde çocuklar yalnızca büyük kutunun sayısını 3 yapacak. Sonra Bitir’e basabilirler. Bonusta önce küçük kutunun sayısını değiştirirler. Gölün köşesinde dönme ve iki sıralı tarla sonraki bonuslardır.'),
 
   /* ---------------- 8. BÖLÜM: LABİRENT ---------------- */
   L4.cover('Seviye sonu! Bugün yeni bir şey yok: öğrendiklerimizi birleştiriyoruz.'),

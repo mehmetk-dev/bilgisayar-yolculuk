@@ -138,8 +138,8 @@ function liveRows(list) {
 const countFlat = (list) => list.reduce((n, b) => n + (b.c === 'loop' ? b.n * countFlat(b.body) : 1), 0);
 export const loopPic = (str) => `<div class="uwrap">${codePic(str)}<span class="uarr">➜</span>${unrollPic(str)}</div>`;
 
-// Adım adım görevde bir adımın şartı: tam yazım, düzenli ifade ya da (yazım, imlecin derinliği) işlevi
-const fits = (w, s, d) => (w == null ? false : typeof w === 'function' ? w(s, d) : w instanceof RegExp ? w.test(s) : w === s);
+// Adım adım görevde bir adımın şartı: tam yazım, düzenli ifade ya da (yazım, imlecin derinliği, listedeki konumu) işlevi
+const fits = (w, s, d, i) => (w == null ? false : typeof w === 'function' ? w(s, d, i) : w instanceof RegExp ? w.test(s) : w === s);
 const HUES = ['#ff5d8f', '#2f8cff', '#ffb000', '#16b364', '#a259ff', '#ff7a1a', '#00b8d9', '#e0457b', '#7cb518'];
 
 const within = (root, list) => root === list || root.some((b) => (SLOTS[b.c] || []).some((s) => within(b[s], list)));
@@ -329,8 +329,8 @@ export function renderGrid(el, step, done, prev, where = {}) {
     const d = listDepth(caret.list);
     if (!s) return 0;
     for (let k = T.length - 1; k >= 0; k--) {
-      if (fits(T[k].want, s, d)) return Math.min(k + 1, T.length - 1);
-      if (fits(T[k].wip, s, d)) return k;
+      if (fits(T[k].want, s, d, caret.i)) return Math.min(k + 1, T.length - 1);
+      if (fits(T[k].wip, s, d, caret.i)) return k;
     }
     return -1;
   }
