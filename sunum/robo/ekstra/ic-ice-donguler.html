@@ -104,7 +104,7 @@ b.small, .tsmall { color: var(--small); }
 .cell.W::after { content: "〰"; color: #fff9; font-size: 44px; }
 .cell .st { width: 70%; transition: .4s; }
 .cell .st.got { transform: scale(1.8) translateY(-40px); opacity: 0; }
-.cell.G::after { content: "🏁"; font-size: 64px; }
+.cell.G::after { content: "🔋"; font-size: 64px; }
 .cell .no { position: absolute; left: 6px; top: 2px; font-size: 20px; font-weight: 900; color: #fff; text-shadow: 0 2px 0 #0004; }
 .bot { position: absolute; left: 0; top: 0; width: var(--c); height: var(--c); transition: transform .5s ease-in-out; z-index: 2; display: grid; place-items: center; }
 .bot .robo { width: 78%; }
@@ -216,7 +216,7 @@ b.small, .tsmall { color: var(--small); }
 <div id="wrap"><div id="deck">
 
 <!-- 1 Kapak -->
-<section class="s cover center" data-dark="1" data-note="Merhaba! Bugün <b>iç içe döngüyü</b> öğreneceğiz. Önce kısa bir hatırlatma, sonra bir ritim oyunu, sonra Robo'nun yıldız tarlası.">
+<section class="s cover center" data-dark="1" data-note="Merhaba! Bugün <b>iç içe döngüyü</b> öğreneceğiz. Önce kısa bir hatırlatma, sonra bir ritim oyunu, sonra Robo’nun iki yıldızlı yolu.">
   <div class="sky" id="sky"></div>
   <div class="row center" style="flex-direction:column;gap:20px">
     <div class="dance" style="width:260px" data-robo></div>
@@ -272,7 +272,7 @@ b.small, .tsmall { color: var(--small); }
   <h2>Döngünün içinde döngü</h2>
   <div class="row">
     <div class="col" style="flex:1.1">
-      <div class="code f" data-code="3(2(A)M)" style="width:620px"></div>
+      <div class="code f" data-code="2(2(A)M)" style="width:620px"></div>
     </div>
     <div class="col">
       <p class="f"><i class="sq b"></i> <b class="big">Büyük döngü</b> dışarıda.</p>
@@ -288,7 +288,7 @@ b.small, .tsmall { color: var(--small); }
   <h2>Ritim oyunu</h2>
   <div class="row" style="align-items:flex-start">
     <div class="col" style="flex:0 0 680px">
-      <div class="code" data-code="3(2(A)M)" id="rcode"></div>
+      <div class="code" data-code="2(2(A)M)" id="rcode"></div>
       <div class="btns"><button class="btn go" data-act="play">▶ Oynat</button><button class="btn" data-act="reset">↺ Baştan</button><button class="btn sl on" data-act="slow">🐢 Yavaş</button></div>
     </div>
     <div class="col">
@@ -298,124 +298,44 @@ b.small, .tsmall { color: var(--small); }
   </div>
 </section>
 
-<!-- 6 Soru: kaç alkış -->
-<section class="s" data-note="Cevap <b>6</b>. Her turda 2 alkış var, 3 tur attık: 2 + 2 + 2 = 6. İsteyen yandaki kutulardan sayabilir.">
-  <span class="tag">SORU 🤔</span>
-  <div class="q">Ritim oyununda <b>kaç kez alkış</b> yaptık? 👏</div>
-  <div class="opts" data-a="2">
-    <button class="opt"><span class="k">1</span>3</button>
-    <button class="opt"><span class="k">2</span>5</button>
-    <button class="opt"><span class="k">3</span>6</button>
-  </div>
-  <div class="why">✅ Her turda <b>2</b> alkış, <b>3</b> tur attık: 👏👏 + 👏👏 + 👏👏 = <b>6</b></div>
+<!-- 6 Düz yolda iki yıldız -->
+<section class="s" data-note="Parmağınızla iki kare sayın. Yıldızın üstüne gelince Yıldızı al bloğunu kullanıyoruz. Sonra aynı iki adımı yapıyoruz.">
+  <h2>Her yıldız iki adım uzakta</h2>
+  <div data-grid="S.*.*G"></div>
+  <p style="margin-top:24px">İki adım git, yıldızı al. Sonra aynısını yap.</p>
+  <p class="f">İki yıldızı alınca pile <b>bir adım</b> kalır.</p>
 </section>
 
-<!-- 7 Yıldız tarlası tanıtım -->
-<section class="s" data-note="Yere 3 sıra kâğıt koyup bir öğrenciyi Robo yaparak bunu canlandırabilirsiniz. Her sırada <b>aynı işler</b> tekrar ediyor: işte desen!">
-  <span class="tag">ROBO'NUN GÖREVİ</span>
-  <h2>🌱 Yıldız tarlası</h2>
-  <div class="row">
-    <div class="col" style="flex:0 0 auto;padding-left:96px"><div data-grid="S***|.***|.***|G..." data-rowlbl="1"></div></div>
+<!-- 7 Yıldız yolu animasyonu -->
+<section class="s" data-note="Robo ikinci yıldıza giderken çocuklarla yeniden 1, 2 diye sayın. En alttaki tek İleri git komutu Robo’yu pile ulaştırır.">
+  <h2>İki yıldız, iki tur</h2>
+  <div class="row" style="align-items:flex-start;gap:48px">
     <div class="col">
-      <p>Tarlada <b class="big">3 sıra</b> var, her sırada <b class="small">3 yıldız</b>. Robo her sırada:</p>
-      <p class="f">1️⃣ İleri gider, yıldızı <b>alır</b> ✋ <span style="color:var(--soft)">(3 kez)</span></p>
-      <p class="f">2️⃣ Sıranın başına <b>geri</b> gider ⬇ <span style="color:var(--soft)">(3 kez)</span></p>
-      <p class="f">3️⃣ Bir <b>alt sıraya</b> iner ↱⬆↰</p>
-      <p class="f">🔁 Sonra <b>aynısını</b> yeni sırada yapar!</p>
-    </div>
-  </div>
-</section>
-
-<!-- 8 Tarla animasyonu -->
-<section class="s" style="padding-top:50px" data-note="Önce <b>yavaş</b> oynatın. “Başa dön” balonu çıkınca durup sorun: <b>“Yıldız sayacı şimdi kaça döndü?”</b> Mor sayaç sırayı, turuncu sayaç yıldızı sayar.">
-  <span class="tag">İZLE 👀</span>
-  <div class="row" style="align-items:flex-start;gap:40px">
-    <div class="col" style="flex:0 0 auto;padding-left:96px">
-      <div data-grid="S***|.***|.***|G..." data-rowlbl="1" id="tgrid"></div>
-      <div class="counters" style="width:460px">
-        <div class="ctr b"><div class="lb">Sıra</div><div class="v" id="tc1">0</div></div>
-        <div class="ctr k"><div class="lb">Yıldız</div><div class="v" id="tc2">0</div></div>
-        <div class="ctr t"><div class="lb">Toplam ⭐</div><div class="v" id="tc3">0</div></div>
+      <div data-grid="S.*.*G" id="tgrid" style="--c:116px"></div>
+      <div class="counters">
+        <div class="ctr b"><div class="lb">Tur</div><div class="v" id="tc1">0</div></div>
+        <div class="ctr k"><div class="lb">Adım</div><div class="v" id="tc2">0</div></div>
+        <div class="ctr t"><div class="lb">Alınan ⭐</div><div class="v" id="tc3">0</div></div>
       </div>
     </div>
     <div class="col">
-      <div class="code tight" data-code="3(3(FP)3(B)RFL)" id="tcode"></div>
+      <div class="code tight" data-code="2(2(F)P)F" id="tcode"></div>
       <div class="btns"><button class="btn go" data-act="play">▶ Oynat</button><button class="btn" data-act="reset">↺ Baştan</button><button class="btn sl on" data-act="slow">🐢 Yavaş</button></div>
     </div>
   </div>
 </section>
 
-<!-- 9 Soru: kaçtan başlar -->
-<section class="s" data-note="Cevap <b>1</b>. Bu iç içe döngünün en önemli noktası: büyük döngü yeni tura geçince küçük döngü <b>baştan</b> başlar.">
-  <span class="tag">SORU 🤔</span>
-  <div class="row" style="gap:40px">
-    <div class="col">
-      <div class="q">Robo <b class="big">2. sıraya</b> indi. Yıldızları <b>kaçtan</b> saymaya başlar?</div>
-      <div class="opts" data-a="0">
-        <button class="opt"><span class="k">1</span>1’den</button>
-        <button class="opt"><span class="k">2</span>4’ten</button>
-        <button class="opt"><span class="k">3</span>7’den</button>
-      </div>
-      <div class="why">✅ <b>1’den!</b> Yeni sırada küçük döngü <b>baştan</b> başlar: 1, 2, 3.</div>
-    </div>
-    <div style="flex:0 0 260px" class="float" data-robo></div>
+<!-- 8 Soru -->
+<section class="s" data-note="İkinci yıldız için küçük döngü baştan çalışır. İsterseniz önceki slayta dönüp tekrar oynatın.">
+  <div class="q">Robo ilk yıldızı aldı. İkinci yıldıza giderken kaç adım atar?</div>
+  <div class="opts" data-a="0">
+    <button class="opt"><span class="k">1</span>Yine iki adım</button>
+    <button class="opt"><span class="k">2</span>Bir adım</button>
   </div>
+  <div class="why">✅ Küçük döngü baştan çalışır. Yine iki adım!</div>
 </section>
 
-<!-- 10 Altın kural: eller -->
-<section class="s" data-note="İki elinizle gösterin: <b>sol el</b> sırayı (1-2-3), <b>sağ el</b> yıldızı (1-2-3) sayar. Sağ el her yeni sırada yumruk olur ve sıfırdan başlar. Çocuklar da elleriyle yapsın.">
-  <span class="tag">ALTIN KURAL ⭐</span>
-  <h2>İki elle sayalım ✋✋</h2>
-  <div class="hands">
-    <div class="hand b"><div class="h">Büyük döngü<br>(sıra)</div><div class="n" id="hb">1</div><div class="e">✋</div></div>
-    <div class="hand k"><div class="h">Küçük döngü<br>(yıldız)</div><div class="n" id="hk">1</div><div class="e">✋</div></div>
-  </div>
-  <div class="rule"><i class="sq b"></i> <span class="tbig">Büyük döngü</span> 1 tur atar ➜ <i class="sq k"></i> <span class="tsmall">küçük döngü</span> baştan sona çalışır!</div>
-</section>
-
-<!-- 11 Soru: kaç yıldız -->
-<section class="s" data-note="Cevap <b>9</b>. 3 + 3 + 3 = 9. Büyüklerin bildiği adıyla 3 × 3. Sonra sorun: “4 sıra, her sırada 2 yıldız olsa?” (8)">
-  <span class="tag">SORU 🤔</span>
-  <div class="row" style="gap:60px">
-    <div class="col">
-      <div class="q"><b class="big">3 sıra</b> var, her sırada <b class="small">3 yıldız</b>. Robo toplam <b>kaç yıldız</b> alır?</div>
-      <div class="opts" data-a="1">
-        <button class="opt"><span class="k">1</span>6</button>
-        <button class="opt"><span class="k">2</span>9</button>
-        <button class="opt"><span class="k">3</span>12</button>
-      </div>
-      <div class="why">✅ 3 + 3 + 3 = <b>9</b> yıldız ⭐</div>
-    </div>
-    <div class="starrows" id="srows" style="flex:0 0 380px"></div>
-  </div>
-</section>
-
-<!-- 12 Göl yolu -->
-<section class="s" data-note="Burada da iki döngü var. <b>Büyük döngü</b> kenarları (3 kenar), <b>küçük döngü</b> adımları (3 adım) sayar. Sağa dön komutu küçük döngünün <b>dışında</b> duruyor; neden? Bir sonraki soruda konuşacağız.">
-  <span class="tag">İZLE 👀</span>
-  <h2 style="margin-bottom:16px">🌊 Gölün etrafından dolaş</h2>
-  <div class="row" style="align-items:flex-start;gap:50px">
-    <div class="col" style="flex:0 0 auto"><div data-grid="S...|.WW.|.WW.|G..." id="ggrid"></div></div>
-    <div class="col" style="flex:0 0 680px">
-      <div class="code" data-code="3(3(F)R)" id="gcode"></div>
-      <div class="btns"><button class="btn go" data-act="play">▶ Oynat</button><button class="btn" data-act="reset">↺ Baştan</button><button class="btn sl on" data-act="slow">🐢 Yavaş</button></div>
-      <p style="margin-top:22px;font-size:34px"><i class="sq b"></i> Büyük döngü: <b>kenarlar</b> &nbsp; <i class="sq k"></i> Küçük döngü: <b>adımlar</b></p>
-    </div>
-  </div>
-</section>
-
-<!-- 13 Soru: Sağa dön nerede -->
-<section class="s" data-note="Cevap <b>B</b>. A'da sağa dön küçük döngünün içinde: Robo her adımdan sonra döner, olduğu yerde fırıldak gibi küçük kareler çizer, gölü dolaşamaz.">
-  <span class="tag">SORU 🤔</span>
-  <div class="q">Hangi program Robo'yu <b>gölün etrafından</b> dolaştırır?</div>
-  <div class="opts" data-a="1" style="align-items:stretch">
-    <button class="opt" style="font-size:40px"><span class="k">A</span><div class="code" data-code="3(3(FR))" style="text-align:left;margin-top:10px;font-size:26px"></div></button>
-    <button class="opt" style="font-size:40px"><span class="k">B</span><div class="code" data-code="3(3(F)R)" style="text-align:left;margin-top:10px;font-size:26px"></div></button>
-  </div>
-  <div class="why">✅ <b>B!</b> Robo önce 3 adım gider, <b>sonra</b> döner. A'da her adımda döner, fırıldak olur! 🌀</div>
-</section>
-
-<!-- 14 Öğrendik -->
+<!-- 9 Öğrendik -->
 <section class="s" data-note="Her maddeyi okuyup sınıfa tekrarlatın. Sonra bilgisayarlara geçin: Robo'da <b>7. bölüm: Desenler ve İç İçe Döngüler</b>.">
   <span class="tag">BUGÜN ÖĞRENDİK 🎓</span>
   <h2>Aklında kalsın</h2>
@@ -423,12 +343,11 @@ b.small, .tsmall { color: var(--small); }
     <li class="f" data-n="1">Döngünün içine başka bir döngü koyabiliriz: <b>iç içe döngü</b>.</li>
     <li class="f" data-n="2"><i class="sq b"></i> <b class="big">Büyük döngü</b> dışarıda, <i class="sq k"></i> <b class="small">küçük döngü</b> içeride.</li>
     <li class="f" data-n="3">Büyük döngü 1 tur atınca küçük döngü <b>baştan</b> çalışır.</li>
-    <li class="f" data-n="4">Önce <b>uzun</b> yaz, tekrar eden parçayı bul, döngüye al.</li>
   </ul>
 </section>
 
-<!-- 15 Kapanış -->
-<section class="s cover center" data-dark="1" data-end="1" data-note="Robo sitesinde <b>7. bölüm</b>. Bir öğrenci fareyi kullanır (sürücü), diğeri yol gösterir; her görevde yer değiştirsinler.">
+<!-- 10 Kapanış -->
+<section class="s cover center" data-dark="1" data-end="1" data-note="Robo sitesinde <b>7. bölüm</b>. Küçük kutuya bir İleri git bloğu koyun. Üç yıldızlı görevde büyük kutunun sayısını 3 yapın. Ardından Bitir’e basabilirsiniz.">
   <div class="sky" id="sky2"></div>
   <div class="row center" style="flex-direction:column;gap:24px">
     <div class="dance" style="width:240px" data-robo></div>
@@ -468,7 +387,7 @@ const ROBO = `<svg class="robo" viewBox="0 0 100 106" aria-hidden="true">
 const STAR = `<svg class="st" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.1L12 18l-6.3 3.4 1.3-7.1-5.2-5 7.1-.9z" fill="#ffd23f" stroke="#e09a00" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
 $$('[data-robo]').forEach((el) => (el.innerHTML = ROBO));
 
-/* ---------- Program: "3(2(A)M)" -> ağaç ---------- */
+/* ---------- Program: "2(2(A)M)" -> ağaç ---------- */
 const CMDS = {
   F: ['⬆', 'İleri git'], B: ['⬇', 'Geri git'], R: ['↱', 'Sağa dön'], L: ['↰', 'Sola dön'],
   P: ['✋', 'Yıldızı al'], A: ['👏', 'Alkış'], M: ['🥁', 'Masaya vur'],
@@ -636,32 +555,21 @@ const players = [];
     done() { bx.textContent = '🎉'; tx.textContent = 'Bitti! Bravo!'; },
   }));
 }
-/* Tarla */
+/* Yıldız yolu */
 {
   const g = buildGrid($('#tgrid'));
   const sec = $('#tgrid').closest('.s');
   const c1 = $('#tc1'), c2 = $('#tc2'), c3 = $('#tc3');
   const tree = $('#tcode')._tree;
-  const bigId = tree[0].id, starId = tree[0].body[0].id;
+  const bigId = tree[0].id, walkId = tree[0].body[0].id;
   let total = 0;
   const set = (el, v) => { if (el.textContent !== String(v)) { el.textContent = v; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } };
   players.push(makePlayer(sec, $('#tcode'), {
     reset() { g.reset(); total = 0; c1.textContent = c2.textContent = c3.textContent = '0'; },
     step(s) {
-      set(c1, s.cnt[bigId] || 0); set(c2, s.cnt[starId] || 0);
-      $$('.rowlbl', g.el).forEach((l, j) => l.classList.toggle('on', j === (s.cnt[bigId] || 0) - 1));
+      set(c1, s.cnt[bigId] || 0); set(c2, s.cnt[walkId] || 0);
       if (!s.loopStep) { gridDo(g, s.op); if (s.op === 'P') set(c3, ++total); }
     },
-    done() { confetti(40); },
-  }));
-}
-/* Göl */
-{
-  const g = buildGrid($('#ggrid'));
-  const sec = $('#ggrid').closest('.s');
-  players.push(makePlayer(sec, $('#gcode'), {
-    reset() { g.reset(); },
-    step(s) { if (!s.loopStep) gridDo(g, s.op); },
     done() { confetti(40); },
   }));
 }
@@ -680,28 +588,6 @@ $$('.opts').forEach((box) => {
   box._choose = choose;
   box._reset = () => { opts.forEach((o) => o.classList.remove('ok', 'no')); why && why.classList.remove('vis'); };
 });
-
-/* Yıldız sıraları (11. slayt) */
-{
-  const sr = $('#srows');
-  sr.innerHTML = [1, 2, 3].map((n) => `<div class="sr f"><span style="width:110px">${n}. sıra</span>${STAR.repeat(3)}</div>`).join('');
-}
-
-/* Eller (10. slayt) */
-let handTimer = null;
-function handsStart() {
-  const hb = $('#hb'), hk = $('#hk');
-  let b = 1, k = 0;
-  const fl = (el) => { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); };
-  const t = () => {
-    k++;
-    if (k > 3) { k = 1; b = b % 3 + 1; hb.textContent = b; fl(hb); }
-    hk.textContent = k; fl(hk);
-    handTimer = setTimeout(t, k === 3 ? 1500 : 1000);
-  };
-  hb.textContent = 1; hk.textContent = 1; k = 0; b = 1;
-  handTimer = setTimeout(t, 400);
-}
 
 /* Konfeti */
 function confetti(n) {
@@ -728,14 +614,12 @@ const note = $('#note');
 function go(j, back) {
   if (j < 0 || j >= secs.length) return;
   players.forEach((p) => p.stop());
-  clearTimeout(handTimer);
   secs[cur].classList.remove('on');
   cur = j;
   const s = secs[cur];
   s.classList.add('on');
   $$('.f', s).forEach((f) => f.classList.toggle('vis', !!back));
   $$('.opts', s).forEach((o) => o._reset());
-  if ($('#hb', s)) handsStart();
   if (s.dataset.end) setTimeout(() => confetti(70), 300);
   deck.classList.toggle('dark', !!s.dataset.dark);
   $$('i', dots).forEach((d, k) => d.classList.toggle('on', k === cur));

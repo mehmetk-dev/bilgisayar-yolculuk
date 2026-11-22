@@ -14,8 +14,19 @@ const lesEl = $('#lesson');
 const crumb = $('#crumb');
 const KEY = 'robo-ilerleme-v2';
 const progress = load(KEY, {});
+// Değişen adımlar eski bir denemeyle tamamlanmış görünmesin. Bitmiş bölümler korunur.
+for (const [no, first, last] of [[6, 2, 7], [7, 1, 8]]) {
+  const saved = progress[no];
+  if (!saved || saved.done || saved.revision === 1) continue;
+  for (let i = first; i <= last; i++) {
+    delete saved.steps[i];
+    if (saved.score) delete saved.score[i];
+  }
+  saved.revision = 1;
+  psave(KEY, progress);
+}
 const rec = (no) => {
-  const r = (progress[no] ||= { steps: {}, done: false });
+  const r = (progress[no] ||= { steps: {}, done: false, revision: 1 });
   r.score ||= {};
   return r;
 };
