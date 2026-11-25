@@ -1,8 +1,11 @@
 // 7. hafta: Paint, Ekran Alıntısı, Ayarlar
-import { flowerGuide } from './paint-guide.js';
+import { flowerGuide, flowerTrace } from './paint-guide.js';
 import { K, desktopReady, maxed } from './common.js';
 
-const paintOpen = (c) => maxed(c, 'paint');
+// Çizim şablonu: dersin kılavuz çizgisi tuvalde soluk şablon olarak durur, öğrenci üstünden çizer.
+// setTrace doğrudan çağrılır: ensure() açık pencereye args iletmez (browser gibi dersler buna güveniyor).
+const paintOpen = (c) => { const w = maxed(c, 'paint'); w?.api?.setTrace?.(''); return w; };
+const paintTrace = (k) => (c) => { const w = maxed(c, 'paint'); w?.api?.setTrace?.(flowerTrace(k)); return w; };
 
 export const paint = {
   id: 'paint', icon: '🎨', title: 'Paint ile resim', minutes: 25, stage: 'desktop',
@@ -33,7 +36,7 @@ export const paint = {
       html: '<p>Kalem seçili. Sağdaki <b>Renkler</b> bölümünden <b>yeşile</b> tıklayın. Sonra tuvalin <b>ortasında</b>, sol tuşu <b>basılı tutarak</b> yukarıdan aşağıya uzun bir çizgi çizin: bu, çiçeğin <b>sapı</b>.</p>' + flowerGuide(0),
       hint: 'Tuvalin üst yarısının ortasından başlayın, aşağıya doğru çekin; altta saksıya yer kalsın.',
       mouse: '🖱 Bas, tut, çiz',
-      setup: paintOpen,
+      setup: paintTrace(0),
       on: (ev, c) => {
         if (ev.type === 'paint-draw') {
           if (ev.colorName !== 'Yeşil') c.note('Bu çizgi yeşil olmadı. Önce üstteki yeşil renge tıklayın, sonra sapı çizin.');
@@ -46,7 +49,7 @@ export const paint = {
     {
       title: 'Çiçeği çizin',
       html: '<p>Şimdi <b>kırmızıya</b> tıklayın. Sapın <b>tepesine</b>, küçük yuvarlaklar çizerek çiçeğin taç yapraklarını yapın (papatya gibi, ortanın çevresinde 5-6 yuvarlak).</p>' + flowerGuide(1),
-      setup: paintOpen,
+      setup: paintTrace(1),
       on: (ev, c) => {
         if (ev.type === 'paint-color') c.note(`Seçili renk: <b>${ev.colorName}</b>`);
         if (ev.type === 'paint-draw' && ev.colorName !== 'Kırmızı') c.note('Bu çizgi başka renkte oldu. Önce kırmızı renge tıklayın.');
@@ -57,7 +60,7 @@ export const paint = {
       title: 'Fırça ile yapraklar',
       html: '<p><b>Fırçalar</b> bölümündeki fırça simgesine tıklayın, sonra <b>Boyut</b>\'a tıklayıp <b>Kalın</b>\'ı seçin, rengi yeniden <b>yeşil</b> yapın. Sapın iki yanına birer <b>yaprak</b> çizin.</p>' + flowerGuide(2),
       hint: 'Yaprak için sapın ortasından yana doğru kısa, kalın bir çizgi yeter.',
-      setup: paintOpen,
+      setup: paintTrace(2),
       on: (ev, c) => {
         if (ev.type === 'paint-draw' && ev.tool === 'brush' && ev.size < 14) c.note('Fırça oldu; şimdi <b>Kalın</b>\'ı da seçip tekrar çizin.');
         return ev.type === 'paint-draw' && ev.tool === 'brush' && ev.size >= 14;
@@ -66,14 +69,14 @@ export const paint = {
     {
       title: 'Dikdörtgenle saksı',
       html: '<p>Rengi <b>kahverengi</b> yapın ve <b>Şekiller</b> bölümünden <b>Dikdörtgen</b>\'i (boş kare) seçin. Sapın <b>alt ucuna</b> bir saksı çizin: saksının sol üst köşesinden başlayıp sol tuşu basılı tutarak sağ alta doğru <b>çapraz</b> sürükleyin, bırakın.</p>' + flowerGuide(3),
-      setup: paintOpen,
+      setup: paintTrace(3),
       on: (ev) => ev.type === 'paint-shape' && ev.shape === 'rect',
       done: 'Saksı yerinde. Oval ve Çizgi de aynı şekilde, çapraz sürükleyerek çizilir.',
     },
     {
       title: 'Saksıyı boyayın',
       html: '<p><b>Araçlar</b> bölümünden <b>Dolgu</b>\'yu (boya kovası) seçin, <b>turuncu</b> renge tıklayın, sonra saksının <b>içine</b> tıklayın.</p>' + flowerGuide(4),
-      setup: paintOpen,
+      setup: paintTrace(4),
       on: (ev, c) => {
         if (ev.type === 'paint-fill' && ev.pixels > 200000) c.note('Bütün sayfa boyandı: dikdörtgenin <b>dışına</b> tıkladınız. Ctrl + Z ile geri alıp içine tıklayın.');
         return ev.type === 'paint-fill' && ev.pixels <= 200000;

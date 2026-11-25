@@ -288,3 +288,6 @@ button:hover, .btn:hover { border-color: #aab2bd; }
 .hiz-hedef span.bad { background: #fdecea; color: #b00020; text-decoration: underline wavy #b00020 1px; text-underline-offset: 3px; }
 .hiz-hedef span.cur { background: #fff3c4; box-shadow: inset 0 -2px 0 #f2c94c; }
 .hiz-sayac { font-weight: 700; }
+
+/* "e-Devlet" gibi kısa ön ekli sözler satır sonunda bölünmesin: "e-" tek başına üstte kalmasın */
+.nb { white-space: nowrap; }

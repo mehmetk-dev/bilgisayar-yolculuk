@@ -1,6 +1,6 @@
 // 6. hafta ek dersi: resim dosyası türleri (PNG, JPG, GIF) ve web sayfası dosyası (HTML). Paint'ten iki türde kaydetmek,
 // hazır bir HTML sayfasını tarayıcıda açmak, kaynağını görmek, Not Defteri'nde bir kelimesini değiştirmek.
-import { flowerGuide } from './paint-guide.js';
+import { flowerGuide, flowerTrace } from './paint-guide.js';
 import { K, desktopReady, maxed } from './common.js';
 import { rehberSoru } from './kalip.js';
 
@@ -32,7 +32,7 @@ export const resimWeb = {
       title: 'Paint\'i açın ve çizin',
       html: '<p>⊞ Başlat → <b>🎨 Paint</b>. Kalemle basit bir <b>çiçek</b> çizin: önce <b>yeşil</b> renkle aşağı doğru bir sap, sonra <b>kırmızı</b> ya da <b>mor</b> renkle sapın tepesine yuvarlak yapraklar.</p>' + flowerGuide(1),
       hint: 'Rengi sağdaki renk yuvarlaklarından seçin, sonra beyaz alanda sol tuşu basılı tutarak çizin.',
-      setup: (c) => maxed(c, 'paint'),
+      setup: (c) => { const w = maxed(c, 'paint'); w?.api?.setTrace?.(flowerTrace(1)); },
       on: (ev, c) => {
         if (ev.type !== 'paint-draw') return false;
         (c.s.renk ||= new Set()).add(ev.colorName);

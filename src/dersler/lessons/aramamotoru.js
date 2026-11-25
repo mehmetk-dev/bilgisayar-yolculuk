@@ -44,13 +44,13 @@ export const aramaMotorlari = {
     },
     {
       title: 'Reklam sonucu',
-      html: '<p>Şimdi <b>resim gösterici program indir</b> diye arayın. Sonuçların en üstünde <b>“Sponsorlu”</b> yazan bir sonuç çıkacak.</p>',
+      html: '<p>Şimdi <b>resim gösterici program indir</b> diye arayın. Sonuçların en üstünde <b>“Sponsorlu · Reklam”</b> etiketli bir sonuç çıkacak.</p>',
       on: searched(/indir|program/i),
-      done: 'En üstte <b>Sponsorlu</b> yazan bir sonuç var. Reklamlar parayla yukarı çıkar: gerçeğine benzeyebilir ama güvenilir olmak zorunda değildir.',
+      done: 'En üstte <b>“Sponsorlu · Reklam”</b> etiketli bir sonuç var. Reklamlar parayla yukarı çıkar: gerçeğine benzeyebilir ama güvenilir olmak zorunda değildir.',
     },
     {
       title: 'Doğru sonuca tıklayın',
-      html: '<p>“Sponsorlu” yazan sonuca <b>tıklamayın</b>. Altındaki gerçek sonuçlardan <b>Resim Gösterici: Ücretsiz İndir</b> başlığına tıklayın. Adresi <b>program-indir.com.tr</b> olan.</p>',
+      html: '<p>“Sponsorlu · Reklam” etiketli sonuca <b>tıklamayın</b>. Altındaki gerçek sonuçlardan <b>Resim Gösterici: Ücretsiz İndir</b> başlığına tıklayın. Adresi <b>program-indir.com.tr</b> olan.</p>',
       on: (ev, c) => {
         if (ev.type === 'web-ad') c.warn('Reklama tıkladınız. “Sponsorlu” yazan sonuç parayla çıkar; altındaki normal sonuca tıklayın.');
         return ev.type === 'web-nav' && ev.host === 'www.program-indir.com.tr';

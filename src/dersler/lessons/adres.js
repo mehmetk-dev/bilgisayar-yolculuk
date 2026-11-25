@@ -72,7 +72,7 @@ export const adres = {
     },
     {
       title: 'Arama sonucunda reklam',
-      html: `<p>Adres çubuğuna <b>e-devlet</b> yazıp Enter (bu bir arama olur). Sonuçlardan <b>gerçek e-Devlet</b>\'e tıklayın.</p><p class="mut">İpucu: üstte “Sponsorlu” yazan sonucun adresine dikkat edin.</p>`,
+      html: `<p>Adres çubuğuna <b class="nb">e-devlet</b> yazıp <b>Enter</b>'a basın: tam bir adres yazmadığınız için bu bir <b>arama</b> olur.</p><p class="mut">Dikkat: listenin <b>en üstündeki</b> sonuç, <b>“Sponsorlu · Reklam”</b> etiketli <b class="nb">turkiye-gov-giris.com</b> adresidir — para ödenmiş bir reklamdır, gerçek e-Devlet değildir. Gerçek e-Devlet’in adresi <b class="nb">www.turkiye.gov.tr</b>’dir: sayfada biraz aşağıda durur, ona tıklayın.</p>`,
       target: 'e-devlet',
       on: (ev, c) => {
         if (ev.type === 'web-ad') { c.warn('Bu bir <b>reklamdı</b>! Adresi turkiye-gov-giris.com, yani .gov.tr değil. Dolandırıcılar arama motorlarında reklam satın alabilir. Geri dönüp gerçek sonucu seçin.'); return false; }

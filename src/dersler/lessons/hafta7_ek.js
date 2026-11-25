@@ -1,9 +1,12 @@
 // 7. hafta ek dersleri: Paint ile ev çizimi, tebrik kartı, ekran alıntısıyla yardım istemek, Ayarlar parkuru
-import { houseGuide, cardGuide } from './paint-guide.js';
+import { houseGuide, cardGuide, houseTrace, cardTrace } from './paint-guide.js';
 import { K, desktopReady, maxed } from './common.js';
 
 const paintReady = (c) => { desktopReady(c); c.d.closeAll(); maxed(c, 'paint'); };
-const paintOpen = (c) => { if (!c.d.find('paint')) maxed(c, 'paint'); };
+// Çizim şablonu: setTrace doğrudan çağrılır (ensure açık pencereye args iletmez)
+const paintOpen = (c) => { const w = maxed(c, 'paint'); w?.api?.setTrace?.(''); return w; };
+const houseTraceAt = (k) => (c) => { const w = maxed(c, 'paint'); w?.api?.setTrace?.(houseTrace(k)); return w; };
+const cardTraceAt = (k) => (c) => { const w = maxed(c, 'paint'); w?.api?.setTrace?.(cardTrace(k)); return w; };
 const settingsAt = (page) => (c) => { const w = c.d.ensure('settings'); if (page) w.api.go(page); };
 
 // Paint'te belli bir şekli bekleyen adım
@@ -29,7 +32,7 @@ export const evCiz = {
     {
       title: 'Evin gövdesi',
       html: '<p><b>Şekiller</b> bölümünden <b>Dikdörtgen</b>\'i seçin. Tuvalin ortasında, sol üstten sağ alta doğru sürükleyerek <b>büyük</b> bir dikdörtgen çizin.</p>' + houseGuide(0),
-      setup: paintOpen,
+      setup: houseTraceAt(0),
       on: (ev, c) => {
         if (shape('rect')(ev) && (ev.w < 120 || ev.h < 80)) c.note('Biraz daha büyük çizin; içine kapı ve pencere sığacak.');
         return shape('rect', (e) => e.w >= 120 && e.h >= 80)(ev);
@@ -39,7 +42,7 @@ export const evCiz = {
     {
       title: 'Çatı',
       html: '<p><b>Şekiller</b> bölümünden <b>Çizgi</b>\'yi seçin. Gövdenin sol üst köşesinden yukarı-ortaya, oradan sağ üst köşeye <b>iki çizgi</b> çekerek üçgen bir çatı yapın.</p>' + houseGuide(1),
-      setup: paintOpen,
+      setup: houseTraceAt(1),
       on: (ev, c) => {
         if (!shape('line')(ev)) return false;
         c.s.n = (c.s.n || 0) + 1;
@@ -51,14 +54,14 @@ export const evCiz = {
     {
       title: 'Kapı',
       html: '<p>Rengi <b>kahverengi</b> yapın ve gövdenin altına, ortaya <b>uzun ince</b> bir dikdörtgen çizin: kapı.</p>' + houseGuide(2),
-      setup: paintOpen,
+      setup: houseTraceAt(2),
       on: shape('rect', (e) => e.h > e.w),
       done: 'Kapı yerinde.',
     },
     {
       title: 'Pencereler',
       html: '<p>Rengi <b>mavi</b> yapın ve kapının iki yanına iki küçük kare çizin.</p>' + houseGuide(3),
-      setup: paintOpen,
+      setup: houseTraceAt(3),
       on: (ev, c) => {
         if (!shape('rect')(ev)) return false;
         c.s.n = (c.s.n || 0) + 1;
@@ -68,7 +71,7 @@ export const evCiz = {
     {
       title: 'Güneş',
       html: '<p>Rengi <b>sarı</b> yapın, <b>Şekiller</b>\'den <b>Oval</b>\'i seçip sağ üst köşeye bir güneş çizin. Sonra <b>Dolgu</b> (boya kovası) ile içine tıklayıp sarıya boyayın.</p>' + houseGuide(4),
-      setup: paintOpen,
+      setup: houseTraceAt(4),
       on: (ev, c) => {
         if (shape('ellipse')(ev)) { c.s.e = true; c.note('Güneş çizildi. Şimdi Dolgu aracıyla içine tıklayın.'); }
         return !!c.s.e && ev.type === 'paint-fill';
@@ -85,7 +88,7 @@ export const evCiz = {
     {
       title: 'Çimen',
       html: '<p><b>Fırçalar</b>\'dan fırçayı ve <b>yeşil</b> rengi seçin. Evin altına sola-sağa sürükleyerek çimen çizin.</p>' + houseGuide(5),
-      setup: paintOpen,
+      setup: houseTraceAt(5),
       on: (ev) => ev.type === 'paint-draw' && ev.tool === 'brush' && ev.len > 100,
       done: 'Resminiz tamam!',
     },
@@ -130,7 +133,7 @@ export const tebrikKarti = {
       title: 'Bir balon',
       html: '<p>Kartın <b>sol üst</b> tarafına büyükçe bir <b>balon</b> çizin: boyu eninden biraz uzun bir elips. Sonra içini kırmızı ya da mavi boyayın.</p>' + cardGuide(0),
       hint: 'Şekiller\'den Oval ile sürükleyin, sonra renk seçip Dolgu ile içine tıklayın.',
-      setup: paintOpen,
+      setup: cardTraceAt(0),
       on: (ev, c) => {
         if (shape('ellipse', (e) => e.w > 40)(ev)) c.s.e = true;
         return !!c.s.e && ev.type === 'paint-fill';
@@ -140,14 +143,14 @@ export const tebrikKarti = {
       title: 'Balonun ipi',
       html: '<p>Balonun altından aşağı doğru bir ip çizin. <b>Boyut</b>\'tan <b>İnce</b>\'yi seçmeyi unutmayın.</p>' + cardGuide(1),
       hint: 'Kalem ya da Çizgi aracı. Boyut düğmesi şeridin ortasındadır.',
-      setup: paintOpen,
+      setup: cardTraceAt(1),
       on: (ev) => shape('line')(ev) || (ev.type === 'paint-draw' && ev.len > 40),
     },
     {
       title: 'Pasta',
       html: '<p>Kartın <b>alt kısmına</b> bir doğum günü pastası çizin: <b>kahverengi</b> bir dikdörtgen (pasta) ve üstüne dik <b>3 mum</b> (kısa çizgiler). İsterseniz pastanın içini Dolgu ile boyayın.</p>' + cardGuide(2),
       hint: 'Şekiller\'den Dikdörtgen ile pastayı çizin. Sonra Çizgi aracıyla pastanın üst kenarından yukarı doğru üç kısa çizgi çekin.',
-      setup: paintOpen,
+      setup: cardTraceAt(2),
       on: (ev, c) => {
         if (shape('rect', (e) => e.w > 60)(ev)) { c.s.pasta = true; c.note('Pasta hazır. Şimdi üstüne üç mum.'); return false; }
         if (!c.s.pasta || !(shape('line')(ev) || (ev.type === 'paint-draw' && ev.len > 15))) return false;

@@ -1,6 +1,8 @@
-// Fare alıştırma oyunları: Hedef (tık / çift tık / sağ tık), Mayın Tarlası, Kart Dizme (sürükle-bırak).
-// Görünüm Microsoft Minesweeper / Solitaire Collection havasında (renkli taşlar, yeşil çuha); tüm simgeler SVG.
+// Fare alıştırma oyunları: Hedef (tık / çift tık / sağ tık), Mayın Tarlası, Kart Dizme (sürükle-bırak),
+// Simge Eşleştirme (hafıza oyunu). Görünüm Microsoft Minesweeper / Solitaire Collection havasında
+// (renkli taşlar, yeşil çuha); tüm simgeler SVG.
 import { ic } from '../w11ikon.js';
+import { APP_ICONS } from './appicons.js';
 
 const SVGF = (body) => `<svg class="wi" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${body}</svg>`;
 const FACE = {
@@ -237,6 +239,77 @@ export function kartlar({ body, emit }) {
     document.addEventListener('pointerup', up);
   });
   body.addEventListener('click', (e) => { if (e.target.closest('.w11kd-again')) reset(); });
+  reset();
+  return {};
+}
+
+// Simge Eşleştirme: program simgeleriyle adlarını eşleştiren hafıza oyunu (ders arası etkinliği).
+// İpucu düğmesi eşleşmemiş bir çifti kısaca gösterir; bütün çiftler bulununca 'esleme-done' yayılır.
+export function esleme({ body, emit }) {
+  body.classList.add('w11a', 'w11es');
+  const POOL = [
+    ['calc', 'Hesap Makinesi'], ['notepad', 'Not Defteri'], ['paint', 'Paint'], ['browser', 'Tarayıcı'],
+    ['mail', 'Posta'], ['explorer', 'Dosya Gezgini'], ['word', 'Kelime İşlemci'], ['sheet', 'Hesap Tablosu'],
+    ['store', 'Mağaza'], ['photos', 'Fotoğraflar'],
+  ];
+  const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(([, x]) => x);
+  let first = null, lock = false, found = 0, moves = 0, total = 6, hintLeft = 3;
+
+  function counter() {
+    body.querySelector('.w11es-n').textContent = found;
+    body.querySelector('.w11es-m').textContent = moves;
+    body.querySelector('.w11es-h').textContent = hintLeft;
+    body.querySelector('.w11es-hint').disabled = hintLeft <= 0;
+  }
+  function reset() {
+    const pairs = shuffle(POOL).slice(0, 6);
+    total = pairs.length;
+    const cards = shuffle(pairs.flatMap(([id, n], p) => [{ k: 'ic', id, n, p }, { k: 'ad', id, n, p }]));
+    first = null; lock = false; found = 0; moves = 0; hintLeft = 3;
+    body.innerHTML = `<div class="w11es-tip">Program <b>simgeleri</b>yle <b>adlarını</b> eşleştirin: her turda iki kart açın; eşleşen çiftler açık kalır.</div>
+      <div class="w11es-grid">${cards.map((c, i) => `<button type="button" class="w11es-c" data-p="${c.p}" aria-label="Kapalı kart ${i + 1}">
+        <span class="w11es-f">?</span>
+        <span class="w11es-b">${c.k === 'ic' ? APP_ICONS[c.id] : `<b>${c.n}</b>`}</span></button>`).join('')}</div>
+      <div class="w11es-bar"><span>Bulunan: <b class="w11es-n">0</b> / ${total} çift · Deneme: <b class="w11es-m">0</b></span>
+        <button type="button" class="w11es-hint w11-btn">💡 İpucu (<b class="w11es-h">3</b>)</button></div>
+      <div class="w11es-msg"></div>`;
+  }
+  function hint() {
+    if (lock || hintLeft <= 0 || found === total) return;
+    const open = [...body.querySelectorAll('.w11es-c:not(.done)')];
+    const p = open[0]?.dataset.p;
+    const pair = open.filter((c) => c.dataset.p === p);
+    if (pair.length < 2) return;
+    hintLeft--; counter(); lock = true;
+    pair.forEach((c) => c.classList.add('peek'));
+    body.querySelector('.w11es-msg').textContent = 'Bu çifte iyi bakın: birazdan kapanacak.';
+    setTimeout(() => { pair.forEach((c) => c.classList.remove('peek')); lock = false; }, 1600);
+  }
+  body.addEventListener('click', (e) => {
+    if (e.target.closest('.w11es-hint')) { hint(); return; }
+    if (e.target.closest('.w11es-again')) { reset(); return; }
+    const card = e.target.closest('.w11es-c');
+    if (!card || lock || card.classList.contains('open') || card.classList.contains('done')) return;
+    card.classList.add('open');
+    const msg = body.querySelector('.w11es-msg');
+    if (!first) { first = card; msg.textContent = ''; return; }
+    moves++; counter();
+    if (first.dataset.p === card.dataset.p) {
+      const a = first; first = null;
+      a.classList.add('done'); card.classList.add('done');
+      found++; counter();
+      emit('esleme-match', { found, total });
+      msg.textContent = 'Eşleşti! ✔';
+      if (found === total) {
+        msg.innerHTML = `🎉 Bütün çiftleri <b>${moves}</b> denemede buldunuz! <button type="button" class="w11es-again w11-btn acc">Tekrar oyna</button>`;
+        emit('esleme-done', { moves });
+      }
+    } else {
+      const a = first; first = null; lock = true;
+      msg.textContent = 'Eşleşmedi — yerlerini aklınızda tutun, birazdan kapanacaklar.';
+      setTimeout(() => { a.classList.remove('open'); card.classList.remove('open'); lock = false; }, 900);
+    }
+  });
   reset();
   return {};
 }

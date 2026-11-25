@@ -175,7 +175,7 @@ export function paint({ desk, win, body, args, emit, setTitle, dialogs }) {
         <button type="button" class="pnt-b pnt-edc" data-m="more" title="Renkleri düzenle" aria-label="Renkleri düzenle">${I.wheel}</button>
       </div><small>Renkler</small></div>
     </div>
-    <div class="pnt-area"><div class="pnt-wrap"><canvas class="pnt-cvs" width="${W}" height="${H}"></canvas><canvas class="pnt-ov" width="${W}" height="${H}"></canvas><div class="pnt-ghost" hidden></div>
+    <div class="pnt-area"><div class="pnt-wrap"><canvas class="pnt-cvs" width="${W}" height="${H}"></canvas><canvas class="pnt-ov" width="${W}" height="${H}"></canvas><div class="pnt-ghost" hidden></div><div class="pnt-trace" hidden></div>
       <i class="pnt-hd pnt-hd-e" data-hd="e"></i><i class="pnt-hd pnt-hd-s" data-hd="s"></i><i class="pnt-hd pnt-hd-se" data-hd="se"></i></div></div>
     <div class="pnt-status">
       <span class="pnt-st" title="İmleç konumu">${I.cursor}<b class="pnt-pos"></b></span>
@@ -183,6 +183,7 @@ export function paint({ desk, win, body, args, emit, setTitle, dialogs }) {
       <span class="pnt-st" title="Tuval boyutu">${I.canvasI}<b class="pnt-dim"></b></span>
       <span class="pnt-hint"></span>
       <span class="pnt-fsize"></span>
+      <button type="button" class="pnt-ib pnt-trbtn" data-f="trace" title="Çizim şablonu: dersin soluk kılavuz çizgisini tuvalde göster ya da gizle" aria-pressed="true" hidden>Şablon</button>
       <span class="pnt-zoom"><b class="pnt-zp">100%</b>
         <button type="button" class="pnt-ib pnt-zb" data-f="zoomout" title="Uzaklaştır (Ctrl+eksi)" aria-label="Uzaklaştır">${I.minus}</button>
         <input type="range" class="pnt-zr" min="0" max="${ZOOMS.length - 1}" step="1" value="4" aria-label="Yakınlaştırma">
@@ -207,6 +208,19 @@ export function paint({ desk, win, body, args, emit, setTitle, dialogs }) {
   clear();
 
   const title = () => setTitle(`${dirty ? '*' : ''}${fileName ? fileName.replace(/\.[^.]+$/, '') : 'Adsız'} - Paint`);
+  // Çizim şablonu: dersin kılavuz çizgisi tuvalin üstünde solukça durur, öğrenci üzerinden
+  // geçerek çizer. Durum çubuğundaki "Şablon" düğmesiyle açılıp kapanır; çizime dahil edilmez.
+  let traceSvg = '', traceOn = true;
+  function applyTrace() {
+    const el = $('.pnt-trace'), btn = $('.pnt-trbtn');
+    btn.hidden = !traceSvg;
+    if (!traceSvg) { el.hidden = true; el.innerHTML = ''; return; }
+    el.innerHTML = `<svg viewBox="0 0 210 110" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${traceSvg}</svg>`;
+    el.hidden = !traceOn;
+    btn.classList.toggle('on', traceOn);
+    btn.setAttribute('aria-pressed', String(traceOn));
+  }
+  const setTrace = (markup) => { traceSvg = markup || ''; traceOn = true; applyTrace(); };
   function applyZoom() {
     const z = ZOOMS[zi];
     cv.style.width = ov.style.width = Math.round(cv.width * z) + 'px';
@@ -838,6 +852,7 @@ export function paint({ desk, win, body, args, emit, setTitle, dialogs }) {
     save: () => save(false), saveas: () => save(true), open: openPic, new: newDoc, undo: doUndo, redo: doRedo, paste: pasteImage, crop, resize: resizeDlg,
     cut: () => copySel(true), copy: () => copySel(false), selall: selectAll, seldel: deleteSel,
     zoomin: () => zoomTo(zi + 1), zoomout: () => zoomTo(zi - 1), zoom100: () => zoomTo(4),
+    trace: () => { traceOn = !traceOn; applyTrace(); },
     sbar: () => { sbar = !sbar; ui(); }, exit: () => desk.close(win),
   };
   function setTool(t, name) {
@@ -907,10 +922,14 @@ export function paint({ desk, win, body, args, emit, setTitle, dialogs }) {
   });
 
   if (args.node) { const n = desk.fs.get(args.node); if (n) load(n.content, n.name, n.parent); }
+  if (args.trace) setTrace(args.trace);
   ui();
   title();
   return {
     confirmClose,
+    // Dersler aynı açık Paint penceresine yeni şablon gönderebilsin (pencere yeniden açılmadan)
+    setTrace,
+    onArgs: (a) => { if (a && a.trace !== undefined) setTrace(a.trace); },
     focus: () => { if (!body.querySelector('.pnt-text')) body.focus({ preventScroll: true }); },
     get dirty() { return dirty; },
     get tool() { return tool; },

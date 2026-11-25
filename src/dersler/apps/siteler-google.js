@@ -44,7 +44,7 @@ export function googleSite({ SEARCH_HOST, RESULTS, AD, AD_DEVLET, PHOTOS, sorunS
   const header = (q, ctx, tab) => `<header class="gg-rh"><a class="gg-home" data-href="${SEARCH_HOST}" title="Google">${gLogo('sm')}</a>${box(q, false)}<span class="gg-rr">${soon('gg-ib', 'Ayarlar', ic('gear', 22))}${soon('gg-ib', 'Google uygulamaları', icApps(22))}${avatar(ctx)}</span></header>
     <nav class="gg-tabs">${TABS.map(([k, l]) => `<button type="button" data-act="tab" data-v="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}${soon('gg-tabmore', 'Diğer', `Diğer ${ic('down', 18)}`)}<span class="gg-tabsp"></span>${soon('gg-tabtools', 'Araçlar', 'Araçlar')}</nav>`;
 
-  const row = (r, SITES, ad) => `<div class="gg-r${ad ? ' ad' : ''}">${ad ? '<div class="gg-sp"><b>Sponsorlu</b></div>' : ''}<div class="gg-rs">${favicon(siteLabel(r.url, SITES), r.url.split('/')[0])}<div class="gg-rn"><span class="gg-sn">${esc(siteLabel(r.url, SITES))}</span><cite class="gg-cite">${esc(crumb(r.url))}</cite></div></div>
+  const row = (r, SITES, ad) => `<div class="gg-r${ad ? ' ad' : ''}">${ad ? '<div class="gg-sp"><b>Sponsorlu</b> · Reklam</div>' : ''}<div class="gg-rs">${favicon(siteLabel(r.url, SITES), r.url.split('/')[0])}<div class="gg-rn"><span class="gg-sn">${esc(siteLabel(r.url, SITES))}</span><cite class="gg-cite">${esc(crumb(r.url))}</cite></div></div>
     <a class="gg-rt" data-href="${r.url}"${ad ? ' data-ad="1"' : ''}>${r.title}</a><p class="gg-rd">${r.snip}</p></div>`;
 
   const imgs = (q) => {

@@ -67,6 +67,10 @@
 .pnt-cvs { display: block; background: #fff; }
 .pnt-ov { position: absolute; left: 0; top: 0; touch-action: none; }
 .pnt-ghost { position: absolute; left: 0; top: 0; border: 1px dashed #0a5dc2; background: #0a5dc214; pointer-events: none; }
+/* Çizim şablonu: dersin kılavuz çizgisi tuvalin üstünde soluk durur; çizimi engellemez */
+.pnt-trace { position: absolute; inset: 0; pointer-events: none; opacity: 0.3; }
+.pnt-trace svg { width: 100%; height: 100%; display: block; }
+.pnt-trbtn.on { background: var(--pnt-on); border-color: var(--pnt-onb); }
 .pnt-hd { position: absolute; width: 0.55em; height: 0.55em; background: #fff; border: 1px solid #555; box-sizing: border-box; touch-action: none; }
 .pnt-hd::after { content: ""; position: absolute; inset: -0.5em; }
 .pnt-hd-e { right: -0.75em; top: calc(50% - 0.27em); cursor: ew-resize; }

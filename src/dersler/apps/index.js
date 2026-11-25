@@ -20,7 +20,7 @@ import { notlar, kayit, saat } from './donatilar.js';
 import { word } from './word.js';
 import { sheet } from './sheet.js';
 import { slides } from './slides.js';
-import { hedef, mayin, kartlar } from './games.js';
+import { hedef, mayin, kartlar, esleme } from './games.js';
 import { esc } from './util.js';
 import { APP_ICONS, SYS_ICONS } from './appicons.js';
 
@@ -76,6 +76,7 @@ export const APPS = {
   hedef: { name: 'Hedef Oyunu', icon: APP_ICONS.hedef, w: 0.84, h: 0.88, keywords: ['oyun', 'fare'], create: hedef },
   mayin: { name: 'Mayın Tarlası', icon: APP_ICONS.mayin, w: 0.46, h: 0.86, keywords: ['oyun', 'mayın'], create: mayin },
   kartlar: { name: 'Kart Dizme', icon: APP_ICONS.kartlar, w: 0.8, h: 0.8, keywords: ['oyun', 'kart', 'solitaire'], create: kartlar },
+  esleme: { name: 'Simge Eşleştirme', icon: APP_ICONS.esleme, w: 0.72, h: 0.88, keywords: ['oyun', 'simge', 'eşleştirme', 'hafıza'], create: esleme },
 };
 
 export const START_APPS = ['notepad', 'calc', 'paint', 'explorer', 'settings', 'browser', 'mail', 'word', 'sheet', 'slides', 'store', 'bulut', 'taskmgr', 'snip', 'photos', 'music', 'mayin', 'hedef', 'kartlar', 'viewer', 'takvim', 'hava', 'notlar', 'kayit', 'saat', 'guvenlik', 'osk'];

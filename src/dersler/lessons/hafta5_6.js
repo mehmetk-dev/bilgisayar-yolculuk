@@ -1,6 +1,6 @@
 // 5. hafta: masaüstü, Başlat menüsü, görev çubuğu, Alt+Tab
 // 6. hafta: Dosya Gezgini ve USB bellek
-import { K, desktopReady, put, PIC } from './common.js';
+import { K, desktopReady, maxed, put, PIC } from './common.js';
 
 export const masaustu = {
   id: 'masaustu', icon: '🖥', title: 'Masaüstü, Başlat ve görev çubuğu', minutes: 25, stage: 'desktop',
@@ -97,6 +97,15 @@ export const masaustu = {
       setup: (c) => c.d.closeMenus(),
       check: (c) => !c.d.wins.length,
       on: (ev, c) => ev.type === 'win-close' && !c.d.wins.length,
+    },
+    {
+      title: 'Oyun molası: Simge Eşleştirme',
+      html: '<p>Ders bitmeden küçük bir mola: <b>Simge Eşleştirme</b> oyunu açıldı. Her turda iki kart açın; program <b>simgesi</b>yle <b>adını</b> eşleştirin. Bütün çiftleri bulunca adım tamamlanır.</p><p class="mut">Takılırsanız <b>💡 İpucu</b> düğmesine basın: bir çifti kısaca gösterir. Bu oyunu daha sonra da oynayabilirsiniz: Başlat\'ta <b>"eşleştirme"</b> yazıp aratın.</p>',
+      hint: 'Açtığınız kartların yerini aklınızda tutun; eşleşmeyen çift yaklaşık bir saniye sonra kapanır.',
+      setup: (c) => { desktopReady(c); maxed(c, 'esleme'); },
+      leave: (c) => c.d.closeAll(),
+      on: (ev) => ev.type === 'esleme-done',
+      done: 'Bütün çiftleri eşleştirdiniz! Simgeleri tanımak, gerçek bilgisayarda da programları daha hızlı bulmanızı sağlar.',
     },
     {
       title: 'Gerçek bilgisayarda: ⊞ Windows tuşu',

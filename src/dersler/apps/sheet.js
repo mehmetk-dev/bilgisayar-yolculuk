@@ -573,8 +573,8 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     // Doldurma tutamacı: seçimin sağ alt köşesindeki küçük kare
     const br = td(addr(s.r2, s.c2)), fh = $('.xl-fh');
     fh.hidden = !!editing || br.closest('tr').hidden;
-    fh.style.left = (br.offsetLeft + br.offsetWidth - 4) + 'px';
-    fh.style.top = (br.offsetTop + br.offsetHeight - 4) + 'px';
+    fh.style.left = (br.offsetLeft + br.offsetWidth - 5) + 'px';
+    fh.style.top = (br.offsetTop + br.offsetHeight - 5) + 'px';
     if (scroll) scrollCell(td(addr(act.r, act.c)));
     validBtn();
   }
