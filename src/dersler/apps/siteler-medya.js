@@ -1,15 +1,16 @@
 // Video, radyo ve gazete siteleri (hepsi uydurmadır): İzleyelim (arama, reklamı atla, tam ekran, altyazı, hız, radyo)
 // ve Gazete Oku (haber okurken reklam ve galeri tuzakları).
 import { esc, playTune } from './util.js';
+import { FOTOLAR } from './fotolar.js';
 
 const page = (title, html, cls = '') => ({ title, html: `<div class="wp ${cls}">${html}</div>` });
 
 // ======================================================================= İzleyelim
 export const VIDEOS = [
-  { id: 'cay', emoji: '🍵', title: 'Çay nasıl demlenir? (5 dakikada)', by: 'Mutfak Rehberi', views: '412 bin', keys: ['çay', 'cay', 'demleme', 'demlik'], cc: ['Önce suyu kaynatın.', 'Demliğe üç kaşık çay koyun.', 'Üzerine kaynar su ekleyin.', 'Kısık ateşte on beş dakika demlenmeye bırakın.', 'Afiyet olsun!'] },
-  { id: 'fide', emoji: '🍅', title: 'Domates fidesi nasıl dikilir?', by: 'Bahçıvan Ahmet', views: '98 bin', keys: ['domates', 'fide', 'bahçe', 'bahce', 'sebze'], cc: ['Fideyi saksıdan nazikçe çıkarın.', 'Toprağı bir karış derinlikte açın.', 'Fideyi gömüp çevresine toprak sıkıştırın.', 'Bol su verin.', 'İki günde bir sulamayı unutmayın.'] },
-  { id: 'egzersiz', emoji: '🪑', title: 'Sandalyede sağlıklı egzersiz (her yaşa uygun)', by: 'Sağlıklı Yaşam', views: '1,2 milyon', keys: ['egzersiz', 'sandalye', 'spor', 'jimnastik', 'sağlık'], cc: ['Sandalyeye dik oturun.', 'Kollarınızı yavaşça yukarı kaldırın.', 'Beş saniye bekleyin.', 'Yavaşça indirin.', 'Bunu on kez tekrarlayın.'] },
-  { id: 'dolandirici', emoji: '🛡', title: 'Telefon dolandırıcılığına karşı 5 kural', by: 'Güvenli Yaşam', views: '2,4 milyon', keys: ['dolandırıcı', 'dolandirici', 'güvenlik', 'guvenlik', 'telefon', 'sms'], cc: ['Bankalar şifrenizi telefonda istemez.', 'SMS ile gelen kodu kimseyle paylaşmayın.', 'Acele ettiren aramalardan şüphelenin.', 'Şüphede kapatın, bankayı kendiniz arayın.', 'Yakınlarınıza da anlatın.'] },
+  { id: 'cay', img: 'iz-cay', dur: 312, cat: 'Mutfak', title: 'Çay nasıl demlenir? (5 dakikada)', by: 'Mutfak Rehberi', views: '412 bin', keys: ['çay', 'cay', 'demleme', 'demlik'], cc: ['Önce suyu kaynatın.', 'Demliğe üç kaşık çay koyun.', 'Üzerine kaynar su ekleyin.', 'Kısık ateşte on beş dakika demlenmeye bırakın.', 'Afiyet olsun!'] },
+  { id: 'fide', img: 'iz-domates', dur: 245, cat: 'Bahçe', title: 'Domates fidesi nasıl dikilir?', by: 'Bahçıvan Ahmet', views: '98 bin', keys: ['domates', 'fide', 'bahçe', 'bahce', 'sebze'], cc: ['Fideyi saksıdan nazikçe çıkarın.', 'Toprağı bir karış derinlikte açın.', 'Fideyi gömüp çevresine toprak sıkıştırın.', 'Bol su verin.', 'İki günde bir sulamayı unutmayın.'] },
+  { id: 'egzersiz', img: 'iz-egzersiz', dur: 408, cat: 'Sağlık', title: 'Sandalyede sağlıklı egzersiz (her yaşa uygun)', by: 'Sağlıklı Yaşam', views: '1,2 milyon', keys: ['egzersiz', 'sandalye', 'spor', 'jimnastik', 'sağlık'], cc: ['Sandalyeye dik oturun.', 'Kollarınızı yavaşça yukarı kaldırın.', 'Beş saniye bekleyin.', 'Yavaşça indirin.', 'Bunu on kez tekrarlayın.'] },
+  { id: 'dolandirici', img: 'iz-telefon', dur: 356, cat: 'Güvenlik', title: 'Telefon dolandırıcılığına karşı 5 kural', by: 'Güvenli Yaşam', views: '2,4 milyon', keys: ['dolandırıcı', 'dolandirici', 'güvenlik', 'guvenlik', 'telefon', 'sms'], cc: ['Bankalar şifrenizi telefonda istemez.', 'SMS ile gelen kodu kimseyle paylaşmayın.', 'Acele ettiren aramalardan şüphelenin.', 'Şüphede kapatın, bankayı kendiniz arayın.', 'Yakınlarınıza da anlatın.'] },
 ];
 export const RADIOS = [['Türkü Radyo', '🎻', 'Türkü ve halk müziği'], ['Sabah Haberleri FM', '📰', 'Haber ve gündem'], ['Nostalji Radyo', '📻', 'Eski güzel şarkılar']];
 const SPEEDS = [1, 0.75, 0.5, 1.25, 1.5];
@@ -17,7 +18,7 @@ const fmtT = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart
 const LEN = 60;
 
 const izHead = (q = '') => `<header class="iz-head"><a data-href="www.izleyelim.com" class="iz-logo">▶ İzleyelim</a><form class="iz-search" data-act="search"><input name="q" value="${esc(q)}" placeholder="Video ara" autocomplete="off"><button>🔍</button></form><a data-href="www.izleyelim.com/radyo" class="iz-nav">📻 Radyo</a></header>`;
-const thumb = (v) => `<a class="iz-card" data-href="www.izleyelim.com/izle/${v.id}"><div class="iz-th">${v.emoji}</div><b>${esc(v.title)}</b><small>${esc(v.by)} · ${v.views} izlenme</small></a>`;
+const thumb = (v) => `<a class="iz-card" data-href="www.izleyelim.com/izle/${v.id}"><div class="iz-th"><img src="${FOTOLAR[v.img].src}" alt=""><i class="iz-play">▶</i><b class="iz-dur">${fmtT(v.dur)}</b></div><b>${esc(v.title)}</b><small>${esc(v.by)} · ${v.views} izlenme · ${v.cat}</small></a>`;
 
 const IZ = {
   name: 'İzleyelim', secure: true,
@@ -37,12 +38,13 @@ const IZ = {
       const v = VIDEOS.find((x) => x.id === m[1]);
       if (!v) return page('Video bulunamadı', `${izHead()}<div class="iz-body"><h2>Video bulunamadı</h2></div>`, 'iz');
       if (st.vid !== v.id) Object.assign(st, { vid: v.id, adLeft: 5, adDone: false, playing: true, t: 0, mute: false, cc: false, speed: 1, full: false });
-      const line = st.cc ? v.cc[Math.min(v.cc.length - 1, Math.floor(st.t / (LEN / v.cc.length)))] : '';
+      const dur = v.dur || LEN;
+      const line = st.cc ? v.cc[Math.min(v.cc.length - 1, Math.floor(st.t / (dur / v.cc.length)))] : '';
       const player = `<div class="iz-player${st.full ? ' iz-fs' : ''}">
-        <div class="iz-screen">${v.emoji}${!st.adDone ? `<div class="iz-ad" data-act="adclick" data-ad="1"><span class="iz-adtag">Reklam</span><b>Yeni nesil diz ağrısı kremi: %50 indirim!</b><small>Reklamı <span class="iz-adtxt">${st.adLeft}</span> sn sonra atlayabilirsiniz</small><button type="button" class="iz-skip" data-act="skipad" ${st.adLeft > 0 ? 'hidden' : ''}>Reklamı atla ▶</button></div>` : ''}
+        <div class="iz-screen"><img class="iz-bg" src="${FOTOLAR[v.img].src}" alt="">${!st.adDone ? `<div class="iz-ad" data-act="adclick" data-ad="1"><span class="iz-adtag">Reklam</span><b>Yeni nesil diz ağrısı kremi: %50 indirim!</b><small>Reklamı <span class="iz-adtxt">${st.adLeft}</span> sn sonra atlayabilirsiniz</small><button type="button" class="iz-skip" data-act="skipad" ${st.adLeft > 0 ? 'hidden' : ''}>Reklamı atla ▶</button></div>` : ''}
           ${st.cc && st.adDone ? `<div class="iz-cc">${esc(line)}</div>` : ''}${st.adDone && !st.playing ? '<div class="iz-pause">⏸</div>' : ''}</div>
-        <div class="iz-bar"><div class="iz-prog"><i style="width:${st.t / LEN * 100}%"></i></div>
-          <div class="iz-ctrls"><button type="button" data-act="play" title="Oynat / durdur">${st.playing ? '⏸' : '▶'}</button><span class="iz-time">${fmtT(st.t)} / ${fmtT(LEN)}</span>
+        <div class="iz-bar"><div class="iz-prog"><i style="width:${st.t / dur * 100}%"></i></div>
+          <div class="iz-ctrls"><button type="button" data-act="play" title="Oynat / durdur">${st.playing ? '⏸' : '▶'}</button><span class="iz-time">${fmtT(st.t)} / ${fmtT(dur)}</span>
             <button type="button" data-act="mute" title="Ses">${st.mute ? '🔇' : '🔊'}</button><span class="iz-sp"></span>
             <button type="button" data-act="cc" class="${st.cc ? 'on' : ''}" title="Altyazı">CC</button>
             <button type="button" data-act="speed" title="Oynatma hızı">⚙ ${String(st.speed).replace('.', ',')}x</button>
@@ -51,7 +53,8 @@ const IZ = {
       return page(v.title, `${izHead()}<div class="iz-body iz-watch">${player}${st.full ? '' : `<h1>${esc(v.title)}</h1><p class="iz-by">${esc(v.by)} · ${v.views} izlenme</p>
         <h3>Önerilen videolar</h3><div class="iz-grid">${VIDEOS.filter((x) => x.id !== v.id).slice(0, 2).map(thumb).join('')}<a class="iz-card ad" data-ad="1" data-act="adclick"><div class="iz-th bait">😱</div><b>ŞOK! Bu videoyu izleyen herkes hayretler içinde kaldı…</b><small>Sponsorlu</small></a></div>`}</div>`, 'iz');
     }
-    return page('İzleyelim', `${izHead()}<div class="iz-body"><h2>Sizin için seçtiklerimiz</h2><div class="iz-grid">${VIDEOS.map(thumb).join('')}</div></div>`, 'iz');
+    return page('İzleyelim', `${izHead()}<div class="iz-body"><div class="iz-cats">${['Tümü', ...new Set(VIDEOS.map((x) => x.cat))].map((k) => `<button type="button" class="${(st.cat || 'Tümü') === k ? 'on' : ''}" data-act="icat" data-v="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+      <h2>${st.cat && st.cat !== 'Tümü' ? `${esc(st.cat)} videoları` : 'Sizin için seçtiklerimiz'}</h2><div class="iz-grid">${VIDEOS.filter((x) => !st.cat || st.cat === 'Tümü' || x.cat === st.cat).map(thumb).join('')}</div></div>`, 'iz');
   },
   mount(el, ctx) {
     const st = ctx.state;
@@ -76,22 +79,24 @@ const IZ = {
         return;
       }
       if (!st.playing) return;
-      st.t = Math.min(LEN, st.t + st.speed);
+      const v = VIDEOS.find((x) => x.id === st.vid);
+      const dur = v?.dur || LEN;
+      st.t = Math.min(dur, st.t + st.speed);
       const bar = el.querySelector('.iz-prog i');
-      if (bar) bar.style.width = st.t / LEN * 100 + '%';
+      if (bar) bar.style.width = st.t / dur * 100 + '%';
       const tm = el.querySelector('.iz-time');
-      if (tm) tm.textContent = `${fmtT(st.t)} / ${fmtT(LEN)}`;
+      if (tm) tm.textContent = `${fmtT(st.t)} / ${fmtT(dur)}`;
       if (st.cc) {
-        const v = VIDEOS.find((x) => x.id === st.vid);
         const cc = el.querySelector('.iz-cc');
-        if (cc && v) cc.textContent = v.cc[Math.min(v.cc.length - 1, Math.floor(st.t / (LEN / v.cc.length)))];
+        if (cc && v) cc.textContent = v.cc[Math.min(v.cc.length - 1, Math.floor(st.t / (dur / v.cc.length)))];
       }
-      if (st.t >= LEN) { st.playing = false; ctx.refresh(); }
+      if (st.t >= dur) { st.playing = false; ctx.refresh(); }
     }, 1000);
   },
   act(a, v, ctx, el) {
     const st = ctx.state;
     if (a === 'search') { if (v.q) { ctx.emit('iz-search', { q: v.q }); ctx.go('/ara', v.q); } return; }
+    if (a === 'icat') { st.cat = el.dataset.v; ctx.refresh(); return; }
     if (a === 'radio') {
       const n = el.dataset.n;
       st.radio = st.radio === n ? null : n;

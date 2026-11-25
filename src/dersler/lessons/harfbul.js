@@ -25,18 +25,22 @@ function drill(codes, times = 1) {
       if (round[0] === queue[queue.length - 1] && round.length > 1) round.push(round.shift());
       queue.push(...round);
     }
-    const total = queue.length;
     const retried = new Set();
+    let total = queue.length; // tekrar için araya giren her soruyla büyür; sayaç pay/payda hep tutarlı kalır
     let cur = null, t0 = 0, helpTimer = 0, nextTimer = 0, wrong = 0, doneN = 0;
     el.innerHTML = `<div class="dr-card"><div class="dr-key"></div><div class="dr-msg">Klavyede bu harfi bulup basın</div></div>
       <div class="dr-bar"><i></i></div><div class="dr-count"></div>`;
     const $ = (s) => el.querySelector(s);
+    // Sayaç ve ilerleme çubuğu her doğru buluşta ANINDA güncellenir (eskiden 450 ms sonraki tuşta güncelleniyordu)
+    const paint = () => {
+      $('.dr-bar i').style.width = (doneN / total * 100) + '%';
+      $('.dr-count').textContent = `${doneN} / ${total}`;
+    };
     const help = () => { c.kb.want([cur]); $('.dr-msg').innerHTML = 'İpucu: aşağıdaki klavyede <b>sarı</b> yanan tuş.'; };
     function nextKey() {
       clearTimeout(helpTimer);
       c.kb.want([]);
-      $('.dr-bar i').style.width = (doneN / total * 100) + '%';
-      $('.dr-count').textContent = `${doneN} / ${total}`;
+      paint();
       if (!queue.length) {
         cur = null;
         $('.dr-key').textContent = '🎉';
@@ -63,12 +67,13 @@ function drill(codes, times = 1) {
         const L = (c.L.times ||= {});
         L[cur] = Math.max(L[cur] || 0, sn);
         const after = Math.min(3, queue.length);
-        if ((wrong || sn > SLOW) && after && !retried.has(cur) && !queue.slice(0, after + 1).includes(cur)) {
-          queue.splice(after, 0, cur);
-          retried.add(cur);
-        } else doneN++;
+        const again = (wrong || sn > SLOW) && after && !retried.has(cur) && !queue.slice(0, after + 1).includes(cur);
+        if (again) { queue.splice(after, 0, cur); retried.add(cur); total++; }
+        // Her doğru basış anında sayılır: ilk iki doğru buluş sayaçta 1 ve 2 olarak görünür
+        doneN++;
+        paint();
         k.classList.add('ok');
-        $('.dr-msg').textContent = sn < 2 ? 'Çok hızlı! 👏' : 'Doğru!';
+        $('.dr-msg').textContent = again ? 'Doğru! Bu harf birazdan bir kez daha sorulacak.' : sn < 2 ? 'Çok hızlı! 👏' : 'Doğru!';
         cur = null;
         nextTimer = setTimeout(nextKey, 450);
       } else {

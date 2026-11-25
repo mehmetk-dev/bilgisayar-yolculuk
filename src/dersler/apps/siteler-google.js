@@ -3,6 +3,7 @@
 import { esc } from './util.js';
 import { ic, icMic, icLens, icApps, gLogo, favicon } from './google-ui.js';
 import { VIDEOS } from './siteler-medya.js';
+import { FOTOLAR } from './fotolar.js';
 
 const escAttr = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const page = (title, html) => ({ title, html: `<div class="wp gg">${html}</div>` });
@@ -49,7 +50,7 @@ export function googleSite({ SEARCH_HOST, RESULTS, AD, AD_DEVLET, PHOTOS, sorunS
   const imgs = (q) => {
     const w = words(q), all = Object.values(PHOTOS), pick = all.filter((p) => w.some((x) => (p.title + ' ' + p.name).toLocaleLowerCase('tr').includes(x)));
     const list = pick.length ? pick : all;
-    return `<p class="gg-note">${pick.length ? '' : 'Tam eşleşme yok, benzer görseller gösteriliyor. '}“${esc(q)}” için görseller</p><div class="gg-imgs">${list.map((p) => `<figure><span style="background:linear-gradient(135deg,${p.bg[0]},${p.bg[1]})">${p.emoji}</span><figcaption><b>${esc(p.title)}</b><small>ucretsiz-fotograflar.com.tr</small></figcaption></figure>`).join('')}</div>
+    return `<p class="gg-note">${pick.length ? '' : 'Tam eşleşme yok, benzer görseller gösteriliyor. '}“${esc(q)}” için görseller</p><div class="gg-imgs">${list.map((p) => `<figure><img src="${FOTOLAR[p.img]?.src || ''}" alt="${esc(p.title)}" style="${FOTOLAR[p.img] ? '' : `background:linear-gradient(135deg,${p.bg[0]},${p.bg[1]})`}"><figcaption><b>${esc(p.title)}</b><small>ucretsiz-fotograflar.com.tr</small></figcaption></figure>`).join('')}</div>
       <p class="gg-warn">Görsellerin çoğunun <b>telif hakkı</b> vardır: izinsiz kullanmayın; serbest kullanım yazan sitelerden alın.</p>`;
   };
   const NEWS = [['Belediyeden yaşlılara ücretsiz bilgisayar kursu', 'Kurslar her hafta salı ve perşembe günleri yapılacak; katılımcılara sertifika verilecek.', '2 saat önce'], ['Kış lastiği uygulaması yarın başlıyor', 'Sürücülerin kış lastiği takması için son gün yaklaşıyor.', '5 saat önce'], ['Dolandırıcılara karşı uyarı: kodunuzu kimseyle paylaşmayın', 'Bankalar, telefonla şifre ya da doğrulama kodu istenmesinin dolandırıcılık olduğunu hatırlattı.', 'Dün']];
@@ -58,7 +59,7 @@ export function googleSite({ SEARCH_HOST, RESULTS, AD, AD_DEVLET, PHOTOS, sorunS
   const vids = (q) => {
     const w = words(q), pick = VIDEOS.filter((v) => w.some((x) => v.keys.some((k) => k.includes(x) || x.includes(k)) || v.title.toLocaleLowerCase('tr').includes(x)));
     const list = pick.length ? pick : VIDEOS;
-    return `<p class="gg-note">“${esc(q)}” için videolar${pick.length ? '' : ' (tam eşleşme yok, benzerleri gösteriliyor)'}</p>${list.map((v) => `<div class="gg-vid"><a class="gg-vth" data-href="www.izleyelim.com/izle/${v.id}"><span>${v.emoji}</span><i>${ic('play', 22)}</i></a><div><a class="gg-rt" data-href="www.izleyelim.com/izle/${v.id}">${esc(v.title)}</a><p class="gg-rd">${esc(v.by)} · ${v.views} izlenme</p><cite class="gg-cite">İzleyelim › www.izleyelim.com</cite></div></div>`).join('')}`;
+    return `<p class="gg-note">“${esc(q)}” için videolar${pick.length ? '' : ' (tam eşleşme yok, benzerleri gösteriliyor)'}</p>${list.map((v) => `<div class="gg-vid"><a class="gg-vth" data-href="www.izleyelim.com/izle/${v.id}"><img src="${FOTOLAR[v.img]?.src || ''}" alt=""><i>${ic('play', 22)}</i></a><div><a class="gg-rt" data-href="www.izleyelim.com/izle/${v.id}">${esc(v.title)}</a><p class="gg-rd">${esc(v.by)} · ${v.views} izlenme</p><cite class="gg-cite">İzleyelim › www.izleyelim.com</cite></div></div>`).join('')}`;
   };
 
   return {

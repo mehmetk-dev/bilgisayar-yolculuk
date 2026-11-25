@@ -4,6 +4,7 @@
 // render(path, q, ctx) sayfayı çizer; act(ad, formDeğerleri, ctx, düğme) data-act düğmelerine ve formlarına cevap verir.
 // ctx.state her sitenin kendi bilgisidir (giriş yapıldı mı, sepet…); masaüstü sıfırlanınca silinir.
 import { esc, setCookie } from './util.js';
+import { FOTOLAR } from './fotolar.js';
 
 const page = (title, html, cls = '') => ({ title, html: `<div class="wp ${cls}">${html}</div>` });
 const tl = (n) => n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
@@ -118,11 +119,27 @@ const EDEVLET = {
         return page(svc.name, `${head}<div class="ed"><h1>${esc(svc.name)}</h1><p class="ed-kurum">${esc(svc.kurum)}</p>${INFO[svc.id] || '<p>Bu hizmette kayıtlı bilgi bulunmamaktadır.</p>'}</div>`);
       }
       return page(svc.name, `${head}<div class="ed"><h1>${esc(svc.name)}</h1><p class="ed-kurum">${esc(svc.kurum)}</p>
-        ${doc ? `<div class="ed-ok">✅ Belgeniz oluşturuldu.<br>Barkod numarası: <b>${doc.barkod}</b></div><button type="button" class="ed-btn" data-act="dl" data-svc="${svc.id}">📄 Belgeyi indir (PDF)</button>
+        ${doc ? `<div class="ed-ok">✅ Belgeniz oluşturuldu.<br>Barkod numarası: <b>${doc.barkod}</b></div>
+          <p><button type="button" class="ed-btn" data-act="dl" data-svc="${svc.id}">📄 Belgeyi indir (PDF)</button>
+          <a class="ed-btn ghost" data-href="www.turkiye.gov.tr/belge/${svc.id}">👁 Belgeyi görüntüle</a></p>
           <p class="ed-small">Belgeyi yazdırıp götürebilir ya da e-postayla gönderebilirsiniz. Alan kurum barkoddan doğruluğunu kontrol eder.</p>`
         : `<form class="ed-form" data-act="make" data-svc="${svc.id}">${errTop(st)}<fieldset><legend>Belge kimin için?</legend><label><input type="radio" name="kim" value="kendim" checked> Kendim</label><label><input type="radio" name="kim" value="hane"> Hane halkımdan biri</label></fieldset>
           <label>Belge nereye verilecek?<select name="amac"><option value="">Seçiniz</option>${AMAC.map((a) => `<option>${a}</option>`).join('')}</select></label>${errOf(st, 'amac')}
           <button class="ed-btn">Belge Oluştur</button></form>`}</div>`);
+    }
+    const bm = path.match(/^\/belge\/(\w+)/);
+    if (bm) {
+      // Belge önizlemesi: hizmet sayfasından ayrı ekran; indirilen PDF'nin birebir görünümü
+      const svc = SERVICES.find((s) => s.id === bm[1]);
+      const doc = svc && st.docs?.[svc.id];
+      if (!doc) return page('Belge bulunamadı', `${head}<div class="ed"><h1>Belge bulunamadı</h1><p class="ed-note">Önce hizmeti açıp <b>Belge Oluştur</b>'a basın; oluşturulan belgeyi buradan görüntüleyebilirsiniz.</p></div>`);
+      setTimeout(() => ctx.emit('edevlet-doc-view', { svc: svc.id }), 0);
+      return page(`${svc.name} (önizleme)`, `${head}<div class="ed"><h1>${esc(svc.name.replace(/ Sorgulama$/, ''))} Belgesi</h1>
+        <p class="ed-kurum">${esc(svc.kurum)} · belge önizlemesi</p>
+        <div class="pdf-doc ed-prev">${belgeHtml(svc, st, ctx.desk, doc.barkod, doc.amac)}</div>
+        <p><button type="button" class="ed-btn" data-act="dl" data-svc="${svc.id}">📄 Belgeyi indir (PDF)</button>
+        <a class="ed-btn ghost" data-href="www.turkiye.gov.tr/hizmet/${svc.id}">Hizmet sayfasına dön</a></p>
+        <p class="ed-small">Önizleme yazdırılacak belgenin aynısıdır: adı soyadı, kurum, amaç ve barkod numarası belgede yazar.</p></div>`);
     }
     if (path === '/dogrula') {
       const r = st.verify;
@@ -292,12 +309,12 @@ const MHRS = {
 
 // ======================================================================= Alışveriş
 const URUNLER = [
-  { id: 'tava', icon: '🍳', name: 'Döküm tava (28 cm)', price: 649, stars: 4.6 },
-  { id: 'caydanlik', icon: '🫖', name: 'Çaydanlık takımı', price: 899, stars: 4.4 },
-  { id: 'sepet', icon: '🧺', name: 'Çamaşır sepeti', price: 229, stars: 4.1 },
-  { id: 'ampul', icon: '💡', name: 'LED ampul (4\'lü)', price: 159, stars: 4.7 },
-  { id: 'battaniye', icon: '🛏', name: 'Pamuklu battaniye', price: 549, stars: 4.5 },
-  { id: 'termos', icon: '🥤', name: 'Çelik termos', price: 389, stars: 4.3 },
+  { id: 'tava', img: 'urun-tava', cat: 'Mutfak', name: 'Döküm tava (28 cm)', price: 649, stars: 4.6, desc: 'Isıyı eşit dağıtan döküm gövde; ocak, fırın ve kamp ateşinde kullanılır. Sapı ısınırsa bezle tutun.', oz: ['Çap: 28 cm', 'Ağırlık: 2,1 kg', 'Bulaşık makinesine uygun değil; elde yıkayın'] },
+  { id: 'caydanlik', img: 'urun-caydanlik', cat: 'Mutfak', name: 'Çaydanlık takımı', price: 899, stars: 4.4, desc: 'Paslanmaz çelik alt ve üst demlik; indüksiyon dahil tüm ocaklarda kullanılır.', oz: ['Alt demlik: 1,6 L', 'Üst demlik: 0,9 L', 'İndüksiyon uyumlu'] },
+  { id: 'sepet', img: 'urun-sepet', cat: 'Ev', name: 'Çamaşır sepeti', price: 229, stars: 4.1, desc: 'Kapalı, hasır görünümlü çamaşır sepeti; havalandırma delikleri kokuyu önler.', oz: ['Hacim: 45 L', 'Kapaklı', 'Katlanmaz'] },
+  { id: 'ampul', img: 'urun-ampul', cat: 'Ev', name: 'LED ampul (4\'lü)', price: 159, stars: 4.7, desc: 'Gün ışığı renginde, 9 W LED ampul; eski 60 W akkor ampulün yerini tutar.', oz: ['Duy: E27', 'Işık: 806 lümen', 'Ömür: ~15.000 saat'] },
+  { id: 'battaniye', img: 'urun-battaniye', cat: 'Ev', name: 'Pamuklu battaniye', price: 549, stars: 4.5, desc: 'Çift kişilik, %100 pamuk dokuma battaniye; dört mevsim kullanılır.', oz: ['Ölçü: 200 × 220 cm', '30°\'de yıkanabilir', 'Kurutma makinesine uygun'] },
+  { id: 'termos', img: 'urun-termos', cat: 'Mutfak', name: 'Çelik termos', price: 389, stars: 4.3, desc: 'Çift cidarlı çelik termos; içeceği 12 saat sıcak, 24 saat soğuk tutar.', oz: ['Hacim: 1 L', 'Sızdırmaz kapak', 'Bardak kapaklı'] },
 ];
 const KARGO = 39.9, KAPIDA = 19.9, BEDAVA = 900; // 649 ₺ tava + 159 ₺ ampul = 808 ₺ (kargo ücretli, 92 ₺ eksik); ampul 2 paket olunca 967 ₺ (bedava)
 const total = (st) => (st.cart || []).reduce((s, c) => s + URUNLER.find((u) => u.id === c.id).price * c.n, 0);
@@ -314,7 +331,7 @@ const SHOP = {
     const sum = () => `<div class="fp-sum"><div><span>Ürünler</span><b>${tl(total(st))}</b></div><div><span>Kargo</span><b>${cargo(st) ? tl(cargo(st)) : 'Bedava'}</b></div>${st.pay === 'kapida' ? `<div><span>Kapıda ödeme hizmet bedeli</span><b>${tl(KAPIDA)}</b></div>` : ''}<div class="fp-tot"><span>Toplam</span><b>${tl(total(st) + cargo(st) + (st.pay === 'kapida' ? KAPIDA : 0))}</b></div></div>`;
     if (path === '/sepet') {
       const cart = st.cart || [];
-      return page('Sepetim - Fırsat Pazarı', `${head}<div class="pi">${steps(0)}<h1>Sepetim</h1>${cart.length ? `${cart.map((c) => { const u = URUNLER.find((x) => x.id === c.id); return `<div class="fp-line"><span>${u.icon}</span><b>${esc(u.name)}</b>
+      return page('Sepetim - Fırsat Pazarı', `${head}<div class="pi">${steps(0)}<h1>Sepetim</h1>${cart.length ? `${cart.map((c) => { const u = URUNLER.find((x) => x.id === c.id); return `<div class="fp-line"><img class="fp-limg" src="${FOTOLAR[u.img].src}" alt=""><b>${esc(u.name)}</b>
           <span class="fp-qty"><button type="button" data-act="dec" data-id="${u.id}" title="Azalt">−</button>${c.n}<button type="button" data-act="inc" data-id="${u.id}" title="Artır">+</button></span><b>${tl(u.price * c.n)}</b><button type="button" class="fp-del" data-act="del" data-id="${u.id}" title="Sepetten çıkar">🗑</button></div>`; }).join('')}
         ${cargo(st) ? `<p class="fp-hint">🚚 ${tl(BEDAVA - total(st))} daha alışveriş yaparsanız kargo bedava.</p>` : '<p class="fp-hint ok">🚚 Kargo bedava!</p>'}${sum()}<button type="button" class="ed-btn" data-act="toAddr">Alışverişi tamamla ›</button>`
         : '<p>Sepetiniz boş. <a data-href="www.firsat-pazari.com.tr">Ürünlere göz atın</a></p>'}</div>`);
@@ -351,13 +368,36 @@ const SHOP = {
       return page('Siparişlerim - Fırsat Pazarı', `${head}<div class="pi"><h1>Siparişlerim</h1>${list.length ? list.map((o) => `<div class="fp-order"><div><b>Sipariş ${o.no}</b> · ${tl(o.tutar)} · ${o.yontem === 'kapida' ? 'Kapıda ödeme' : 'Kart'}</div>
           <ol class="fp-track">${STAGES.map((s, i) => `<li class="${i <= o.stage ? 'on' : ''}">${s}</li>`).join('')}</ol><small>Kargo takip no: ${o.kargo}</small></div>`).join('') : '<p>Henüz siparişiniz yok.</p>'}</div>`);
     }
-    return page('Fırsat Pazarı', `${head}<div class="pi"><h1>Günün fırsatları</h1><div class="fp-grid">${URUNLER.map((u) => `<div class="fp-card"><span>${u.icon}</span><b>${esc(u.name)}</b><small class="fp-stars">★ ${String(u.stars).replace('.', ',')}</small><small>${tl(u.price)}</small><button type="button" class="ed-btn small" data-act="add" data-id="${u.id}">Sepete ekle</button></div>`).join('')}</div></div>`);
+    if (path.startsWith('/urun/')) {
+      const u = URUNLER.find((x) => x.id === path.slice(6));
+      if (u) {
+        const inCart = (st.cart || []).find((c) => c.id === u.id)?.n || 0;
+        return page(`${u.name} - Fırsat Pazarı`, `${head}<div class="pi fp-detail">
+          <div class="fp-dimg"><img src="${FOTOLAR[u.img].src}" alt="${esc(u.name)}"></div>
+          <div class="fp-dinfo"><h1>${esc(u.name)}</h1><small class="fp-stars">★ ${String(u.stars).replace('.', ',')} · ${(u.stars * 431 | 0)} değerlendirme</small>
+          <p class="fp-dprice">${tl(u.price)} <small>KDV dahil</small></p>
+          <p>${esc(u.desc)}</p><ul class="fp-doz">${u.oz.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>
+          <p><button type="button" class="ed-btn" data-act="add" data-id="${u.id}">🛒 Sepete ekle</button>${inCart ? ` <span class="fp-incart">Sepette ${inCart} adet</span>` : ''} <a class="ed-btn ghost" data-href="www.firsat-pazari.com.tr/sepet">Sepete git</a></p>
+          <p class="ed-small">🚚 Yarın kargoda · 14 gün içinde ücretsiz iade · Satıcı: Fırsat Pazarı (alıştırma mağazası; gerçek ödeme alınmaz)</p></div></div>`);
+      }
+    }
+    const cats = ['Tümü', ...new Set(URUNLER.map((u) => u.cat))];
+    const pcat = st.pcat || 'Tümü';
+    const pq = (st.pq || '').toLocaleLowerCase('tr').trim();
+    const plist = URUNLER.filter((u) => (pcat === 'Tümü' || u.cat === pcat) && (!pq || u.name.toLocaleLowerCase('tr').includes(pq)));
+    return page('Fırsat Pazarı', `${head}<div class="pi"><div class="fp-top"><h1>Günün fırsatları</h1>
+      <form class="fp-search" data-act="psearch"><input name="q" value="${esc(st.pq || '')}" placeholder="Ürün ara (ör. tava)" autocomplete="off" aria-label="Ürün ara"><button>🔍</button></form></div>
+      <div class="fp-cats">${cats.map((k) => `<button type="button" class="${pcat === k ? 'on' : ''}" data-act="pcat" data-v="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+      <div class="fp-grid">${plist.map((u) => `<div class="fp-card"><a class="fp-cimg" data-href="www.firsat-pazari.com.tr/urun/${u.id}"><img src="${FOTOLAR[u.img].src}" alt="${esc(u.name)}"></a><b>${esc(u.name)}</b><small class="fp-stars">★ ${String(u.stars).replace('.', ',')}</small><small>${tl(u.price)}</small>
+        <span class="fp-cbtns"><button type="button" class="ed-btn small" data-act="add" data-id="${u.id}">Sepete ekle</button><a class="ed-btn ghost small" data-href="www.firsat-pazari.com.tr/urun/${u.id}">İncele</a></span></div>`).join('') || '<p class="mut">Aradığınız ürün bulunamadı. Başka bir kelime deneyin.</p>'}</div></div>`);
   },
   act(a, v, ctx, el) {
     const st = ctx.state;
     const cart = (st.cart ||= []);
     const line = el?.dataset.id && cart.find((c) => c.id === el.dataset.id);
     st.err = {};
+    if (a === 'psearch') { st.pq = v.q || ''; ctx.refresh(); return; }
+    if (a === 'pcat') { st.pcat = el.dataset.v; ctx.refresh(); return; }
     if (a === 'add') {
       if (line) line.n++; else cart.push({ id: el.dataset.id, n: 1 });
       ctx.desk.toast('Sepete eklendi', `${esc(URUNLER.find((u) => u.id === el.dataset.id).name)} · Sepette ${count(st)} ürün`, '🛒', 2500);

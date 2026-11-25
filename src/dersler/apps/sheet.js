@@ -5,6 +5,7 @@
 // sayfa koruması (kilidi açılan hücreler dışında değişiklik yapılamaz, isteğe bağlı parola).
 // Türkçe Excel gibi: ondalık ayırıcı virgül, işlev bağımsız değişkenleri noktalı virgülle ayrılır.
 import { esc } from './util.js';
+import { emojiIcon } from '../svgicons.js'; // gömülü simge yazı tipinde olmayan emojiler (🪣 🧮 🥧) SVG çizilir
 
 const COLS = 'ABCDEFGH';
 const ROWS = 40;
@@ -324,15 +325,15 @@ export function sheet({ desk, body, args, emit, setTitle }) {
       <select class="xl-font" title="Yazı Tipi" aria-label="Yazı Tipi">${FONTS.map((f) => `<option>${f}</option>`).join('')}</select><select class="xl-fsize" title="Yazı Tipi Boyutu" aria-label="Yazı Tipi Boyutu">${SIZES.map((n) => `<option ${n === 11 ? 'selected' : ''}>${n}</option>`).join('')}</select>
       <button type="button" data-act="bold" title="Kalın (Ctrl + B)"><b>K</b></button><button type="button" data-act="italic" title="İtalik"><i style="font-family:serif">T</i></button><button type="button" data-act="under" title="Altı Çizili"><u>A</u></button>
       <span class="xl-split"><button type="button" data-act="border" title="Kenarlıklar: son seçilen kenarlığı uygular">▦</button><button type="button" class="xl-dd" data-act="border-menu" title="Kenarlıklar listesi">▾</button></span>
-      <span class="xl-split"><button type="button" data-act="fill" title="Dolgu Rengi: son seçilen rengi uygular">🪣<i class="xl-swatch" data-sw="fill"></i></button><button type="button" class="xl-dd" data-act="fill-menu" title="Dolgu Rengi seçenekleri">▾</button></span>
+      <span class="xl-split"><button type="button" data-act="fill" title="Dolgu Rengi: son seçilen rengi uygular">${emojiIcon('🪣')}<i class="xl-swatch" data-sw="fill"></i></button><button type="button" class="xl-dd" data-act="fill-menu" title="Dolgu Rengi seçenekleri">▾</button></span>
       <span class="xl-split"><button type="button" data-act="color" title="Yazı Tipi Rengi: son seçilen rengi uygular"><b>A</b><i class="xl-swatch" data-sw="color"></i></button><button type="button" class="xl-dd" data-act="color-menu" title="Yazı Tipi Rengi seçenekleri">▾</button></span>
       <span class="xl-sep"></span><button type="button" data-act="va-t" title="Üste Hizala">⤒</button><button type="button" data-act="va-m" title="Ortaya Hizala">⇕</button><button type="button" data-act="va-b" title="Alta Hizala">⤓</button>
       <button type="button" data-act="al-l" title="Sola Hizala">⇤</button><button type="button" data-act="al-c" title="Ortala">↔</button><button type="button" data-act="al-r" title="Sağa Hizala">⇥</button>
       <span class="xl-sep"></span><button type="button" data-act="tl" title="Para birimi biçimi">₺</button><button type="button" data-act="pct" title="Yüzde Stili">%</button><button type="button" data-act="dec-up" title="Ondalık Artır">,0→,00</button><button type="button" data-act="dec-down" title="Ondalık Azalt">,00→,0</button><button type="button" data-act="date" title="Tarih biçimi (gg.aa.yyyy)">📅</button><button type="button" data-act="plain" title="Genel biçim (biçimi kaldır)">123</button>
       <span class="xl-sep"></span><button type="button" data-act="sum" title="Otomatik Toplam">∑ Otomatik Toplam</button>
       <span class="xl-sep"></span><button type="button" data-act="asc" title="Küçükten büyüğe sırala">↑ A→Z</button><button type="button" data-act="desc" title="Büyükten küçüğe sırala">↓ Z→A</button>
-      <span class="xl-sep"></span><button type="button" data-act="chart" title="Seçili alandan sütun grafiği">📊 Sütun grafiği</button><button type="button" data-act="pie" title="Seçili alandan pasta grafiği: her parçanın bütünün ne kadarı olduğunu gösterir">🥧 Pasta grafiği</button>
-      <span class="xl-sep"></span><button type="button" data-act="cond" title="Koşullu biçimlendirme: belli değerleri renklendir">🎨 Koşullu Biçim</button><button type="button" data-act="valid" title="Veri Doğrulama (Excel'de Veri sekmesinde): hücreye yalnızca listedeki seçenekler girilsin (açılır liste)">✔ Açılır Liste</button><button type="button" data-act="filter" title="Filtre: yalnızca istenen satırları göster">🔽 Filtre</button><button type="button" data-act="pivot" title="Özet Tablo: uzun listeyi formülsüz özetler (ör. her kategorinin toplamı)">🧮 Özet Tablo</button><button type="button" data-act="subtotal" title="Alt Toplam: sıralı listede her grubun altına toplam satırı ekler (Excel'de Veri sekmesi → Anahat)">🔢 Alt Toplam</button>
+      <span class="xl-sep"></span><button type="button" data-act="chart" title="Seçili alandan sütun grafiği">📊 Sütun grafiği</button><button type="button" data-act="pie" title="Seçili alandan pasta grafiği: her parçanın bütünün ne kadarı olduğunu gösterir">${emojiIcon('🥧')} Pasta grafiği</button>
+      <span class="xl-sep"></span><button type="button" data-act="cond" title="Koşullu biçimlendirme: belli değerleri renklendir">🎨 Koşullu Biçim</button><button type="button" data-act="valid" title="Veri Doğrulama (Excel'de Veri sekmesinde): hücreye yalnızca listedeki seçenekler girilsin (açılır liste)">✔ Açılır Liste</button><button type="button" data-act="filter" title="Filtre: yalnızca istenen satırları göster">🔽 Filtre</button><button type="button" data-act="pivot" title="Özet Tablo: uzun listeyi formülsüz özetler (ör. her kategorinin toplamı)">${emojiIcon('🧮')} Özet Tablo</button><button type="button" data-act="subtotal" title="Alt Toplam: sıralı listede her grubun altına toplam satırı ekler (Excel'de Veri sekmesi → Anahat)">🔢 Alt Toplam</button>
       <span class="xl-sep"></span><button type="button" data-act="merge" title="Seçili hücreleri tek hücre yapar ve ortalar">⊞ Birleştir ve Ortala</button><button type="button" data-act="wrap" title="Uzun yazıyı hücre içinde alt satıra indirir">↲ Metni Kaydır</button><button type="button" data-act="freeze" title="Bölmeleri Dondur (Excel'de Görünüm sekmesinde): Üst Satırı Dondur, Bölmeleri Çöz">❄ Bölmeleri Dondur ▾</button>
       <span class="xl-sep"></span><button type="button" data-act="unlock" title="Hücre kilidini aç: sayfa korunsa da seçili hücrelere yazılabilsin">🔓 Hücre Kilidini Aç</button><button type="button" data-act="protect" class="xl-protbtn" title="Sayfayı Koru: kilidi açılmamış hücreler değiştirilemez">🔒 Sayfayı Koru</button>
       <span class="xl-sep"></span><span class="xl-lab">Yazdırma:</span><button type="button" data-act="orient" title="Kâğıdı yatay yapar">▭ Yatay</button><button type="button" data-act="fit" title="Bütün sütunları tek sayfaya sığdırır">⤢ Tüm sütunları bir sayfaya sığdır</button><button type="button" data-act="grid" title="Kâğıtta tablo çizgileri çıksın">▦ Kılavuz çizgilerini yazdır</button>
@@ -340,7 +341,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     <div class="xl-pop" hidden></div>
     <div class="xl-menu" hidden><button type="button" data-file="new">📄 Yeni…</button><button type="button" data-file="open">📂 Aç…</button><button type="button" data-file="save">💾 Kaydet <small>Ctrl + S</small></button><button type="button" data-file="saveas">💾 Farklı kaydet…</button><button type="button" data-file="print">🖨 Yazdır… <small>Ctrl + P</small></button></div>
     <div class="xl-bar"><input class="xl-name" readonly aria-label="Ad kutusu"><span class="xl-fx">fx</span><input class="xl-formula" spellcheck="false" autocomplete="off" aria-label="Formül çubuğu"></div>
-    <div class="xl-errnote" hidden></div>
+    <div class="xl-errnote"></div>
     <div class="xl-ol" hidden><span>Anahat düzeyi:</span>${[1, 2, 3].map((n) => `<button type="button" data-ol="${n}" title="${['Yalnızca genel toplam', 'Alt toplamlar ve genel toplam', 'Bütün satırlar'][n - 1]}">${n}</button>`).join('')}<small class="xl-olnote"></small></div>
     <div class="xl-wrap" tabindex="0"><table class="xl-grid"><thead><tr><th class="xl-corner"></th>${[...COLS].map((c, i) => `<th data-col="${i}">${c}<i class="xl-rz" data-col="${i}" title="Sütun genişliği: sürükleyin ya da çift tıklayarak içeriğe sığdırın"></i></th>`).join('')}</tr></thead>
       <tbody>${Array.from({ length: ROWS }, (_, r) => `<tr><th data-row="${r}">${r + 1}</th>${[...COLS].map((_, c) => `<td data-a="${addr(r, c)}"></td>`).join('')}</tr>`).join('')}</tbody></table>
@@ -525,7 +526,22 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     setTitle(`${dirty ? '*' : ''}${fileName || 'Kitap1'} - Hesap Tablosu`);
     record();
   }
-  function paintSel() {
+  // Hücreyi görünür alana getir: yapışkan sütun başlığı ve satır numarası sütunu da hesaba katılır.
+  // scrollIntoView yapışkan başlığı bilmez; hücre başlığın altında kalır ve tıklama başlığa giderdi.
+  function scrollCell(el) {
+    const wr = wrap.getBoundingClientRect();
+    const thH = body.querySelector('thead').offsetHeight;
+    const thW = body.querySelector('tbody th').offsetWidth;
+    const r = el.getBoundingClientRect();
+    let dy = 0, dx = 0;
+    if (r.top < wr.top + thH) dy = r.top - wr.top - thH;
+    else if (r.bottom > wr.bottom) dy = r.bottom - wr.bottom;
+    if (r.left < wr.left + thW) dx = r.left - wr.left - thW;
+    else if (r.right > wr.right) dx = r.right - wr.right;
+    if (dy) wrap.scrollTop += dy;
+    if (dx) wrap.scrollLeft += dx;
+  }
+  function paintSel(scroll = true) {
     const s = sel();
     body.querySelectorAll('td.sel, td.act, th.hl').forEach((x) => x.classList.remove('sel', 'act', 'hl'));
     for (let r = s.r1; r <= s.r2; r++) for (let c = s.c1; c <= s.c2; c++) td(addr(r, c)).classList.add('sel');
@@ -535,11 +551,14 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     $('.xl-name').value = addr(act.r, act.c);
     const es = show(addr(act.r, act.c));
     const en = $('.xl-errnote');
-    en.hidden = !es.err || !!editing;
-    if (es.err) {
+    // Hata notu sabit yükseklikte bir yuvada durur: not açılıp kapanırken tablo aşağı/yukarı kaymaz.
+    // Eskiden not bir satırdan yüksek olduğu için kayma, tıklanan hücrenin bir üst/alt satırını seçtiriyordu.
+    const enOn = !!es.err && !editing;
+    en.classList.toggle('on', enOn);
+    if (enOn) {
       const en1 = es.text === '#AD?' && Object.keys(EN_NAMES).find((k) => new RegExp(`(^|[^A-ZÇĞİÖŞÜ_.])${k}\\s*\\(`, 'i').test(cells[addr(act.r, act.c)] || ''));
       en.innerHTML = `⚠ <b>${esc(es.text)}</b> ${en1 ? `<b>${en1}</b> İngilizce Excel'in adıdır ya da Türkçe Excel'de yoktur. Türkçesi: <b>${EN_NAMES[en1]}</b>.` : ERRS[es.text] || 'Formülde bir hata var.'}`;
-    }
+    } else en.textContent = '';
     const F = fmt[addr(act.r, act.c)] || {};
     $('.xl-font').value = F.fn || 'Calibri';
     $('.xl-fsize').value = String(F.fs || 11);
@@ -556,7 +575,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     fh.hidden = !!editing || br.closest('tr').hidden;
     fh.style.left = (br.offsetLeft + br.offsetWidth - 4) + 'px';
     fh.style.top = (br.offsetTop + br.offsetHeight - 4) + 'px';
-    td(addr(act.r, act.c)).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (scroll) scrollCell(td(addr(act.r, act.c)));
     validBtn();
   }
 
@@ -839,7 +858,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     // Önerilen gruplama sütunu: sayı olmayan ve en çok tekrar eden (ör. Kategori)
     const uniq = (c) => new Set(Array.from({ length: t.r2 - t.hr }, (_, k) => show(addr(t.hr + 1 + k, c)).text)).size;
     const guess = head.filter(([c]) => !numeric.some(([n]) => n === c)).sort((a, b) => uniq(a[0]) - uniq(b[0]))[0]?.[0];
-    openPop(`<b>🧮 Özet Tablo Oluştur</b><p>Tablo: <b>${addr(t.hr, t.c1)}:${addr(t.r2, t.c2)}</b> (${t.r2 - t.hr} satır)</p>
+    openPop(`<b>${emojiIcon('🧮')} Özet Tablo Oluştur</b><p>Tablo: <b>${addr(t.hr, t.c1)}:${addr(t.r2, t.c2)}</b> (${t.r2 - t.hr} satır)</p>
       <div class="xl-row">Satırlar (gruplanacak): <select class="xl-prow">${head.map(([c, h]) => `<option value="${c}" ${c === guess ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select></div>
       <div class="xl-row">Değerler: <select class="xl-pfn"><option value="sum">Toplam</option><option value="count">Sayı (kaç tane)</option><option value="avg">Ortalama</option></select> <select class="xl-pval">${(numeric.length ? numeric : head).map(([c, h]) => `<option value="${c}">${esc(h)}</option>`).join('')}</select></div>
       <p class="xl-vnote">Sonuç yeni bir çalışma sayfasına yazılır.</p>
@@ -1447,7 +1466,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
   let dragging = false, pointing = null; // pointing: formül yazarken fareyle seçilen aralığın başladığı hücre
   wrap.addEventListener('mousedown', (e) => {
     if (e.target.closest('.xl-fb')) { e.preventDefault(); filterDialog(+e.target.closest('.xl-fb').dataset.col); return; }
-    if (e.target.closest('.xl-fh')) { e.preventDefault(); if (editing) commit(0, 0); if (prot) { lockedWarn(addr(act.r, act.c)); return; } fill = { s: sel(), dir: null, to: null }; return; }
+    if (e.target.closest('.xl-fh')) { e.preventDefault(); if (editing) commit(0, 0); if (prot) { lockedWarn(addr(act.r, act.c)); return; } fill = { s: sel(), dir: null, to: null, x0: e.clientX, y0: e.clientY }; return; }
     if (e.target.closest('.xl-vb')) {
       e.preventDefault();
       const v = validAt(act.r, act.c);
@@ -1482,6 +1501,8 @@ export function sheet({ desk, body, args, emit, setTitle }) {
       return;
     }
     if (fill) {
+      // Tutamaç komşu hücrenin köşesine taşar: sürüklenmeyen basit tıklama doldurma başlatmaz
+      if (Math.hypot(e.clientX - fill.x0, e.clientY - fill.y0) < 4) return;
       const cell = e.target.closest('td[data-a]');
       if (!cell) return;
       const p = parseAddr(cell.dataset.a), s0 = fill.s;
@@ -1494,16 +1515,23 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     }
     if (!dragging || !(e.buttons & 1)) { dragging = false; return; }
     const cell = e.target.closest('td[data-a]');
-    if (cell) { const p = parseAddr(cell.dataset.a); act = p; paintSel(); }
+    // Sürüklerken kaydırma yok: kaydırma fareyi yeni hücrelerin üstüne getirip seçim zincirini büyütebilir
+    if (cell) { const p = parseAddr(cell.dataset.a); act = p; paintSel(false); }
   });
-  addEventListener('mouseup', function up() {
+  addEventListener('mouseup', function up(e) {
     if (!body.isConnected) { removeEventListener('mouseup', up); return; }
     if (pointing) { pointing = null; if (editing?.ref) emit('xl-point', { addr: editing.a, ref: editing.input.value.slice(editing.ref.s, editing.ref.e), done: true }); return; }
     if (fill) {
       const f = fill;
       fill = null;
       body.querySelectorAll('td.fillsel').forEach((x) => x.classList.remove('fillsel'));
-      if (f.dir) fillTo(f.s, f.to, f.dir);
+      if (f.dir) { fillTo(f.s, f.to, f.dir); return; }
+      // Sürükleme olmadı: tutamacın altındaki hücreyi seç (tutamaç iki hücrenin ortak köşesindedir)
+      const fh = $('.xl-fh');
+      fh.hidden = true;
+      const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('td[data-a]');
+      fh.hidden = false;
+      if (el) { const p = parseAddr(el.dataset.a); select(p.r, p.c, e.shiftKey); }
       return;
     }
     if (dragging) { dragging = false; emit('xl-select', { addr: addr(act.r, act.c), range: selAddr() }); }

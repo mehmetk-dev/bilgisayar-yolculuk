@@ -1433,16 +1433,21 @@ export class Desktop {
 
   toggleDesktop() {
     this.closeMenus();
-    const here = this.wins.filter((w) => w.vd === this.vd);
-    here.sort((a, b) => a.el.style.zIndex - b.el.style.zIndex);
+    const here = this.wins.filter((w) => w.vd === this.vd).sort((a, b) => a.el.style.zIndex - b.el.style.zIndex);
     const visible = here.filter((w) => !w.min);
-    const toRestore = visible.length ? [] : here.filter((w) => w.hiddenByShow);
+    let hidden = 0, restored = 0;
     if (visible.length) {
-      for (const w of here) w.hiddenByShow = !w.min;
-      for (const w of visible) this.minimize(w, true);
+      // Görünür pencereleri küçült. Bayrak yalnızca bu tıkla gizlenenlere konur; önceden küçültülmüş
+      // pencerelerin bayrağı silinmez, böylece art arda kullanımda pencereler kaybolmaz.
+      for (const w of visible) { w.hiddenByShow = true; this.minimize(w, true); hidden++; }
+    } else {
+      // Masaüstü zaten görünür: bu düğmeyle gizlenenleri geri getir. Hiçbiri yoksa (ör. pencereler
+      // elle küçültüldüyse) küçültülmüş tüm pencereleri geri getir; düğme her durumda iş yapsın.
+      const flagged = here.filter((w) => w.hiddenByShow);
+      const toRestore = flagged.length ? flagged : here.filter((w) => w.min);
+      for (const w of toRestore) { this.restore(w, true); restored++; }
     }
-    for (const w of toRestore) this.restore(w, true);
-    this.emit('show-desktop', { hidden: visible.length, restored: toRestore.length });
+    this.emit('show-desktop', { hidden, restored });
   }
 
   maximize(win) {

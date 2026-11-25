@@ -428,7 +428,9 @@ export function browser({ desk, body, args, emit, setTitle }) {
           <section><h3>Açıklama</h3><p>${esc(x.desc)}</p></section><section><h3>İstediği izinler</h3><ul>${x.perms.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></section></div>` };
       }
       return { title: 'Chrome Web Mağazası', html: `<div class="wp xs">${head}<h1>Tarayıcınıza yeni özellikler ekleyin</h1><p class="xs-tip">Uzantı eklemeden önce bakın: <b>yayımcı doğrulanmış mı?</b> <b>kaç kişi kullanıyor, puanı kaç?</b> <b>hangi izinleri istiyor?</b></p>
-        <div class="xs-grid">${Object.entries(EXTS).map(([k, e]) => `<a class="xs-card" data-href="${EXT_HOST}/${k}"><span class="xs-ic">${extIc(k, 40)}</span><b>${e.name}</b><small>${esc(e.pub)} ${e.verified ? ic('check', 13) : ''}</small><small class="xs-stars">${stars(e.stars)} · ${e.users}</small></a>`).join('')}</div></div>` };
+        ${listSearch('Uzantı ara (ör. reklam)')}
+        <div class="xs-grid">${Object.entries(EXTS).map(([k, e]) => `<a class="xs-card" data-href="${EXT_HOST}/${k}" data-ti-entry="${esc(e.name + ' ' + e.pub + ' ' + e.desc)}"><span class="xs-ic">${extIc(k, 40)}</span><b>${e.name}</b><small>${esc(e.pub)} ${e.verified ? ic('check', 13) : ''}</small><small class="xs-stars">${stars(e.stars)} · ${e.users}</small></a>`).join('')}</div>
+        <p class="ti-note" data-ti-empty hidden>Bu aramayla eşleşen uzantı yok.</p></div>` };
     }
     const page = loc.path.slice(1);
     const nav = `<nav class="ti-nav" aria-label="Chrome sayfaları"><div class="ti-brand">${icChrome(22)} Chrome</div>

@@ -61,6 +61,8 @@ const WA = {
         <div class="wa-phone"><span>📱</span><button type="button" class="ed-btn" data-act="scan">📷 Telefonla karekodu okut</button><small>Alıştırma: gerçek telefonunuz yerine bu düğme karekodu okutur.</small></div></div></div>`, 'wa');
     }
     const cur = CONTACTS[st.chat], msgs = st.msgs[cur.id];
+    const qq = (st.q || '').toLocaleLowerCase('tr').trim();
+    const list = CONTACTS.map((c, i) => [c, i]).filter(([c]) => !qq || c.name.toLocaleLowerCase('tr').includes(qq) || (c.last || '').toLocaleLowerCase('tr').includes(qq));
     const bubble = (m, i) => {
       const me = m.f === 'm';
       const body = m.kind === 'photo' ? `<div class="wa-photo"><img src="${pictureURL(m.content)}" alt="${esc(m.name)}"><small>${esc(m.name)}</small>${me ? '' : `<button type="button" class="wa-dl" data-act="dl" data-i="${i}">⬇ İndir</button>`}</div>`
@@ -69,7 +71,8 @@ const WA = {
       return `<div class="wa-msg ${me ? 'me' : 'them'}">${m.who ? `<b class="wa-who">${esc(m.who)}</b>` : ''}${body}<span class="wa-time">${esc(m.time)}${me ? ' ✓✓' : ''}</span></div>`;
     };
     return page('Mesajlaş Web', `<div class="wa-app"><aside class="wa-list"><div class="wa-me"><span>👤 Ben</span><span class="wa-mwrap"><button type="button" class="wa-menu" data-act="menu" title="Menü">⋮</button>${st.menu ? '<div class="wa-dd"><button type="button" data-act="logout">⏻ Oturumu kapat</button></div>' : ''}</span></div>
-        ${CONTACTS.map((c, i) => `<button type="button" class="wa-ct${i === st.chat ? ' on' : ''}" data-act="chat" data-i="${i}"><span class="wa-av">${c.av}</span><div><b>${esc(c.name)}</b><small>${esc(c.last)}</small></div></button>`).join('')}</aside>
+        <form class="wa-sform" data-act="wasearch"><input name="q" value="${esc(st.q || '')}" placeholder="Sohbetlerde ara (ad veya mesaj)" autocomplete="off" aria-label="Sohbetlerde ara"><button type="submit" title="Ara">🔍</button></form>
+        ${list.map(([c, i]) => `<button type="button" class="wa-ct${i === st.chat ? ' on' : ''}" data-act="chat" data-i="${i}"><span class="wa-av">${c.av}</span><div><b>${esc(c.name)}</b><small>${esc(c.last)}</small></div></button>`).join('') || `<p class="wa-noct">“${esc(st.q)}” ile eşleşen sohbet yok.</p>`}</aside>
         <section class="wa-chat"><header><span class="wa-av">${cur.av}</span><b>${esc(cur.name)}</b><small>${cur.id === 'bilinmeyen' ? 'kayıtlı değil' : 'çevrimiçi'}</small></header>
         <div class="wa-msgs">${msgs.map(bubble).join('')}</div>
         <form class="wa-comp" data-act="send"><button type="button" class="wa-att" data-act="attach" title="Belge ya da fotoğraf ekle">📎</button><input name="msg" placeholder="Bir mesaj yazın" autocomplete="off"><button class="wa-send" title="Gönder">➤</button></form></section></div>`, 'wa');
@@ -88,6 +91,7 @@ const WA = {
     if (a === 'menu') { st.menu = !st.menu; ctx.refresh(); return; }
     if (a === 'logout') { st.linked = false; st.menu = false; ctx.emit('wa-logout'); ctx.desk.toast('Oturum kapatıldı', 'Bu bilgisayardan çıkış yaptınız; mesajlarınıza kimse bakamaz.', '🔒'); ctx.refresh(); return; }
     if (a === 'chat') { st.chat = +el.dataset.i; st.menu = false; ctx.emit('wa-chat', { name: cur().name }); ctx.refresh(); return; }
+    if (a === 'wasearch') { st.q = v.q || ''; ctx.refresh(); return; }
     if (a === 'send') {
       if (!v.msg) return;
       const m = { f: 'm', t: v.msg, time: clock() };

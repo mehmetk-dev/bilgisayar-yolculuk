@@ -346,7 +346,7 @@ export const tabloInce = {
     },
     {
       title: 'Hücre içini ortalayın',
-      html: '<p>Tablodaki hücrelerin üzerinden sürükleyerek tabloyu seçin (ya da bir hücreye tıklayın) ve <b>Hücre içi → ↕ Orta</b>\'ya tıklayın. Yazı hücrenin dikey ortasında durur.</p><p class="mut">Gerçek Word\'de <b>Düzen</b> sekmesinin <b>Hizalama</b> bölümünde dokuz küçük düğme vardır; ortadakine basılır.</p>',
+      html: '<p>Tablodaki hücrelerin üzerinden sürükleyerek tabloyu seçin (ya da bir hücreye tıklayın) ve <b>Hücre içi → ⊙ Orta</b>\'ya tıklayın. Yazı hücrenin hem yatay hem dikey ortasında durur.</p><p class="mut">Gerçek Word\'de <b>Düzen</b> sekmesinin <b>Hizalama</b> bölümünde dokuz küçük düğme vardır; ortadakine basılır.</p>',
       on: when((c) => info(c).table?.valign),
       done: 'Hücre içi hizalama, yüksek satırlarda düzgün görünüm sağlar.',
     },

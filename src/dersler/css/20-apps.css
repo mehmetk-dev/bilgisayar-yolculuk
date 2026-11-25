@@ -140,6 +140,7 @@ mark.br-hit.on { background: #ff9632; }
 .ed-user { margin-left: 1em; font-size: 0.65em; font-weight: 400; }
 .ed-out { background: #fff2 !important; color: #fff; border: 1px solid #fff8 !important; font-size: 0.55em !important; margin-left: 0.6em; }
 .ed-search { display: flex; gap: 0.4em; margin: 0.5em 0 1em; max-width: 30em; }
+.ed-prev { max-width: 36em; margin: 0.8em auto; background: #fff; color: #000; border: 1px solid #d8d8d8; box-shadow: 0 3px 14px #0002; padding: 2.2em 2.4em; border-radius: 4px; }
 .ed-search input { flex: 1; font: inherit; padding: 0.45em 0.8em; border: 1px solid #bbb; border-radius: 999px; }
 .ed-search button, .ed-btn { font: inherit; background: #c62828; color: #fff; border: 0 !important; border-radius: 6px !important; padding: 0.45em 1.2em !important; font-weight: 700; cursor: pointer; }
 .ed-btn.small { padding: 0.25em 0.8em !important; font-size: 0.9em; }
@@ -847,6 +848,10 @@ ul.pp-box.empty::before { display: block; margin-left: -1em; }
 .wa-phone { text-align: center; border: 2px dashed #bbb; border-radius: 12px; padding: 0.8em 1.2em; display: flex; flex-direction: column; gap: 0.4em; align-items: center; } .wa-phone > span { font-size: 2.4em; } .wa-phone small { color: #666; max-width: 15em; }
 .wa-app { display: flex; height: 100%; min-height: 24em; background: #fff; }
 .wa-list { width: 15em; border-right: 1px solid #ddd; display: flex; flex-direction: column; background: #fff; }
+.wa-sform { display: flex; gap: 0.3em; padding: 0.4em 0.5em; border-bottom: 1px solid #eee; background: #f6f8f9; }
+.wa-sform input { flex: 1; min-width: 0; font: inherit; font-size: 0.9em; padding: 0.4em 0.8em; border: 1px solid #d4d9dd; border-radius: 1.2em; background: #fff; }
+.wa-sform button { border: 0; background: none; cursor: pointer; font-size: 1em; padding: 0 0.3em; }
+.wa-noct { padding: 0.8em; color: #667; font-size: 0.9em; }
 .wa-me { display: flex; justify-content: space-between; align-items: center; padding: 0.6em 0.8em; background: #f0f2f5; font-weight: 700; }
 .wa-menu { border: 0; background: none; font-size: 1.3em; cursor: pointer; border-radius: 50%; width: 1.6em; height: 1.6em; } .wa-menu:hover { background: #dde1e5; }
 .wa-mwrap { position: relative; } .wa-dd { position: absolute; right: 0; top: 2em; z-index: 5; background: #fff; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 6px 16px #0003; min-width: 12em; } .wa-dd button { display: block; width: 100%; border: 0; background: none; text-align: left; padding: 0.6em 0.9em; cursor: pointer; font: inherit; } .wa-dd button:hover { background: #f0f2f5; }

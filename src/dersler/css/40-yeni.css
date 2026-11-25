@@ -98,7 +98,10 @@
 .wd-painter.lock { outline: 2px solid #c25a0a; }
 
 /* Hesap tablosu: hata açıklaması */
-.xl-errnote { background: #fff4e5; border-bottom: 1px solid #f0c27a; padding: 0.35em 0.7em; font-size: 0.9em; color: #5d3a00; line-height: 1.4; }
+/* Sabit yükseklikli yuva: hata notu açılıp kapanınca tablo kaymaz (kayma, tıklamaların yanlış satıra gitmesine yol açıyordu).
+   Not uzunsa kendi içinde kaydırılır; boşken nötr bir şerit olarak yerini korur. */
+.xl-errnote { height: 2.1em; box-sizing: border-box; overflow-y: auto; background: #fbfbfb; border-bottom: 1px solid #e3e3e3; padding: 0.35em 0.7em; font-size: 0.9em; color: #5d3a00; line-height: 1.4; }
+.xl-errnote.on { background: #fff4e5; border-bottom-color: #f0c27a; }
 
 /* Sunu: Asıl Slayt, tablo, grafik */
 .pp-mc .pp-t-big { color: var(--acc); }

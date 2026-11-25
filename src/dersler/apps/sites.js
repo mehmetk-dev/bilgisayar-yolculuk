@@ -2,6 +2,7 @@
 // Bağlantılar data-href, düğmeler data-act ile çalışır; indirmeler data-download ile yapılır.
 
 import { pictureURL, esc, setCookie } from './util.js';
+import { FOTOLAR } from './fotolar.js';
 import { GUNLUK_SITES } from './siteler-gunluk.js';
 import { BULUT_SITE } from './bulut.js';
 import { MEDYA_SITES } from './siteler-medya.js';
@@ -31,16 +32,22 @@ const OLD_HOSTS = {
   'google.com': SEARCH_HOST, 'google.com.tr': SEARCH_HOST, 'www.google.com.tr': SEARCH_HOST,
 };
 
-// Ücretsiz fotoğraf sitesindeki resimler: indirilince dosyanın içeriği bu olur
+// Ücretsiz fotoğraf sitesindeki resimler: indirilince dosyanın içeriği bu olur.
+// img: gömülü gerçek fotoğraf (fotolar.js); emoji/bg eski çizim yedeğidir.
 export const PHOTOS = {
-  'deniz-manzarasi': { name: 'deniz manzarası.jpg', emoji: '🌅', bg: ['#ff9a5a', '#2a6fdb'], title: 'Deniz manzarası' },
-  'kapadokya': { name: 'kapadokya.jpg', emoji: '🎈', bg: ['#ffd8a8', '#7ab8f5'], title: 'Kapadokya balonları' },
-  'orman': { name: 'orman.jpg', emoji: '🌲', bg: ['#a5d6a7', '#1b5e20'], title: 'Orman yolu' },
-  'lale': { name: 'lale bahçesi.jpg', emoji: '🌷', bg: ['#f8bbd0', '#81c784'], title: 'Lale bahçesi' },
-  'kis': { name: 'karlı dağ.jpg', emoji: '🏔', bg: ['#e3f2fd', '#90a4ae'], title: 'Karlı dağ' },
-  'kedi': { name: 'kedi.jpg', emoji: '🐱', bg: ['#fff3e0', '#ffcc80'], title: 'Uykucu kedi' },
+  'deniz-manzarasi': { name: 'deniz manzarası.jpg', emoji: '🌅', bg: ['#ff9a5a', '#2a6fdb'], title: 'Deniz manzarası', cat: 'manzara', img: 'deniz-manzarasi' },
+  'kapadokya': { name: 'kapadokya.jpg', emoji: '🎈', bg: ['#ffd8a8', '#7ab8f5'], title: 'Kapadokya balonları', cat: 'manzara', img: 'kapadokya' },
+  'orman': { name: 'orman.jpg', emoji: '🌲', bg: ['#a5d6a7', '#1b5e20'], title: 'Orman yolu', cat: 'doga', img: 'orman' },
+  'lale': { name: 'lale bahçesi.jpg', emoji: '🌷', bg: ['#f8bbd0', '#81c784'], title: 'Lale bahçesi', cat: 'doga', img: 'lale' },
+  'kis': { name: 'karlı dağ.jpg', emoji: '🏔', bg: ['#e3f2fd', '#90a4ae'], title: 'Karlı dağ', cat: 'manzara', img: 'kis' },
+  'kedi': { name: 'kedi.jpg', emoji: '🐱', bg: ['#fff3e0', '#ffcc80'], title: 'Uykucu kedi', cat: 'hayvan', img: 'kedi' },
 };
-export const photoContent = (id) => { const p = PHOTOS[id]; return p && { emoji: p.emoji, bg: p.bg }; };
+export const photoContent = (id) => {
+  const p = PHOTOS[id];
+  if (!p) return null;
+  const f = FOTOLAR[p.img];
+  return f ? { src: f.src, w: f.w, h: f.h, emoji: p.emoji, bg: p.bg } : { emoji: p.emoji, bg: p.bg };
+};
 
 const RESULTS = [
   { keys: ['börek', 'borek', 'tarif', 'yemek', 'ıspanak'], title: 'Ispanaklı Börek Tarifi (Adım Adım)', url: 'www.lezzetli-tarifler.com.tr/borek', snip: 'Çıtır çıtır ıspanaklı börek nasıl yapılır? Malzemeler, püf noktaları ve resimli anlatım…' },
@@ -80,6 +87,11 @@ export function siteName(host) {
 
 const page = (title, html, cls = '') => ({ title, html: `<div class="wp ${cls}">${html}</div>` });
 
+// Tarif sitesinin ana sayfa kartları: kategori ve süre bilgisiyle
+const TARIFS = [
+  { id: 'borek', cat: 'borek', name: 'Ispanaklı Börek', img: 'borek', meta: '30 dk hazırlık · 40 dk pişirme · 8 kişilik' },
+  { id: 'mercimek', cat: 'corba', name: 'Mercimek Çorbası', img: 'mercimek', meta: '10 dk hazırlık · 25 dk pişirme · 4 kişilik' },
+];
 const BOREK_STEPS = [
   'Ispanakları bol suda iyice yıkayın, saplarını ayıklayıp ince ince doğrayın.',
   'Soğanı yemeklik doğrayın ve iki yemek kaşığı zeytinyağında pembeleşinceye kadar kavurun.',
@@ -93,6 +105,15 @@ const BOREK_STEPS = [
   'Böreği dilimleyin, üzerine ayırdığınız yumurtayı sürün, susam serpin.',
   'Önceden ısıtılmış 180 derece fırında üzeri kızarana kadar yaklaşık 40 dakika pişirin.',
   'Fırından çıkınca üzerini bir bezle örtüp 10 dakika dinlendirin, sonra servis yapın.',
+];
+
+// Haber sitesinin içerik havuzu: kategori, saat, muhabir ve ayrı paragraflar (sıra derslerle aynı: 1 = kurs haberi)
+const GH_NEWS = [
+  { t: 'Kış lastiği uygulaması yarın başlıyor', cat: 'Gündem', time: 'bugün 07.40', muhabir: 'Haber Merkezi', lead: 'Şehirler arası yük ve yolcu taşıyan araçlarda zorunluluk başlıyor.', body: ['Sürücülerin kış lastiği takması için son gün yaklaşıyor. Uzmanlar, lastik diş derinliğinin en az 4 mm olmasını öneriyor.', 'Kış lastiği, 7 derecenin altındaki sıcaklıklarda hamuru sertleşmediği için daha iyi yol tutuyor. Dört mevsim lastikler soğukta bu özelliği kaybediyor.', 'Denetimlerde uygun lastik takmayan araçlara idari para cezası uygulanacak; lastiklerin üzerinde M+S ya da kar tanesi işareti aranacak.'] },
+  { t: 'Belediyeden yaşlılara ücretsiz bilgisayar kursu', cat: 'Gündem', time: 'bugün 09.15', muhabir: 'Yerel Haberler', lead: 'Kurslar salı ve perşembe günleri; katılımcılara sertifika verilecek.', body: ['Belediye Kültür Merkezi\'nde başlayacak kurs, 60 yaş üstü vatandaşlara yönelik. Eğitimler her salı ve perşembe günü saat 10.00\'da yapılacak.', 'Başvurular 20 Ekim\'e kadar Kültür Merkezi\'nden ya da belediyenin internet sitesinden alınabilecek. Katılımcılara kurs sonunda sertifika verilecek.', 'Kursun kontenjanı 24 kişiyle sınırlı. Bilgisayarlar ve eğitim malzemeleri belediye tarafından ücretsiz sağlanacak; ilk derste fare ve klavye tanıtılacak.'] },
+  { t: 'Dolandırıcılara karşı uyarı: kodunuzu kimseyle paylaşmayın', cat: 'Gündem', time: 'dün 18.05', muhabir: 'Ekonomi Servisi', lead: 'Bankalar, telefonda şifre ya da doğrulama kodu istenmesinin dolandırıcılık olduğunu hatırlattı.', body: ['Bankalar, telefonla aranıp şifre ya da doğrulama kodu istenmesinin dolandırıcılık olduğunu hatırlattı. "Bankanız sizden asla kod istemez" uyarısı yinelendi.', 'Dolandırıcılar, aradıkları numarayı bankanın resmi numarası gibi gösterebiliyor. Şüphede telefonu kapatıp bankayı kartın arkasındaki numaradan kendiniz arayın.', 'SMS ile gelen tek kullanımlık kodlar yalnızca ilgili işlem içindir; kodu isteyen kişi, o işlemi sizin adınıza onaylatmaya çalışıyordur.'] },
+  { t: 'Pazar yerinde tezgahlar yenileniyor', cat: 'Ekonomi', time: 'dün 12.30', muhabir: 'Yerel Haberler', lead: 'Kapalı pazar alanı cumartesi gününden itibaren yeni yerinde hizmet verecek.', body: ['Belediye, semt pazarındaki tezgahları standart ölçülere göre yeniliyor. Yeni alanda yağmur suyu drenajı ve geniş yürüme yolları olacak.', 'Pazar cumartesi gününden itibaren kapalı alanda kurulacak; otobüs durakları pazar girişine taşınacak.', 'Tezgah sahiplerine yer tahsisi için kura çekilecek; esnaf odası başvuruları cuma günü sona eriyor.'] },
+  { t: 'Amatör kümede hafta sonu derbisi', cat: 'Spor', time: 'dün 21.10', muhabir: 'Spor Servisi', lead: 'İki mahalle takımı pazar günü saat 15.00\'te karşılaşıyor.', body: ['Amatör kümenin iki köklü takımı pazar günü saat 15.00\'te ilçe stadında karşılaşıyor. Girişler ücretsiz.', 'Teknik direktörler, sakatlıkları nedeniyle iki oyuncunun kadroda olmayacağını açıkladı. Maçın hakemi belli oldu.', 'Belediye, maç günü stada ek otobüs seferleri koyacak; tribünlerde aileler için ayrı bölüm ayrıldı.'] },
 ];
 
 export const MEB_KURS = {
@@ -112,51 +133,107 @@ export const SITES = {
   [SEARCH_HOST]: googleSite({ SEARCH_HOST, RESULTS, AD, AD_DEVLET, PHOTOS, sorunSonuc, getSites: () => SITES, HARITA_HOST, GUN_HOST: 'www.gunun-haberleri.com.tr' }),
   'www.lezzetli-tarifler.com.tr': {
     name: 'Lezzetli Tarifler', secure: true,
-    act(a, v, ctx, el) {
-      if (a !== 'ck') return;
-      const all = el.dataset.v === 'all';
-      ctx.state.cookie = all ? 'all' : 'need';
-      setCookie(ctx.webData, { site: 'lezzetli-tarifler.com.tr', name: 'tercihler', party: 'first', purpose: 'Çerez seçiminizi hatırlar; pencere bir daha çıkmaz' });
-      if (all) setCookie(ctx.webData, { site: 'reklam-takip.net', name: 'izleme', party: 'third', purpose: 'Gezdiğiniz sayfaları reklam göstermek için izler' });
-      ctx.emit('cookie-choice', { choice: ctx.state.cookie });
-      ctx.refresh();
-    },
     render(path, q, ctx) {
-      const r = this.body(path);
+      const r = this.body(path, q, ctx);
       const ban = ctx && !ctx.state.cookie ? `<div class="ck-banner"><b>🍪 Çerezleri kullanıyoruz</b><p>Size daha iyi hizmet vermek ve reklam göstermek için çerez kullanıyoruz.</p><div><button type="button" class="ed-btn small" data-act="ck" data-v="all">Tümünü kabul et</button><button type="button" class="ed-btn small ghost" data-act="ck" data-v="need">Yalnızca gerekli olanlar</button></div></div>` : '';
       return { ...r, html: r.html.replace(/^<div class="wp[^"]*">/, (m) => m + ban) };
     },
-    body(path) {
-      const head = '<header class="lt-head">🥘 Lezzetli Tarifler<nav><a data-href="www.lezzetli-tarifler.com.tr">Ana sayfa</a></nav></header>';
+    body(path, q, ctx) {
+      const st = ctx?.state || {};
+      const head = `<header class="lt-head">🥘 Lezzetli Tarifler<nav><a data-href="www.lezzetli-tarifler.com.tr">Ana sayfa</a></nav>
+        <form class="lt-search" data-act="tsearch"><input name="q" value="${esc(st.tq || '')}" placeholder="Tarif ara (ör. çorba)" autocomplete="off" aria-label="Tarif ara"><button>🔍</button></form></header>`;
       if (path === '/borek') {
-        return page('Ispanaklı Börek Tarifi', `${head}<article class="lt"><h1>Ispanaklı Börek</h1><div class="lt-img">🥧</div>
-          <p class="lt-meta">Hazırlık: 30 dk · Pişirme: 40 dk · 8 kişilik</p>
+        const ek = st.comments || [];
+        const yorumlar = [['Fatma H.', 'Tarif harika oldu, ailecek bayıldık.'], ['Mehmet K.', 'Peyniri biraz fazla koydum, çok güzel oldu.'], ['Zeynep A.', 'Susam yerine çörek otu da yakışıyor.'], ...ek.map((c) => [c.ad, c.text])];
+        return page('Ispanaklı Börek Tarifi', `${head}<article class="lt"><h1>Ispanaklı Börek</h1><img class="lt-img" src="${FOTOLAR.borek.src}" alt="Ispanaklı börek dilimleri">
+          <p class="lt-meta">Hazırlık: 30 dk · Pişirme: 40 dk · 8 kişilik · Kategori: Börek</p>
           <h2>Malzemeler</h2><ul><li>5 adet yufka</li><li>1 bağ ıspanak</li><li>1 adet soğan</li><li>200 g beyaz peynir</li><li>2 yumurta</li><li>1 su bardağı süt</li><li>Yarım su bardağı sıvı yağ</li><li>Tuz, karabiber, susam</li></ul>
           <h2>Nasıl yapılır?</h2><ol>${BOREK_STEPS.map((s) => `<li>${s}</li>`).join('')}</ol>
           <h2>Püf noktaları</h2><p>Yufkaları buruşturarak dizerseniz börek daha kabarık olur. Ispanağın suyunu iyice çekmezseniz börek hamur kalabilir.</p>
-          <h2>Yorumlar (3)</h2><div class="lt-c"><b>Fatma H.</b><p>Tarif harika oldu, ailecek bayıldık.</p></div><div class="lt-c"><b>Mehmet K.</b><p>Peyniri biraz fazla koydum, çok güzel oldu.</p></div><div class="lt-c"><b>Zeynep A.</b><p>Susam yerine çörek otu da yakışıyor.</p></div>
+          <h2>Yorumlar (${yorumlar.length})</h2>${yorumlar.map(([a, t]) => `<div class="lt-c"><b>${esc(a)}</b><p>${esc(t)}</p></div>`).join('')}
+          <form class="lt-cform" data-act="tyorum"><b>Yorum yazın</b><label>Adınız<input name="ad" maxlength="30" autocomplete="off" value="${esc(st.cad || '')}"></label><label>Yorumunuz<textarea name="text" rows="2" maxlength="200" placeholder="Tarifi denediyseniz nasıl oldu?"></textarea></label><button class="ed-btn small">Yorumu gönder</button></form>
           <div class="lt-end" data-end="1">🎉 Sayfanın sonuna geldiniz!<br>Gizli kelime: <b>AFİYET</b></div></article>`);
       }
-      if (path === '/mercimek') return page('Mercimek Çorbası', `${head}<article class="lt"><h1>Mercimek Çorbası</h1><div class="lt-img">🍲</div><p>1 su bardağı kırmızı mercimek, 1 soğan, 1 havuç, 1 kaşık un, tereyağı, tuz ve 6 su bardağı su. Hepsini 25 dakika pişirip blenderdan geçirin.</p></article>`);
-      return page('Lezzetli Tarifler', `${head}<div class="lt-grid"><a data-href="www.lezzetli-tarifler.com.tr/borek">🥧<b>Ispanaklı Börek</b></a><a data-href="www.lezzetli-tarifler.com.tr/mercimek">🍲<b>Mercimek Çorbası</b></a></div>`);
+      if (path === '/mercimek') {
+        return page('Mercimek Çorbası', `${head}<article class="lt"><h1>Mercimek Çorbası</h1><img class="lt-img" src="${FOTOLAR.mercimek.src}" alt="Mercimek çorbası">
+          <p class="lt-meta">Hazırlık: 10 dk · Pişirme: 25 dk · 4 kişilik · Kategori: Çorba</p>
+          <h2>Malzemeler</h2><ul><li>1 su bardağı kırmızı mercimek</li><li>1 adet soğan</li><li>1 adet havuç</li><li>1 yemek kaşığı un</li><li>2 yemek kaşığı tereyağı</li><li>6 su bardağı su</li><li>Tuz, limon</li></ul>
+          <h2>Nasıl yapılır?</h2><ol><li>Mercimeği yıkayın; soğan ve havucu doğrayın.</li><li>Tereyağında unu kokusu çıkana kadar kavurun.</li><li>Mercimek, soğan, havuç ve suyu ekleyip 25 dakika pişirin.</li><li>Blenderdan geçirin, tuzunu ayarlayın.</li><li>Limon sıkarak servis yapın.</li></ol>
+          <h2>Püf noktaları</h2><p>Çorba koyu olursa biraz kaynar su ekleyin; blenderdan geçirmeden önce ılınmasını bekleyin.</p></article>`);
+      }
+      const cats = [['all', 'Tümü'], ['borek', 'Börek'], ['corba', 'Çorba']];
+      const cat = st.tcat || 'all';
+      const qw = (st.tq || '').toLocaleLowerCase('tr').trim();
+      const list = TARIFS.filter((t) => (cat === 'all' || t.cat === cat) && (!qw || t.name.toLocaleLowerCase('tr').includes(qw)));
+      return page('Lezzetli Tarifler', `${head}<div class="lt-home"><h1>Bugün ne pişirsek?</h1>
+        <div class="lt-cats">${cats.map(([k, n]) => `<button type="button" class="${cat === k ? 'on' : ''}" data-act="tcat" data-v="${k}">${n}</button>`).join('')}</div>
+        <div class="lt-grid">${list.map((t) => `<a data-href="www.lezzetli-tarifler.com.tr/${t.id}"><img src="${FOTOLAR[t.img].src}" alt="${esc(t.name)}"><b>${esc(t.name)}</b><small>${t.meta}</small></a>`).join('') || '<p class="mut">Aradığınız tarif bulunamadı. Başka bir kelime deneyin ya da kategoriyi değiştirin.</p>'}</div></div>`);
+    },
+    act(a, v, ctx, el) {
+      if (a === 'ck') {
+        const all = el.dataset.v === 'all';
+        ctx.state.cookie = all ? 'all' : 'need';
+        setCookie(ctx.webData, { site: 'lezzetli-tarifler.com.tr', name: 'tercihler', party: 'first', purpose: 'Çerez seçiminizi hatırlar; pencere bir daha çıkmaz' });
+        if (all) setCookie(ctx.webData, { site: 'reklam-takip.net', name: 'izleme', party: 'third', purpose: 'Gezdiğiniz sayfaları reklam göstermek için izler' });
+        ctx.emit('cookie-choice', { choice: ctx.state.cookie });
+        ctx.refresh();
+        return;
+      }
+      const st = ctx.state;
+      if (a === 'tsearch') { st.tq = v.q || ''; ctx.refresh(); return; }
+      if (a === 'tcat') { st.tcat = el.dataset.v; ctx.refresh(); return; }
+      if (a === 'tyorum') {
+        if (!v.ad?.trim() || !v.text?.trim()) { ctx.desk.toast('Yorum gönderilemedi', 'Adınızı ve yorumunuzu yazın.', '⚠', 3000); return; }
+        (st.comments ||= []).push({ ad: v.ad.trim(), text: v.text.trim() });
+        st.cad = v.ad.trim();
+        ctx.emit('recipe-comment', { count: st.comments.length });
+        ctx.refresh();
+      }
     },
   },
   'www.ucretsiz-fotograflar.com.tr': {
     name: 'Ücretsiz Fotoğraflar', secure: true,
-    render() {
-      return page('Ücretsiz Fotoğraflar', `<header class="uf-head">📷 Ücretsiz Fotoğraflar<small>İndirip dilediğiniz gibi kullanabilirsiniz</small></header>
-        <p class="uf-tip">Bir fotoğrafı kaydetmek için üzerine <b>sağ tıklayın</b> ve “Resmi farklı kaydet”i seçin ya da altındaki <b>İndir</b> düğmesini kullanın.</p>
-        <div class="uf-grid">${Object.entries(PHOTOS).map(([id, p]) => `<figure><img src="${pictureURL({ emoji: p.emoji, bg: p.bg })}" alt="${p.title}" data-photo="${id}"><figcaption>${p.title}<button type="button" data-download="${p.name}" data-photo="${id}">⬇ İndir</button></figcaption></figure>`).join('')}</div>`);
+    render(path, q, ctx) {
+      const st = ctx?.state || {};
+      const cats = [['all', 'Tümü'], ['manzara', 'Manzara'], ['doga', 'Doğa'], ['hayvan', 'Hayvanlar']];
+      const cat = st.ucat || 'all';
+      const qw = (st.uq || '').toLocaleLowerCase('tr').trim();
+      const list = Object.entries(PHOTOS).filter(([, p]) => (cat === 'all' || p.cat === cat) && (!qw || p.title.toLocaleLowerCase('tr').includes(qw)));
+      return page('Ücretsiz Fotoğraflar', `<header class="uf-head">📷 Ücretsiz Fotoğraflar<small>İndirip dilediğiniz gibi kullanabilirsiniz</small>
+        <form class="uf-search" data-act="usearch"><input name="q" value="${esc(st.uq || '')}" placeholder="Fotoğraf ara (ör. manzara)" autocomplete="off" aria-label="Fotoğraf ara"><button>🔍</button></form></header>
+        <p class="uf-tip">Bir fotoğrafı kaydetmek için üzerine <b>sağ tıklayın</b> ve “Resmi farklı kaydet”i seçin ya da altındaki <b>İndir</b> düğmesini kullanın. Bütün fotoğraflar <b>ücretsiz lisanslıdır</b>: ödevde, sunuda, duvar kâğıdında kullanabilirsiniz.</p>
+        <div class="uf-cats">${cats.map(([k, n]) => `<button type="button" class="${cat === k ? 'on' : ''}" data-act="ucat" data-v="${k}">${n}</button>`).join('')}</div>
+        <div class="uf-grid">${list.map(([id, p]) => `<figure><img src="${pictureURL(photoContent(id))}" alt="${p.title}" data-photo="${id}"><figcaption><span>${p.title}</span><button type="button" data-download="${p.name}" data-photo="${id}">⬇ İndir</button></figcaption></figure>`).join('') || '<p class="mut">Fotoğraf bulunamadı. Başka bir kelime deneyin ya da kategoriyi değiştirin.</p>'}</div>`);
+    },
+    act(a, v, ctx, el) {
+      const st = ctx.state;
+      if (a === 'usearch') { st.uq = v.q || ''; ctx.refresh(); return; }
+      if (a === 'ucat') { st.ucat = el.dataset.v; ctx.refresh(); }
     },
   },
   'www.hava-durumu.com.tr': {
     name: 'Hava Durumu', secure: true,
     render(path) {
       const city = decodeURIComponent(path.slice(1)) || 'İstanbul';
-      const data = { İstanbul: ['☀', 24, '⛅', 22, '🌧', 18, '🌧', 17, '☀', 23], Ankara: ['☀', 20, '☀', 21, '⛅', 19, '☀', 22, '⛅', 18], İzmir: ['☀', 28, '☀', 29, '☀', 27, '⛅', 26, '☀', 28] }[city] || ['☀', 24, '⛅', 22, '🌧', 18, '🌧', 17, '☀', 23];
+      // Her il: 5 günlük simge/sıcaklık + bugünün ayrıntısı (nem, rüzgâr, hissedilen)
+      const HD = {
+        İstanbul: { d: ['☀', 24, '⛅', 22, '🌧', 18, '🌧', 17, '☀', 23], nem: 62, ruz: 14, his: 25, acik: 'Güneşli, akşam bulutlanıyor' },
+        Ankara: { d: ['☀', 20, '☀', 21, '⛅', 19, '☀', 22, '⛅', 18], nem: 41, ruz: 9, his: 19, acik: 'Açık ve kuru' },
+        İzmir: { d: ['☀', 28, '☀', 29, '☀', 27, '⛅', 26, '☀', 28], nem: 55, ruz: 18, his: 30, acik: 'Sıcak ve güneşli' },
+        Bursa: { d: ['⛅', 22, '🌧', 19, '🌧', 18, '⛅', 21, '☀', 23], nem: 70, ruz: 8, his: 22, acik: 'Parçalı bulutlu, öğleden sonra yağmur' },
+        Antalya: { d: ['☀', 31, '☀', 32, '☀', 30, '☀', 31, '⛅', 29], nem: 48, ruz: 12, his: 33, acik: 'Açık, deniz suyu 26°' },
+        Trabzon: { d: ['🌧', 19, '🌧', 18, '⛅', 20, '🌧', 19, '⛅', 21], nem: 81, ruz: 11, his: 19, acik: 'Yağışlı, şemsiye alın' },
+      };
+      const cur = HD[city] || HD.İstanbul;
+      const data = cur.d;
       const days = ['Bugün', 'Yarın', 'Perşembe', 'Cuma', 'Cumartesi'];
-      return page(`${city} Hava Durumu`, `<header class="hd-head">🌤 Hava Durumu</header><div class="hd"><div class="hd-cities">${['İstanbul', 'Ankara', 'İzmir'].map((c) => `<a data-href="www.hava-durumu.com.tr/${c}" class="${c === city ? 'on' : ''}">${c}</a>`).join('')}</div>
-        <h1>${city}</h1><div class="hd-days">${days.map((d, i) => `<div><b>${d}</b><span>${data[i * 2]}</span>${data[i * 2 + 1]}°</div>`).join('')}</div></div>`);
+      const hours = [['Şimdi', data[0], data[1]], ['12.00', data[0], data[1] + 2], ['15.00', data[2], data[1] + 1], ['18.00', data[2], data[1] - 2], ['21.00', data[4] || data[2], data[1] - 5]];
+      return page(`${city} Hava Durumu`, `<header class="hd-head">🌤 Hava Durumu<small>5 günlük tahmin · son güncelleme bugün 08.00</small></header><div class="hd"><div class="hd-cities">${Object.keys(HD).map((c) => `<a data-href="www.hava-durumu.com.tr/${c}" class="${c === city ? 'on' : ''}">${c}</a>`).join('')}</div>
+        <div class="hd-now"><span class="hd-ic">${data[0]}</span><div><h1>${city} <b>${data[1]}°</b></h1><p>${cur.acik}</p>
+          <small>Hissedilen ${cur.his}° · Nem %${cur.nem} · Rüzgâr ${cur.ruz} km/sa</small></div></div>
+        <div class="hd-hours">${hours.map(([h, i, t]) => `<div><b>${h}</b><span>${i}</span>${t}°</div>`).join('')}</div>
+        <h2>5 günlük tahmin</h2><div class="hd-days">${days.map((d, i) => `<div><b>${d}</b><span>${data[i * 2]}</span>${data[i * 2 + 1]}°</div>`).join('')}</div>
+        <p class="hd-note">Tahminler Meteoroloji'nin açık verilerinden derlenen örnek değerlerdir; il adını adres çubuğunda da görebilirsiniz.</p></div>`);
     },
   },
   'www.gunun-haberleri.com.tr': {
@@ -165,11 +242,25 @@ export const SITES = {
       // Üçüncü taraf çerezi varsa reklam, başka bir sitede baktığınız ürüne göre kişiselleştirilir
       const ilgi = (ctx?.webData.cookies || []).find((c) => c.party === 'third' && c.interest);
       const reklam = ilgi ? `<div class="ad gh-ad">🎯 <b>Size özel:</b> ${esc(ilgi.interest)} bugün %20 indirimli!<small>Reklam · “az önce baktığınız ürün”</small></div>` : '<div class="ad gh-ad">📣 <b>Yeni sezon ürünleri</b> mağazalarda!<small>Reklam · herkese aynı</small></div>';
-      const news = [['Kış lastiği uygulaması yarın başlıyor', 'Sürücülerin kış lastiği takması için son gün yaklaşıyor. Uzmanlar, lastik diş derinliğinin en az 4 mm olmasını öneriyor.'], ['Belediyeden yaşlılara ücretsiz bilgisayar kursu', 'Kurslar her hafta salı ve perşembe günleri yapılacak. Katılımcılara sertifika verilecek.'], ['Dolandırıcılara karşı uyarı: kodunuzu kimseyle paylaşmayın', 'Bankalar, telefonla aranıp şifre ya da doğrulama kodu istenmesinin dolandırıcılık olduğunu hatırlattı.']];
       const m = path.match(/^\/haber\/(\d)/);
       const head = '<header class="gh-head">📰 Günün Haberleri<nav><a data-href="www.gunun-haberleri.com.tr">Ana sayfa</a></nav></header>';
-      if (m) { const n = news[+m[1]] || news[0]; return page(n[0], `${head}${reklam}<article class="gh"><h1>${n[0]}</h1><p>${n[1]}</p><p>${n[1]}</p></article>`); }
-      return page('Günün Haberleri', `${head}${reklam}<div class="gh">${news.map((n, i) => `<a class="gh-item" data-href="www.gunun-haberleri.com.tr/haber/${i}"><span>📰</span><b>${n[0]}</b></a>`).join('')}</div>`);
+      if (m) {
+        const i = +m[1] || 0;
+        const n = GH_NEWS[i] || GH_NEWS[0];
+        const diger = GH_NEWS.map((x, k) => [x, k]).filter(([, k]) => k !== i).slice(0, 3);
+        return page(n.t, `${head}${reklam}<article class="gh"><h1>${n.t}</h1>
+          <p class="gh-meta"><span class="gh-cat">${n.cat}</span> ${n.time} · ${n.muhabir}</p>
+          ${n.body.map((p) => `<p>${p}</p>`).join('')}
+          <h3>Diğer haberler</h3><div class="gh-rel">${diger.map(([x, k]) => `<a data-href="www.gunun-haberleri.com.tr/haber/${k}">${x.t}</a>`).join('')}</div></article>`);
+      }
+      const cat = ctx?.state?.hcat || 'all';
+      const list = GH_NEWS.map((n, i) => [n, i]).filter(([n]) => cat === 'all' || n.cat === cat);
+      return page('Günün Haberleri', `${head}${reklam}<div class="gh">
+        <div class="gh-cats">${[['all', 'Tümü'], ['Gündem', 'Gündem'], ['Ekonomi', 'Ekonomi'], ['Spor', 'Spor']].map(([k, n]) => `<button type="button" class="${cat === k ? 'on' : ''}" data-act="hcat" data-v="${k}">${n}</button>`).join('')}</div>
+        ${list.map(([n, i]) => `<a class="gh-item" data-href="www.gunun-haberleri.com.tr/haber/${i}"><span class="gh-cat">${n.cat}</span><div><b>${n.t}</b><small>${n.lead}</small><small class="gh-time">${n.time}</small></div></a>`).join('') || '<p class="mut">Bu kategoride bugün haber yok.</p>'}</div>`);
+    },
+    act(a, v, ctx, el) {
+      if (a === 'hcat') { ctx.state.hcat = el.dataset.v; ctx.refresh(); }
     },
   },
   'www.program-indir.com.tr': {
@@ -181,20 +272,44 @@ export const SITES = {
         return page('Resim Gösterici indir', `${head}<div class="pi">
           ${adBox('⬇⬇ HEMEN İNDİR ⬇⬇<small>Hızlı indirme yöneticisi</small>', 'big')}
           <div class="pi-card"><div class="pi-ic">🌄</div><div><h1>Resim Gösterici 2.4</h1><p>Fotoğraflarınızı açmak, büyütmek ve döndürmek için ücretsiz program.</p>
-          <p class="pi-meta">Yayıncı: Örnek Yazılım A.Ş. · Boyut: 12 MB · Lisans: Ücretsiz · Windows 10/11</p>
-          <a class="pi-real" data-download="ResimGosterici_Kurulum.exe">Resim Gösterici'yi indir (12 MB)</a></div></div>
+          <p class="pi-meta">Yayıncı: <b>Örnek Yazılım A.Ş.</b> ✔ doğrulanmış · Boyut: 12 MB · Lisans: Ücretsiz · Windows 10/11 · Sürüm tarihi: 12.10.2026 · 1,4 milyon indirme</p>
+          <a class="pi-real" data-download="ResimGosterici_Kurulum.exe">Resim Gösterici'yi indir (12 MB)</a>
+          <p class="pi-safe">🔒 Güvenli indirme: gerçek düğme, programın adını ve boyutunu yazar; yayıncı bellidir. İndirme bitince Dosya Gezgini → İndirilenler'de dosyayı görürsünüz.</p></div></div>
+          <details class="pi-det"><summary>Sürüm geçmişi ve sistem gereksinimleri</summary><ul><li>2.4 (12.10.2026): HEIC desteği, hız iyileştirmeleri.</li><li>2.3 (02.06.2026): döndürme ve yeniden boyutlandırma.</li><li>2.2 (15.01.2026): ilk kararlı sürüm.</li><li>Gereksinim: Windows 10/11, 200 MB boş disk, 2 GB RAM.</li></ul></details>
           ${adBox('▶ İNDİR (Ücretsiz)<small>Sponsorlu</small>', 'green')}
-          ${adBox('⚠ Bilgisayarınızda 3 sorun bulundu! Şimdi onarın', 'red')}</div>`);
+          ${adBox('⚠ Bilgisayarınızda 3 sorun bulundu! Şimdi onarın', 'red')}
+          <p class="pi-note">Yukarıdaki ve aşağıdaki büyük renkli düğmeler <b>reklamdır</b>: programla ilgisi yoktur. Gerçek indirme bağlantısı, program kartının içindeki yazılı bağlantıdır.</p></div>`);
       }
-      return page('Program İndir', `${head}<div class="pi"><h1>Popüler programlar</h1><a class="pi-row" data-href="www.program-indir.com.tr/resim-gosterici">🌄 <b>Resim Gösterici</b> · Fotoğraf görüntüleyici</a>${adBox('🚀 Bilgisayarınızı hızlandırın!')}</div>`);
+      return page('Program İndir', `${head}<div class="pi"><h1>Popüler programlar</h1>
+        <a class="pi-row" data-href="www.program-indir.com.tr/resim-gosterici">🌄 <b>Resim Gösterici</b> · Fotoğraf görüntüleyici · 12 MB · ✔ doğrulanmış yayıncı</a>
+        <div class="pi-row pi-soon">🎵 <b>Müzik Çalar</b> · yakında</div><div class="pi-row pi-soon">📕 <b>PDF Okuyucu</b> · yakında</div>
+        ${adBox('🚀 Bilgisayarınızı hızlandırın!')}
+        <div class="pi-card"><div class="pi-ic">🛡</div><div><h2>İndirmeden önce üç kontrol</h2><ol class="pi-check"><li>Adres çubuğundaki site adı, aradığınız programın <b>resmî sitesi</b> mi?</li><li>İndirme düğmesi programın <b>adını ve boyutunu</b> yazıyor mu, yoksa "HEMEN İNDİR" diye bağırıyor mu?</li><li>Yayıncı adı belli mi? Bilinmeyen yayıncının .exe dosyasını çalıştırmayın.</li></ol></div></div></div>`);
     },
   },
   'www.yazici-destek.com.tr': {
     name: 'Yazıcı Destek', secure: true,
-    render(path) {
+    render(path, q, ctx) {
       const sorun = yaziciSayfa(path);
       if (sorun) return sorun;
-      return page('R-200 Sürücüleri', `<header class="pi-head">🖨 Yazıcı Destek</header><div class="pi"><div class="pi-card"><div class="pi-ic">🖨</div><div><h1>Renkli Yazıcı R-200</h1><p>Sürücü (driver): yazıcının bilgisayarla anlaşmasını sağlayan programdır.</p><p class="pi-meta">Windows 11 / 10 · 64 bit · Sürüm 3.1</p><a class="pi-real" data-download="R200_Surucu.exe">Sürücüyü indir (25 MB)</a></div></div></div>`);
+      const head = '<header class="pi-head">🖨 Yazıcı Destek<nav><a data-href="www.yazici-destek.com.tr/r-200">Sürücüler</a> <a data-href="www.yazici-destek.com.tr/cevrimdisi">Çevrimdışı sorunu</a> <a data-href="www.yazici-destek.com.tr/kilavuz">Kılavuz</a></nav></header>';
+      if (path === '/kilavuz') {
+        return page('R-200 Kullanım Kılavuzu', `${head}<div class="pi"><article class="lt"><h1>Renkli Yazıcı R-200 · Hızlı başlangıç</h1>
+          <h2>Kurulum</h2><ol><li>Yazıcıyı USB kablosuyla bilgisayara bağlayın ve açın.</li><li>Sürücüyü indirip çalıştırın; kurulum yazıcıyı kendiliğinden bulur.</li><li>Test sayfası yazdırın: Ayarlar → Yazıcılar → R-200 → Test sayfası.</li></ol>
+          <h2>Sık karşılaşılanlar</h2><ul><li>Yazıcı "Çevrimdışı" görünüyorsa <a data-href="www.yazici-destek.com.tr/cevrimdisi">bu sayfaya</a> bakın.</li><li>Kâğıt sıkışmasında kapağı açıp kâğıdı <b>yavaşça, yırtmadan</b> çekin.</li><li>Soluk çıktı: mürekkep düzeyini yazılımın durum penceresinden kontrol edin.</li></ul>
+          <p class="pi-note">Bu kılavuz alıştırma için hazırlanmıştır; gerçek yazıcınızın kılavuzu üreticinin sitesindedir.</p></article></div>`);
+      }
+      const os = ctx?.state?.yos || 'Windows 11';
+      return page('R-200 Sürücüleri', `${head}<div class="pi"><div class="pi-card"><div class="pi-ic">🖨</div><div><h1>Renkli Yazıcı R-200</h1><p>Sürücü (driver): yazıcının bilgisayarla anlaşmasını sağlayan programdır.</p>
+        <p class="pi-meta">Sürüm 3.1 · 64 bit · 25 MB · Yayın: 05.09.2026 · İmzalı sürücü ✔</p>
+        <p class="pi-os">İşletim sisteminiz: ${['Windows 11', 'Windows 10'].map((o) => `<button type="button" class="pi-osbtn ${o === os ? 'on' : ''}" data-act="yos" data-v="${o}">${o}</button>`).join('')}</p>
+        <a class="pi-real" data-download="R200_Surucu.exe">Sürücüyü indir (25 MB)</a>
+        <p class="pi-safe">🔒 Resmî destek sitesi: adres <b>yazici-destek.com.tr</b>. Sürücüyü yalnızca üreticinin sitesinden indirin; "sürücü güncelleme" reklamlarına tıklamayın.</p></div></div>
+        <details class="pi-det"><summary>Sürücü kurulduktan sonra</summary><ul><li>Bilgisayarı yeniden başlatın; yazıcı Ayarlar → Yazıcılar listesinde görünür.</li><li>Varsayılan yazıcı yapmak için listede R-200'ü seçip "Varsayılan yap"a basın.</li><li>Test sayfası boş çıkıyorsa USB kablosunu başka bir porta takın.</li></ul></details>
+        <details class="pi-det"><summary>Sık sorulanlar</summary><ul><li><b>Yazıcı çevrimdışı:</b> <a data-href="www.yazici-destek.com.tr/cevrimdisi">çevrimdışı çözüm sayfası</a>.</li><li><b>Çift taraflı yazdırma:</b> yazdırma penceresinde "Her iki yüze yazdır" seçeneği.</li><li><b>Mürekkep siparişi:</b> kartuş kodu R-200 için BK/C/M/Y 4'lü settir.</li></ul></details></div>`);
+    },
+    act(a, v, ctx, el) {
+      if (a === 'yos') { ctx.state.yos = el.dataset.v; ctx.refresh(); }
     },
   },
   'www.super-hizlandirici.xyz': {

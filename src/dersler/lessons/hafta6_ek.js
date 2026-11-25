@@ -11,6 +11,8 @@ const renamedNote = 'alışveriş.txt';
 const photoName = 'tatil.jpg';
 const pdfName = 'fatura.pdf';
 const archiveName = 'fotoğraflar.zip';
+const practiceFolder = 'Kurs duyurusu';
+const practicePdf = 'duyuru.pdf';
 
 const typeFiles = (c) => {
   const folder = put(c, 'docs', typeFolder, 'folder').id;
@@ -27,11 +29,29 @@ const openTypeFiles = (c) => {
   explorerAt(typeFiles(c))(c);
 };
 
+const openTypeExamples = (c) => {
+  if (c.resumed) c.d.setSetting('exExtensions', true);
+  openTypeFiles(c);
+};
+
+const openTypePractice = (c) => {
+  desktopReady(c);
+  if (c.resumed) c.d.setSetting('exExtensions', true);
+  const folder = put(c, 'docs', practiceFolder, 'folder').id;
+  put(c, folder, 'duyuru.docx', 'file', { html: '<h1>Kurs duyurusu</h1><p>Bir sonraki ders saat 10.00’da başlayacak.</p>' });
+  put(c, folder, 'duyuru.jpg', 'file', PIC('📌', '#bfdbfe', '#fef3c7'));
+  c.s.practicePdf = put(c, folder, practicePdf, 'file', {
+    pages: ['<h3>Kurs duyurusu</h3><p>Bir sonraki ders saat 10.00’da başlayacak.</p>'],
+  }).id;
+  c.s.practiceFolder = folder;
+  explorerAt(folder)(c);
+};
+
 export const dosyaTurleri = {
   id: 'dosya-turleri', icon: '🏷', title: 'Dosya türleri ve uzantılar', minutes: 25, stage: 'desktop',
-  progressVersion: 2,
+  progressVersion: 3,
   desktop: { settings: { exExtensions: false } },
-  desc: 'Örnek dosyalarla uzantıları gösterin, dosya türünü bulun, farklı uygulamayla açın ve ZIP paketi ayıklayın.',
+  desc: 'Alışveriş listesi, fotoğraf ve fatura örnekleriyle dosya türlerini tanıyın. Dosyaları açmayı ve bir duyurunun uygun biçimini seçmeyi deneyin.',
   summary: [
     ['.txt / .docx', 'Düz metin / Word belgesi'],
     ['.pdf', 'Sayfa düzenini koruyan belge'],
@@ -43,10 +63,9 @@ export const dosyaTurleri = {
   ],
   steps: [
     {
-      title: 'Dosya adını okuyun',
-      html: `<p>Dosyanın türünü anlamak için <b>adına</b>, <b>simgesine</b> ve <b>Tür</b> sütununa bakabilirsiniz. Örneğin <b>tatil.jpg</b> dosyasının adı <b>tatil</b>, uzantısı <b>.jpg</b>.</p>
-        <table class="tbl"><tr><th>.txt · .docx · .pdf</th><td>Metin ve belge</td></tr><tr><th>.jpg · .png</th><td>Fotoğraf ve resim</td></tr><tr><th>.mp3 · .mp4</th><td>Ses ve video</td></tr><tr><th>.zip</th><td>Sıkıştırılmış paket</td></tr><tr><th>.exe</th><td>Çalıştırılabilir uygulama</td></tr></table>
-        <p>Yandaki <b>Dosya türleri alıştırması</b> klasöründe uzantılar şimdilik gizli. Örneğin <b>tatil.jpg</b> yalnızca <b>tatil</b> diye görünüyor.</p>`,
+      title: 'Liste, fotoğraf ve fatura',
+      html: `<p>Alışveriş listenizi, tatil fotoğrafınızı ve elektrik faturanızı aynı klasöre kaydettiğinizi düşünün. Dosya Gezgini’nde <b>liste</b>, <b>tatil</b> ve <b>fatura</b> satırlarına bakın. Simgeleri ve <b>Tür</b> sütunundaki yazılar nasıl farklı?</p>
+        <p>Dosyanın türünü anlamak için simgesine, <b>Tür</b> sütununa ve adının sonundaki <b>uzantıya</b> bakabilirsiniz. Örneğin <b>tatil.jpg</b> adının sonundaki <b>.jpg</b> uzantıdır. Uzantılar gizliyken bu fotoğraf <b>tatil</b> olarak görünür.</p>`,
       setup: openTypeFiles,
     },
     {
@@ -59,15 +78,25 @@ export const dosyaTurleri = {
       done: 'Artık <b>tatil.jpg</b> ve <b>fatura.pdf</b> adlarını uzantılarıyla görüyorsunuz.',
     },
     rehberSoru({
-      title: 'Ad ile türü karşılaştırın',
-      html: '<p>Dosya Gezgini’nde <b>tatil.jpg</b> satırını bulun. <b>Tür</b> sütununa bakın. Bu dosya ne içerir?</p>',
-      opts: ['Bir fotoğraf', 'Bir yazı belgesi', 'Bir ses kaydı'], ok: 0,
-      setup: openTypeFiles, why: '<b>.jpg</b> fotoğraflar için sık kullanılan bir resim biçimidir.',
+      title: 'Günlük dosya türlerini tanıyın',
+      html: `<p>Önce klasördeki <b>liste.txt</b>, <b>tatil.jpg</b> ve <b>fatura.pdf</b> dosyalarını bulun. Ardından diğer örneklere bakın.</p>
+        <table class="tbl">
+          <tr><th scope="row">liste.txt</th><td>Alışveriş listesi gibi düz bir metin. Not Defteri’nde açılabilir.</td></tr>
+          <tr><th scope="row">dilekçe.docx</th><td>Üzerinde değişiklik yapabileceğiniz bir Word belgesi.</td></tr>
+          <tr><th scope="row">fatura.pdf</th><td>Sayfa düzenini koruyan bir belge. PDF okuyucuda veya tarayıcıda açılabilir.</td></tr>
+          <tr><th scope="row">tatil.jpg<br>ekran görüntüsü.png</th><td>Fotoğraf ve resim dosyaları.</td></tr>
+          <tr><th scope="row">türkü.mp3<br>düğün.mp4</th><td>İlki ses kaydı, ikincisi video.</td></tr>
+          <tr><th scope="row">fotoğraflar.zip</th><td>Dosya ve klasörleri bir arada tutan sıkıştırılmış paket.</td></tr>
+          <tr><th scope="row">kurulum.exe</th><td>Program çalıştırabilen dosya. Kaynağını bilmediğiniz bir .exe dosyasını açmayın.</td></tr>
+        </table>
+        <p>Listedeki örneklere bakın. Bir ses kaydının uzantısı hangisi olabilir?</p>`,
+      opts: ['.png', '.mp3', '.mp4'], ok: 1,
+      setup: openTypeExamples, why: '<b>.mp3</b> ses kaydı, <b>.mp4</b> çoğunlukla video için kullanılır.',
     }),
     {
       title: 'Dosyanın özelliklerine bakın',
-      html: '<p><b>fatura.pdf</b> dosyasına sağ tıklayın ve <b>Özellikler</b>’i seçin. Pencerede dosyanın <b>türü</b>, <b>boyutu</b> ve <b>konumu</b> görünür.</p>',
-      setup: openTypeFiles,
+      html: '<p><b>fatura.pdf</b> dosyasına sağ tıklayın ve <b>Özellikler</b>’i seçin. Dokunmatik ekranda alttaki <b>Sağ tık</b> düğmesine, ardından dosyaya dokunun. Pencerede dosyanın <b>türü</b>, <b>boyutu</b> ve <b>konumu</b> görünür.</p>',
+      setup: openTypeExamples,
       on: (ev) => ev.type === 'ex-properties' && ev.name === pdfName,
       done: 'Burada <b>PDF Belgesi</b> yazıyor. Bilgileri inceledikten sonra <b>Tamam</b>’a basın.',
     },
@@ -75,19 +104,19 @@ export const dosyaTurleri = {
       title: 'Şüpheli eki ayırt edin',
       html: '<p>Bir kargo e-postasında <b>fatura.pdf.exe</b> eki var. Klasördeki <b>fatura.pdf</b> ile karşılaştırın. Eki açar mısınız?</p>',
       opts: ['Açarım, adında PDF var', 'Açmam, sonu .exe ve bir uygulama çalıştırabilir', 'Bir arkadaşıma gönderirim'], ok: 1,
-      setup: openTypeFiles, why: 'Dosya türü için <b>en sondaki</b> uzantıya bakın. Bu ek PDF gibi adlandırılmış bir uygulama. Beklemediğiniz ekleri açmadan önce göndereni doğrulayın.',
+      setup: openTypeExamples, why: 'Dosya türü için <b>en sondaki</b> uzantıya bakın. Bu ek PDF gibi adlandırılmış bir uygulama. Beklemediğiniz ekleri açmadan önce göndereni doğrulayın.',
     }),
     {
       title: 'PDF belgesini açın',
-      html: '<p><b>fatura.pdf</b> dosyasına çift tıklayın. Açılan pencerenin üstündeki uygulama adına bakın.</p>',
-      setup: openTypeFiles,
+      html: '<p><b>fatura.pdf</b> dosyasına çift tıklayın. Dokunmatik ekranda alttaki <b>Çift tık</b> düğmesine, ardından dosyaya dokunun. Açılan pencerenin üstündeki uygulama adına bakın.</p>',
+      setup: openTypeExamples,
       on: (ev) => ev.type === 'ex-open' && ev.name === pdfName,
       done: 'Dosya PDF okuyucuda açıldı. Bir PDF belgesi tarayıcıda da görüntülenebilir.',
     },
     {
       title: 'Fotoğrafı Paint ile açın',
       html: '<p>Fotoğrafa çift tıklarsanız varsayılan uygulamada açılır. Başka bir uygulama seçmek için <b>tatil.jpg</b> dosyasına sağ tıklayın ve <b>Birlikte aç → Paint</b> yolunu izleyin.</p>',
-      setup: openTypeFiles,
+      setup: openTypeExamples,
       on: (ev) => ev.type === 'ex-openwith' && ev.name === photoName && ev.app === 'paint',
       done: 'Aynı fotoğrafı bu kez Paint açtı. Dosyanın türü ve uzantısı aynı kaldı.',
     },
@@ -100,23 +129,38 @@ export const dosyaTurleri = {
       title: 'Dosya boyutunu okuyun',
       html: '<p>Dosya Gezgini’ndeki <b>Boyut</b> sütunu dosyanın ne kadar yer kapladığını gösterir. Genellikle hangisi daha büyük olur?</p>',
       opts: ['Kısa bir alışveriş listesi', 'Bir fotoğraf', 'Uzun bir düğün videosu'], ok: 2,
-      setup: openTypeFiles, why: 'Kısa metinler birkaç KB, fotoğraflar birkaç MB, uzun videolar ise GB düzeyinde olabilir.',
+      setup: openTypeExamples, why: 'Kısa metinler birkaç KB, fotoğraflar birkaç MB, uzun videolar ise GB düzeyinde olabilir.',
     }),
     {
       title: 'ZIP paketini açın',
       html: '<p><b>fotoğraflar.zip</b> dosyasına sağ tıklayın ve <b>Tümünü ayıkla</b>’yı seçin. Açılan pencerede <b>Ayıkla</b>’ya basın.</p>',
-      setup: openTypeFiles,
+      setup: openTypeExamples,
       on: (ev) => ev.type === 'zip-extract' && ev.name === archiveName,
       done: 'Bir klasör oluştu ve paketteki fotoğraf içine çıkarıldı. ZIP dosyası da yerinde duruyor.',
     },
     {
       title: 'Adı değiştirin, türü koruyun',
-      html: `<p><b>liste.txt</b> dosyasına bir kez tıklayın. ${K('F2')} ile seçili olan <b>liste</b> kısmını <b>alışveriş</b> yapıp ${K('Enter')} tuşuna basın. <b>.txt</b> uzantısını olduğu gibi bırakın.</p>`,
-      setup: openTypeFiles,
-      combo: ['F2'],
+      html: `<p><b>liste.txt</b> dosyasını seçin. Dosya Gezgini’nin üst çubuğundaki <b>Yeniden adlandır</b> düğmesine tıklayın. Düğme görünmüyorsa <b>⋯ → Yeniden adlandır</b> yolunu izleyin.</p>
+        <p>Seçili <b>liste</b> kısmının yerine <b>alışveriş</b> yazıp ${K('Enter')} tuşuna basın. <b>.txt</b> uzantısını olduğu gibi bırakın.</p>
+        <p>Bir fotoğrafın sonuna <b>.png</b> yazmak onu PNG biçimine dönüştürmez. Biçimi değiştirmek için fotoğrafı Paint gibi uygun bir uygulamada açıp <b>Farklı kaydet</b> ile hedef biçimi seçin.</p>`,
+      setup: openTypeExamples,
       check: (c) => !!c.d.fs.find(typeFiles(c), renamedNote),
       on: (ev) => ev.type === 'rename' && ev.old === noteName && ev.name === renamedNote,
       done: 'Dosyanın adı <b>alışveriş.txt</b> oldu. Uzantı aynı kaldığı için dosya hâlâ düz metin.',
+    },
+    {
+      title: 'Etkinlik: Duyurunun uygun kopyasını bulun',
+      html: `<p>Kurs merkezindeki görevli, duyuruyu yazdırmak için <b>sayfa düzenini koruyan belgeyi</b> istiyor. <b>Kurs duyurusu</b> klasöründe adı aynı olan üç dosya var. Uzantılara veya <b>Tür</b> sütununa bakarak uygun belgeyi bulun ve açın.</p>
+        <p>Fareyle dosyaya çift tıklayın. Dokunmatik ekranda alttaki <b>Çift tık</b> düğmesine, ardından dosyaya dokunun.</p>`,
+      setup: openTypePractice,
+      hint: 'Düzenlenebilir Word belgesini ve fotoğrafı eleyin. Kalan belgenin uzantısına bakın.',
+      on: (ev, c) => {
+        if (ev.type !== 'ex-open' || c.d.fs.get(ev.id)?.parent !== c.s.practiceFolder) return false;
+        if (ev.id === c.s.practicePdf && ev.name === practicePdf) return true;
+        c.note('Açılan pencereyi kapatın. Yazdırırken sayfa düzenini koruyan belgeyi bulmak için uzantıları yeniden karşılaştırın.');
+        return false;
+      },
+      done: '<b>duyuru.pdf</b> dosyasını PDF okuyucuda açtınız. Aynı adı taşıyan dosyaları uzantılarına bakarak ayırdınız.',
     },
     { final: true, title: 'Tebrikler! 🎉', html: '<p>Dosya türünü uzantısından ve özelliklerinden tanıyabiliyor, uygun uygulamayla açabiliyor ve ZIP paketinden dosya çıkarabiliyorsunuz.</p>' },
   ],

@@ -29,7 +29,7 @@ function klavyeSahnesi(el, c) {
 const kbIntro = '<div class="fq-big">⌨ Q &nbsp;·&nbsp; F</div>';
 
 export const fqKlavye = {
-  id: 'fq-klavye', icon: '⌨', title: 'F klavye ve Q klavye: fark nedir?', minutes: 20, stage: 'scene',
+  id: 'fq-klavye', icon: '🆚', title: 'F klavye ve Q klavye: fark nedir?', minutes: 20, stage: 'scene',
   desc: 'Q ve F klavye düzeni: hangisini kullandığınızı nasıl anlarsınız?',
   summary: [
     ['Q klavye', 'Üst sıra QWERTY…; bilgisayarların çoğunda böyledir; dünyada yaygın düzenin Türkçeye uyarlaması'],

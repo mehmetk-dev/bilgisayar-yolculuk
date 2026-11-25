@@ -121,7 +121,7 @@ const ZOOMS = [0.125, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8];
 const HINTS = {
   polygon: 'Çokgen: ilk kenarı sürükleyin, köşelere tıklayın, bitirmek için çift tıklayın.',
   curve: 'Eğri: çizgiyi sürükleyin, eğmek için bir kez daha sürükleyin.',
-  text: 'Metin: tuvale tıklayın, yazın, Enter\'a basın.',
+  text: 'Metin: tuvale tıklayın, yazın; taşımak için üstteki tutamacı sürükleyin, bitince Enter.',
   select: 'Kesik çizgili bir alan çizin; sonra Kırp\'a basın.',
   picker: 'Resimdeki bir renge tıklayın.',
   magnifier: 'Tıklayınca yakınlaştırır, sağ tıklayınca uzaklaştırır.',
@@ -378,31 +378,60 @@ export function paint({ desk, win, body, args, emit, setTitle, dialogs }) {
     return n;
   }
 
+  // Metin boyutu fırça kalınlığından bağımsızdır: eskiden kalın fırça seçiliyken yazı 42–72 px
+  // başlıyordu. Kutu, üstteki tutamaçtan sürüklenerek tuval içinde taşınabilir; Enter'da son yerine çizilir.
+  let textSize = 16;
+  const TEXT_SIZES = [[12, 'Küçük'], [16, 'Normal'], [20, 'Orta'], [24, 'Büyük'], [32, 'Çok büyük']];
   function textAt(p, tc) {
+    const box = document.createElement('div');
+    box.className = 'pnt-textbox';
+    const grip = document.createElement('button');
+    grip.type = 'button';
+    grip.className = 'pnt-tgrip';
+    grip.title = 'Metni taşımak için bu tutamacı sürükleyin';
+    grip.setAttribute('aria-label', 'Metni taşı');
+    grip.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16M12 4l-2.5 2.5M12 4l2.5 2.5M12 20l-2.5-2.5M12 20l2.5-2.5M4 12l2.5-2.5M4 12l2.5 2.5M20 12l-2.5-2.5M20 12l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg> taşı';
     const inp = document.createElement('input');
     inp.className = 'pnt-text';
-    const r = ov.getBoundingClientRect();
-    const k = r.width / cv.width;
-    const px = Math.max(16, size * 3);
-    Object.assign(inp.style, { left: p.x * k + 'px', top: p.y * k + 'px', color: tc, fontSize: px * k + 'px' });
+    const k = ov.getBoundingClientRect().width / cv.width;
+    const px = textSize;
+    Object.assign(box.style, { left: p.x * k + 'px', top: p.y * k + 'px' });
+    Object.assign(inp.style, { color: tc, fontSize: px * k + 'px' });
     inp.placeholder = 'Yazın, bitince Enter';
-    wrap.append(inp);
+    box.append(grip, inp);
+    wrap.append(box);
     setTimeout(() => inp.focus(), 0);
     let done = false;
     const commit = () => {
       if (done) return;
       done = true;
       const t = inp.value.trim();
-      inp.remove();
+      // Son konum kutunun durduğu yerden okunur (sürüklenmiş olabilir); güncel yakınlaştırmayla tuval koordinatına çevrilir
+      const kk = ov.getBoundingClientRect().width / cv.width;
+      const at = { x: Math.round(parseFloat(box.style.left) / kk), y: Math.round(parseFloat(box.style.top) / kk) };
+      box.remove();
       if (!t) return;
       snap();
       g.fillStyle = tc; g.font = `${px}px UISymC, UISymM, UISymD, "Segoe UI", sans-serif`; g.textBaseline = 'top';
-      g.fillText(t, p.x, p.y);
+      g.fillText(t, at.x, at.y);
       changed();
-      emit('paint-text', { text: t, color: tc });
+      emit('paint-text', { text: t, color: tc, size: px });
       body.focus({ preventScroll: true });
     };
-    inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') commit(); if (e.key === 'Escape') { done = true; inp.remove(); } });
+    grip.addEventListener('pointerdown', (e) => {
+      // preventDefault: odak kutuda kalır (odak kaybı = metni işle); sürükleme bitince yine kutuya dönülür
+      e.preventDefault(); e.stopPropagation();
+      grip.setPointerCapture(e.pointerId);
+      const x0 = e.clientX, y0 = e.clientY, l0 = parseFloat(box.style.left), t0 = parseFloat(box.style.top);
+      const move = (ev) => {
+        box.style.left = Math.max(0, Math.min(wrap.clientWidth - 24, l0 + ev.clientX - x0)) + 'px';
+        box.style.top = Math.max(0, Math.min(wrap.clientHeight - 12, t0 + ev.clientY - y0)) + 'px';
+      };
+      const up = () => { grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); inp.focus(); };
+      grip.addEventListener('pointermove', move);
+      grip.addEventListener('pointerup', up);
+    });
+    inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') commit(); if (e.key === 'Escape') { done = true; box.remove(); } });
     inp.addEventListener('blur', commit);
   }
 
@@ -779,7 +808,10 @@ export function paint({ desk, win, body, args, emit, setTitle, dialogs }) {
     sel: () => mi('data-tool="select"', 'Dikdörtgen seçim', '', tool === 'select') + mi('data-f="selall"', 'Tümünü seç', 'Ctrl+A') + mi('data-f="seldel"', 'Seçimi sil', 'Del'),
     rot: () => mi('data-rot="r90"', 'Sağa 90° döndür') + mi('data-rot="l90"', 'Sola 90° döndür') + mi('data-rot="r180"', '180° döndür') + '<hr>' + mi('data-rot="flipv"', 'Dikey çevir') + mi('data-rot="fliph"', 'Yatay çevir'),
     brush: () => BRUSHES.map(([k, n]) => `<button type="button" class="pnt-mi pnt-mb2${tool === 'brush' && brushKind === k ? ' on' : ''}" data-brush="${k}" title="${n}">${brushSample(k)}<span class="pnt-ml">${n}</span></button>`).join(''),
-    size: () => SIZES.map(([s, n]) => `<button type="button" class="pnt-mi pnt-mb2${size === s ? ' on' : ''}" data-size="${s}" title="${n}"><svg class="pnt-bs" viewBox="0 0 30 16" aria-hidden="true"><path d="M3 8h24" stroke="currentColor" stroke-width="${Math.max(1.2, s / 2.4)}" stroke-linecap="round" fill="none"/></svg><span class="pnt-ml">${n}</span></button>`).join(''),
+    // Metin aracı açıkken Boyut listesi yazı boyutlarını gösterir (fırça kalınlığını değil)
+    size: () => tool === 'text'
+      ? TEXT_SIZES.map(([s, n]) => `<button type="button" class="pnt-mi pnt-mb2${textSize === s ? ' on' : ''}" data-tsize="${s}" title="${n}"><span class="pnt-ts" style="font-size:${Math.min(1.5, s / 16)}em">Aa</span><span class="pnt-ml">${n} · ${s} punto</span></button>`).join('')
+      : SIZES.map(([s, n]) => `<button type="button" class="pnt-mi pnt-mb2${size === s ? ' on' : ''}" data-size="${s}" title="${n}"><svg class="pnt-bs" viewBox="0 0 30 16" aria-hidden="true"><path d="M3 8h24" stroke="currentColor" stroke-width="${Math.max(1.2, s / 2.4)}" stroke-linecap="round" fill="none"/></svg><span class="pnt-ml">${n}</span></button>`).join(''),
     outline: () => mi('data-ol="none"', 'Ana hat yok', '', outlineMode === 'none') + mi('data-ol="solid"', 'Düz renk', '', outlineMode === 'solid'),
     fillm: () => mi('data-fm="none"', 'Dolgu yok', '', fillMode === 'none') + mi('data-fm="solid"', 'Düz renk', '', fillMode === 'solid'),
     shapes: () => shapesGrid(),
@@ -825,7 +857,7 @@ export function paint({ desk, win, body, args, emit, setTitle, dialogs }) {
     if (pop && !e.target.closest('.pnt-pop')) { const m = e.target.closest('[data-m]'); justClosed = m ? m.dataset.m : ''; closePop(); }
   }, true);
   body.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-tool]'), c = e.target.closest('[data-color]'), s = e.target.closest('[data-size]'), f = e.target.closest('[data-f]');
+    const t = e.target.closest('[data-tool]'), c = e.target.closest('[data-color]'), s = e.target.closest('[data-size]'), ts = e.target.closest('[data-tsize]'), f = e.target.closest('[data-f]');
     const m = e.target.closest('[data-m]'), br = e.target.closest('[data-brush]'), rt = e.target.closest('[data-rot]'), sl = e.target.closest('[data-slot]');
     const ol = e.target.closest('[data-ol]'), fm = e.target.closest('[data-fm]');
     if (m) {
@@ -840,6 +872,7 @@ export function paint({ desk, win, body, args, emit, setTitle, dialogs }) {
     if (br) { brushKind = br.dataset.brush; setTool('brush', br.title); }
     if (c) setColor(c.dataset.color, c.title === c.dataset.color ? undefined : c.title);
     if (s) { size = +s.dataset.size; ui(); emit('paint-size', { size, name: s.title }); }
+    if (ts) { textSize = +ts.dataset.tsize; ui(); emit('paint-size', { size: textSize, name: ts.title, text: true }); }
     if (ol) { outlineMode = ol.dataset.ol; ui(); }
     if (fm) { fillMode = fm.dataset.fm; ui(); }
     if (sl) { slot = +sl.dataset.slot; ui(); }
@@ -869,7 +902,7 @@ export function paint({ desk, win, body, args, emit, setTitle, dialogs }) {
   });
   // Klavye kısayolları için odak Paint'te kalsın; ama metin aracıyla açılan yazı kutusunun odağını çalmasın
   body.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('input') || (tool === 'text' && e.target === ov)) return;
+    if (e.target.closest('input, .pnt-tgrip') || (tool === 'text' && e.target === ov)) return;
     setTimeout(() => body.focus({ preventScroll: true }), 0);
   });
 

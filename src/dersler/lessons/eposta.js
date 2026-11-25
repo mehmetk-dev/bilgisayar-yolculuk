@@ -155,7 +155,8 @@ export const eposta = {
       mouse: '🖱 Gelen Kutusu → Elif’in cevabı',
       setup: (c) => {
         mailOpen(c);
-        if (!initialReply(c)) restoreRequest(c);
+        // Elif'in fotoğraf istediği posta her durumda hazır olsun (restoreRequest zaten varsa yeniden oluşturmaz)
+        restoreRequest(c);
       },
       on: (ev, c) => {
         if (ev.type !== 'mail-open' || ev.folder !== 'inbox' || ev.from !== ELIF || ev.replyOf !== c.L.initialReplyId) return false;

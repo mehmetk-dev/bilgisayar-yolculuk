@@ -1,0 +1,102 @@
+/* Örnek sitelerin zenginleştirilmiş bölümleri: gerçek fotoğraflar, kategori/arama çubukları,
+   ürün detay sayfası, haber kartları, hava durumu panosu, video küçük resimleri. */
+
+/* --- Ortak çip (kategori düğmeleri) --- */
+.lt-cats, .uf-cats, .gh-cats, .fp-cats, .iz-cats { display: flex; gap: 0.4em; flex-wrap: wrap; margin: 0.6em 0; }
+.lt-cats button, .uf-cats button, .gh-cats button, .fp-cats button, .iz-cats button {
+  font: inherit; font-size: 0.9em; padding: 0.3em 0.9em; border-radius: 999px; border: 1px solid #bbb; background: #fff; color: #333; cursor: pointer; }
+.lt-cats button.on, .uf-cats button.on, .gh-cats button.on, .fp-cats button.on, .iz-cats button.on { background: #333; border-color: #333; color: #fff; font-weight: 700; }
+
+/* --- Site başlıklarındaki arama kutuları --- */
+.lt-search, .uf-search, .fp-search { display: flex; gap: 0.3em; }
+.lt-search input, .uf-search input, .fp-search input { font: inherit; padding: 0.35em 0.7em; border: 1px solid #ccc; border-radius: 999px; min-width: 10em; }
+.lt-search button, .uf-search button, .fp-search button { font: inherit; border: 0; background: none; cursor: pointer; }
+.lt-head { display: flex; align-items: center; gap: 0.8em; flex-wrap: wrap; }
+.lt-head nav { margin-left: auto; }
+.uf-head { display: flex; align-items: baseline; gap: 0.8em; flex-wrap: wrap; }
+.uf-head .uf-search { margin-left: auto; }
+.fp-top { display: flex; align-items: center; gap: 1em; flex-wrap: wrap; }
+.fp-top .fp-search { margin-left: auto; }
+
+/* --- Tarifler --- */
+.lt-home { padding: 1em 1.4em; }
+.lt-home h1 { margin: 0.2em 0 0; }
+.lt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(13em, 1fr)); gap: 1em; padding: 0.4em 0 1.4em; }
+.lt-grid a { display: flex; flex-direction: column; align-items: stretch; font-size: 1em; background: #fff; border: 1px solid #eee; border-radius: 12px; overflow: hidden; padding: 0; box-shadow: 0 1px 4px #0001; }
+.lt-grid a:hover { box-shadow: 0 3px 10px #0002; }
+.lt-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.lt-grid b { font-size: 1.05em; color: #333; padding: 0.45em 0.6em 0; }
+.lt-grid small { padding: 0 0.6em 0.6em; color: #777; }
+article.lt img.lt-img { width: 100%; max-height: 20em; object-fit: cover; border-radius: 12px; display: block; }
+.lt-cform { margin: 0.8em 0; padding: 0.7em 0.9em; background: #fff8ee; border: 1px solid #f0dcb8; border-radius: 10px; display: flex; flex-direction: column; gap: 0.4em; align-items: flex-start; }
+.lt-cform label { display: flex; flex-direction: column; gap: 0.2em; font-size: 0.9em; width: 100%; }
+.lt-cform input, .lt-cform textarea { font: inherit; padding: 0.35em 0.5em; border: 1px solid #ccc; border-radius: 6px; }
+
+/* --- Ücretsiz Fotoğraflar --- */
+.uf-grid figcaption span { flex: 1; }
+
+/* --- Hava Durumu --- */
+.hd-head { display: flex; align-items: baseline; gap: 0.8em; }
+.hd-head small { font-size: 0.75em; opacity: 0.85; }
+.hd-now { display: flex; align-items: center; gap: 1em; background: #e1f5fe; border-radius: 14px; padding: 0.8em 1.2em; margin: 0.8em 0; }
+.hd-now .hd-ic { font-size: 3.4em; line-height: 1; }
+.hd-now h1 { margin: 0; }
+.hd-now h1 b { font-size: 1.4em; margin-left: 0.3em; }
+.hd-now p { margin: 0.1em 0; }
+.hd-now small { color: #456; }
+.hd-hours { display: flex; gap: 0.5em; flex-wrap: wrap; margin-bottom: 0.4em; }
+.hd-hours div { background: #f2fafd; border: 1px solid #d7ecf5; border-radius: 10px; padding: 0.4em 0.8em; display: flex; flex-direction: column; align-items: center; font-size: 0.95em; }
+.hd-hours span { font-size: 1.5em; }
+.hd h2 { margin: 0.8em 0 0.2em; font-size: 1.05em; }
+.hd-note { color: #678; font-size: 0.85em; margin-top: 1em; }
+
+/* --- Haberler --- */
+.gh-cats { padding: 0 0.7em; }
+.gh-item { align-items: flex-start; flex-direction: column; gap: 0.2em; }
+.gh-item > div { display: flex; flex-direction: column; gap: 0.15em; }
+.gh-item small { color: #666; font-size: 0.85em; line-height: 1.4; }
+.gh-item .gh-time { color: #999; }
+.gh-cat { display: inline-block; background: #a20025; color: #fff; font-size: 0.7em; font-weight: 700; border-radius: 4px; padding: 0.15em 0.5em; letter-spacing: 0.03em; }
+.gh-meta { color: #777; font-size: 0.85em; display: flex; align-items: center; gap: 0.5em; margin: 0.2em 0 0.8em; }
+article.gh p { line-height: 1.6; }
+.gh-rel { display: flex; flex-direction: column; gap: 0.3em; margin: 0.4em 0 1em; }
+
+/* --- Program / Yazıcı destek sayfaları --- */
+.pi-safe { background: #eaf6ec; border: 1px solid #bfe0c4; color: #245c2c; border-radius: 8px; padding: 0.5em 0.7em; font-size: 0.9em; margin-top: 0.6em; }
+.pi-note { color: #777; font-size: 0.85em; margin-top: 0.8em; }
+.pi-det { border: 1px solid #e0e0e0; border-radius: 8px; padding: 0.5em 0.8em; margin: 0.6em 0; background: #fafafa; }
+.pi-det summary { cursor: pointer; font-weight: 600; }
+.pi-det ul, .pi-check { margin: 0.5em 0; padding-left: 1.3em; line-height: 1.6; }
+.pi-head nav { margin-left: auto; display: flex; gap: 0.8em; font-size: 0.85em; }
+.pi-head nav a { color: #fff; }
+.pi-os { display: flex; align-items: center; gap: 0.4em; margin: 0.4em 0; }
+.pi-osbtn { font: inherit; font-size: 0.85em; padding: 0.25em 0.8em; border-radius: 999px; border: 1px solid #bbb; background: #fff; cursor: pointer; }
+.pi-osbtn.on { background: #1e7145; border-color: #1e7145; color: #fff; font-weight: 700; }
+.pi-row.pi-soon { opacity: 0.55; cursor: default; }
+.pi-card h2 { margin: 0 0 0.3em; font-size: 1.1em; }
+
+/* --- Fırsat Pazarı --- */
+.fp-card .fp-cimg { display: block; width: 100%; }
+.fp-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; display: block; }
+.fp-card .fp-cbtns { display: flex; gap: 0.3em; flex-wrap: wrap; justify-content: center; margin-top: 0.3em; }
+.fp-limg { width: 2.6em; height: 2.6em; object-fit: cover; border-radius: 6px; flex: none; }
+.fp-detail { display: flex; gap: 1.2em; flex-wrap: wrap; align-items: flex-start; }
+.fp-dimg { flex: 1 1 16em; max-width: 24em; }
+.fp-dimg img { width: 100%; border-radius: 12px; display: block; }
+.fp-dinfo { flex: 1 1 16em; }
+.fp-dprice { font-size: 1.4em; font-weight: 800; color: #c62828; margin: 0.3em 0; }
+.fp-dprice small { font-size: 0.55em; font-weight: 400; color: #777; }
+.fp-doz { color: #555; line-height: 1.6; padding-left: 1.2em; }
+.fp-incart { color: #1e7145; font-weight: 700; }
+
+/* --- İzleyelim --- */
+.iz-th { position: relative; overflow: hidden; }
+.iz-th img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.iz-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 2em; height: 2em; border-radius: 50%; background: #000a; color: #fff; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 0.9em; }
+.iz-dur { position: absolute; right: 6px; bottom: 6px; background: #000c; color: #fff; font-size: 0.42em; font-weight: 700; border-radius: 4px; padding: 0.15em 0.4em; }
+.iz-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.iz-cats { padding: 0 0 0.2em; }
+
+/* --- Google görsel/video küçük resimleri --- */
+.gg-imgs figure > img { width: 100%; height: 5.6em; object-fit: cover; border-radius: 0.3em; display: block; }
+.wp.gg .gg-vth img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0.25em; }

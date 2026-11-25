@@ -1,99 +1,181 @@
-// 8. hafta ek dersi: tarayıcılar hakkında bilgi. Edge, Chrome, Firefox, Safari, Opera, Brave: kim yapar, nerede bulunur;
-// tarayıcı ile arama motorunun farkı; varsayılan tarayıcı; güncelleme; aynı işin farklı adları.
-import { info, ayir, sec, sekmeler } from './kalip.js';
+import { info } from './kalip.js';
+import { ARAMA, KUTUPHANE, MUZE, SAATLER, tarayiciSahnesi } from './tarayicilar-sahne.js';
 
-const fact = (rows) => `<dl class="tb-facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const adres = (s) => `<code>${s}</code>`;
+const acildi = (ev, hedef, kaynak = 'address') =>
+  ev.type === 'tb-git' && ev.kaynak === kaynak && ev.sayfa.adres === hedef && !ev.sayfa.hata;
+const arandi = (ev) => ev.type === 'tb-git' && ev.kaynak === 'address' &&
+  ev.sayfa.arama?.toLocaleLowerCase('tr').replace(/\s+/g, ' ') === ARAMA;
 
-const TARAYICILAR = [
-  { id: 'edge', label: 'Microsoft Edge', icon: '🌊', rows: [['Kim yapar?', 'Microsoft'], ['Nerede bulunur?', '<b>Windows 10 ve 11\'de hazır gelir</b>; ayrıca indirmek gerekmez'], ['Simgesi', 'Mavi-yeşil dalga'], ['Menü düğmesi', 'Sağ üstte üç yatay nokta  <b>…</b>'], ['Not', 'Chrome ile aynı temel üzerine kuruludur; birçok şey benzer. PDF dosyalarını da kendisi açar']] },
-  { id: 'chrome', label: 'Google Chrome', icon: '🟢', rows: [['Kim yapar?', 'Google'], ['Nerede bulunur?', 'Windows\'ta sonradan <b>indirilir</b>; Android telefonlarda hazır gelir'], ['Simgesi', 'Kırmızı, sarı, yeşil halkanın ortasında mavi daire'], ['Menü düğmesi', 'Sağ üstte üç dikey nokta  <b>⋮</b>'], ['Not', 'Dünyada en çok kullanılan tarayıcı. Google hesabınızla girerseniz sık kullanılanlarınız telefonunuzla aynı olur']] },
-  { id: 'firefox', label: 'Mozilla Firefox', icon: '🦊', rows: [['Kim yapar?', 'Mozilla (kâr amacı gütmeyen bir vakıf)'], ['Nerede bulunur?', 'Windows\'ta sonradan indirilir; Pardus ve birçok Linux\'ta hazır gelir'], ['Simgesi', 'Dünyayı saran turuncu tilki'], ['Menü düğmesi', 'Sağ üstte üç yatay çizgi  <b>☰</b>'], ['Not', 'Gizliliğe önem verir; kullanıcıyı izleyen reklam çerezlerine karşı korumalıdır']] },
-  { id: 'safari', label: 'Safari', icon: '🧭', rows: [['Kim yapar?', 'Apple'], ['Nerede bulunur?', '<b>Yalnızca Apple aygıtlarında</b>: iPhone, iPad, Mac. Windows ve Android için yoktur'], ['Simgesi', 'Mavi pusula'], ['Not', 'Torununuzun iPhone\'unda internet açıyorsa büyük olasılıkla Safari\'dir']] },
-  { id: 'opera', label: 'Opera', icon: '🔴', rows: [['Kim yapar?', 'Opera (Norveç kökenli bir şirket)'], ['Nerede bulunur?', 'Sonradan indirilir; ücretsizdir'], ['Simgesi', 'Kırmızı “O” harfi'], ['Not', 'Reklam engelleyici ve yan panel gibi ek araçlarla gelir']] },
-  { id: 'brave', label: 'Brave', icon: '🦁', rows: [['Kim yapar?', 'Brave Software'], ['Nerede bulunur?', 'Sonradan indirilir; ücretsizdir'], ['Simgesi', 'Turuncu aslan başı'], ['Not', 'Reklamları ve izleyicileri kendiliğinden engeller']] },
+function sahneAdimi({ baslangic, markalariGoster, yenidenKur, on, ...adim }) {
+  return {
+    ...adim,
+    scene(el, ctx) {
+      tarayiciSahnesi(el, ctx, { baslangic, markalariGoster, yenidenKur });
+    },
+    on(ev, ctx) {
+      if (ev.type === 'tb-bos-adres') {
+        ctx.warn('Önce adres çubuğuna bir adres ya da arama kelimesi yazın.');
+        return false;
+      }
+      return on(ev, ctx);
+    },
+  };
+}
+
+const gezintiSirasi = [
+  ['Yeni sekmeyi açın.', (ev) => ev.type === 'tb-yeni' && ev.sekmeSirasi === 2],
+  ['İkinci sekmede kütüphane adresine gidin.', (ev) => ev.sekmeSirasi === 2 && acildi(ev, KUTUPHANE)],
+  ['Çalışma saatleri bağlantısını açın.', (ev) => ev.sekmeSirasi === 2 && acildi(ev, SAATLER, 'link')],
+  ['Geri düğmesiyle kütüphaneye dönün.', (ev) => ev.type === 'tb-back' && ev.sekmeSirasi === 2 && ev.sayfa.adres === KUTUPHANE],
+  ['İleri düğmesiyle çalışma saatlerine dönün.', (ev) => ev.type === 'tb-forward' && ev.sekmeSirasi === 2 && ev.sayfa.adres === SAATLER],
+  ['Çalışma saatleri sayfasını yenileyin.', (ev) => ev.type === 'tb-reload' && ev.sekmeSirasi === 2 && ev.sayfa.adres === SAATLER],
+  ['Çalışma saatlerini yıldızla kaydedin.', (ev) => ev.type === 'tb-bookmark' && ev.eklendi && ev.sekmeSirasi === 2 && ev.sayfa.adres === SAATLER],
+  ['İkinci sekmeyi kapatın.', (ev) => ev.type === 'tb-close' && ev.tiklananSekmeSirasi === 2 && ev.sekmeSirasi === 1 && ev.sayfa.adres === MUZE],
 ];
 
-const AD_FARKI = `<table class="tbl"><tr><th></th><th>Edge</th><th>Chrome</th><th>Firefox</th></tr>
-  <tr><th>İz bırakmayan pencere</th><td>InPrivate</td><td>Gizli pencere</td><td>Gizli pencere</td></tr>
-  <tr><th>Sık kullanılanlar</th><td>Sık kullanılanlar</td><td>Yer işaretleri</td><td>Yer imleri</td></tr>
-  <tr><th>Menü düğmesi</th><td>…</td><td>⋮</td><td>☰</td></tr>
-  <tr><th>Yeni sekme</th><td colspan="3"><kbd>Ctrl</kbd> + <kbd>T</kbd> (hepsinde aynı)</td></tr>
-  <tr><th>Sayfada ara</th><td colspan="3"><kbd>Ctrl</kbd> + <kbd>F</kbd> (hepsinde aynı)</td></tr></table>`;
-
 export const tarayicilarBilgi = {
-  id: 'tarayicilar', icon: '🧭', title: 'Tarayıcılar: Edge, Chrome, Firefox ve diğerleri', minutes: 25, stage: 'scene',
-  desc: 'Tarayıcı nedir, hangileri var; tarayıcı ile arama motorunun farkı.',
+  id: 'tarayicilar', icon: '🧭', title: 'Tarayıcılar: Edge, Chrome, Firefox ve diğerleri',
+  minutes: 25, stage: 'scene', progressVersion: 1,
+  desc: 'Dört tarayıcıyı karşılaştırın. Adres, arama, sekmeler ve yer imlerini çevrimdışı deneyin.',
   summary: [
-    ['Tarayıcı', 'İnternet sitelerini açan program: Edge, Chrome, Firefox, Safari, Opera, Brave'],
-    ['Arama motoru', 'Sitelerin fihristi: Google, Bing, Yandex, DuckDuckGo. Tarayıcının içinde kullanılır'],
-    ['Hangisi?', 'Hepsi aynı işi yapar. Windows\'ta Edge hazır gelir; Chrome gerekmez'],
-    ['İndirme', 'Tarayıcıyı yalnızca resmî sitesinden indirin; “Chrome indir” reklamlarına dikkat'],
-    ['Varsayılan tarayıcı', 'Bağlantılara tıklayınca açılan tarayıcı: Ayarlar → Uygulamalar → Varsayılan uygulamalar'],
-    ['Güncelleme', 'Menü → Ayarlar → Hakkında; güncel tarayıcı daha güvenlidir'],
-    ['Aynı iş, farklı ad', 'Edge: InPrivate; Chrome ve Firefox: Gizli pencere'],
+    ['Tarayıcı', 'Edge, Chrome, Firefox veya Safari gibi, internet sayfalarını gösteren uygulama. Opera ve Brave de birer tarayıcıdır.'],
+    ['Arama motoru', 'Google veya Bing gibi, yazdığınız kelimelere göre sayfa bağlantıları bulan hizmet.'],
+    ['İnternet sitesi', 'Bir adreste bulunan sayfalar. Örneğin kütüphanenin ana sayfası ve çalışma saatleri.'],
+    ['Gezinme', 'Adres çubuğu bir adresi açar veya kelimeleri arar. Her sekmenin geri ve ileri yolu ayrıdır. Yenile açık sayfayı yeniden yükler.'],
+    ['Yer imi', 'Daha sonra kolayca açmak istediğiniz bir sayfayı yıldızla kaydedin. Edge’de buna “Sık kullanılanlar” da denir.'],
+    ['Menü', 'Daha önce ziyaret ettiklerinizi Geçmiş’te, aldığınız dosyaları İndirilenler’de bulun. Gizli pencere ziyaretleri normal geçmişe eklemez.'],
   ],
   steps: [
-    {
-      title: 'Tarayıcı nedir?',
-      html: `<p><b>Tarayıcı</b>, internet sitelerini ekranınızda gösteren programdır. Word yazı yazmak için, Paint resim çizmek için; tarayıcı da <b>internete bakmak</b> içindir.</p>
-        <p>Bir kütüphane düşünün: <b>tarayıcı</b>, kütüphane binasının kendisidir; içeri girer, kitapları (siteleri) okursunuz. Hangi kitabın hangi rafta olduğunu bulduran <b>fihrist</b> ise <b>arama motorudur</b>. Bu ikisini çok kişi karıştırır.</p>`,
-      scene: info('<div class="sc-big">🏛 📚<br>🌐</div><p>Tarayıcı: bina · Arama motoru: fihrist</p>'),
-    },
-    {
-      title: 'Altı tarayıcı',
-      html: '<p>Yukarıdaki sekmelerde sık görülen altı tarayıcı var. <b>Hepsine sırayla tıklayıp</b> okuyun.</p>',
-      scene: sekmeler({ tabs: TARAYICILAR.map((t) => ({ id: t.id, label: t.label, icon: t.icon, html: () => fact(t.rows) })), intro: 'Hepsi aynı işi yapar: siteleri açar. Fark, kimin yaptığı ve nerelerde bulunduğudur.' }),
-      on: (ev) => ev.type === 'tabs-done',
-      done: 'Hepsini okudunuz. Gördüğünüz gibi: biri bilgisayarınızda hazır gelir, ötekileri isterseniz kurarsınız.',
-    },
-    ayir({
-      title: 'Tarayıcı mı, arama motoru mu?',
-      html: '<p>Her kartı doğru kutuya sürükleyin. <b>Tarayıcı</b> bina, <b>arama motoru</b> fihristtir.</p>',
-      bins: [{ id: 'tar', label: 'Tarayıcı (program)', icon: '🏛' }, { id: 'ara', label: 'Arama motoru (fihrist)', icon: '🔎' }],
-      items: [
-        { label: 'Microsoft Edge', icon: '🌊', bin: 'tar', why: 'Bilgisayarınıza kurulu bir programdır.' },
-        { label: 'Google Chrome', icon: '🟢', bin: 'tar', why: 'Bir tarayıcıdır; Google\'ın tarayıcısı.' },
-        { label: 'Mozilla Firefox', icon: '🦊', bin: 'tar', why: 'Bir tarayıcıdır.' },
-        { label: 'Safari', icon: '🧭', bin: 'tar', why: 'Apple\'ın tarayıcısı.' },
-        { label: 'Google (google.com)', icon: '🔎', bin: 'ara', why: 'Bir arama sitesidir; tarayıcının içinde açılır.' },
-        { label: 'Bing', icon: '🔎', bin: 'ara', why: 'Microsoft\'un arama motoru.' },
-        { label: 'Yandex', icon: '🔎', bin: 'ara', why: 'Rusya kökenli, Türkiye\'de de çok kullanılan arama motoru.' },
-        { label: 'DuckDuckGo', icon: '🦆', bin: 'ara', why: 'Aramalarınızı izlememeyi vaat eden arama motoru.' },
-      ],
-      done: 'Tarayıcı programdır; arama motoru, tarayıcının içinde açtığınız bir sitedir.',
+    sahneAdimi({
+      title: 'Adres biliyorsanız gidin, bilmiyorsanız arayın',
+      html: `<p><strong>Tarayıcı</strong>, sayfaları açan uygulamadır. Sağdaki örnek tarayıcıda bir <strong>siteyi</strong> doğrudan açıp ardından bir <strong>arama motoruyla</strong> başka bir siteyi bulacaksınız.</p>
+        <ol class="steps">
+          <li>Adres çubuğuna ${adres(KUTUPHANE)} yazın ve <b>Git</b>’e tıklayın.</li>
+          <li>Çubuktaki adresi silip <b>${ARAMA}</b> yazın ve <b>Git</b>’e tıklayın. Arama motorunun bulduğu bağlantıya bakın.</li>
+          <li><b>Kent Müzesi</b> sonucuna tıklayıp müzenin internet sitesini açın.</li>
+        </ol>`,
+      on(ev, c) {
+        if (acildi(ev, KUTUPHANE)) {
+          c.s.adresAcildi = true;
+          c.note('Kütüphane sitesi doğrudan açıldı. Şimdi müze saatlerini arayın.');
+        } else if (c.s.adresAcildi && arandi(ev)) {
+          c.s.arandi = true;
+          c.note('Arama motoru sonuç gösterdi. Kent Müzesi bağlantısını açın.');
+        } else if (c.s.arandi && acildi(ev, MUZE, 'link')) {
+          return true;
+        } else if (ev.type === 'tb-git') {
+          c.warn(c.s.adresAcildi ? 'Adres çubuğunda “müze saatleri” arayın ve bulunan Kent Müzesi sonucunu açın.' : 'Önce adres çubuğundan kutuphane.example sitesine gidin.');
+        }
+        return false;
+      },
+      done: 'Tarayıcı içinde bir adresi doğrudan açtınız, sonra bir arama sonucundan müzenin sayfasına ulaştınız.',
     }),
-    sec({
-      title: 'Komşunun cümlesi', text: '<p>Komşunuz: “Ben internete hep <b>Google’dan</b> giriyorum, tarayıcı falan kullanmıyorum.”</p>',
-      q: 'Aslında ne yapıyor?', opts: ['Hiçbir program kullanmıyor, doğrudan Google\'a giriyor', 'Edge ya da Chrome gibi bir tarayıcı açıyor; onun içinde Google arama sitesine gidiyor', 'Google bir tarayıcıdır, doğru söylüyor'], ok: 1,
-      why: 'İnternete bakmak için mutlaka bir tarayıcı gerekir. Komşunuz büyük olasılıkla Chrome ya da Edge\'i açıyor ve Google\'ın arama sayfasını kullanıyor.',
+    sahneAdimi({
+      title: 'Dört tarayıcıda aynı sayfa',
+      markalariGoster: true,
+      html: `<p><b>Edge, Chrome, Firefox ve Safari</b> düğmelerinin her birine tıklayın. Her seferinde <b>Kent Kütüphanesi</b> başka bir tarayıcıda açılacak.</p>
+        <p>Her pencerede <b>adres çubuğunu</b>, açık sayfanın <b>sekmesini</b> ve <b>menü düğmesini</b> bulun. Safari örneğinde sekme satırının adres çubuğunun altına indiğine, Edge ve Chrome’da menü noktalarının yön değiştirdiğine bakın.</p>
+        <p><b>Opera</b> (kırmızı O) ve <b>Brave</b> (turuncu aslan) da tarayıcıdır.</p>`,
+      on(ev, c) {
+        if (ev.type !== 'tb-marka') return false;
+        (c.s.acilanlar ||= new Set()).add(ev.marka);
+        return c.s.acilanlar.size === 4;
+      },
+      done: 'Dört tarayıcıda aynı siteyi gördünüz. Sekme, adres çubuğu ve menü her pencerede bulunur.',
     }),
-    sec({
-      title: 'Hangisini kullanmalı?', text: '<p>Yeni bir Windows bilgisayarı aldınız. Torununuz: “Chrome indir” diyor, ama bilgisayarda mavi-yeşil dalga simgeli bir program zaten var.</p>',
-      q: 'Ne yaparsınız?', opts: ['Önce hazır gelen Edge\'i kullanırım; Chrome\'u isterseniz resmî sitesinden indiririm', 'Arama sonucunda çıkan ilk “Chrome indir” reklamına tıklarım', 'Hiç tarayıcı kullanmam'], ok: 0,
-      why: 'Hazır gelen tarayıcı işinizi görür. Başka bir tarayıcı isterseniz yalnızca resmî sitesinden (örn. google.com/chrome) indirin; “indir” yazan reklam düğmeleri sahte olabilir.',
+    sahneAdimi({
+      title: 'Sekme açın, gezin ve yer imi ekleyin',
+      baslangic: MUZE,
+      yenidenKur: true,
+      html: `<p>Müze sayfası ilk sekmede açık kalsın. Kütüphanenin çalışma saatlerine ikinci sekmede bakın.</p>
+        <ol class="steps">
+          <li><b>+</b> ile ikinci sekmeyi açın. ${adres(KUTUPHANE)} yazıp <b>Git</b>’e ve ardından <b>Çalışma saatleri</b> bağlantısına tıklayın.</li>
+          <li><b>← Geri</b> ile kütüphaneye dönün. <b>→ İleri</b> ile saatleri yeniden açın. <b>↻ Yenile</b>’ye tıklayın.</li>
+          <li><b>☆</b> ile saatleri kaydedin. İkinci sekmedeki <b>×</b> ile sekmeyi kapatın.</li>
+        </ol>`,
+      on(ev, c) {
+        if (ev.type === 'tb-reset') {
+          c.s.gezinti = 0;
+          c.note(gezintiSirasi[0][0]);
+          return false;
+        }
+        const i = c.s.gezinti || 0;
+        if (!gezintiSirasi[i][1](ev)) {
+          if (['tb-git', 'tb-yeni', 'tb-close', 'tb-back', 'tb-forward', 'tb-reload', 'tb-bookmark'].includes(ev.type)) {
+            if (ev.type === 'tb-close' && ev.tiklananSekmeSirasi === 1) {
+              c.warn('İlk sekme kapandı. “Örneği baştan al” düğmesiyle tekrar deneyin.');
+              return false;
+            }
+            if (ev.type === 'tb-close' && ev.tiklananSekmeSirasi === 2) c.s.gezinti = 0;
+            c.warn(gezintiSirasi[c.s.gezinti || 0][0]);
+          }
+          return false;
+        }
+        c.s.gezinti = i + 1;
+        if (c.s.gezinti === gezintiSirasi.length) return true;
+        c.note(gezintiSirasi[c.s.gezinti][0]);
+        return false;
+      },
+      done: 'Müze sayfası açık kaldı. Kütüphanenin çalışma saatlerini artık yer imlerinden açabilirsiniz.',
     }),
-    {
-      title: 'Aynı iş, farklı ad',
-      html: '<p>Tarayıcılar birbirine çok benzer. Ama bazı şeylerin <b>adı</b> değişir. Tabloyu inceleyin: bir tarayıcıyı öğrendiğinizde ötekilerini de kolayca kullanırsınız.</p>',
-      scene: (el) => { el.className = 'sc sc-info'; el.innerHTML = `<div style="width:100%;max-width:34em">${AD_FARKI}<p class="mut" style="margin-top:.8em">Telefonda da aynı: sekmeler, geçmiş, sık kullanılanlar hep vardır.</p></div>`; },
-      manual: 'İnceledim ✔',
-    },
-    sec({
-      title: 'İz bırakmayan pencere', text: '<p>Torunun bilgisayarında <b>Microsoft Edge</b> açık. Ortak kullandığınız bir bilgisayarda geçmişe kaydedilmeden bir şeye bakmak istiyorsunuz.</p>',
-      q: 'Edge\'de buna ne denir?', opts: ['InPrivate penceresi', 'Hızlı pencere', 'Gizli kasa'], ok: 0,
-      why: 'Edge\'de InPrivate; Chrome ve Firefox\'ta “Gizli pencere”. Kısayolu: Edge ve Chrome\'da Ctrl + Shift + N, Firefox\'ta Ctrl + Shift + P. Unutmayın: bu pencere sizi internette görünmez yapmaz; yalnızca bu bilgisayarda geçmiş bırakmaz.',
+    sahneAdimi({
+      title: 'Menüde günlük işler',
+      baslangic: SAATLER,
+      html: `<ol class="steps">
+          <li>Dün baktığınız bir tarifi ararken <b>⋮ → Geçmiş</b> bölümüne bakarsınız.</li>
+          <li>Burada <b>Saatleri indir</b>’e tıklayın. Bir bilet ya da belge indirirseniz yaptığınız gibi <b>⋮ → İndirilenler</b>’den dosya adını bulun.</li>
+          <li>Ortak bilgisayarda sürpriz bir hediye ararken ziyaretleri normal geçmişe eklememek için <b>⋮ → Yeni Gizli pencere</b>’yi seçin. Edge’de bunun adı <b>InPrivate</b>’tır.</li>
+        </ol>`,
+      on(ev, c) {
+        const bolum = ev.type === 'tb-ozel' ? 'private' : ev.type === 'tb-panel' ? ev.panel : '';
+        if (!['history', 'downloads', 'private'].includes(bolum)) return false;
+        if (bolum === 'downloads' && !ev.indirmeSayisi) {
+          c.warn('Önce çalışma saatleri sayfasındaki “Saatleri indir” düğmesine tıklayın.');
+          return false;
+        }
+        (c.s.bakilanlar ||= new Set()).add(bolum);
+        return c.s.bakilanlar.size === 3;
+      },
+      done: 'Geçmiş, indirilen dosyalar ve gizli pencere menüden açılır.',
     }),
-    {
-      title: 'Varsayılan tarayıcı',
-      html: `<p>Bir e-postadaki bağlantıya tıkladınız ve sayfa <b>beklemediğiniz bir tarayıcıda</b> açıldı. Bunun nedeni, bilgisayarın <b>varsayılan tarayıcısıdır</b>: bağlantılar hep onda açılır.</p>
-        <p>Değiştirmek için: <b>⊞ Başlat → ⚙ Ayarlar → Uygulamalar → Varsayılan uygulamalar</b>, listeden tarayıcıyı seçip <b>Varsayılan yap</b>.</p>`,
-      scene: info('<div class="sc-big">🔗 ➜ 🌐</div><p>Bağlantıya tıklanınca<br><b>varsayılan tarayıcı</b> açılır</p>'),
-    },
-    sec({
-      title: 'Güncel tutmak', text: '<p>Tarayıcınızın üst köşesindeki menü düğmesinde küçük bir <b>“Güncelle”</b> uyarısı çıkıyor.</p>',
-      q: 'Ne yaparsınız?', opts: ['Güncellerim: işimi kaydedip tarayıcıyı yeniden başlatırım', 'Uyarıyı hep kapatırım', 'Tarayıcıyı silerim'], ok: 0,
-      why: 'Tarayıcı güncellemeleri güvenlik açıklarını kapatır. Menü → Ayarlar → Hakkında bölümünde güncelleme olup olmadığına da bakabilirsiniz. Güncellerken açık sayfalarınızı kaydedin.',
+    sahneAdimi({
+      title: 'Görev 1 · Siteye gidin',
+      html: `<p>Kütüphanenin adresi ${adres(KUTUPHANE)}. Adresi çubuğa yazıp <b>Git</b>’e tıklayın.</p>`,
+      on(ev, c) {
+        if (acildi(ev, KUTUPHANE)) return true;
+        if (ev.type === 'tb-git') c.warn('Kütüphane sitesine doğrudan gitmek için kutuphane.example adresini yazın.');
+        return false;
+      },
+      done: 'Kent Kütüphanesi adres çubuğundan açıldı.',
     }),
-    { final: true, title: 'Tebrikler! 🎉', html: '<p>Tarayıcıları tanıyorsunuz:</p>', scene: info('<div class="sc-big">🌐 ✔</div>') },
+    sahneAdimi({
+      title: 'Görev 2 · İkinci sekmede arayın',
+      baslangic: KUTUPHANE,
+      html: `<p>Kütüphane ilk sekmede açık. <b>+</b> ile ikinci sekmeyi açın; adres çubuğuna <b>${ARAMA}</b> yazıp <b>Git</b>’e tıklayın.</p>`,
+      on(ev, c) {
+        if (ev.type === 'tb-yeni' && ev.sekmeSirasi === 2) c.note('İkinci sekme açık. Şimdi “müze saatleri” yazıp arayın.');
+        if (arandi(ev) && ev.sekmeSirasi === 2) {
+          if (ev.ilkSayfa.adres === KUTUPHANE) return true;
+          c.warn('İlk sekmede kütüphane açık kalmalı. İlk sekmeye dönüp kutuphane.example adresini açın.');
+          return false;
+        }
+        if (ev.type === 'tb-git') c.warn(ev.sekmeSirasi === 2 ? 'Arama için “müze saatleri” yazın.' : 'Aramayı ikinci sekmede yapın. İkinci sekme kapalıysa + düğmesiyle açın.');
+        return false;
+      },
+      done: 'İkinci sekmede arama sonuçları, birinci sekmede kütüphane açık.',
+    }),
+    sahneAdimi({
+      title: 'Görev 3 · Sayfayı yer imlerine ekleyin',
+      baslangic: KUTUPHANE,
+      html: '<p>Haftaya tekrar bakmak için açık olan <b>Kent Kütüphanesi</b> sayfasını <b>☆</b> düğmesiyle kaydedin.</p>',
+      on(ev, c) {
+        if (ev.type === 'tb-bookmark' && ev.eklendi && ev.sayfa.adres === KUTUPHANE) return true;
+        if (ev.type === 'tb-bookmark' || ev.type === 'tb-git') c.warn('Kent Kütüphanesi ana sayfası açıkken adres çubuğunun sağındaki yıldıza tıklayın.');
+        return false;
+      },
+      done: 'Yıldız doldu. Kent Kütüphanesi, Yer imleri satırında görünüyor.',
+    }),
+    { final: true, title: 'Tarayıcı görevlerini tamamladınız', html: '<p>Adres, arama ve yer imi görevlerini tamamladınız.</p>', scene: info('<div class="sc-big">🌐 ✔</div>') },
   ],
 };

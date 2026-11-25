@@ -781,10 +781,17 @@ let layout = '';
 function setLayout(kind) {
   layout = kind;
   const el = $('#layoutAlert');
-  if (kind) el.innerHTML = LAYOUT_MSG[kind];
+  if (kind) el.innerHTML = LAYOUT_MSG[kind] + ' <button type="button" class="kb-x" data-kbclose="layout" title="Uyarıyı kapat" aria-label="Uyarıyı kapat">✕</button>';
   el.hidden = !kind;
 }
 const setCaps = (on) => { $('#capsAlert').hidden = !on; };
+// Uyarılar rehberin üstüne yapışır ve içeriğin üzerini örter; ✕ ile kapatılabilir
+$('#kbAlerts').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-kbclose]');
+  if (!b) return;
+  if (b.dataset.kbclose === 'layout') setLayout('');
+  else setCaps(false);
+});
 addEventListener('keydown', (e) => {
   if (!lesson) return;
   if (e.getModifierState) setCaps(e.getModifierState('CapsLock'));

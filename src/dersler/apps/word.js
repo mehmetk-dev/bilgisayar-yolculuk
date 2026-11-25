@@ -8,6 +8,7 @@
 // Dosya → Bilgi → Belgeyi Koru → Parola ile Şifrele (açılışta parola sorulur); Ekle → Metin Kutusu ve WordArt.
 // İçerik bellekteki dosyada { html } olarak durur.
 import { esc, pictureURL, isImage } from './util.js';
+import { emojiIcon } from '../svgicons.js'; // gömülü simge yazı tipinde olmayan emojiler (🪣) SVG çizilir
 import { picHtml, pictureTools, WRAPS } from './word-resim.js';
 
 const FONTS = [['Calibri', 'Calibri, Carlito, "Noto Sans", sans-serif'], ['Times New Roman', '"Times New Roman", Tinos, "Noto Serif", serif'], ['Arial', 'Arial, Arimo, "Liberation Sans", sans-serif'], ['Comic Sans MS', '"Comic Sans MS", "Comic Neue", cursive'], ['Courier New', '"Courier New", Cousine, monospace']];
@@ -119,7 +120,7 @@ export function word({ desk, body, args, emit, setTitle }) {
           <span class="wd-tabrow"><button type="button" class="wd-tabok">Tamam</button><button type="button" class="wd-tabclr" title="Seçili paragraflardaki sekme duraklarını kaldırır">Tümünü Temizle</button></span></span></span></div>
         <div class="wd-row">${Object.entries(ALIGN).map(([c, t], i) => `<button type="button" data-cmd="${c}" title="${t} (Ctrl + ${'LERJ'[i]})" class="wd-al wd-${c}"><span></span><span></span><span></span></button>`).join('')}
         <span class="wd-colorwrap"><button type="button" class="wd-lhbtn" title="Satır ve Paragraf Aralığı"><b>↕\uFE0E</b><span class="wd-lhic"><i></i><i></i><i></i></span>▾</button><span class="wd-pal wd-dlist wd-lhpal" hidden>${SPACING.map((v) => `<button type="button" data-lh="${v}">${v}</button>`).join('')}<button type="button" class="wd-lhmore">Satır Aralığı Seçenekleri…</button></span></span>
-        <span class="wd-colorwrap"><button type="button" class="wd-shadebtn" title="Gölgelendirme: paragrafın arkasını boyar"><span>🪣</span><i style="background:#dbe5f1"></i></button><span class="wd-pal wd-gpal" hidden>${SHADES.map(([n, c]) => `<button type="button" data-shade="${c}" title="${n}" style="background:${c}">${c === 'transparent' ? '∅' : ''}</button>`).join('')}</span></span>
+        <span class="wd-colorwrap"><button type="button" class="wd-shadebtn" title="Gölgelendirme: paragrafın arkasını boyar"><span>${emojiIcon('🪣')}</span><i style="background:#dbe5f1"></i></button><span class="wd-pal wd-gpal" hidden>${SHADES.map(([n, c]) => `<button type="button" data-shade="${c}" title="${n}" style="background:${c}">${c === 'transparent' ? '∅' : ''}</button>`).join('')}</span></span>
         <span class="wd-colorwrap"><button type="button" class="wd-bordbtn" title="Kenarlıklar: seçili paragrafın çevresine, üstüne ya da altına çizgi">▢ Kenarlık ▾</button><span class="wd-pal wd-bpal" hidden>${PBORDERS.map(([k, l]) => `<button type="button" data-pborder="${k}">${l}</button>`).join('')}</span></span></div>
         <small class="wd-gcap">Paragraf<button type="button" class="wd-parbtn" title="Paragraf Ayarları: girinti, ilk satır, önce/sonra aralık ve satır aralığı penceresi">↘</button></small>
         <span class="wd-tpop wd-parpop" hidden><b>Paragraf</b><small>Girintiler ve Aralıklar</small>
@@ -130,7 +131,9 @@ export function word({ desk, body, args, emit, setTitle }) {
           <label>Önce: <input class="wd-pin" data-p="before"></label><label>Sonra: <input class="wd-pin" data-p="after"></label>
           <label>Satır aralığı: <select class="wd-plh">${LHMODE.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label><label>Aralık: <input class="wd-pin" data-p="at"></label>
           <span class="wd-tabrow"><button type="button" class="wd-partabs">Sekmeler…</button><button type="button" class="wd-tabok wd-parok">Tamam</button><button type="button" class="wd-parno">İptal</button></span></span></div>
-      <div class="wd-grp wd-styles">${STYLES.map(([k, n]) => `<button type="button" data-style="${k}" class="wd-st-${k}" title="Stil: ${n}">${n}</button>`).join('')}</div>
+      <div class="wd-grp wd-g2 wd-styles"><div class="wd-row">${STYLES.slice(0, 3).map(([k, n]) => `<button type="button" data-style="${k}" class="wd-st-${k}" title="Stil: ${n}">${n}</button>`).join('')}</div>
+        <div class="wd-row">${STYLES.slice(3).map(([k, n]) => `<button type="button" data-style="${k}" class="wd-st-${k}" title="Stil: ${n}">${n}</button>`).join('')}</div>
+        <small class="wd-gcap">Stiller</small></div>
       <div class="wd-grp"><button type="button" class="wd-findbtn" title="Bul (Ctrl + F)">🔎 Bul</button><button type="button" class="wd-replbtn" title="Değiştir (Ctrl + H)">⇄ Değiştir</button></div>
     </div>
     <div class="wd-rib" data-tab="insert" hidden>
@@ -181,7 +184,7 @@ export function word({ desk, body, args, emit, setTitle }) {
     </div>
     <div class="wd-rib" data-tab="tdesign" hidden>
       <div class="wd-grp">Tablo Stilleri: ${TSTYLES.map(([k, n]) => `<button type="button" data-tstyle="${k}" title="${n}" class="wd-tsw wd-tsw-${k}"><i></i><i></i><i></i></button>`).join('')}</div>
-      <div class="wd-grp"><span class="wd-colorwrap"><button type="button" class="wd-tshbtn" title="Gölgelendirme: seçili hücrelerin arkasını boyar"><span>🪣</span><i style="background:#e7e6e6"></i> Gölgelendirme ▾</button><span class="wd-pal wd-tshpal" hidden>${SHADES.map(([n, c]) => `<button type="button" data-tshade="${c}" title="${n}" style="background:${c}">${c === 'transparent' ? '∅' : ''}</button>`).join('')}</span></span></div>
+      <div class="wd-grp"><span class="wd-colorwrap"><button type="button" class="wd-tshbtn" title="Gölgelendirme: seçili hücrelerin arkasını boyar"><span>${emojiIcon('🪣')}</span><i style="background:#e7e6e6"></i> Gölgelendirme ▾</button><span class="wd-pal wd-tshpal" hidden>${SHADES.map(([n, c]) => `<button type="button" data-tshade="${c}" title="${n}" style="background:${c}">${c === 'transparent' ? '∅' : ''}</button>`).join('')}</span></span></div>
     </div>
     <div class="wd-rib" data-tab="table" hidden>
       <div class="wd-grp">Satır: <button type="button" data-tb="rowAbove">↑ Üste ekle</button><button type="button" data-tb="rowBelow">↓ Alta ekle</button><button type="button" data-tb="rowDel">✕ Satırı sil</button></div>
@@ -209,6 +212,11 @@ export function word({ desk, body, args, emit, setTitle }) {
   const page = $('.wd-page');
   let fileName = null, folder = 'docs', dirty = false, range = null;
   let pickedCells = [], dragCell = null, replacingTable = false;
+  // Geri al / Yinele: tarayıcının kendi geri alması doğrudan DOM değişikliklerini (gölgelendirme,
+  // girinti, kenarlık, sekme durağı, yazım düzeltme…) geri alamaz. Bu yüzden her değişiklikte
+  // belgenin anlık görüntüsü saklanır; Ctrl + Z / ↶ düğmesi bu yığını kullanır.
+  let undoStates = [], undoIdx = -1, undoLast = 0, undoLastType = false, undoSuspend = 0;
+  const UNDO_LIMIT = 80, UNDO_TYPE_MS = 600; // sürekli yazma tek adımda geri alınır
   // margin: 'normal' | 'dar' | 'genis' | 'ozel' (mg: { top, bottom, left, right } cm); pcolor: Tasarım → Sayfa Rengi
   const DEF_LAYOUT = { margin: 'normal', orient: 'dikey', cols: 1, border: 'yok', wm: '', pcolor: '', mg: null };
   const layout = { ...DEF_LAYOUT };
@@ -261,7 +269,7 @@ export function word({ desk, body, args, emit, setTitle }) {
     pn.hidden = !pos;
     if (pos) pn.dataset.pos = pos;
     ftr.hidden = !ftxt.textContent.trim() && pn.hidden;
-    words(); changed();
+    words(); changed(); pushUndo(false);
     emit('doc-pagenum', { on: !pn.hidden, pos: pos || '' });
   }
   function showHF(which) {
@@ -284,8 +292,93 @@ export function word({ desk, body, args, emit, setTitle }) {
     docPass = hf.pass || ''; track = !!hf.track; syncTrack(); syncProt();
     fileName = name; folder = fld; dirty = false;
     title(); words();
+    undoReset();
     setTimeout(() => layoutTabs(), 0);
   }
+
+  // ---- Geri al / Yinele (anlık görüntü yığını) ----
+  function undoSnap() { return { html: page.innerHTML, fns: fnList.innerHTML, hdr: hdr.innerHTML, ftr: ftr.innerHTML, hh: hdr.hidden, fh: ftr.hidden, caret: caretOff() }; }
+  function caretOff() {
+    const s = getSelection();
+    if (!s.rangeCount) return null;
+    const r = s.getRangeAt(0);
+    if (!page.contains(r.startContainer)) return null;
+    const pre = r.cloneRange();
+    pre.selectNodeContents(page);
+    pre.setEnd(r.startContainer, r.startOffset);
+    return pre.toString().length;
+  }
+  function setCaretOff(off) {
+    if (off == null) return;
+    const w = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
+    let left = off;
+    for (let nd = w.nextNode(); nd; nd = w.nextNode()) {
+      if (left <= nd.length) {
+        const r = document.createRange();
+        r.setStart(nd, left);
+        r.collapse(true);
+        const s = getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+        return;
+      }
+      left -= nd.length;
+    }
+  }
+  // coalesce: art arda gelen yazma adımlarını tek geri alma adımında birleştirir;
+  // birleştirme yalnızca önceki adım da yazmaysa olur (biçimlendirme adımı yutulmaz)
+  function pushUndo(coalesce) {
+    if (undoSuspend) return;
+    const now = performance.now();
+    const st = undoSnap();
+    if (undoIdx >= 0) {
+      const top = undoStates[undoIdx];
+      if (top.html === st.html && top.fns === st.fns && top.hdr === st.hdr && top.ftr === st.ftr) { top.caret = st.caret; undoLast = now; return; }
+      if (coalesce && undoLastType && now - undoLast < UNDO_TYPE_MS) { undoStates[undoIdx] = st; undoLast = now; return; }
+    }
+    undoStates = undoStates.slice(0, undoIdx + 1);
+    undoStates.push(st);
+    if (undoStates.length > UNDO_LIMIT) undoStates.shift();
+    undoIdx = undoStates.length - 1;
+    undoLast = now;
+    undoLastType = !!coalesce;
+  }
+  function undoReset() { undoStates = [undoSnap()]; undoIdx = 0; undoLast = 0; undoLastType = false; }
+  function applyUndoState() {
+    const st = undoStates[undoIdx];
+    undoSuspend++;
+    try {
+      page.innerHTML = st.html;
+      fnList.innerHTML = st.fns;
+      hdr.innerHTML = st.hdr;
+      ftr.innerHTML = st.ftr;
+      hdr.hidden = st.hh;
+      ftr.hidden = st.fh;
+    } finally { undoSuspend--; }
+    setPickedCells();
+    range = null;
+    pics.refresh();
+    page.querySelectorAll('.wd-cell-picked').forEach((c) => { c.classList.remove('wd-cell-picked'); if (!c.className) c.removeAttribute('class'); });
+    setCaretOff(st.caret);
+    onSel();
+    syncTableTab();
+    changed();
+    emit('doc-undo', { });
+    emit('doc-input', { text: page.innerText });
+  }
+  function doUndo() {
+    page.focus({ preventScroll: true });
+    if (undoIdx <= 0) return;
+    undoIdx--;
+    applyUndoState();
+  }
+  function doRedo() {
+    page.focus({ preventScroll: true });
+    if (undoIdx >= undoStates.length - 1) return;
+    undoIdx++;
+    applyUndoState();
+  }
+
   const n = args.node && desk.fs.get(args.node);
   if (n?.content?.pass) openLocked(n); // parolalı belge: önce parola sorulur
   else if (n) load(n.content?.html, n.name, n.parent, n.content?.layout, n.content);
@@ -503,22 +596,30 @@ export function word({ desk, body, args, emit, setTitle }) {
     li.innerHTML = '<span class="wd-fnt" contenteditable="true" spellcheck="false"></span>';
     fnList.append(li);
     renumberFn();
-    if (!page.querySelector(`sup[data-fn="${id}"]`)) { li.remove(); renumberFn(); return; }
+    if (!page.querySelector(`sup[data-fn="${id}"]`)) { li.remove(); renumberFn(); pushUndo(false); return; }
     li.querySelector('.wd-fnt').focus();
+    pushUndo(false);
     emit('doc-footnote', { count: fnList.children.length, n: [...fnList.children].indexOf(li) + 1 });
   }
 
   function exec(cmd, value = null) {
+    if (cmd === 'undo') return doUndo();
+    if (cmd === 'redo') return doRedo();
     restore();
     // Girinti: paragraf (liste değilse) 1,25 cm içeri alınır / geri çekilir; tarayıcının kendi girintisi alıntıya çevirirdi
     if ((cmd === 'indent' || cmd === 'outdent') && selectedBlocks().length && !selectedBlocks().some((b) => b.tagName === 'LI')) {
       selectedBlocks().forEach((b) => { const m = Math.max(0, (parseFloat(b.style.marginLeft) || 0) + (cmd === 'indent' ? 1.25 : -1.25)); b.style.marginLeft = m ? m + 'cm' : ''; });
       changed();
+      pushUndo(false);
       emit('doc-format', { cmd, value });
       return;
     }
-    document.execCommand('styleWithCSS', false, cmd !== 'fontSize');
-    document.execCommand(cmd, false, cmd === 'fontSize' ? '7' : value);
+    // Ara durumlar yığına girmesin (ör. fontSize'un font etiketi → span dönüşümü): tek adım sayılır
+    undoSuspend++;
+    try {
+      document.execCommand('styleWithCSS', false, cmd !== 'fontSize');
+      document.execCommand(cmd, false, cmd === 'fontSize' ? '7' : value);
+    } finally { undoSuspend--; }
     if (cmd === 'fontSize') {
       // execCommand yalnızca 1–7 boyutlarını bilir: 7 ile işaretlenen yerlere gerçek punto boyutu verilir
       const spans = [];
@@ -534,6 +635,7 @@ export function word({ desk, body, args, emit, setTitle }) {
     }
     onSel();
     changed();
+    pushUndo(false);
     emit('doc-format', { cmd, value });
   }
 
@@ -769,6 +871,7 @@ export function word({ desk, body, args, emit, setTitle }) {
     parPop.hidden = true;
     restore();
     changed();
+    pushUndo(false);
     emit('doc-paragraph', { ...v, special: spec, lineHeight: lh, count: blks.length });
     emit('doc-format', { cmd: 'paragraph' });
   }
@@ -787,14 +890,21 @@ export function word({ desk, body, args, emit, setTitle }) {
     });
     restore();
     changed();
+    pushUndo(false);
     emit('doc-para', { kind: 'border', value: kind, count: blks.length });
     emit('doc-format', { cmd: 'border', value: kind });
   }
   function paraShade(color) {
-    const blks = selectedBlocks();
+    let blks = selectedBlocks();
+    if (!blks.length) {
+      // İmleç tablodayken paragraf bloğu yoktur: Word'deki gibi gölgelendirme hücreye uygulanır
+      const td = cellOf(range?.startContainer) || pickedCells[0];
+      if (td) { tableOp('shade', color); $('.wd-shadebtn i').style.background = color === 'transparent' ? '#dbe5f1' : color; return; }
+    }
     blks.forEach((b) => { b.style.backgroundColor = color === 'transparent' ? '' : color; });
     restore();
     changed();
+    pushUndo(false);
     emit('doc-para', { kind: 'shade', value: color, count: blks.length });
     emit('doc-format', { cmd: 'shade', value: color });
   }
@@ -808,6 +918,7 @@ export function word({ desk, body, args, emit, setTitle }) {
     $('.wd-tabpop').hidden = true;
     restore();
     changed();
+    pushUndo(false);
     emit('doc-tabstop', { pos, align, leader, count: blks.length, clear: !!clear });
     emit('doc-format', { cmd: 'tabstop' });
   }
@@ -825,6 +936,7 @@ export function word({ desk, body, args, emit, setTitle }) {
     s.removeAllRanges();
     s.addRange(r);
     changed();
+    pushUndo(false);
     const blk = blockOf(t);
     emit('doc-tab', { count: blk?.querySelectorAll('.wd-tab').length || 0, text: blk?.innerText.trim().slice(0, 40) || '' });
   }
@@ -1146,6 +1258,7 @@ export function word({ desk, body, args, emit, setTitle }) {
     sp.replaceWith(document.createTextNode(fixed));
     page.normalize();
     changed();
+    pushUndo(false);
     emit('doc-spell-fix', { word: fixed });
     emit('doc-format', { cmd: 'spell' });
   }
@@ -1164,8 +1277,8 @@ export function word({ desk, body, args, emit, setTitle }) {
     const k = e.target.closest('[data-sp]')?.dataset.sp;
     if (k === undefined) return;
     const errs = [...page.querySelectorAll('.wd-sp')];
-    if (k === 'close' || k === 'ignore') { spane.hidden = true; if (k === 'ignore') { errs.forEach((s) => s.replaceWith(...s.childNodes)); page.normalize(); } return; }
-    if (k === 'all') errs.forEach(fixWord); else if (errs[+k]) fixWord(errs[+k]);
+    if (k === 'close' || k === 'ignore') { spane.hidden = true; if (k === 'ignore') { errs.forEach((s) => s.replaceWith(...s.childNodes)); page.normalize(); changed(); pushUndo(false); } return; }
+    if (k === 'all') { errs.forEach(fixWord); pushUndo(false); } else if (errs[+k]) fixWord(errs[+k]);
     if (page.querySelector('.wd-sp')) spellCheck(); else { spane.hidden = true; desk.toast('Yazım denetimi', 'Bütün hatalar düzeltildi. ✔', 'ABC', 2500); }
   });
   // Kırmızı dalgalı çizgili kelimeye sağ tık: öneri menüsü (Word'deki gibi)
@@ -1174,7 +1287,7 @@ export function word({ desk, body, args, emit, setTitle }) {
     if (!sp) return;
     e.preventDefault();
     desk.menu(e.clientX, e.clientY, [{ cmd: 'fix', label: `<b>${esc(suggest(sp.textContent))}</b>`, bold: true }, '-', { cmd: 'ignore', label: 'Yoksay' }],
-      (c) => { if (c === 'fix') fixWord(sp); else { sp.replaceWith(...sp.childNodes); page.normalize(); } }, 'spell', { word: sp.textContent });
+      (c) => { if (c === 'fix') fixWord(sp); else { sp.replaceWith(...sp.childNodes); page.normalize(); changed(); pushUndo(false); } }, 'spell', { word: sp.textContent });
   });
 
   // ---- Sözcük sayısı ----
@@ -1787,15 +1900,18 @@ export function word({ desk, body, args, emit, setTitle }) {
     if (e.ctrlKey || e.metaKey) { desk.open('browser', { url: a.getAttribute('href').replace(/^https?:\/\//, '') }); emit('doc-link-open'); }
   });
 
-  page.addEventListener('input', () => { changed(); emit('doc-input', { text: page.innerText }); });
+  // Yazma ve silme adılları tek geri alma adımında birleşir; diğer girdiler (yapıştır, insertHTML…) ayrı adımdır
+  const typeCoalesce = (t) => t === 'insertText' || t === 'deleteContentBackward' || t === 'insertParagraph';
+  page.addEventListener('input', (e) => { changed(); pushUndo(typeCoalesce(e.inputType)); emit('doc-input', { text: page.innerText }); });
   fns.addEventListener('input', (e) => {
     const li = e.target.closest('li');
     changed();
+    pushUndo(typeCoalesce(e.inputType));
     if (li) emit('doc-fn-text', { n: [...fnList.children].indexOf(li) + 1, text: li.innerText.trim() });
   });
   fns.addEventListener('paste', (e) => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData?.getData('text/plain') || ''); });
   for (const [el, k] of [[hdr, 'header'], [ftxt, 'footer']]) {
-    el.addEventListener('input', () => { changed(); emit('doc-hf', { which: k, text: el.innerText.trim() }); });
+    el.addEventListener('input', (e) => { changed(); pushUndo(typeCoalesce(e.inputType)); emit('doc-hf', { which: k, text: el.innerText.trim() }); });
     el.addEventListener('paste', (e) => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData?.getData('text/plain') || ''); });
   }
   page.addEventListener('paste', (e) => {
@@ -1822,8 +1938,8 @@ export function word({ desk, body, args, emit, setTitle }) {
         const r0 = s.rangeCount && s.getRangeAt(0);
         let atStart = false;
         if (blk && r0?.collapsed && blk.tagName !== 'LI') { const pre = document.createRange(); pre.selectNodeContents(blk); pre.setEnd(r0.startContainer, r0.startOffset); atStart = !pre.toString().trim(); }
-        if (atStart && !e.shiftKey) { blk.style.textIndent = '1.25cm'; changed(); emit('doc-indent', { kind: 'first', text: blk.innerText.trim().slice(0, 40) }); }
-        else if (atStart && e.shiftKey) { blk.style.textIndent = ''; changed(); emit('doc-indent', { kind: 'first-off' }); }
+        if (atStart && !e.shiftKey) { blk.style.textIndent = '1.25cm'; changed(); pushUndo(false); emit('doc-indent', { kind: 'first', text: blk.innerText.trim().slice(0, 40) }); }
+        else if (atStart && e.shiftKey) { blk.style.textIndent = ''; changed(); pushUndo(false); emit('doc-indent', { kind: 'first-off' }); }
         else document.execCommand('insertText', false, '    ');
       }
       return;
@@ -1837,6 +1953,9 @@ export function word({ desk, body, args, emit, setTitle }) {
     if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
     if (e.code === 'KeyV' && !e.shiftKey && pasteSheet()) { e.preventDefault(); return; }
     if (e.shiftKey && e.code === 'KeyE') { e.preventDefault(); setTrack(!track); emit('doc-shortcut', { cmd: 'track' }); return; }
+    // Ctrl + Z / Ctrl + Y: odak sayfada olmasa da çalışsın ve doğrudan DOM değişikliklerini de geri alsın
+    if (e.code === 'KeyZ' && !e.altKey) { e.preventDefault(); if (e.shiftKey) doRedo(); else doUndo(); return; }
+    if (e.code === 'KeyY' && !e.shiftKey && !e.altKey) { e.preventDefault(); doRedo(); return; }
     const map = { KeyB: 'bold', KeyI: 'italic', KeyU: 'underline', KeyL: 'justifyLeft', KeyE: 'justifyCenter', KeyR: 'justifyRight', KeyJ: 'justifyFull' };
     if (map[e.code]) { e.preventDefault(); exec(map[e.code]); emit('doc-shortcut', { cmd: map[e.code] }); return; }
     if (e.code === 'KeyS') { e.preventDefault(); save(e.shiftKey); }
