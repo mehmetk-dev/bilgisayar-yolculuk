@@ -54,6 +54,7 @@ export const excelWordTablo = {
       hint: 'Dokunmatik ekranda A1 seçili değilse ona dokunun. Tuş şeridinde Shift’e, ardından C2 hücresine dokunun.',
       setup: (c) => maxed(c, 'sheet', { data: SAMPLE }),
       on: (ev) => ev.type === 'xl-copy' && !ev.cut && ev.range === 'A1:C2',
+      onSkip: (c) => { c.d.sheetClip = VALUES; },
     },
     {
       title: 'Word’e tablo olarak yapıştırın',
@@ -66,6 +67,7 @@ export const excelWordTablo = {
       hint: 'Pano boşsa görev çubuğundan Hesap Tablosu’na dönüp A1:C2 aralığını yeniden kopyalayın.',
       check: (c) => hasTable(c) || hasTable(c, true),
       on: (ev, c) => ev.type === 'doc-clip' && ev.op === 'paste' && ev.source === 'sheet' && hasTable(c),
+      onSkip: (c) => { c.d.closeAll(); maxed(c, 'word', { html: example(false, false) }); },
       done: 'Tabloda iki satır ve üç sütun var. Excel’deki formülün sonucu olan <b>75</b> de aktarıldı.',
     },
     {
@@ -75,6 +77,7 @@ export const excelWordTablo = {
       setup: resumeWord(false, false),
       check: (c) => hasTable(c, true),
       on: (ev, c) => ev.type === 'doc-input' && hasTable(c, true),
+      onSkip: (c) => { c.d.closeAll(); maxed(c, 'word', { html: example(true, false) }); },
     },
     {
       title: 'Başlık satırını gölgelendirin',
@@ -83,6 +86,7 @@ export const excelWordTablo = {
       setup: resumeWord(true, false),
       check: (c) => hasTable(c, true, true),
       on: (ev, c) => ev.type === 'doc-table' && ev.op === 'shade' && hasTable(c, true, true),
+      onSkip: (c) => { c.d.closeAll(); maxed(c, 'word', { html: example(true, true) }); },
     },
     {
       title: 'Belgeyi kaydedin',
@@ -95,6 +99,7 @@ export const excelWordTablo = {
         c.note('Başlık satırını renklendirdiğiniz belgeyi <b>Dosya → Farklı kaydet</b> ile Belgeler klasörüne <b>Malzeme listesi</b> adıyla kaydedin.');
         return false;
       },
+      onSkip: (c) => put(c, 'docs', FILE, 'file', { html: example(true, true) }),
     },
     {
       title: 'Kaydettiğiniz tabloyu yeniden açın',

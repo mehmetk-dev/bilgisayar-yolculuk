@@ -10,6 +10,11 @@ const near = (v, n) => typeof v === 'number' && Math.abs(v - n) < 0.01;
 const editEvents = ['xl-edit', 'xl-autosum', 'xl-format', 'xl-sort', 'xl-chart', 'xl-select', 'xl-paste', 'xl-fill', 'xl-cond', 'xl-filter', 'xl-filter-on'];
 const when = (test) => (ev, c) => editEvents.includes(ev.type) && !!test(c);
 
+// "Adımı Geç" bağımlılığı: atlanan adımın üretmesi gereken sonucu sessizce hazırlayan onSkip tohumları.
+// Tohum olay yaymaz; atlanan adım tamamlanmış sayılmaz (finaldeki eksik adımlar listesinde kalır).
+const seedIt = (map, fmtMap) => (c) => X(c)?.seed(map, fmtMap);
+const fmtAll = (addrs, f) => seedIt(null, Object.fromEntries(addrs.map((a) => [a, { ...f }])));
+
 const BUTCE = [['Gider', 'Tutar'], ['Kira', '5000'], ['Elektrik', '750'], ['Su', '300'], ['Market', '4000']];
 const butceData = () => {
   const cells = {};
@@ -95,6 +100,7 @@ export const hesap1 = {
       combo: ['Tab'],
       hint: 'Hücreye tıklayıp doğrudan yazmaya başlayın; yazdığınız hem hücrede hem üstteki formül çubuğunda görünür.',
       on: when((c) => norm(cell(c, 'A1').raw) === 'gider' && norm(cell(c, 'B1').raw) === 'tutar'),
+      onSkip: seedIt({ A1: 'Gider', B1: 'Tutar' }),
       done: 'Yazı (metin) hücrenin <b>soluna</b> yaslanır.',
     },
     {
@@ -104,6 +110,7 @@ export const hesap1 = {
         <table class="sum">${BUTCE.slice(1).map(([a, b], i) => `<tr><th>A${i + 2}: ${a}</th><td>B${i + 2}: ${b}</td></tr>`).join('')}</table>`,
       hint: 'Önce A2\'ye tıklayıp dört gideri alt alta yazın. Sonra B2\'ye tıklayıp tutarları yazın. Sayılara TL yazmayın; sadece rakam.',
       on: when((c) => BUTCE.slice(1).every(([a, b], i) => norm(cell(c, 'A' + (i + 2)).raw) === norm(a) && near(cell(c, 'B' + (i + 2)).value, +b))),
+      onSkip: (c) => { const m = {}; BUTCE.slice(1).forEach(([a, b], i) => { m['A' + (i + 2)] = a; m['B' + (i + 2)] = b; }); return X(c)?.seed(m); },
       done: 'Sayılar hücrenin <b>sağına</b> yaslanır. Böylece sayıyla yazıyı ayırt edebilirsiniz.',
     },
     {
@@ -127,6 +134,7 @@ export const hesap1 = {
         if (ev.type === 'xl-edit' && ev.addr === 'B6' && near(b6.value, 10050) && !b6.raw.startsWith('=')) c.warn('Toplamı elle yazdınız. Doğru ama bir sayı değişince güncellenmez! B6\'ya tıklayıp ∑ düğmesini kullanın.');
         return near(b6.value, 10050) && b6.raw.startsWith('=') && norm(cell(c, 'A6').raw) === 'toplam';
       },
+      onSkip: seedIt({ A6: 'Toplam', B6: '=TOPLA(B2:B5)' }),
       done: 'B6\'ya tıklayınca üstteki formül çubuğunda <b>=TOPLA(B2:B5)</b> görünür: “B2\'den B5\'e kadar topla”.',
     },
     {
@@ -134,6 +142,7 @@ export const hesap1 = {
       setup: resumeBudget({ total: true }),
       html: '<p>Elektrik faturası arttı! <b>B3</b>\'e tıklayın, <b>900</b> yazıp Enter\'a basın. Toplama ne oluyor?</p>',
       on: when((c) => near(cell(c, 'B3').value, 900) && near(cell(c, 'B6').value, 10200)),
+      onSkip: seedIt({ B3: '900' }),
       done: 'Toplam kendiliğinden <b>10.200</b> oldu. Hesap tablosunun gücü budur: formül bir kez yazılır, sayılar değişince sonuç güncellenir.',
     },
     {
@@ -147,6 +156,7 @@ export const hesap1 = {
         if (!c.s.cleared) { c.warn('Önce B2\'yi silin, sonra geri alın. Elektrik 750\'ye döndüyse Ctrl + Y ile yineleyin.'); return false; }
         return near(cell(c, 'B2').value, 5000) && near(cell(c, 'B3').value, 900) && near(cell(c, 'B6').value, 10200);
       },
+      onSkip: seedIt({ B2: '5000', B3: '900' }),
       done: 'Kira geri geldi, toplam yine <b>10.200</b>. <b>Ctrl + Z</b> Word\'de, Not Defteri\'nde, hemen her programda çalışır; birkaç kez basarsanız daha geriye gider.',
     },
     {
@@ -163,6 +173,7 @@ export const hesap1 = {
         if (ev.type === 'xl-edit' && ev.addr === 'B7' && ev.error) c.warn(`Formülde bir hata var (${ev.error}). B7\'ye tıklayıp formül çubuğunda kontrol edin: =ORTALAMA(B2:B5)`);
         return when((x) => near(cell(x, 'B7').value, 2550) && cell(x, 'B7').raw.startsWith('='))(ev, c);
       },
+      onSkip: seedIt({ A7: 'Ortalama', B7: '=ORTALAMA(B2:B5)' }),
       done: 'Ortalama gider 2.550 TL. TOPLA ve ORTALAMA birer <b>işlev</b>dir (internette ve videolarda “fonksiyon” da denir). Diğer işlevler: <b>MAK</b> (en büyük), <b>MİN</b> (en küçük), <b>BAĞ_DEĞ_SAY</b> (kaç sayı var; Tarihler dersinde).',
     },
     {
@@ -171,6 +182,7 @@ export const hesap1 = {
       html: `<p>Kiranın bir yıllık tutarını bulalım. <b>C1</b>\'e <b>Yıllık</b> yazın. <b>C2</b>\'ye şunu yazın:</p><div class="target">=B2*12</div><p class="mut">Hesap tablosunda çarpı <b>*</b>, bölü <b>/</b> işaretiyle yazılır.</p>`,
       hint: '* işareti 0\'ın sağındaki tuştur. Bölü (/) Shift + 7, artı (+) Shift + 4 ile yazılır.',
       on: when((c) => near(cell(c, 'C2').value, 60000) && cell(c, 'C2').raw.startsWith('=')),
+      onSkip: seedIt({ C1: 'Yıllık', C2: '=B2*12' }),
       done: 'Yıllık kira 60.000 TL. Formüller hücre adresleriyle yazılır, böylece kira değişirse yıllık tutar da değişir.',
     },
     {
@@ -209,6 +221,7 @@ export const hesap2 = {
       mouse: '🖱 A1 → B1 sürükle → K',
       setup: (c) => sheetOpen(c, butceData()),
       on: when((c) => cell(c, 'A1').bold && cell(c, 'B1').bold),
+      onSkip: fmtAll(['A1', 'B1'], { b: true }),
       done: 'Seçili aralığın adı Ad kutusunda değil, formüllerde <b>A1:B1</b> diye yazılır.',
     },
     {
@@ -216,6 +229,7 @@ export const hesap2 = {
       html: '<p><b>B2</b>\'den <b>B6</b>\'ya kadar sürükleyerek seçin ve <b>₺</b> düğmesine tıklayın.</p>',
       mouse: '🖱 B2 → B6 sürükle → ₺',
       on: when((c) => ['B2', 'B3', 'B4', 'B5', 'B6'].every((a) => cell(c, a).f === 'tl')),
+      onSkip: fmtAll(['B2', 'B3', 'B4', 'B5', 'B6'], { f: 'tl' }),
       hint: 'Gerçek Excel\'de: Giriş sekmesi → Sayı bölümündeki açılır liste → Para Birimi.',
       done: 'Tutarlar artık <b>5.000,00 ₺</b> gibi görünüyor. Sayının kendisi değişmedi, sadece görünüşü.',
     },
@@ -247,6 +261,7 @@ export const hesap2 = {
         if (ev.col !== 'B' || !ev.desc) { c.note('Sıralandı ama tutara göre büyükten küçüğe değil. Benzetimde sürüklemeye başladığınız hücrenin sütunu sıralama ölçütüdür. Ctrl + Z ile geri alıp Tutar sütunundan (B2) başlayarak A5\'e doğru sürükleyin, ↓ Z→A\'ya basın.'); return false; }
         return norm(cell(c, 'A2').raw) === 'kira';
       },
+      onSkip: seedIt({ A2: 'Kira', B2: '5000', A3: 'Market', B3: '4000', A4: 'Elektrik', B4: '750', A5: 'Su', B5: '300' }),
       done: 'Kira en üstte. Gider adları da tutarlarıyla birlikte yer değiştirdi; satırlar bozulmadı.',
     },
     {
@@ -311,6 +326,7 @@ export const hesap3 = {
         if (ev.type === 'xl-edit' && ev.addr === 'D2' && ev.error) c.warn(`Formülde hata var (${ev.error}). D2'ye tıklayıp formül çubuğunda kontrol edin.`);
         return when((x) => near(cell(x, 'D2').value, ort(0)) && cell(x, 'D2').raw.startsWith('='))(ev, c);
       },
+      onSkip: seedIt({ D2: '=ORTALAMA(B2:C2)' }),
       done: 'Ayşe\'nin ortalaması 77,5. Şimdi diğer beş öğrenci için aynı formülü tek tek yazmayacağız.',
     },
     {
@@ -319,6 +335,7 @@ export const hesap3 = {
       combo: ['Ctrl', 'KeyV'],
       hint: 'Seçim yaparken fare tuşunu D3\'te basıp D7\'de bırakın. Bütün ortalamalar bir anda gelir.',
       on: when((c) => rows.slice(1).every((r, i) => near(cell(c, 'D' + r).value, ort(i + 1)))),
+      onSkip: seedIt({ D3: '=ORTALAMA(B3:C3)', D4: '=ORTALAMA(B4:C4)', D5: '=ORTALAMA(B5:C5)', D6: '=ORTALAMA(B6:C6)', D7: '=ORTALAMA(B7:C7)' }),
       done: 'Altı ortalama bir anda hesaplandı!',
     },
     rehberSoru({
@@ -337,6 +354,7 @@ export const hesap3 = {
         if (ev.type === 'xl-edit' && ev.addr === 'E2' && ev.error) c.warn(`Formülde hata var (${ev.error}). Tırnakları ve noktalı virgülleri kontrol edin.`);
         return when((x) => cell(x, 'E2').text === 'Geçti' && cell(x, 'E2').raw.startsWith('='))(ev, c);
       },
+      onSkip: seedIt({ E2: '=EĞER(D2>=50;"Geçti";"Kaldı")' }),
       done: 'EĞER bir soru sorar: koşul doğruysa ilk cevabı, yanlışsa ikinci cevabı yazar.',
     },
     {
@@ -345,6 +363,7 @@ export const hesap3 = {
       mouse: '🖱 Sağ alttaki kareyi aşağı sürükleyin',
       hint: 'Fare tam kareye gelince işaretçi ince bir artıya dönüşür. Gerçek Excel\'de karenin üzerine çift tıklamak da tabloyu sonuna kadar doldurur.',
       on: when((c) => rows.every((r, i) => cell(c, 'E' + r).text === (ort(i) >= 50 ? 'Geçti' : 'Kaldı'))),
+      onSkip: seedIt({ E2: '=EĞER(D2>=50;"Geçti";"Kaldı")', E3: '=EĞER(D3>=50;"Geçti";"Kaldı")', E4: '=EĞER(D4>=50;"Geçti";"Kaldı")', E5: '=EĞER(D5>=50;"Geçti";"Kaldı")', E6: '=EĞER(D6>=50;"Geçti";"Kaldı")', E7: '=EĞER(D7>=50;"Geçti";"Kaldı")' }),
       done: 'Mehmet ve Ali kaldı. Doldurma tutamacı sayı serilerini de devam ettirir: 1, 2 yazıp aşağı çekerseniz 3, 4, 5… gelir.',
     },
     {
@@ -358,6 +377,7 @@ export const hesap3 = {
       title: 'Not değişince',
       html: '<p>Ali bütünleme sınavında 2. sınavdan <b>80</b> aldı. <b>C5</b>\'e <b>80</b> yazın ve ne olduğuna bakın.</p>',
       on: when((c) => cell(c, 'E5').text === 'Geçti'),
+      onSkip: seedIt({ C5: '80' }),
       done: 'Ali\'nin ortalaması 55 oldu, durumu “Geçti”ye döndü ve kırmızı renk kalktı. Formüller ve koşullu biçim birlikte çalışır.',
     },
     {
@@ -415,6 +435,7 @@ export const hesap4 = {
         if (ev.type === 'xl-edit' && ev.addr === 'D4' && ev.error) c.warn(`Formülde hata var (${ev.error}). Parantezleri ve $ işaretlerini kontrol edin.`);
         return when((x) => near(cell(x, 'D4').value, kdv(0)) && /\$B\$1/i.test(cell(x, 'D4').raw))(ev, c);
       },
+      onSkip: seedIt({ D4: '=C4*(1+$B$1)' }),
       done: 'Ekmek KDV ile 12 TL. (Buradaki %20 örnek orandır; gerçekte ekmekte KDV daha düşüktür.)',
     },
     {
@@ -422,6 +443,7 @@ export const hesap4 = {
       html: '<p><b>D4</b>\'ün doldurma tutamacını (sağ alttaki küçük kare) <b>D9</b>\'a kadar aşağı sürükleyin. (Ctrl + C / Ctrl + V de olur.)</p>',
       mouse: '🖱 Doldurma tutamacı → D9',
       on: when((c) => ALIS.every((_, i) => near(cell(c, 'D' + (i + 4)).value, kdv(i)))),
+      onSkip: seedIt({ D5: '=C5*(1+$B$1)', D6: '=C6*(1+$B$1)', D7: '=C7*(1+$B$1)', D8: '=C8*(1+$B$1)', D9: '=C9*(1+$B$1)' }),
       done: 'Bütün KDV\'li fiyatlar hesaplandı.',
     },
     rehberSoru({
@@ -435,6 +457,7 @@ export const hesap4 = {
       title: 'Oran değişirse',
       html: '<p>Bu ürünlerde KDV <b>%10</b> oldu diyelim. <b>B1</b>\'e <b>%10</b> yazın. KDV\'li fiyatlara ne oluyor?</p>',
       on: when((c) => near(cell(c, 'D4').value, kdv(0, 0.1)) && near(cell(c, 'D9').value, kdv(5, 0.1))),
+      onSkip: seedIt({ B1: '%10' }),
       done: 'Tek bir hücreyi değiştirdiniz, altı fiyat birden güncellendi. Oranı ayrı bir hücreye yazmanın faydası budur.',
     },
     {
@@ -445,6 +468,7 @@ export const hesap4 = {
         if (ev.type === 'xl-edit' && ev.addr === 'D11' && ev.error) c.warn(`Formülde hata var (${ev.error}).`);
         return when((x) => near(cell(x, 'D11').value, (10 + 35 + 120) * 1.1))(ev, c);
       },
+      onSkip: seedIt({ A11: 'Market toplamı', D11: '=ETOPLA(B4:B9;"Market";D4:D9)' }),
       done: 'Markete KDV dahil 181,50 TL harcanmış. Faturalar için "Fatura" yazmanız yeter.',
     },
     {
@@ -452,6 +476,7 @@ export const hesap4 = {
       html: '<p class="mut">Gerçek Excel\'de: Veri sekmesi → <b>Filtre</b> (ya da Giriş → Sırala ve Filtre Uygula → Filtre).</p><ol class="steps"><li>Tablonun içinde bir hücreye tıklayın (ör. <b>A4</b>).</li><li>Şeritteki <b>🔽 Filtre</b>\'ye tıklayın: başlıklarda ▾ belirir.</li><li><b>Kategori</b> başlığındaki <b>▾</b>\'ye tıklayın, <b>Market</b>\'in işaretini kaldırıp <b>Tamam</b>.</li></ol>',
       mouse: '🖱 Filtre → Kategori ▾',
       on: when((c) => cell(c, 'A4').hidden && !cell(c, 'A6').hidden && cell(c, 'A5').hidden),
+      onSkip: (c) => X(c)?.filterSet('B', ['Fatura'], 'A4'),
       done: 'Yalnızca faturalar görünüyor. Satırlar silinmedi, sadece gizlendi; en altta kaç kaydın gösterildiği yazar.',
     },
     {
@@ -508,6 +533,7 @@ export const excelYuzde = {
       setup: (c) => sheetOpen(c, yuzdeData()),
       hint: '∑ formülü önerir: =TOPLA(B2:B6). Enter\'a basınca onaylanır.',
       on: yz((c) => near(cell(c, 'B7').value, PAY_TOP) && cell(c, 'B7').raw.startsWith('=')),
+      onSkip: seedIt({ B7: '=TOPLA(B2:B6)' }),
       done: 'Bütün giderler 16.000 ₺.',
     },
     {
@@ -515,6 +541,7 @@ export const excelYuzde = {
       html: `<p><b>C2</b> hücresine yazın ve ${K('Enter')}:</p><div class="target">=B2/B7</div>`,
       hint: 'Bölü işareti (/) Shift + 7 ile yazılır.',
       on: yz((c) => near(cell(c, 'C2').value, 0.375) && cell(c, 'C2').raw.startsWith('=')),
+      onSkip: seedIt({ C2: '=B2/B7' }),
       done: '<b>0,375</b> çıktı: kira, giderlerin 0,375\'i. Yüzde olarak göstermeyi birazdan yapacağız.',
     },
     {
@@ -522,6 +549,7 @@ export const excelYuzde = {
       html: '<p><b>C2</b>\'nin doldurma tutamacını (sağ alttaki küçük kare) <b>C6</b>\'ya kadar aşağı çekin. Ne oluyor?</p>',
       mouse: '🖱 Doldurma tutamacı → C6',
       on: yz((c) => /^#/.test(cell(c, 'C3').text) && cell(c, 'C6').raw !== ''),
+      onSkip: seedIt({ C3: '=B3/B8', C4: '=B4/B9', C5: '=B5/B10', C6: '=B6/B11' }),
       done: 'Alttaki hücrelerde <b>#SAYI/0!</b> çıktı. C3\'e tıklayıp formül çubuğuna bakın: <b>=B3/B8</b>. B7 de kayıp B8 oldu; B8 boş, boş hücreye bölünemez.',
     },
     {
@@ -533,6 +561,7 @@ export const excelYuzde = {
         if (ev.type === 'xl-f4') c.s.f4 = true;
         return yz((x) => /\$B\$7/i.test(cell(x, 'C2').raw) && near(cell(x, 'C2').value, 0.375))(ev, c);
       },
+      onSkip: seedIt({ C2: '=B2/$B$7' }),
       done: (c) => (c.s.f4 ? 'Formül artık <b>=B2/$B$7</b>. F4 en kolay yoldur; yazarken adresin hemen arkasındayken basmanız yeter.' : 'Formül artık <b>=B2/$B$7</b>. $ işaretlerini elle yazdınız; gerçek Excel\'de F4 daha kolaydır, bir sonraki formülde deneyin.'),
     },
     {
@@ -540,6 +569,7 @@ export const excelYuzde = {
       html: '<p><b>C2</b>\'nin doldurma tutamacını yine <b>C6</b>\'ya kadar çekin.</p>',
       on: yz(payOk),
       check: payOk,
+      onSkip: seedIt({ C2: '=B2/$B$7', C3: '=B3/$B$7', C4: '=B4/$B$7', C5: '=B5/$B$7', C6: '=B6/$B$7' }),
       done: 'Bütün paylar hesaplandı. Hata yok, çünkü her satırdaki formül aynı toplama ($B$7) bölüyor.',
     },
     rehberSoru({
@@ -554,12 +584,14 @@ export const excelYuzde = {
       html: '<p><b>C2</b>\'den <b>C6</b>\'ya kadar seçin ve şeritteki <b>%</b> (Yüzde Stili) düğmesine basın.</p>',
       hint: 'Gerçek Excel\'de: Giriş sekmesi → Sayı bölümündeki % düğmesi.',
       on: yz((c) => ['C2', 'C3', 'C4', 'C5', 'C6'].every((a) => cell(c, a).f === 'pct')),
+      onSkip: fmtAll(['C2', 'C3', 'C4', 'C5', 'C6'], { f: 'pct' }),
       done: '0,375 artık <b>38%</b> görünüyor. Yüzde Stili sayıyı 100 ile çarpıp % işareti koyar; virgülden sonrasını yuvarlayarak gösterir.',
     },
     {
       title: 'Ondalık Artır',
       html: '<p>C2:C6 seçiliyken <b>Ondalık Artır</b> düğmesine (<b>,0→,00</b>) bir kez basın.</p>',
       on: yz((c) => X(c).fmtOf('C2').dp === 1 && X(c).fmtOf('C6').dp === 1),
+      onSkip: fmtAll(['C2', 'C3', 'C4', 'C5', 'C6'], { dp: 1 }),
       done: 'Kira <b>37,5%</b>, market 32,5%. Görünüş değişti; sayının kendisi hep 0,375 idi.',
     },
     {
@@ -569,6 +601,7 @@ export const excelYuzde = {
       target: '=B10*(1-$E$10)',
       hint: 'Kapanış parantezini F4\'ten sonra yazın; F4 imlecin hemen önündeki adresi değiştirir. Eksi (-) tuşu 0\'ın iki sağındadır.',
       on: yz((c) => near(cell(c, 'C10').value, 2040) && near(cell(c, 'C11').value, 1530) && near(cell(c, 'C12').value, 807.5) && /\$E\$10/i.test(cell(c, 'C11').raw)),
+      onSkip: seedIt({ C10: '=B10*(1-$E$10)', C11: '=B11*(1-$E$10)', C12: '=B12*(1-$E$10)' }),
       done: 'Ceket 2.040 ₺, ayakkabı 1.530 ₺, çanta 807,50 ₺. İndirim %20 olursa yalnızca E10\'u değiştirmeniz yeter.',
     },
     {
@@ -578,6 +611,7 @@ export const excelYuzde = {
       target: '=(B15-B14)/B14',
       hint: 'Parantez önemlidir: önce fark bulunur, sonra eski kiraya bölünür. Parantezsiz yazarsanız Excel önce bölmeyi yapar.',
       on: yz((c) => near(cell(c, 'B16').value, 0.25) && cell(c, 'B16').f === 'pct'),
+      onSkip: seedIt({ B16: '=(B15-B14)/B14' }, { B16: { f: 'pct' } }),
       done: 'Artış <b>25%</b>: 1.500 ₺\'lik fark, eski kiranın dörtte biri.',
     },
     rehberSoru({

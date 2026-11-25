@@ -958,8 +958,8 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     act = { r: hr, c: act.c }; anchor = { ...act };
     return rows.length;
   }
-  function applySubtotal(hr, by, fn, cols, below, replace) {
-    const note = (m) => { const n = pop.querySelector('.xl-vnote'); n.textContent = m; n.classList.add('bad'); emit('xl-subtotal-err', { reason: m }); };
+  function applySubtotal(hr, by, fn, cols, below, replace, quiet) {
+    const note = (m) => { const n = pop.querySelector('.xl-vnote'); if (n) { n.textContent = m; n.classList.add('bad'); } if (!quiet) emit('xl-subtotal-err', { reason: m }); };
     cols = cols.filter((c) => c !== by);
     if (!cols.length) return note('“Alt toplam ekle” listesinden, gruplanan sütundan başka en az bir sütun işaretleyin (ör. Tutar).');
     const old = subRowsAround();
@@ -1009,7 +1009,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     dirty = true;
     render();
     if (chart) drawChart();
-    emit('xl-subtotal', { op: 'add', by: show(addr(t.hr, by)).text, col: COLS[by], fn, fnName: SUBNAME[fn][0], cols: cols.map((c) => COLS[c]), below, replaced: old.rows.length > 0,
+    if (!quiet) emit('xl-subtotal', { op: 'add', by: show(addr(t.hr, by)).text, col: COLS[by], fn, fnName: SUBNAME[fn][0], cols: cols.map((c) => COLS[c]), below, replaced: old.rows.length > 0,
       groups: groups.map((g) => g.key), rows: subt.rows.map((r) => r + 1), grand: grand + 1 });
   }
   function filterToggle() {
@@ -1804,5 +1804,47 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     get chart() { return chart; },
     confirmClose: confirmDiscard,
     focus: () => { if (!desk.dialogs.busy && !editing) wrap.focus({ preventScroll: true }); },
+    // ---- Ders motoru: "Adımı Geç" bağımlılığı ----
+    // Atlanan adımın üretmesi gereken sonucu sessizce hazırlar. Olay yaymaz: tohum öğrencinin
+    // kendi işi sayılmaz, atlanan adım tamamlanmış olmaz (finaldeki eksik adımlar listesinde kalır).
+    seed(map, fmtMap) {
+      let n = 0;
+      for (const [a, raw] of Object.entries(map || {})) {
+        if (raw == null || locked(a)) continue;
+        const s = String(raw).trim();
+        if (!s) { if (a in cells) { delete cells[a]; n++; } continue; }
+        if (cells[a] === s) continue;
+        cells[a] = s; n++;
+        if (/%/.test(s) && !s.startsWith('=') && parseNumber(s) !== null) (fmt[a] ||= {}).f = 'pct';
+      }
+      for (const [a, f] of Object.entries(fmtMap || {})) { Object.assign(fmt[a] ||= {}, f); n++; }
+      dirty = true; render();
+      if (chart) drawChart();
+      return n;
+    },
+    // Alt Toplam penceresindeki "Tamam" ile aynı işlem (olaysız): by/cols sütun harfleri, fn işlev kodu (9=Topla)
+    subtotalAdd(by = 'B', fn = 9, cols = ['D']) {
+      const t = tableAround();
+      if (!t) return false;
+      act = { r: t.hr + 1, c: COLS.indexOf(by) }; anchor = { ...act };
+      applySubtotal(t.hr, COLS.indexOf(by), fn, cols.map((x) => COLS.indexOf(x)), true, true, true);
+      return true;
+    },
+    subtotalRemove() { const n = removeSubtotals(); dirty = true; render(); if (chart) drawChart(); return n; },
+    outlineSet(level) { if (!subt) return false; subt.level = level; render(); return true; },
+    // Filtre diyaloğunun sonucu gibi: colLetter sütununda yalnız keepTexts görünsün (olaysız)
+    filterSet(colLetter, keepTexts, anchorAddr = null) {
+      const p = anchorAddr ? parseAddr(anchorAddr) : act;
+      const used = (r) => [...COLS].some((_, c) => cells[addr(r, c)]);
+      const c = COLS.indexOf(colLetter);
+      if (!p || c < 0 || !used(p.r)) return false;
+      let hr = p.r; while (hr > 0 && used(hr - 1)) hr--;
+      let r2 = hr; while (r2 + 1 < ROWS && used(r2 + 1) && !totalRow(r2 + 1)) r2++;
+      let c2 = COLS.length - 1; while (c2 > 0 && !cells[addr(hr, c2)]) c2--;
+      filt = { hr, r2, c2, allow: { [c]: new Set(keepTexts) } };
+      render();
+      return true;
+    },
+    filterClear() { if (!filt) return false; filt = null; render(); return true; },
   };
 }

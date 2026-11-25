@@ -1,13 +1,14 @@
 // Her haftanın sonunda “Gerçek bilgisayarda deneyin” ödevi: alıştırma bilgisayarı yerine kursiyerin kendi (ya da kurstaki gerçek) bilgisayarında
 // yapacağı 6–10 küçük görev. Her görev “Yaptım” ile işaretlenir; son ekran yazdırılabilir ödev kâğıdıdır (takıldığım yerler için boşluklu).
 import { info } from './kalip.js';
+import { downloadXlsx } from '../xlsx.js';
 
 const KURAL = '<p class="mut">Gerçek bilgisayarda çalışırken <b>şifrelerinizi ve kimlik bilgilerinizi</b> yalnızca bildiğiniz, güvendiğiniz sitelere yazın. Takıldığınız yeri not alın, derste sorun: hata yapmak öğrenmenin parçasıdır.</p>';
 
-// görev: [başlık, anlatım, ipucu (isteğe bağlı), simge]
-const SAYI = ['', 'Bir', 'İki', 'Üç', 'Dört', 'Beş', 'Altı', 'Yedi', 'Sekiz', 'Dokuz', 'On'];
+// görev: [başlık, anlatım, ipucu (isteğe bağlı), simge, ek (isteğe bağlı: { indir: {...} } indirilebilir dosya)]
+const SAYI = ['', 'Bir', 'İki', 'Üç', 'Dört', 'Beş', 'Altı', 'Yedi', 'Sekiz', 'Dokuz', 'On', 'On bir', 'On iki'];
 function odev(n, konu, icon, gorevler, ortam) {
-  const kac = SAYI[gorevler.length] || gorevler.length;
+  const kac = SAYI[gorevler.length] || String(gorevler.length); // 12'den çok görevde sayı yazıyla değil rakamla
   const baslik = ortam?.baslik || 'Gerçek bilgisayarda deneyin';
   const steps = [
     {
@@ -16,13 +17,23 @@ function odev(n, konu, icon, gorevler, ortam) {
         ${ortam?.baslamadan || ''}<p>${kac} küçük görev var. Her birini yapınca <b>Yaptım ✔</b>'ya basın. Hepsi bitince son ekranda yazdırılabilir <b>ödev kâğıdı</b> çıkar.</p>${ortam?.giris ? '' : KURAL}`,
       scene: info(`<div class="sc-big">${icon}<br>💻</div><p>${n}. hafta ödevi: ${ortam?.kisa || 'kendi bilgisayarınızda'}</p>`),
     },
-    ...gorevler.map(([t, h, ip, ic], i) => ({
+    ...gorevler.map(([t, h, ip, ic, ek], i) => ({
       title: `Görev ${i + 1}: ${t}`,
-      html: `<p>${h}</p>`,
+      html: `<p>${h}</p>${ek?.indir ? `<p><button type="button" class="btn odev-indir">⬇ ${ek.indir.dugme}</button></p>` : ''}`,
       hint: ip,
       manual: 'Yaptım ✔',
       scene: info(`<div class="sc-big">${ic || '✅'}</div><p>Görev ${i + 1} / ${gorevler.length}</p>`),
       done: i === gorevler.length - 1 ? 'Son görevi de bitirdiniz!' : undefined,
+      // İndirme düğmesi adımın setup'ında bağlanır: gerçek Excel (.xlsx) dosyası öğrencinin bilgisayarına iner
+      ...(ek?.indir && {
+        setup: () => {
+          const b = document.querySelector('#stepBody .odev-indir');
+          if (b) b.onclick = () => {
+            downloadXlsx(ek.indir.ad, ek.indir.sayfa, ek.indir.satirlar, ek.indir.genislik);
+            b.textContent = '✔ İndirildi — "İndirilenler" klasörüne bakın (tekrar indirebilirsiniz)';
+          };
+        },
+      }),
     })),
     { final: true, title: 'Ödev kâğıdı 🎉', html: `<p>${n}. hafta ödevini bitirdiniz. Aşağıdaki kâğıdı yazdırıp çalışmanızı işaretleyebilir, takıldığınız yerleri not alıp derse getirebilirsiniz.</p>`, scene: info('<div class="sc-big">🏠✔</div>') },
   ];
@@ -140,18 +151,28 @@ export const odev10 = odev(10, 'kelime işlemci (Word)', '📘', [
   ['Kaydedin', 'Belgelerin hepsini <b>Belgeler</b> klasörüne anlaşılır adlarla kaydedin: <b>dilekçe</b>, <b>aidat tablosu</b> ve <b>el kitabım</b>. Dosya Gezgini\'nde görün.', 'Ad olarak tarih eklemek bulmayı kolaylaştırır.', '💾'],
 ]);
 
+// İndirilebilir ödev verisi: ders boyunca kullanılan market/kırtasiye harcaması listesi.
+// Öğrenci dosyayı gerçek bilgisayarına indirir, Excel'de açar; toplam ve ortalamayı kendi bulur.
+const MARKET = {
+  ad: 'market-verileri.xlsx', sayfa: 'Market', genislik: [18, 12],
+  dugme: 'market-verileri.xlsx dosyasını indir',
+  satirlar: [['Kalem', 'Tutar'], ['Defter', 40], ['Kalem', 15], ['Silgi', 5], ['Dosya', 20], ['Kitap', 150], ['Çanta', 400], ['Cetvel', 70]],
+};
+
 export const odev11 = odev(11, 'hesap tablosu (Excel)', '📗', [
-  ['Harcama tablosu', 'Excel ya da benzeri programda 1. satıra başlıkları yazın: <b>A1</b>\'e <b>Kalem</b>, <b>B1</b>\'e <b>Tutar</b>. Sonra 2. satırdan başlayarak <b>A sütununa</b> 7 örnek harcama kalemini (defter, kalem, silgi, dosya, kitap, çanta, cetvel), <b>B sütununa</b> bu kalemler için uydurduğunuz tutarları yazın.', 'Ondalık için virgül kullanın: 45,50.', '📋'],
-  ['Toplamı bulun', 'Tutarların altındaki hücreye (<b>B9</b>) <b>=TOPLA(B2:B8)</b> yazın ya da <b>∑ Otomatik Toplam</b> düğmesine basıp <b>Enter</b>\'a basın.', '∑ formülü önerir; Enter\'a basmadan sonuç çıkmaz. Tutar değişince toplam kendiliğinden güncellenir.', '∑'],
-  ['Para biçimi', 'Tutarları seçip <b>₺ (Para birimi)</b> biçimine çevirin.', 'Sütun dar kalırsa ##### çıkar; çizgisine çift tıklayın.', '₺'],
-  ['Sıralayın', 'Excel\'de <b>A1:B8</b> aralığını seçin, ardından <b>Veri → Sırala</b>\'yı açın. <b>Verilerimde üst bilgi var</b> seçeneğini işaretleyip sütun olarak <b>Tutar</b>, düzen olarak <b>Büyükten Küçüğe</b> seçin. <b>Tamam</b>\'a basıp en pahalı kalemin en üstte olduğunu görün.', 'İki sütunu birlikte seçince kalem ve tutar aynı satırda kalır. B9 toplam hücresini seçime katmayın.', '↓'],
-  ['Başlığı donatın', 'Tablonun üstüne yeni bir satır ekleyin (1. satır numarasına sağ tık → Ekle). <b>A1</b>\'e <b>HAFTALIK HARCAMA</b> yazıp A1 ile B1\'i seçin ve <b>Birleştir ve Ortala</b> ile tek başlık yapın.', 'Başlığı kalın yapmak okunurluğu artırır.', '🏷'],
+  ['Market verilerini indirin', 'Bu haftanın verileri hazır: aşağıdaki düğmeye basın, <b>market-verileri.xlsx</b> dosyası bilgisayarınıza iner. Dosya, tarayıcının <b>İndirilenler</b> klasörüne kaydedilir.', 'Dosyayı bulamazsanız tarayıcıda Ctrl + J\'ye (İndirilenler) basın; dosyanın yanındaki "Klasörde göster"e tıklayın.', '⬇', { indir: MARKET }],
+  ['Excel\'de açın', '<b>İndirilenler</b> klasörünü açın ve market-verileri.xlsx dosyasına <b>çift tıklayın</b>. Tablo hazır: <b>A1</b>\'de <b>Kalem</b>, <b>B1</b>\'de <b>Tutar</b> yazıyor; 2–8. satırlarda 7 harcama var (defter, kalem, silgi, dosya, kitap, çanta, cetvel).', 'Excel "Düzenlemeyi Etkinleştir" diye sorarsa etkinleştirin. Excel yoksa ücretsiz LibreOffice Calc da dosyayı açar.', '📗'],
+  ['Toplamı bulun', '<b>B9</b> hücresine tıklayın ve <b>=TOPLA(B2:B8)</b> yazıp Enter\'a basın. Ya da B9\'a tıklayıp <b>∑ Otomatik Toplam</b> düğmesine basın, önerilen formül doğruysa <b>Enter</b>\'a basın.', '∑ formülü önerir; Enter\'a basmadan sonuç çıkmaz. Toplamın <b>700</b> olması gerekir. Tutar değişince toplam kendiliğinden güncellenir.', '∑'],
+  ['Ortalamayı bulun', '<b>A10</b>\'a <b>Ortalama</b> yazın. <b>B10</b>\'a <b>=ORTALAMA(B2:B8)</b> yazıp Enter\'a basın: her kaleme ortalama ne kadar harcanmış görürsünüz.', 'Sonucun <b>100</b> çıkması gerekir. ORTALAMA, TOPLA gibi hazır bir işlevdir; parantez içine aralık yazılır.', '📊'],
+  ['Para biçimi', '<b>B2:B10</b> aralığını seçip <b>₺ (Para birimi)</b> biçimine çevirin.', 'Sütun dar kalırsa ##### çıkar; sütun çizgisine çift tıklayın.', '₺'],
+  ['Sıralayın', 'Excel\'de <b>A1:B8</b> aralığını seçin, ardından <b>Veri → Sırala</b>\'yı açın. <b>Verilerimde üst bilgi var</b> seçeneğini işaretleyip sütun olarak <b>Tutar</b>, düzen olarak <b>Büyükten Küçüğe</b> seçin. <b>Tamam</b>\'a basıp en pahalı kalemin en üstte olduğunu görün.', 'İki sütunu birlikte seçince kalem ve tutar aynı satırda kalır. B9 (toplam) ve B10 (ortalama) hücrelerini seçime katmayın.', '↓'],
+  ['Başlığı donatın', 'Tablonun üstüne yeni bir satır ekleyin (1. satır numarasına sağ tık → Ekle). <b>A1</b>\'e <b>HAFTALIK HARCAMA</b> yazıp A1 ile B1\'i seçin ve <b>Birleştir ve Ortala</b> ile tek başlık yapın.', 'Başlığı kalın yapmak okunurluğu artırır. Satır eklenince alttaki her şey bir satır aşağı kayar: formüllerin aralıkları kendiliğinden güncellenir.', '🏷'],
   ['Metni sayıya çevirin', 'Tablonun dışındaki <b>F1</b>, <b>F2</b> ve <b>F3</b> hücrelerine sırasıyla <b>100</b>, <b>iki yüz</b> ve <b>300</b> yazın. <b>F4</b>\'e <b>=TOPLA(F1:F3)</b>, <b>F5</b>\'e <b>=F1+F2+F3</b> yazın. <b>TOPLA</b> metin hücresini atlar ve eksik toplam <b>400</b> çıkar. <b>+</b> ile toplama ise <b>#DEĞER!</b> hatası verir. F2\'ye rakamla <b>200</b> yazın. İki sonucun da <b>600</b> olduğunu görün.', '400 de bir sorun işaretidir: toplamda 200 eksiktir.', '⚠'],
-  ['Özet Tablo', 'Kategoriyi <b>C</b> sütununa yazın: <b>C2</b>\'ye <b>Kategori</b>, altına her harcamanın kategorisini (Market, Fatura…). Başlık satırından son harcamaya kadar (<b>A2:C9</b>) fareyle seçin; üstteki büyük başlığı ve toplam satırını seçmeyin. Sonra <b>Ekle → Özet Tablo → Tamam</b>.', 'Sağdaki listeden <b>Kategori</b> ve <b>Tutar</b> kutularını işaretleyin: her kategorinin toplamı çıkar.', '🧮'],
+  ['Özet Tablo', 'Kategorileri <b>C</b> sütununa yazın: <b>C1</b>\'e <b>Kategori</b>, <b>C2:C8</b>\'e her harcamanın kategorisini (Kırtasiye, Çanta, Kitap…). <b>A1:C8</b> aralığını fareyle seçin; toplam ve ortalama satırlarını seçmeyin. Sonra <b>Ekle → Özet Tablo → Tamam</b>.', 'Sağdaki listeden <b>Kategori</b> ve <b>Tutar</b> kutularını işaretleyin: her kategorinin toplamı çıkar.', '🧮'],
   ['Yaş hesabı', 'Alttaki <b>＋</b> ile yeni bir sayfa açın. 1. satıra <b>Ad</b>, <b>Doğum tarihi</b>, <b>Yaş</b> yazın; 2. satırdan başlayarak beş hayalî kişinin adını ve doğum tarihini girin (ör. <b>Kişi 1</b>, <b>12.04.1958</b>). <b>E1</b>\'e <b>=BUGÜN()</b>, <b>C2</b>\'ye <b>=ETARİHLİ(B2;$E$1;"Y")</b> yazıp aşağı doldurun.', 'Tarih sağa yaslanmalı; sola yaslandıysa Excel onu yazı sanmıştır. Excel ETARİHLİ\'yi yazarken önermez, harf harf yazın.', '🎂'],
   ['Sayın ve gün ekleyin', 'Aynı sayfada <b>D1</b>\'e <b>Telefon</b> yazıp altına <b>Örnek 1</b>, <b>Örnek 2</b> gibi yer tutucular yazın ve bir hücreyi boş bırakın. Altına <b>=BAĞ_DEĞ_DOLU_SAY(A2:A6)</b> ile kaç kişi olduğunu, <b>=BOŞLUKSAY(D2:D6)</b> ile kaç telefonun eksik olduğunu bulun. Boş bir hücreye <b>=E1+30</b> yazıp 30 gün sonrasının tarihini görün.', 'Kaç kişi yazdıysanız aralığı ona göre değiştirin (ör. 8 kişi için A2:A9).', '🔢'],
-  ['Kaydedin', '<b>Ctrl + S</b> ile <b>harcamalar</b> adıyla <b>Belgeler</b> klasörüne kaydedin. Kapatıp yeniden açarak toplamın durduğunu görün.', 'Haftaya yeni bir sayfa sekmesiyle devam edin.', '💾'],
-]);
+  ['Kaydedin', '<b>Dosya → Farklı Kaydet</b> ile <b>Belgeler</b> klasörüne <b>market harcamaları</b> adıyla kaydedin. Kapatıp yeniden açarak toplamın ve ortalamanın durduğunu görün.', 'Ad olarak tarih eklemek dosyayı bulmayı kolaylaştırır. Haftaya yeni bir sayfa sekmesiyle devam edin.', '💾'],
+], { progressVersion: 2 });
 
 export const odev12 = odev(12, 'sunu (PowerPoint)', '📙', [
   ['Üç slayt', 'PowerPoint\'i açıp <b>Boş sunu</b>\'ya tıklayın. <b>“Ailem”</b> konulu üç slaytlık bir sunu hazırlayın: kapak, bir aile üyesinin tanıtımı, bir anı. Yeni slayt için <b>Giriş → Yeni Slayt</b>.', 'Slayt başına en çok 3–5 kısa madde yazın.', '📙'],

@@ -35,6 +35,15 @@ function tablo() {
 // Kategoriye göre sıralı mı? (B2:B13)
 const KAT = ['Fatura', 'Fatura', 'Fatura', 'İkram', 'İkram', 'İkram', 'Kırtasiye', 'Kırtasiye', 'Kırtasiye', 'Temizlik', 'Temizlik', 'Temizlik'];
 const sirali = (c) => KAT.every((k, i) => cell(c, 'B' + (i + 2)).text === k);
+
+// "Adımı Geç" bağımlılığı: atlanan adımın sonucunu sessizce hazırlar (olay yaymaz).
+// Sıralama adımı atlanırsa liste, Alt Toplam'ın beklediği kategori sırasına getirilir.
+const SIRALI = [...HARCAMA].sort((a, b) => a[1].localeCompare(b[1], 'tr'));
+const seedSorted = (c) => {
+  const map = {};
+  SIRALI.forEach(([t, k, a, tl], i) => { const r = i + 2; map['A' + r] = t; map['B' + r] = k; map['C' + r] = a; map['D' + r] = String(tl); });
+  return X(c)?.seed(map);
+};
 // Alt toplamdan sonra: Fatura 2–4 (5), İkram 6–8 (9), Kırtasiye 10–12 (13), Temizlik 14–16 (17), Genel Toplam 18
 const altToplamli = (c) => /^Fatura Toplam$/.test(cell(c, 'B5').text) && /^Genel Toplam$/.test(cell(c, 'B18').text) && has(c, 'D5', /^=ALTTOPLAM\(9;D2:D4\)$/);
 const kaldirildi = (c) => !X(c)?.subtotal && cell(c, 'B14').raw === '' && cell(c, 'D13').value === 310 && ![2, 3, 4, 5].some((i) => /Toplam/.test(cell(c, 'B' + i).text));
@@ -72,6 +81,7 @@ export const altToplam = {
         return sirali(c);
       },
       check: sirali,
+      onSkip: seedSorted,
       done: 'Şimdi önce 3 fatura, sonra 3 ikram, 3 kırtasiye, 3 temizlik harcaması alt alta. Bütün satır birlikte taşındı: tarih ve tutar kaymadı.',
     },
     rehberSoru({
@@ -95,6 +105,7 @@ export const altToplam = {
         return altToplamli(c);
       },
       check: altToplamli,
+      onSkip: (c) => X(c)?.subtotalAdd('B', 9, ['D']),
       done: 'Her kategorinin altına kalın bir <b>“… Toplam”</b> satırı, en sona da <b>Genel Toplam</b> eklendi. Excel bunun için 5 yeni satır açtı; alttaki satırlar aşağı kaydı.',
     },
     {
@@ -109,6 +120,7 @@ export const altToplam = {
         <p class="mut">Gerçek Excel'de bu küçük düğmeler satır numaralarının solunda, en üstte durur.</p>`,
       on: (ev) => ev.type === 'xl-outline' && ev.level === 2,
       check: (c) => X(c)?.subtotal?.level === 2,
+      onSkip: (c) => X(c)?.outlineSet(2),
       done: 'Ayrıntı satırları gizlendi; yalnızca 4 kategorinin toplamı ve genel toplam görünüyor. Yönetim kuruluna gösterilecek sayfa tam da bu.',
     },
     rehberSoru({
@@ -124,6 +136,7 @@ export const altToplam = {
       hint: '1\'e basarsanız yalnızca Genel Toplam görünür. Hiçbir satır silinmez, yalnızca gizlenir.',
       on: (ev) => ev.type === 'xl-outline' && ev.level === 3,
       check: (c) => X(c)?.subtotal?.level === 3,
+      onSkip: (c) => X(c)?.outlineSet(3),
       done: 'Bütün harcamalar yeniden göründü. Düzeyler yalnızca <b>görünüşü</b> değiştirir; veriye dokunmaz.',
     },
     {
@@ -137,6 +150,7 @@ export const altToplam = {
         if (cell(c, 'D12').value !== 1050) { c.note('D12\'ye 1050 yazın (noktasız da olur).'); return false; }
         return cell(c, 'D13').value === 1620 && cell(c, 'D18').value === 5935;
       },
+      onSkip: (c) => X(c)?.seed({ D12: '1050' }),
       done: 'Kırtasiye Toplam <b>1.470 ₺ → 1.620 ₺</b>, Genel Toplam <b>5.935 ₺</b> oldu. Alt toplamlar birer formül olduğu için kendiliğinden güncellendi.',
     },
     {

@@ -734,12 +734,36 @@ function saveProgress() {
 // ---- Düğmeler ----
 $('#next').onclick = () => { if (idx < lesson.steps.length - 1) showStep(idx + 1); };
 $('#prev').onclick = () => { if (idx > 0) showStep(idx - 1); };
-$('#skip').onclick = () => showStep(Math.min(idx + 1, lesson.steps.length - 1));
+// Adımı Geç ve ileri nokta atlamaları: atlanan adım, sonraki adımların dayandığı sonucu üretiyor olabilir
+// (ör. sonraki adım B7'de =TOPLA formülü bekler). Atlanan adım onSkip tanımlıyorsa eksik sonuç sessizce
+// hazırlanır ki ders akışı kopmasın; atlanan adımlar tamamlanmış sayılmaz, finaldeki özette listelenir.
+// Art arda atlamada onSkip'ler sırayla çalışır: her adım bir öncekinin hazırladığı durumun üstüne kurar.
+function skipTo(j) {
+  j = Math.min(Math.max(j, 0), lesson.steps.length - 1);
+  if (j === idx) return;
+  if (j < idx) { showStep(j); return; }
+  let seeded = 0;
+  const titles = [];
+  for (let k = idx; k < j; k++) {
+    const s = lesson.steps[k];
+    if (k === idx && done) continue;   // tamamlanmış adımın sonucu zaten hazır
+    if (!isRequiredStep(s)) continue;  // bilgi adımlarının hazırlayacağı sonuç yok
+    titles.push(s.title);
+    if (s.onSkip) { try { if (s.onSkip(ctx) !== false) seeded++; } catch (err) { console.error(err); } }
+  }
+  showStep(j);
+  if (titles.length) {
+    msg('note', `<b>Atlanan adım${titles.length > 1 ? 'lar' : ''}:</b> ${titles.map(esc).join(' · ')}. ` +
+      (seeded ? 'Sonraki adımlar takılmasın diye bu adımların üreteceği sonuç arka planda hazırlandı. ' : '') +
+      'Atlanan adımlar tamamlanmış sayılmaz; ders sonunda eksikleri görüp ilkine dönebilirsiniz.');
+  }
+}
+$('#skip').onclick = () => skipTo(idx + 1);
 $('#manual').onclick = () => { if (!done) complete(); };
 $('#hintBtn').onclick = () => { $('#hint').hidden = !$('#hint').hidden; };
 $('#dots').addEventListener('click', (e) => {
   const b = e.target.closest('[data-i]');
-  if (b) showStep(+b.dataset.i);
+  if (b) skipTo(+b.dataset.i);
 });
 
 function applyFont() {
