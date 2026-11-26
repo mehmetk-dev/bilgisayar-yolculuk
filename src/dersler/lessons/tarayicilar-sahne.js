@@ -59,7 +59,7 @@ export function tarayiciSahnesi(el, ctx, { baslangic, markalariGoster = false, y
   el.className = 'sc tb-sc';
   el.innerHTML = `<div class="tb-demo">
     ${markalariGoster ? `<div class="tb-brands" role="group" aria-label="Açılacak tarayıcıyı seçin">
-      ${markalar.map((m) => dugme('brand', m.ad, `<span aria-hidden="true">${m.simge}</span> ${m.ad}`, `data-brand="${m.id}" aria-pressed="false"`)).join('')}
+      ${markalar.map((m) => dugme('brand', m.ad, `<span aria-hidden="true">${m.simge}</span> ${m.ad}`, `data-brand="${m.id}" aria-pressed="${m === markalar[1]}"`)).join('')}
     </div>` : ''}
     <div class="tb-window" aria-label="Çevrimdışı eğitim tarayıcısı"></div>
     <p class="tb-help">${markalariGoster ? 'Tarayıcı eğitim şemaları · Hepsinde aynı Kent Kütüphanesi sayfası' : 'Çevrimdışı örnek tarayıcı'}</p>
@@ -69,7 +69,7 @@ export function tarayiciSahnesi(el, ctx, { baslangic, markalariGoster = false, y
   const kok = el.querySelector('.tb-demo');
   const pencere = el.querySelector('.tb-window');
   const durum = el.querySelector('.tb-status');
-  let marka = markalariGoster ? null : markalar[1];
+  let marka = markalar[1];
   let sayac = 0;
   let sekmeler = [];
   let etkin;
@@ -91,7 +91,7 @@ export function tarayiciSahnesi(el, ctx, { baslangic, markalariGoster = false, y
     ciz(odak);
     durum.textContent = mesaj;
     ctx.emit('tb-' + tur, {
-      ...veri, sayfa: etkinSayfa(), sekmeSirasi: sekmeler.indexOf(etkin) + 1,
+      marka: marka.id, ...veri, sayfa: etkinSayfa(), sekmeSirasi: sekmeler.indexOf(etkin) + 1,
       ilkSayfa: sekmeler[0].gecmis[sekmeler[0].sira],
     });
   }
@@ -191,10 +191,7 @@ export function tarayiciSahnesi(el, ctx, { baslangic, markalariGoster = false, y
 
     if (eylem === 'brand') {
       marka = markalar.find((m) => m.id === b.dataset.brand);
-      sekmeler = [];
-      ozel = false;
-      panel = '';
-      sekmeEkle(sayfa(KUTUPHANE));
+      baslat();
       el.querySelectorAll('[data-brand]').forEach((bt) => bt.setAttribute('aria-pressed', String(bt === b)));
       haber('marka', { marka: marka.id }, marka.bilgi);
       return;

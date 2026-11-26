@@ -89,3 +89,19 @@
 @media (max-width: 640px) {
   .tb-sc { padding: .55em; }
 }
+
+.tg-sc { display:grid; gap:.6rem; align-content:start; min-width:0; }
+.tg-brands { display:flex; flex-wrap:wrap; gap:.35rem; }
+.tg-brands button { padding:.4rem .65rem; border-radius:.5rem; }
+.tg-brands [aria-pressed=true] { background:#164a8b; color:white; }
+.tg-full { container-type:inline-size; position:relative; width:min(100%, 60rem); margin:auto; }
+.tg-full img { width:100%; height:auto; display:block; }
+.tg-full span { position:absolute; width:4%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%; outline:3px solid #c13300; box-shadow:0 0 0 5px white; pointer-events:none; }
+.tg-prompt { margin:0; font-weight:700; }
+.tg-detail { position:relative; width:min(100%,540px); margin-inline:auto; overflow:hidden; border-radius:.5rem; outline:1px solid #aaa; }
+.tg-detail img { display:block; width:100%; height:auto; }
+.tg-detail button[data-target] { position:absolute; left:clamp(22px,var(--target-x),calc(100% - 22px)); top:clamp(22px,var(--target-y),calc(100% - 22px)); transform:translate(-50%,-50%); width:44px; height:44px; background:transparent; border:2px solid #c13300; border-radius:50%; box-shadow:0 0 0 1px white; }
+.tg-detail button[aria-pressed=true] { border-color:#157340; }
+/* Görsel turda klavye veya sağ tık kullanılmaz. */
+body:has(.tg-sc .tg-full) #telNot { display:none; }
+.tg-sc > * { flex-shrink:0; }

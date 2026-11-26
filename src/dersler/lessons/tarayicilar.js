@@ -1,4 +1,5 @@
-import { info } from './kalip.js';
+import { gorselTur } from './tarayici-gorselleri.js';
+import { info, sec } from './kalip.js';
 import { ARAMA, KUTUPHANE, MUZE, SAATLER, tarayiciSahnesi } from './tarayicilar-sahne.js';
 
 const adres = (s) => `<code>${s}</code>`;
@@ -7,7 +8,7 @@ const acildi = (ev, hedef, kaynak = 'address') =>
 const arandi = (ev) => ev.type === 'tb-git' && ev.kaynak === 'address' &&
   ev.sayfa.arama?.toLocaleLowerCase('tr').replace(/\s+/g, ' ') === ARAMA;
 
-function sahneAdimi({ baslangic, markalariGoster, yenidenKur, on, ...adim }) {
+function sahneAdimi({ baslangic, markalariGoster = true, yenidenKur, on, ...adim }) {
   return {
     ...adim,
     scene(el, ctx) {
@@ -35,9 +36,9 @@ const gezintiSirasi = [
 ];
 
 export const tarayicilarBilgi = {
-  id: 'tarayicilar', icon: '🧭', title: 'Tarayıcılar: Edge, Chrome, Firefox ve diğerleri',
-  minutes: 25, stage: 'scene', progressVersion: 1,
-  desc: 'Dört tarayıcıyı karşılaştırın. Adres, arama, sekmeler ve yer imlerini çevrimdışı deneyin.',
+  id: 'tarayicilar', icon: '🧭', title: 'Tarayıcılar: İnternette yolunuzu bulun',
+  minutes: 25, stage: 'scene', progressVersion: 3,
+  desc: 'Bir gezi planlarken saatleri bulun, kaybettiğiniz sayfaya dönün ve sık kullandığınız adresi kaydedin.',
   summary: [
     ['Tarayıcı', 'Edge, Chrome, Firefox veya Safari gibi, internet sayfalarını gösteren uygulama. Opera ve Brave de birer tarayıcıdır.'],
     ['Arama motoru', 'Google veya Bing gibi, yazdığınız kelimelere göre sayfa bağlantıları bulan hizmet.'],
@@ -47,6 +48,13 @@ export const tarayicilarBilgi = {
     ['Menü', 'Daha önce ziyaret ettiklerinizi Geçmiş’te, aldığınız dosyaları İndirilenler’de bulun. Gizli pencere ziyaretleri normal geçmişe eklemez.'],
   ],
   steps: [
+    {
+      title: 'Dört tarayıcıyı ekranda tanıyın',
+      html: '<p>Bir tarayıcı seçin. Büyük resimde işaretin yerini görün, alttaki yakın planda aynı düğmeye dokunun.</p>',
+      scene: gorselTur,
+      on: (ev) => ev.type === 'gorseller-tamam',
+      done: 'Dört gerçek tarayıcı penceresinde araçları buldunuz.',
+    },
     sahneAdimi({
       title: 'Adres biliyorsanız gidin, bilmiyorsanız arayın',
       html: `<p><strong>Tarayıcı</strong>, sayfaları açan uygulamadır. Sağdaki örnek tarayıcıda bir <strong>siteyi</strong> doğrudan açıp ardından bir <strong>arama motoruyla</strong> başka bir siteyi bulacaksınız.</p>
@@ -70,19 +78,6 @@ export const tarayicilarBilgi = {
         return false;
       },
       done: 'Tarayıcı içinde bir adresi doğrudan açtınız, sonra bir arama sonucundan müzenin sayfasına ulaştınız.',
-    }),
-    sahneAdimi({
-      title: 'Dört tarayıcıda aynı sayfa',
-      markalariGoster: true,
-      html: `<p><b>Edge, Chrome, Firefox ve Safari</b> düğmelerinin her birine tıklayın. Her seferinde <b>Kent Kütüphanesi</b> başka bir tarayıcıda açılacak.</p>
-        <p>Her pencerede <b>adres çubuğunu</b>, açık sayfanın <b>sekmesini</b> ve <b>menü düğmesini</b> bulun. Safari örneğinde sekme satırının adres çubuğunun altına indiğine, Edge ve Chrome’da menü noktalarının yön değiştirdiğine bakın.</p>
-        <p><b>Opera</b> (kırmızı O) ve <b>Brave</b> (turuncu aslan) da tarayıcıdır.</p>`,
-      on(ev, c) {
-        if (ev.type !== 'tb-marka') return false;
-        (c.s.acilanlar ||= new Set()).add(ev.marka);
-        return c.s.acilanlar.size === 4;
-      },
-      done: 'Dört tarayıcıda aynı siteyi gördünüz. Sekme, adres çubuğu ve menü her pencerede bulunur.',
     }),
     sahneAdimi({
       title: 'Sekme açın, gezin ve yer imi ekleyin',
@@ -140,41 +135,26 @@ export const tarayicilarBilgi = {
       done: 'Geçmiş, indirilen dosyalar ve gizli pencere menüden açılır.',
     }),
     sahneAdimi({
-      title: 'Görev 1 · Siteye gidin',
-      html: `<p>Kütüphanenin adresi ${adres(KUTUPHANE)}. Adresi çubuğa yazıp <b>Git</b>’e tıklayın.</p>`,
-      on(ev, c) {
-        if (acildi(ev, KUTUPHANE)) return true;
-        if (ev.type === 'tb-git') c.warn('Kütüphane sitesine doğrudan gitmek için kutuphane.example adresini yazın.');
-        return false;
-      },
-      done: 'Kent Kütüphanesi adres çubuğundan açıldı.',
-    }),
-    sahneAdimi({
-      title: 'Görev 2 · İkinci sekmede arayın',
+      title: 'Gezi planı · İki yerin saatlerini bulun',
       baslangic: KUTUPHANE,
-      html: `<p>Kütüphane ilk sekmede açık. <b>+</b> ile ikinci sekmeyi açın; adres çubuğuna <b>${ARAMA}</b> yazıp <b>Git</b>’e tıklayın.</p>`,
+      yenidenKur: true,
+      html: `<p>Salı günü kütüphaneye ve müzeye uğrayacaksınız. Hangisi daha erken kapanıyor?</p>
+        <p>İlk sekmede kütüphanenin <b>çalışma saatlerini</b> açın. İkinci sekmede <b>müze saatleri</b> arayıp müzenin kendi sayfasını açın. İki kapanış saatini okuyun.</p>`,
       on(ev, c) {
-        if (ev.type === 'tb-yeni' && ev.sekmeSirasi === 2) c.note('İkinci sekme açık. Şimdi “müze saatleri” yazıp arayın.');
-        if (arandi(ev) && ev.sekmeSirasi === 2) {
-          if (ev.ilkSayfa.adres === KUTUPHANE) return true;
-          c.warn('İlk sekmede kütüphane açık kalmalı. İlk sekmeye dönüp kutuphane.example adresini açın.');
-          return false;
+        if (acildi(ev, MUZE, 'link')) {
+          if (ev.sekmeSirasi === 2 && ev.ilkSayfa.adres === SAATLER) return true;
+          c.warn('İlk sekmede kütüphanenin çalışma saatleri açık kalmalı. İkinci sekmede müze sonucunu yeniden açın.');
         }
-        if (ev.type === 'tb-git') c.warn(ev.sekmeSirasi === 2 ? 'Arama için “müze saatleri” yazın.' : 'Aramayı ikinci sekmede yapın. İkinci sekme kapalıysa + düğmesiyle açın.');
         return false;
       },
-      done: 'İkinci sekmede arama sonuçları, birinci sekmede kütüphane açık.',
+      done: 'Her iki kurumun ziyaret saatlerini kendi sayfasında buldunuz.',
     }),
-    sahneAdimi({
-      title: 'Görev 3 · Sayfayı yer imlerine ekleyin',
-      baslangic: KUTUPHANE,
-      html: '<p>Haftaya tekrar bakmak için açık olan <b>Kent Kütüphanesi</b> sayfasını <b>☆</b> düğmesiyle kaydedin.</p>',
-      on(ev, c) {
-        if (ev.type === 'tb-bookmark' && ev.eklendi && ev.sayfa.adres === KUTUPHANE) return true;
-        if (ev.type === 'tb-bookmark' || ev.type === 'tb-git') c.warn('Kent Kütüphanesi ana sayfası açıkken adres çubuğunun sağındaki yıldıza tıklayın.');
-        return false;
-      },
-      done: 'Yıldız doldu. Kent Kütüphanesi, Yer imleri satırında görünüyor.',
+    sec({
+      title: 'Gezi planı · Önce nereye gidersiniz?',
+      html: '<p>Salı günü saat 16.30. Her iki yerde de yarım saat geçireceksiniz. Bu örnekte iki bina yan yana.</p>',
+      q: 'İki ziyareti de kapanıştan önce yapabilmek için hangi sırayı seçersiniz?',
+      opts: ['Önce müze, sonra kütüphane', 'Önce kütüphane, sonra müze', 'İkisi de aynı saatte kapanıyor'],
+      ok: 0, why: 'Müze 17.00’de, kütüphane 18.00’de kapanıyor. Önce kütüphaneye giderseniz müzeye kapanışta varırsınız.',
     }),
     { final: true, title: 'Tarayıcı görevlerini tamamladınız', html: '<p>Adres, arama ve yer imi görevlerini tamamladınız.</p>', scene: info('<div class="sc-big">🌐 ✔</div>') },
   ],

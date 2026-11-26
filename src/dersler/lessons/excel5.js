@@ -46,6 +46,7 @@ export const excelYazi = {
       html: `<p><b>D2</b> hücresine tıklayın ve şunu yazıp ${K('Enter')}: <b>=YAZIM.DÜZENİ(A2)</b></p>`,
       target: '=YAZIM.DÜZENİ(A2)',
       hint: 'Formül = ile başlar. YAZIM ile DÜZENİ arasında nokta var. Küçük harfle yazsanız da olur.',
+      onSkip: (c) => X(c)?.seed({ D2: '=YAZIM.DÜZENİ(A2)' }),
       on: (ev, c) => ev.type === 'xl-edit' && ev.addr === 'D2' && has(c, 'D2', /YAZIM\.D[ÜU]ZEN[İI]\(A2\)/) && cell(c, 'D2').text === 'Ayşe',
       done: '“ayşe” → <b>Ayşe</b>. İlk harf büyüdü, kalanı küçüldü.',
     },
@@ -53,6 +54,7 @@ export const excelYazi = {
       title: 'BÜYÜKHARF',
       html: `<p><b>E2</b> hücresine <b>=BÜYÜKHARF(B2)</b> yazıp ${K('Enter')}. Soyadlar resmî yazılarda çoğu zaman büyük harfle yazılır.</p>`,
       target: '=BÜYÜKHARF(B2)',
+      onSkip: (c) => X(c)?.seed({ E2: '=BÜYÜKHARF(B2)' }),
       on: (ev, c) => ev.type === 'xl-edit' && ev.addr === 'E2' && cell(c, 'E2').text === 'YILMAZ',
       done: '“yılmaz” → <b>YILMAZ</b>. Türkçe harfler (ı → I, i → İ) doğru çevrildi.',
     },
@@ -62,6 +64,7 @@ export const excelYazi = {
         <p class="mut">Ortadaki <b>" "</b> iki tırnak arasında bir boşluktur: ad ile soyad bitişik olmasın diye. Tırnak (") klavyenin sol üstünde, 1'in solundaki tuştur.</p>`,
       target: '=BİRLEŞTİR(D2;" ";E2)',
       hint: 'D2 ile E2 arasına noktalı virgül, boşluk için iki tırnağın arasına bir boşluk koyun.',
+      onSkip: (c) => X(c)?.seed({ F2: '=BİRLEŞTİR(D2;" ";E2)' }),
       on: (ev, c) => {
         if (ev.type !== 'xl-edit' || ev.addr !== 'F2') return false;
         if (cell(c, 'F2').text === 'AyşeYILMAZ') { c.note('Ad ve soyad bitişik çıktı. Araya " " (tırnak içinde boşluk) ekleyin.'); return false; }
@@ -73,6 +76,7 @@ export const excelYazi = {
       title: 'KÜÇÜKHARF',
       html: `<p><b>G2</b> hücresine <b>=KÜÇÜKHARF(C2)</b> yazıp ${K('Enter')}. E-posta adresleri küçük harfle yazılır.</p>`,
       target: '=KÜÇÜKHARF(C2)',
+      onSkip: (c) => X(c)?.seed({ G2: '=KÜÇÜKHARF(C2)' }),
       on: (ev, c) => ev.type === 'xl-edit' && ev.addr === 'G2' && cell(c, 'G2').text === 'ayse58@ornek.com',
       done: 'Adres <b>ayse58@ornek.com</b> oldu. Dikkat: Türkçe kurala göre büyük <b>I</b> küçülünce <b>ı</b> olur; adreste I harfi varsa sonucu kontrol edin.',
     },
@@ -80,6 +84,11 @@ export const excelYazi = {
       title: 'Aşağı doldurun',
       html: `<p><b>D2</b>'den <b>G2</b>'ye kadar dört hücreyi fareyle seçin; seçimin sağ alt köşesindeki küçük kareyi (doldurma tutamacı) <b>5. satıra</b> kadar aşağı çekin.</p>`,
       hint: `Ya da D2:G5 alanını seçip ${K('Ctrl', 'D')} (aşağı doldur).`,
+      onSkip: (c) => X(c)?.seed({
+        D3: '=YAZIM.DÜZENİ(A3)', E3: '=BÜYÜKHARF(B3)', F3: '=BİRLEŞTİR(D3;" ";E3)', G3: '=KÜÇÜKHARF(C3)',
+        D4: '=YAZIM.DÜZENİ(A4)', E4: '=BÜYÜKHARF(B4)', F4: '=BİRLEŞTİR(D4;" ";E4)', G4: '=KÜÇÜKHARF(C4)',
+        D5: '=YAZIM.DÜZENİ(A5)', E5: '=BÜYÜKHARF(B5)', F5: '=BİRLEŞTİR(D5;" ";E5)', G5: '=KÜÇÜKHARF(C5)',
+      }),
       on: (ev, c) => ['D5', 'E5', 'F5', 'G5'].every((a) => cell(c, a).raw) && cell(c, 'F5').text === 'Hasan ŞAHİN',
       check: (c) => cell(c, 'F5').text === 'Hasan ŞAHİN',
       done: 'Dört kişinin adı, soyadı ve adresi düzeldi. “fatma nur” bile <b>Fatma Nur</b> oldu.',

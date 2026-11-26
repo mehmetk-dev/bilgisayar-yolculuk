@@ -53,6 +53,7 @@ export const duseyara = {
       html: `<p><b>C2</b> hücresine tıklayın ve formülü yazıp Enter'a basın. Domates'in fiyatı (45 ₺) gelmeli.</p><div class="target">=DÜŞEYARA(A2;$F$2:$G$7;2;YANLIŞ)</div>
         <p class="mut">Fareyle denemek isterseniz: <b>=DÜŞEYARA(A2;</b> yazın → F2'den G7'ye sürükleyin → ${K('F4')} → <b>;2;YANLIŞ)</b> yazın → ${K('Enter')}.</p>`,
       hint: 'Formül = ile başlar. Noktalı virgül: Shift + virgül tuşu. YANLIŞ\'ı tırnak içine almayın; o Excel\'in kendi sözcüğüdür. 45\'i elle yazmayın: formülü yazın.',
+      onSkip: (c) => X(c)?.seed({ C2: '=DÜŞEYARA(A2;$F$2:$G$7;2;YANLIŞ)' }),
       on: (ev, c) => {
         if (!evs.includes(ev.type) || !near(cell(c, 'C2').value, 45)) return false;
         if (!isVlookup(cell(c, 'C2').raw)) { c.warn('45 yazmışsınız ama bu bir formül değil. C2\'ye =DÜŞEYARA(A2;$F$2:$G$7;2;YANLIŞ) formülünü yazın.'); return false; }
@@ -64,6 +65,11 @@ export const duseyara = {
       title: 'Aşağı kopyalayın',
       html: '<p>C2\'yi seçip sağ alt köşesindeki <b>doldurma tutamacını</b> <b>C5</b>\'e kadar aşağı çekin. Diğer ürünlerin fiyatları da gelmeli.</p>',
       hint: 'C2 hücresini seçin; köşedeki küçük kareyi C5\'e kadar sürükleyin. Aşağıda #YOK çıkarsa formüldeki $ işaretlerini unutmuşsunuzdur: C2\'ye formülü $F$2:$G$7 diye, $ işaretleriyle yazıp yeniden kopyalayın.',
+      onSkip: (c) => X(c)?.seed({
+        C3: '=DÜŞEYARA(A3;$F$2:$G$7;2;YANLIŞ)',
+        C4: '=DÜŞEYARA(A4;$F$2:$G$7;2;YANLIŞ)',
+        C5: '=DÜŞEYARA(A5;$F$2:$G$7;2;YANLIŞ)',
+      }),
       on: when((c) => isVlookup(cell(c, 'C3').raw) && near(cell(c, 'C3').value, 120.5) && near(cell(c, 'C4').value, 15) && near(cell(c, 'C5').value, 38.75)),
       done: 'Dört ürünün fiyatı geldi. Bu mümkün oldu çünkü tablo adresi <b>$ ile sabitlenmişti</b> (mutlak başvuru): aşağı kopyalanırken kaymadı, yalnızca A2 → A3, A4… oldu. $ olmasaydı C3\'teki formül F3:G8\'de arardı; Peynir F2\'de kaldığı için #YOK çıkardı.',
     },
@@ -172,6 +178,7 @@ export const aidatTakip = {
     {
       title: 'Kalan daireleri doldurun',
       html: '<p>C6\'dan C9\'a kadar da listeden seçin (hepsini istediğiniz gibi). En az <b>iki</b> tanesi <b>Ödendi</b> olsun.</p>',
+      onSkip: (c) => X(c)?.seed({ C2: 'Ödendi', C3: 'Ödenmedi', C4: 'Ödendi', C5: 'Kısmen', C6: 'Ödendi', C7: 'Ödenmedi', C8: 'Ödendi', C9: 'Ödendi' }),
       on: (ev, c) => {
         if (ev.type !== 'xl-pick') return false;
         const vs = ['C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9'].map((a) => cell(c, a).raw);
@@ -183,6 +190,7 @@ export const aidatTakip = {
       title: 'Kaç kişi ödedi?',
       html: '<p><b>E2</b> hücresine <b>=EĞERSAY(C2:C9;"Ödendi")</b> yazın. Ödeyen sayısı çıkar.</p>',
       hint: 'EĞERSAY, belirtilen aralıkta tırnak içindeki yazıyı kaç hücrede bulduğunu sayar.',
+      onSkip: (c) => X(c)?.seed({ E2: '=EĞERSAY(C2:C9;"Ödendi")' }),
       on: when((c) => { const v = cell(c, 'E2').value; const n = ['C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9'].filter((a) => norm(cell(c, a).raw) === 'ödendi').length; return /EĞERSAY|EGERSAY|COUNTIF/i.test(cell(c, 'E2').raw) && v === n; }),
       done: 'Doğru sayı çıktı. Listeden seçildiği için bütün “Ödendi”ler aynı yazıldı ve eksiksiz sayıldı. Elle yazsaydınız birkaçı kaçabilirdi.',
     },

@@ -68,6 +68,7 @@ export const excelTarih = {
         <p class="mut">Gün, ay ve yıl arasına <b>nokta</b> koyun. Ay ve gün tek basamaklıysa başına 0 koymak şart değil: 5.9.1961 de olur.</p>`,
       target: '05.09.1961',
       hint: 'Nokta, klavyede Ç harfinin sağındaki tuştur. Arada boşluk bırakmayın.',
+      onSkip: (c) => X(c)?.seed({ B7: '05.09.1961' }),
       on: (ev, c) => {
         if (ev.type !== 'xl-edit' || ev.addr !== 'B7') return false;
         if (typeof cell(c, 'B7').value !== 'number') { c.note('Excel bunu tarih olarak tanımadı (sola yaslandı). Gün.ay.yıl biçiminde yazın: 05.09.1961'); return false; }
@@ -94,6 +95,7 @@ export const excelTarih = {
         <p class="mut">Parantezin içi boş kalır ama parantezler yazılmalıdır.</p>`,
       target: '=BUGÜN()',
       hint: 'Ü harfi klavyede Ğ\'nin sağındadır (P, Ğ, Ü). Küçük harfle =bugün() yazsanız da olur.',
+      onSkip: (c) => X(c)?.seed({ H2: '=BUGÜN()' }),
       on: (ev, c) => ev.type === 'xl-edit' && ev.addr === 'H2' && has(c, 'H2', /^=BUGÜN\(\)$/) && cell(c, 'H2').text === bugun(),
       done: () => `Bugün: <b>${bugun()}</b>. Dosyayı yarın açtığınızda kendiliğinden yarının tarihi olur.`,
     },
@@ -104,6 +106,7 @@ export const excelTarih = {
         <p class="mut">$H$2'deki <b>$</b> işaretleri, formülü aşağı çekince H2'nin kaymamasını sağlar (mutlak başvuru). H2 yazdıktan sonra ${K('F4')}'e basarsanız $ işaretleri kendiliğinden gelir.</p>`,
       target: '=ETARİHLİ(B2;$H$2;"Y")',
       hint: 'İşlev adı E ile başlar: ETARİHLİ. Gerçek Excel bu işlevi yazarken önermez; harf harf doğru yazın. $ işareti AltGr + 4.',
+      onSkip: (c) => X(c)?.seed({ C2: '=ETARİHLİ(B2;$H$2;"Y")' }),
       on: (ev, c) => ev.type === 'xl-edit' && ev.addr === 'C2' && has(c, 'C2', /ETAR[İI]HL[İI]\(B2;\$H\$2;"Y"\)/) && cell(c, 'C2').value === yas('12.04.1958'),
       done: () => `Ayşe Hanım <b>${yas('12.04.1958')}</b> yaşında. Doğum günü bu yıl henüz gelmediyse ETARİHLİ bunu da hesaba katar.`,
     },
@@ -111,6 +114,13 @@ export const excelTarih = {
       title: 'Aşağı doldurun',
       html: '<p><b>C2</b>\'yi seçin ve sağ alt köşedeki küçük kareyi <b>C7</b>\'ye kadar aşağı çekin.</p>',
       hint: `Ya da C2:C7'yi seçip ${K('Ctrl', 'D')}.`,
+      onSkip: (c) => X(c)?.seed({
+        C3: '=ETARİHLİ(B3;$H$2;"Y")',
+        C4: '=ETARİHLİ(B4;$H$2;"Y")',
+        C5: '=ETARİHLİ(B5;$H$2;"Y")',
+        C6: '=ETARİHLİ(B6;$H$2;"Y")',
+        C7: '=ETARİHLİ(B7;$H$2;"Y")',
+      }),
       on: (ev, c) => doldu(c),
       check: doldu,
       done: 'Herkesin yaşı hesaplandı. Formül her satırda kendi doğum tarihini (B3, B4…) ama hep aynı bugünü ($H$2) kullandı.',
