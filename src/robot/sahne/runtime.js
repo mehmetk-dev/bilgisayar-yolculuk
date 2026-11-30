@@ -37,7 +37,7 @@ export function createWorld(setup, progs, opt = {}) {
     w.sprites.push({
       name: d.name, costume: d.costume, frame: (d.frame || 1) - 1,
       x: d.x ?? 0, y: d.y ?? 0, dir: d.dir ?? 90, size: d.size ?? 100, visible: d.visible !== false,
-      rot: d.rot || 'lr', effect: 0, say: null, turned: 0, frames: 0, pen: { down: false, color: '#4c97ff', size: 3 },
+      rot: d.rot || 'lr', effect: 0, say: null, turned: 0, rightTurn: 0, frames: 0, pen: { down: false, color: '#4c97ff', size: 3 },
       w: c.w, h: c.h, scripts: progs[d.name] || [], uid: w.sprites.length + 1,
     });
   }
@@ -181,8 +181,14 @@ export function createWorld(setup, progs, opt = {}) {
     const N = (k) => num(sp, a[k]);
     switch (b.op) {
       case 'move': { const r = sp.dir * Math.PI / 180; const n = N('n'); setPos(sp, sp.x + n * Math.sin(r), sp.y + n * Math.cos(r)); break; }
-      case 'turnR': sp.dir = normDir(sp.dir + N('n')); sp.turned += Math.abs(N('n')); break;
-      case 'turnL': sp.dir = normDir(sp.dir - N('n')); sp.turned += Math.abs(N('n')); break;
+      case 'turnR':
+      case 'turnL': {
+        const angle = N('n') * (b.op === 'turnR' ? 1 : -1);
+        sp.dir = normDir(sp.dir + angle);
+        sp.rightTurn += Math.max(0, angle);
+        sp.turned += Math.abs(angle);
+        break;
+      }
       case 'goto': setPos(sp, N('x'), N('y')); break;
       case 'gotoRand': setPos(sp, Math.round(w.random() * 440 - 220), Math.round(w.random() * 320 - 160)); break;
       case 'gotoMouse': setPos(sp, w.mouse.x, w.mouse.y); break;
@@ -303,7 +309,7 @@ export function createWorld(setup, progs, opt = {}) {
   let cloneUid = 1000;
   function makeClone(src) {
     if (!src || w.sprites.filter((s) => s.isClone).length >= 100) return;
-    const c = { ...src, isClone: true, uid: ++cloneUid, say: null, pen: { ...src.pen }, turned: 0, frames: 0 };
+    const c = { ...src, isClone: true, uid: ++cloneUid, say: null, pen: { ...src.pen }, turned: 0, rightTurn: 0, frames: 0 };
     w.sprites.splice(w.sprites.indexOf(src) + 1, 0, c);
     w.log.clones++;
     for (const s of c.scripts) if (s[0] && s[0].op === 'cloneStart') start(c, s);

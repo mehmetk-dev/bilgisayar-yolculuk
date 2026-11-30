@@ -368,3 +368,5 @@ b { font-weight: 900; }
 .ocard { padding: 6px 20px; font-size: 32px; }
 .ocard .e { font-size: 40px; }
 .order .pool, .order .done { gap: 11px; }
+
+.sc .demo-guide { margin: 0 0 16px; font-size: 28px; line-height: 1.25; }

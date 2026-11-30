@@ -483,6 +483,15 @@ function makeScratch(el) {
   };
   const vt = $$('.sxvar button', el);
   vt.forEach((b, j) => (b.onclick = () => { vi = j; vt.forEach((x) => x.classList.toggle('on', x === b)); build(); reset(); }));
+  const greetButton = $('[data-act="greet"]', el);
+  if (greetButton) {
+    const greet = () => w?.clickSprite(show);
+    greetButton.onclick = greet;
+    codeBox.addEventListener('click', (event) => {
+      const script = event.target.closest('.sxscript');
+      if (script && progs[show]?.[Array.from(script.parentNode.children).indexOf(script)]?.[0]?.op === 'click') greet();
+    });
+  }
   $('[data-act="flag"]', el).onclick = () => { reset(); w.flag(); };
   $('[data-act="stop"]', el).onclick = () => w && w.stopAll();
   $('[data-act="reset"]', el).onclick = () => reset();

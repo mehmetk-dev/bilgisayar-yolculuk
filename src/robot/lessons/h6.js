@@ -25,7 +25,7 @@ export const b21 = {
       setup: { backdrop: 'cayir', vars: { sayaç: 0 }, sprites: [sp('Kedi', 'kedi', 0, -40, { size: 120 })] },
       blocks: ['flag', 'click', 'setv', 'chv', 'sayFor', 'sound'], noFlag: true,
       hint: 'Kediye tıklanınca <b>sayaç değişkenini 1 değiştir</b> bloğunu koy. Sahnenin sol üstüne bak: sayı büyüyor mu?',
-      goals: [{ t: '“değiştir” bloğunu kullan', use: 'chv' }, { t: 'Sayaç 5 olsun', f: (a) => a.vars.sayaç >= 5 }],
+      goals: [{ t: '“değiştir” bloğunu kullan', use: 'chv' }, { t: 'Sayaç 5 olsun', f: (a) => a.vars.sayaç === 5 && a.w.log.clicks.filter((name) => name === 'Kedi').length === 5 }],
       sol: { Kedi: [[['click'], ['chv', 'sayaç', 1], ['sound', 'miyav']]] },
       play: [0.3, 0.6, 0.9, 1.2, 1.5].map((t) => ['click', 'Kedi', t]) },
     { type: 'scratch', title: 'Elma topla',

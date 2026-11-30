@@ -30,8 +30,11 @@ print(json.dumps(sorted(s)))`, ...FONTS.map(([, f]) => path.join(ROOT, 'src/font
 const OKCH = new Set([0x2019, 0x201c, 0x201d, 0x2013, 0x2014, 0x2026, 0xfe0f, 0x200d, 0x20e3, 0x2192, 0x00d7]);
 
 const weeks = process.argv.slice(2).length ? process.argv.slice(2) : fs.readdirSync(DIR).filter((f) => /^h\d+\.mjs$/.test(f)).map((f) => f.match(/\d+/)[0]);
+if (!process.argv.slice(2).length) weeks.push('scratch-giris');
 for (const w of weeks) {
-  const mod = await import(path.join(DIR, `h${w}.mjs`) + `?t=${Date.now()}`);
+  const intro = w === 'scratch-giris';
+  const filename = intro ? 'scratch-giris' : `hafta-${w}`;
+  const mod = await import(path.join(DIR, intro ? 'scratch-giris.mjs' : `h${w}.mjs`) + `?t=${Date.now()}`);
   const { title, slides } = mod.default;
   const body = slides.join('\n');
   if (cmap) {
@@ -43,7 +46,7 @@ for (const w of weeks) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Robo ile Kodlama · ${w}. hafta: ${title}</title>
+<title>Robo ile Kodlama · ${intro ? '' : `${w}. hafta: `}${title}</title>
 <style>
 ${fontCss}
 ${css}
@@ -73,7 +76,7 @@ ${js.replace(/<\/script/gi, '<\\/script')}
 </body>
 </html>
 `;
-  const file = path.join(OUT, `hafta-${w}.html`);
+  const file = path.join(OUT, `${filename}.html`);
   fs.writeFileSync(file, html);
-  console.log(`hafta-${w}.html  ${slides.length} slayt  ${(html.length / 1024).toFixed(0)} KB`);
+  console.log(`${filename}.html  ${slides.length} slayt  ${(html.length / 1024).toFixed(0)} KB`);
 }

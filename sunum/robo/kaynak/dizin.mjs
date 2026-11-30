@@ -29,6 +29,7 @@ footer { text-align: center; color: #fff; opacity: .85; padding-bottom: 30px; fo
 </style></head><body>
 <header><h1>🤖 Robo ile Kodlama</h1><p>Tahta sunumları · 8 hafta · 32 ders</p></header>
 <main>
+<a class="w" href="scratch-giris.html" style="--c:#396fb7"><span class="n">4. haftaya giriş</span><h2>Robo ile Scratch’e ilk adım</h2><span class="k">Sunumu aç ›</span></a>
 ${cards}
 </main>
 <p style="text-align:center;margin:0 0 24px"><a href="ekstra/ic-ice-donguler.html" style="color:#fff;font-size:22px;font-weight:800">➕ Ekstra: İç içe döngüler (tek konu sunumu) ›</a></p>

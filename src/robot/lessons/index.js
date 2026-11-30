@@ -18,7 +18,7 @@ export const WEEKS = [
   { title: 'Algoritma ve yönler', lessons: [b1, b2, b3, b4] },
   { title: 'Hata ayıklama ve döngüler', lessons: [b5, b6, b7, b8] },
   { title: 'Fonksiyonlar ve koşullar', lessons: [b9, b10, b11, b12] },
-  { title: 'Scratch\'e merhaba', lessons: [b13, b14, b15, b16] },
+  { title: 'Scratch\'e merhaba', lessons: [b13, b15, b16, b14] },
   { title: 'Döngü, ses, algılama ve kalem', lessons: [b17, b18, b19, b20] },
   { title: 'Değişkenler, rastgelelik ve hikâye', lessons: [b21, b22, b23, b24] },
   { title: 'Oyun projeleri ve kendi projen', lessons: [b25, b26, b27, b28] },
@@ -32,4 +32,5 @@ export const isBonus = (s) => s.bonus ?? /^⭐/.test(s.title);
 
 // Bölümlere sıra numarası ve hafta bilgisi verilir
 export const LESSONS = WEEKS.flatMap((w, wi) => w.lessons.map((l) => Object.assign(l, { week: wi + 1, extra: !!w.extra })));
-LESSONS.forEach((l, i) => { l.no = i + 1; });
+LESSONS.forEach((l, i) => { // Eski bölüm bağlantıları ve öğrenci kayıtları aynı derse ait kalır.
+  l.no = ({ 14: 15, 15: 16, 16: 14 })[i + 1] ?? i + 1; });

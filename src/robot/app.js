@@ -180,7 +180,7 @@ function showFinish(L) {
   // Bölüm, ⭐ bonus olmayan bütün adımları yapılınca “bitti” sayılır (öğretmen üstteki düğmelerle atlayabilir)
   if (reqDone(L)) { r.done = true; psave(KEY, progress); }
   const openBonus = L.steps.findIndex((s, k) => isBonus(s) && !r.steps[k]);
-  const next = LESSONS.find((l) => l.no === L.no + 1);
+  const next = LESSONS[LESSONS.indexOf(L) + 1];
   lesEl.innerHTML = `<div class="lwrap" style="--c:${L.color}">${lessonHead(L, 'son')}
   <div class="stage finish">
     <div class="sbot dance">${roboSVG()}</div>

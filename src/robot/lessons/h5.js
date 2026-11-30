@@ -21,7 +21,7 @@ export const b17 = {
       text: `<p>Robo ile “10 kez tekrarla”yı öğrenmiştik. Şimdi yeni bir döngü: ${blk('control', 'sürekli tekrarla')}</p><p>İçindeki bloklar <b>hiç durmadan</b> tekrar eder, ta ki sen ⏹ düğmesine basana kadar. Bir vantilatör gibi: düğmeyi kapatana kadar döner! 🌀</p><p>Çoğu oyun bu döngüyü kullanır.</p>`,
       pics: ['🌀', '🎡', '⏰', '♾️'] },
     { type: 'scratch', title: 'Hiç durmayan balık',
-      text: `<p>Balık akvaryumda sürekli yüzsün: ${blk('control', 'sürekli tekrarla')} içine ${blk('motion', '10 adım git')} ve ${blk('motion', 'kenara geldiyse sek')} koy.</p>`,
+      text: `<p>Önce bayrağın altına yalnızca “10 adım git” koy ve çalıştır. Balık nerede durdu?</p><p>Şimdi akvaryumda durmadan yüzmesini sağla: ${blk('control', 'sürekli tekrarla')} içine ${blk('motion', '10 adım git')} ve ${blk('motion', 'kenara geldiyse sek')} koy.</p>`,
       setup: { backdrop: 'deniz', sprites: [sp('Balık', 'balik', 0, 0)] },
       blocks: ['flag', 'forever', 'repeat', 'move', 'bounce', 'next', 'wait'],
       goals: [{ t: '“sürekli tekrarla” kullan', use: 'forever' }, { t: 'Balık sağ kenara gitsin', f: (a) => { if (a.sp('Balık').x > 150) a.mem.r = 1; return !!a.mem.r; } }, { t: 'Sonra geri dönüp sol kenara gitsin', f: (a) => a.mem.r && a.sp('Balık').x < -150 }],
