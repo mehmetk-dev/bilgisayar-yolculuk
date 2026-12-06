@@ -1,4 +1,4 @@
-// Video, radyo ve gazete siteleri (hepsi uydurmadır): İzleyelim (arama, reklamı atla, tam ekran, altyazı, hız, radyo)
+// Video, radyo ve gazete sitelerinin ders benzetimleri: YouTube (arama, reklamı atla, tam ekran, altyazı, hız, radyo)
 // ve Gazete Oku (haber okurken reklam ve galeri tuzakları).
 import { esc, playTune } from './util.js';
 import { ic } from './google-ui.js';
@@ -6,7 +6,7 @@ import { FOTOLAR } from './fotolar.js';
 
 const page = (title, html, cls = '') => ({ title, html: `<div class="wp ${cls}">${html}</div>` });
 
-// ======================================================================= İzleyelim
+// ======================================================================= YouTube
 export const VIDEOS = [
   { id: 'cay', img: 'iz-cay', dur: 312, cat: 'Mutfak', title: 'Çay nasıl demlenir? (5 dakikada)', by: 'Mutfak Rehberi', views: '412 bin', keys: ['çay', 'cay', 'demleme', 'demlik'], cc: ['Önce suyu kaynatın.', 'Demliğe üç kaşık çay koyun.', 'Üzerine kaynar su ekleyin.', 'Kısık ateşte on beş dakika demlenmeye bırakın.', 'Afiyet olsun!'] },
   { id: 'fide', img: 'iz-domates', dur: 245, cat: 'Bahçe', title: 'Domates fidesi nasıl dikilir?', by: 'Bahçıvan Ahmet', views: '98 bin', keys: ['domates', 'fide', 'bahçe', 'bahce', 'sebze'], cc: ['Fideyi saksıdan nazikçe çıkarın.', 'Toprağı bir karış derinlikte açın.', 'Fideyi gömüp çevresine toprak sıkıştırın.', 'Bol su verin.', 'İki günde bir sulamayı unutmayın.'] },
@@ -18,21 +18,21 @@ const SPEEDS = [1, 0.75, 0.5, 1.25, 1.5];
 const fmtT = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const LEN = 60;
 
-const izHead = (q = '') => `<header class="iz-head"><a href="#iz-home" data-href="www.izleyelim.com" class="iz-logo"><span>${ic('play', 23)}</span>İzleyelim</a><form class="iz-search" data-act="search"><input name="q" aria-label="Video ara" value="${esc(q)}" placeholder="Video ara" autocomplete="off"><button aria-label="Ara">${ic('search',21)}</button></form><a href="#iz-radio" data-href="www.izleyelim.com/radyo" class="iz-nav">${ic('volume',18)} Radyo</a></header>`;
+const izHead = (q = '') => `<header class="iz-head"><a href="#iz-home" data-href="www.youtube.com" class="iz-logo"><span>${ic('play', 23)}</span>YouTube</a><form class="iz-search" data-act="search"><input name="q" aria-label="Video ara" value="${esc(q)}" placeholder="Video ara" autocomplete="off"><button aria-label="Ara">${ic('search',21)}</button></form><a href="#iz-radio" data-href="www.youtube.com/radyo" class="iz-nav">${ic('volume',18)} Radyo</a></header>`;
 const avatar = (v) => `<span aria-hidden="true" class="iz-avatar iz-avatar-${v.id}">${v.by.split(' ').map(w => w[0]).join('')}</span>`;
-const thumb = (v) => `<a href="#iz-${v.id}" class="iz-card" data-href="www.izleyelim.com/izle/${v.id}"><div class="iz-th"><img src="${FOTOLAR[v.img].src}" alt=""><b class="iz-dur">${fmtT(v.dur)}</b></div><div class="iz-meta">${avatar(v)}<div><b>${esc(v.title)}</b><small>${esc(v.by)}</small><small>${v.views} görüntüleme</small></div></div></a>`;
+const thumb = (v) => `<a href="#iz-${v.id}" class="iz-card" data-href="www.youtube.com/izle/${v.id}"><div class="iz-th"><img src="${FOTOLAR[v.img].src}" alt=""><b class="iz-dur">${fmtT(v.dur)}</b></div><div class="iz-meta">${avatar(v)}<div><b>${esc(v.title)}</b><small>${esc(v.by)}</small><small>${v.views} görüntüleme</small></div></div></a>`;
 
 const IZ = {
-  name: 'İzleyelim', secure: true,
+  name: 'YouTube', secure: true,
   render(path, q, ctx) {
     const st = ctx.state;
     if (path === '/ara') {
       const words = q.toLocaleLowerCase('tr').split(/\s+/).filter(Boolean);
       const hits = VIDEOS.filter((v) => words.some((w) => v.keys.some((k) => k.includes(w) || w.includes(k)) || v.title.toLocaleLowerCase('tr').includes(w)));
-      return page(`${q} - İzleyelim`, `${izHead(q)}<div class="iz-body"><h2>“${esc(q)}” için ${hits.length} video</h2><div class="iz-grid">${hits.map(thumb).join('') || '<p>Video bulunamadı. Başka kelimelerle arayın.</p>'}</div></div>`, 'iz');
+      return page(`${q} - YouTube`, `${izHead(q)}<div class="iz-body"><h2>“${esc(q)}” için ${hits.length} video</h2><div class="iz-grid">${hits.map(thumb).join('') || '<p>Video bulunamadı. Başka kelimelerle arayın.</p>'}</div></div>`, 'iz');
     }
     if (path === '/radyo') {
-      return page('Radyo - İzleyelim', `${izHead()}<div class="iz-body"><h2>📻 İnternet radyosu</h2><p class="mut">İstediğiniz kanalın yanındaki ▶ düğmesine tıklayın. Başka kanala geçince öncekisi susar.</p>
+      return page('Radyo - YouTube', `${izHead()}<div class="iz-body"><h2>📻 İnternet radyosu</h2><p class="mut">İstediğiniz kanalın yanındaki ▶ düğmesine tıklayın. Başka kanala geçince öncekisi susar.</p>
         ${RADIOS.map(([n, e, d]) => `<div class="iz-radio${st.radio === n ? ' on' : ''}"><span>${e}</span><div><b>${n}</b><small>${d}</small></div><button type="button" data-act="radio" data-n="${n}">${st.radio === n ? '■ Durdur' : '▶ Dinle'}</button></div>`).join('')}</div>`, 'iz');
     }
     const m = path.match(/^\/izle\/(\w+)/);
@@ -55,7 +55,7 @@ const IZ = {
       return page(v.title, `${izHead()}<div class="iz-body iz-watch"><section>${player}${st.full ? '' : `<h1>${esc(v.title)}</h1><div class="iz-by">${avatar(v)}<div><b>${esc(v.by)}</b><small>${v.views} görüntüleme</small></div></div></section><aside>
         <h3>Önerilen videolar</h3><div class="iz-grid">${VIDEOS.filter((x) => x.id !== v.id).slice(0, 2).map(thumb).join('')}<a class="iz-card ad" data-ad="1" data-act="adclick"><div class="iz-th bait">😱</div><b>ŞOK! Bu videoyu izleyen herkes hayretler içinde kaldı…</b><small>Sponsorlu</small></a></div></aside>`}${st.full ? '</section>' : ''}</div>`, 'iz');
     }
-    return page('İzleyelim', `${izHead()}<div class="iz-body"><div class="iz-cats">${['Tümü', ...new Set(VIDEOS.map((x) => x.cat))].map((k) => `<button type="button" class="${(st.cat || 'Tümü') === k ? 'on' : ''}" data-act="icat" data-v="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+    return page('YouTube', `${izHead()}<div class="iz-body"><div class="iz-cats">${['Tümü', ...new Set(VIDEOS.map((x) => x.cat))].map((k) => `<button type="button" class="${(st.cat || 'Tümü') === k ? 'on' : ''}" data-act="icat" data-v="${esc(k)}">${esc(k)}</button>`).join('')}</div>
       <h2>${st.cat && st.cat !== 'Tümü' ? `${esc(st.cat)} videoları` : 'Sizin için seçtiklerimiz'}</h2><div class="iz-grid">${VIDEOS.filter((x) => !st.cat || st.cat === 'Tümü' || x.cat === st.cat).map(thumb).join('')}</div></div>`, 'iz');
   },
   mount(el, ctx) {
@@ -168,4 +168,4 @@ const GZ = {
   },
 };
 
-export const MEDYA_SITES = { 'www.izleyelim.com': IZ, 'www.gazete-oku.com.tr': GZ };
+export const MEDYA_SITES = { 'www.youtube.com': IZ, 'www.gazete-oku.com.tr': GZ };

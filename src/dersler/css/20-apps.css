@@ -690,7 +690,7 @@ ul.pp-box.empty::before { display: block; margin-left: -1em; }
 .dk-dark .bd { background: #202020; color: #eee; } .dk-dark .bd-main { background: #2b2b2b; } .dk-dark .bd-share { background: #2b2b2b; border-color: #444; }
 /* A sütunu biraz geniş: adlar (gider kalemi, öğrenci adı) sığsın */
 .xl-grid td:nth-child(2) { width: 11em; max-width: 11em; }
-/* İzleyelim (video, radyo) ve Gazete Oku */
+/* YouTube (video, radyo) ve Gazete Oku */
 .wp.iz { text-align: left; padding: 0; position: relative; min-height: 100%; background: #fff; }
 .iz-head { display: flex; align-items: center; gap: 1em; padding: 0.5em 0.9em; border-bottom: 1px solid #ddd; background: #fafafa; }
 .iz-logo { font-weight: 800; font-size: 1.3em; color: #c62828; text-decoration: none; cursor: pointer; }

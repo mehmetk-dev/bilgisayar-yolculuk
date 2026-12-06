@@ -89,7 +89,7 @@ article.gh p { line-height: 1.6; }
 .fp-doz { color: #555; line-height: 1.6; padding-left: 1.2em; }
 .fp-incart { color: #1e7145; font-weight: 700; }
 
-/* --- İzleyelim --- */
+/* --- YouTube --- */
 .iz-th { position: relative; overflow: hidden; }
 .iz-th img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .iz-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 2em; height: 2em; border-radius: 50%; background: #000a; color: #fff; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 0.9em; }

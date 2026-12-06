@@ -59,7 +59,7 @@ export function googleSite({ SEARCH_HOST, RESULTS, AD, AD_DEVLET, PHOTOS, sorunS
   const vids = (q) => {
     const w = words(q), pick = VIDEOS.filter((v) => w.some((x) => v.keys.some((k) => k.includes(x) || x.includes(k)) || v.title.toLocaleLowerCase('tr').includes(x)));
     const list = pick.length ? pick : VIDEOS;
-    return `<p class="gg-note">“${esc(q)}” için videolar${pick.length ? '' : ' (tam eşleşme yok, benzerleri gösteriliyor)'}</p>${list.map((v) => `<div class="gg-vid"><a class="gg-vth" data-href="www.izleyelim.com/izle/${v.id}"><img src="${FOTOLAR[v.img]?.src || ''}" alt=""><i>${ic('play', 22)}</i></a><div><a class="gg-rt" data-href="www.izleyelim.com/izle/${v.id}">${esc(v.title)}</a><p class="gg-rd">${esc(v.by)} · ${v.views} izlenme</p><cite class="gg-cite">İzleyelim › www.izleyelim.com</cite></div></div>`).join('')}`;
+    return `<p class="gg-note">“${esc(q)}” için videolar${pick.length ? '' : ' (tam eşleşme yok, benzerleri gösteriliyor)'}</p>${list.map((v) => `<div class="gg-vid"><a class="gg-vth" data-href="www.youtube.com/izle/${v.id}"><img src="${FOTOLAR[v.img]?.src || ''}" alt=""><i>${ic('play', 22)}</i></a><div><a class="gg-rt" data-href="www.youtube.com/izle/${v.id}">${esc(v.title)}</a><p class="gg-rd">${esc(v.by)} · ${v.views} izlenme</p><cite class="gg-cite">YouTube › www.youtube.com</cite></div></div>`).join('')}`;
   };
 
   return {

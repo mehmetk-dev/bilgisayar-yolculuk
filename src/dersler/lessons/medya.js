@@ -20,23 +20,23 @@ export const medya = {
   ],
   steps: [
     {
-      title: 'İnternette izleyelim, dinleyelim, okuyalım',
+      title: 'İnternette video, radyo ve haber',
       html: `<p>İnternette <b>video</b> izleyebilir, <b>radyo</b> dinleyebilir, <b>gazete</b> okuyabilirsiniz. Tarif, egzersiz, bahçe işleri… neredeyse her şeyin videosu var.</p>
         <p>Ama bu siteler <b>reklamla</b> para kazanır; bazen reklamlar asıl içeriğin önüne geçer. Bugün hem keyifle izleyeceğiz hem de tuzaklardan kaçacağız.</p>
-        <p class="mut">Siteler uydurmadır: İzleyelim (video, radyo) ve Gazete Oku.</p>`,
+        <p class="mut">Bu derste YouTube benzetiminde video açacak, radyo dinleyecek ve Gazete Oku’da haber okuyacaksınız.</p>`,
       setup: (c) => { desktopReady(c); c.d.closeAll(); },
     },
     {
-      title: 'İzleyelim\'i açın',
-      html: '<p>⊞ Başlat → <b>🌐 İnternet</b> açın. Adres çubuğuna <b>www.izleyelim.com</b> yazıp <b>Enter</b>\'a basın.</p>',
+      title: 'YouTube\'u açın',
+      html: '<p>⊞ Başlat → <b>🌐 İnternet</b> açın. Adres çubuğuna <b>www.youtube.com</b> yazıp <b>Enter</b>\'a basın.</p>',
       setup: (c) => br(c),
       hint: 'Adres çubuğu pencerenin en üstünde. Tıklayıp yazın.',
-      on: (ev) => ev.type === 'web-nav' && ev.host === 'www.izleyelim.com',
+      on: (ev) => ev.type === 'web-nav' && ev.host === 'www.youtube.com',
     },
     {
       title: 'Video arayın',
       html: '<p>Üstteki arama kutusuna <b>çay</b> yazıp <b>🔍</b>\'ya ya da <b>Enter</b>\'a basın.</p>',
-      hint: 'Kutu İzleyelim yazısının sağında, “Video ara” yazıyor.',
+      hint: 'Kutu YouTube yazısının sağında, “Video ara” yazıyor.',
       on: (ev) => ev.type === 'iz-search' && /çay|cay/i.test(ev.q),
       done: 'Çay ile ilgili video bulundu.',
     },
