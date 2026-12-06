@@ -249,7 +249,7 @@ export class Desktop {
       case 'login': {
         o.innerHTML = `<div class="pw-login" style="background:${this.wallCss()}"><div class="pw-card">
             <div class="pw-avatar">${SYS_ICONS.user}</div><div class="pw-user">${esc(this.settings.user)}</div>
-            <div class="pw-pass"><input type="password" placeholder="${this.settings.pin ? 'PIN ya da şifre' : 'Şifre'}" autocomplete="off" aria-label="Şifre"><button type="button" class="pw-eye" title="Şifreyi göster">${MONO.eye}</button><button type="button" class="pw-go" title="Giriş">${MONO.chevright}</button></div>
+            <div class="pw-pass"><input type="text" class="pw-inp masked" placeholder="${this.settings.pin ? 'PIN ya da şifre' : 'Şifre'}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" aria-label="Şifre"><button type="button" class="pw-eye" title="Şifreyi göster">${MONO.eye}</button><button type="button" class="pw-go" title="Giriş">${MONO.chevright}</button></div>
             <div class="pw-err"></div><div class="pw-hint">Alıştırma şifresi: <b>${esc(this.settings.password)}</b>${this.settings.pin ? ` · PIN: <b>${esc(this.settings.pin)}</b>` : ''}</div></div></div>`;
         const inp = o.querySelector('input');
         const go = () => {
@@ -262,7 +262,7 @@ export class Desktop {
         };
         inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
         o.querySelector('.pw-go').onclick = go;
-        o.querySelector('.pw-eye').onclick = () => { inp.type = inp.type === 'password' ? 'text' : 'password'; inp.focus(); };
+        o.querySelector('.pw-eye').onclick = () => { inp.classList.toggle('masked'); inp.focus(); };
         setTimeout(() => inp.focus(), 50);
         break;
       }
@@ -443,7 +443,7 @@ export class Desktop {
       const t = live();
       status();
       if (!t) { this.emit('dictation-nofield'); return; }
-      if (t.matches('input[type="password"]')) { cap.textContent = 'Şifre alanına konuşarak yazılmaz.'; return; }
+      if (t.matches('input[type="password"], .pw-inp')) { cap.textContent = 'Şifre alanına konuşarak yazılmaz.'; return; }
       const [said, written] = LINES[(this.dictIdx ||= 0) % LINES.length];
       this.dictIdx++;
       cap.textContent = `Dediniz: “${said}”`;

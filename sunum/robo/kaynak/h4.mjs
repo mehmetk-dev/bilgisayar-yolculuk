@@ -4,14 +4,14 @@ import { lesson, weekCover, weekEnd, quiz, botsay, robo, ders, scratch, blocks, 
 const D = await ders(4);
 const W = 4;
 const L1 = lesson({ week: W, idx: 1, no: 13, color: '#4c97ff', icon: '🐱', title: 'Scratch Dünyasına Merhaba', desc: 'Sahne, kukla ve renkli bloklar! İlk Scratch programını yaz, kediyi yürüt ve konuştur.' });
-const L2 = lesson({ week: W, idx: 4, no: 14, color: '#2f6fd6', icon: '🧭', title: 'Hareket ve Koordinatlar', desc: 'Sahne bir harita: x sağ-sol, y yukarı-aşağı. Kuklaları istediğin yere gönder.' });
-const L3 = lesson({ week: W, idx: 2, no: 15, color: '#e0a100', icon: '⚡', title: 'Olaylar: Ne Zaman?', desc: 'Tuşa basınca, kuklaya tıklayınca… Program ne zaman başlar?' });
-const L4 = lesson({ week: W, idx: 3, no: 16, color: '#9966ff', icon: '🎭', title: 'Görünüm: Kostüm ve Animasyon', desc: 'Kostüm değiştir, büyü-küçül, renk değiştir, kaybol! Kuklalarına can ver.' });
+const L2 = lesson({ week: W, idx: 2, no: 14, color: '#2f6fd6', icon: '🧭', title: 'Hareket ve Koordinatlar', desc: 'Sahne bir harita: x sağ-sol, y yukarı-aşağı. Kuklaları istediğin yere gönder.' });
+const L3 = lesson({ week: W, idx: 3, no: 15, color: '#e0a100', icon: '⚡', title: 'Olaylar: Ne Zaman?', desc: 'Tuşa basınca, kuklaya tıklayınca… Program ne zaman başlar?' });
+const L4 = lesson({ week: W, idx: 4, no: 16, color: '#9966ff', icon: '🎭', title: 'Görünüm: Kostüm ve Animasyon', desc: 'Kostüm değiştir, büyü-küçül, renk değiştir, kaybol! Kuklalarına can ver.' });
 const sp = (name, costume, x = 0, y = 0, o = {}) => ({ name, costume, x, y, ...o });
 const RUN = 'Önce kodu sesli okutun (“bayrağa basılınca… 50 adım git”), sonra <b>🏁</b> ile çalıştırın. Çalışan blok sarı parlar.';
 
 const slides = [
-  weekCover({ week: W, title: 'Scratch\'e Merhaba', color: '#4c97ff', lessons: [['🐱', 'Sahne ve kukla'], ['⚡', 'Olaylar'], ['🎭', 'Animasyon'], ['🧭', 'Koordinatlar']],
+  weekCover({ week: W, title: 'Scratch\'e Merhaba', color: '#4c97ff', lessons: [['🐱', 'Sahne ve kukla'], ['🧭', 'Koordinatlar'], ['⚡', 'Olaylar'], ['🎭', 'Animasyon']],
     note: 'Bu haftadan itibaren Scratch\'e benzeyen bloklarla çalışıyoruz. Sahnelerde <b>🏁</b> çalıştırır, <b>⏹</b> durdurur, <b>↺</b> başa alır. Tuşlu görevlerde ekrandaki ok düğmelerini basılı tutun.' }),
 
   /* ---------------- 13. BÖLÜM ---------------- */
@@ -39,6 +39,30 @@ const slides = [
   L1.s({ tag: 'İZLE 👀', title: 'Dik açı turu: 4 × 90', body: scratch(D.b13, 'Dik açı turu', { top: '<p class="demo-guide">Bayrağa bas. Kedi her döndüğünde say. Kaç dönüşte başladığı yöne baktı?</p>' }),
     note: '90 derece = bir köşe kadar dönmek. 4 kez 90 = tam tur. Derece kelimesini “köşe kadar dönmek” diye anlatın.' }),
   L1.pc(['🐱 İlk kodun', '💬 Konuşan kedi', '❓ Bloklar hangi sırayla?', '💃 Dans eden kedi', '⭐ Dik açı turu', '⭐ Daha ince tur', '🎭 Kendi gösterin']),
+
+  /* ---------------- 14. BÖLÜM ---------------- */
+  L2.cover('Sorun: “Bir arkadaşınıza sınıfta bir yeri nasıl tarif edersiniz?” (3. sıra, pencere tarafı…)'),
+  L2.s({ tag: 'HARİTA 🗺️', title: 'Sahne bir harita gibidir',
+    body: `<div class="row" style="align-items:flex-start"><div class="col"><p>Her noktanın iki sayısı var:</p><p class="f">↔️ <b>x</b> = sağa-sola</p><p class="f">↕️ <b>y</b> = yukarı-aşağı</p><p class="f">🎯 Tam ortası: <b>x: 0, y: 0</b></p><p class="f">Sağa ve yukarı gidince sayı <b>büyür</b>.</p></div><div style="flex:0 0 600px">${scratch(D.b14, 'Yıldıza ışınlan', { nocode: true, setup: { backdrop: 'koordinat', sprites: [sp('Kedi', 'kedi', 0, 0)] }, progs: {} })}</div></div>`,
+    note: 'Sahnenin altındaki x, y yazısı kedinin yerini gösterir. Kedi tam ortada: x: 0, y: 0.' }),
+  L2.hard({ title: 'Eksi (−) sayılar: asansör gibi!',
+    body: `<div class="row"><div class="col"><p>Asansörde: <b>zemin kat 0</b>, yukarısı 1, 2, 3…</p><p class="f">Aşağısı <b>bodrum</b>: <b>−1</b>, <b>−2</b> 🛗</p><p class="f">Sahnede de öyle: sayının önünde <b>−</b> varsa <b>ters yöne</b> gider.</p><p class="f">x\'te <b>−</b> → sola ⬅️ &nbsp; y\'de <b>−</b> → aşağı ⬇️</p></div>
+<div style="flex:0 0 300px;font-size:44px;font-weight:900;text-align:center" class="card"><div>3 🔼</div><div>2</div><div>1</div><div style="background:#ffe066;border-radius:12px">0 🏠</div><div style="color:var(--no)">−1</div><div style="color:var(--no)">−2 🔽</div></div></div>`,
+    note: '3–4. sınıf negatif sayıyı okulda henüz görmedi. “Eksi” demek yerine “bodrum katı” gibi düşünsünler: ortanın solu ve altı.' }),
+  L2.s({ tag: 'SORU 🤔', body: quiz({ q: '<b>x: 0, y: 0</b> sahnenin neresidir?', opts: ['↖ Sol üst köşe', '🎯 Tam ortası', '↘ Sağ alt köşe'], a: 1, why: '0, 0 sahnenin <b>tam ortasıdır</b>.' }) }),
+  L2.game({ title: '📍 Koordinat oyunu',
+    body: `<div class="row"><div class="col"><ol><li class="f">Yere bantla iki çizgi yapıştırın: <b>x</b> (sağ-sol) ve <b>y</b> (ileri-geri).</li><li class="f">Kesiştikleri yer <b>0, 0</b>.</li><li class="f">Öğretmen söyler: “<b>x: 2, y: 1</b>”</li><li class="f">Bir öğrenci o noktaya gider!</li></ol></div><div style="flex:0 0 260px">${robo('think', 240)}</div></div>`,
+    note: 'Satranç tahtasındaki “e4” gibi adlandırmalarla bağ kurabilirsiniz. Önce yalnız artı sayılar kullanın.' }),
+  L2.s({ tag: 'İZLE 👀', title: 'Yıldıza ışınlan', body: scratch(D.b14, 'Yıldıza ışınlan', { top: '<p class="demo-guide">Yıldızın yerini göster. Bayrağa bas. Kedi oraya nasıl ulaştı?</p>' }),
+    note: '“konumuna git” kuklayı bir anda o noktaya ışınlar. Yıldızın yeri x: 150, y: 100.' }),
+  L2.s({ tag: 'İZLE 👀', title: 'Arı iki çiçeğe uğrasın', body: scratch(D.b14, 'Arı iki çiçeğe', { top: '<p class="demo-guide">Bayrağa bas. Arı iki çiçek arasında giderken yüksekliği değişiyor mu?</p>' }),
+    note: '“süzül” bloğu yavaşça kaydırır. Sol çiçeğin x sayısının önünde − var: sola gider.' }),
+  L2.s({ tag: 'SORU 🤔', body: quiz({ q: '<b>x\'i 10 değiştir</b> bloğu kuklayı nasıl hareket ettirir?', pic: blocks([[['chx', 10]]]), v: true, opts: ['10 adım yukarı kaydırır', '10 adım sağa kaydırır', '10 derece döndürür'], a: 1, why: 'x sağ-sol demek: kukla <b>sağa</b> gider.' }) }),
+  L2.s({ tag: 'YÖN 🧭', title: 'Kuklanın yönü',
+    body: `<div class="row"><div class="col"><p class="f">⬆️ <b>0</b> = yukarı</p><p class="f">➡️ <b>90</b> = sağa</p><p class="f">⬇️ <b>180</b> = aşağı</p><p class="f">⬅️ <b>−90</b> = sola</p></div><div style="flex:0 0 420px">${blocks([[['point', 90]], [['point', 0]]])}</div></div>`,
+    note: 'Yön sayısı tıpkı ok tuşu gibi: hangi yöne bakacağını söyler. “90 = sağ” en çok kullanılanı.' }),
+  L2.s({ tag: 'İZLE 👀', title: 'Roketin yönü', body: scratch(D.b14, 'Roketin yönü', { top: '<p class="demo-guide">Bayrağa bas. Roketin önce hangi yöne, sonra hangi yöne uçtuğunu izle.</p>' }), note: 'Roket önce yukarı (0), sonra sağa (90) döner ve uçar.' }),
+  L2.pc(['❓ Orta nokta', '❓ Köşeyi bul', '⭐ Yıldıza ışınlan', '🐝 Arı iki çiçeğe', '❓ x değişirse', '🚀 Roket sağa uçsun', '🚀 Roketin yönü', '⭐ Dört köşe', '⭐ Bayrağa tırman', '⭐ Bal toplayan arı']),
 
   /* ---------------- 15. BÖLÜM ---------------- */
   L3.cover('Sorun: “Kapı zili çalınca ne yaparsınız?” Bugün programın NE ZAMAN başlayacağını öğreniyoruz.'),
@@ -74,30 +98,6 @@ const slides = [
   L4.s({ tag: 'SORU 🤔', body: quiz({ q: 'Bir kuklayı <b>yürüyormuş gibi</b> göstermek için ne yaparız?', v: true, opts: ['Kuklayı büyütürüz', 'Kostümlerini hızlıca sırayla değiştiririz', 'Dekoru değiştiririz'], a: 1, why: 'Animasyonun sırrı: kostümleri <b>hızlıca</b> değiştirmek.' }) }),
   L4.s({ tag: 'İZLE 👀', title: 'Gece oldu 🌙', body: scratch(D.b16, 'Gece oldu', { top: '<p class="demo-guide">Bayrağa bas. Kedinin ilk sözünü oku. Hava kararınca ne düşünüyor?</p>' }), note: 'Dekor da değişebilir! Kedi önce konuşur, sonra dekor gece olur, kedi düşünür.' }),
   L4.pc(['🐱 Yürüyen kedi', '⭐ Büyü, küçül', '🐟 Renk değiştiren balık', '👻 Sihirbaz hayalet', '❓ Animasyonun sırrı', '🌙 Gece oldu', '⭐ Kendi animasyonun', '⭐ Sohbet']),
-
-  /* ---------------- 14. BÖLÜM ---------------- */
-  L2.cover('Sorun: “Bir arkadaşınıza sınıfta bir yeri nasıl tarif edersiniz?” (3. sıra, pencere tarafı…)'),
-  L2.s({ tag: 'HARİTA 🗺️', title: 'Sahne bir harita gibidir',
-    body: `<div class="row" style="align-items:flex-start"><div class="col"><p>Her noktanın iki sayısı var:</p><p class="f">↔️ <b>x</b> = sağa-sola</p><p class="f">↕️ <b>y</b> = yukarı-aşağı</p><p class="f">🎯 Tam ortası: <b>x: 0, y: 0</b></p><p class="f">Sağa ve yukarı gidince sayı <b>büyür</b>.</p></div><div style="flex:0 0 600px">${scratch(D.b14, 'Yıldıza ışınlan', { nocode: true, setup: { backdrop: 'koordinat', sprites: [sp('Kedi', 'kedi', 0, 0)] }, progs: {} })}</div></div>`,
-    note: 'Sahnenin altındaki x, y yazısı kedinin yerini gösterir. Kedi tam ortada: x: 0, y: 0.' }),
-  L2.hard({ title: 'Eksi (−) sayılar: asansör gibi!',
-    body: `<div class="row"><div class="col"><p>Asansörde: <b>zemin kat 0</b>, yukarısı 1, 2, 3…</p><p class="f">Aşağısı <b>bodrum</b>: <b>−1</b>, <b>−2</b> 🛗</p><p class="f">Sahnede de öyle: sayının önünde <b>−</b> varsa <b>ters yöne</b> gider.</p><p class="f">x\'te <b>−</b> → sola ⬅️ &nbsp; y\'de <b>−</b> → aşağı ⬇️</p></div>
-<div style="flex:0 0 300px;font-size:44px;font-weight:900;text-align:center" class="card"><div>3 🔼</div><div>2</div><div>1</div><div style="background:#ffe066;border-radius:12px">0 🏠</div><div style="color:var(--no)">−1</div><div style="color:var(--no)">−2 🔽</div></div></div>`,
-    note: '3–4. sınıf negatif sayıyı okulda henüz görmedi. “Eksi” demek yerine “bodrum katı” gibi düşünsünler: ortanın solu ve altı.' }),
-  L2.s({ tag: 'SORU 🤔', body: quiz({ q: '<b>x: 0, y: 0</b> sahnenin neresidir?', opts: ['↖ Sol üst köşe', '🎯 Tam ortası', '↘ Sağ alt köşe'], a: 1, why: '0, 0 sahnenin <b>tam ortasıdır</b>.' }) }),
-  L2.game({ title: '📍 Koordinat oyunu',
-    body: `<div class="row"><div class="col"><ol><li class="f">Yere bantla iki çizgi yapıştırın: <b>x</b> (sağ-sol) ve <b>y</b> (ileri-geri).</li><li class="f">Kesiştikleri yer <b>0, 0</b>.</li><li class="f">Öğretmen söyler: “<b>x: 2, y: 1</b>”</li><li class="f">Bir öğrenci o noktaya gider!</li></ol></div><div style="flex:0 0 260px">${robo('think', 240)}</div></div>`,
-    note: 'Satranç tahtasındaki “e4” gibi adlandırmalarla bağ kurabilirsiniz. Önce yalnız artı sayılar kullanın.' }),
-  L2.s({ tag: 'İZLE 👀', title: 'Yıldıza ışınlan', body: scratch(D.b14, 'Yıldıza ışınlan', { top: '<p class="demo-guide">Yıldızın yerini göster. Bayrağa bas. Kedi oraya nasıl ulaştı?</p>' }),
-    note: '“konumuna git” kuklayı bir anda o noktaya ışınlar. Yıldızın yeri x: 150, y: 100.' }),
-  L2.s({ tag: 'İZLE 👀', title: 'Arı iki çiçeğe uğrasın', body: scratch(D.b14, 'Arı iki çiçeğe', { top: '<p class="demo-guide">Bayrağa bas. Arı iki çiçek arasında giderken yüksekliği değişiyor mu?</p>' }),
-    note: '“süzül” bloğu yavaşça kaydırır. Sol çiçeğin x sayısının önünde − var: sola gider.' }),
-  L2.s({ tag: 'SORU 🤔', body: quiz({ q: '<b>x\'i 10 değiştir</b> bloğu kuklayı nasıl hareket ettirir?', pic: blocks([[['chx', 10]]]), v: true, opts: ['10 adım yukarı kaydırır', '10 adım sağa kaydırır', '10 derece döndürür'], a: 1, why: 'x sağ-sol demek: kukla <b>sağa</b> gider.' }) }),
-  L2.s({ tag: 'YÖN 🧭', title: 'Kuklanın yönü',
-    body: `<div class="row"><div class="col"><p class="f">⬆️ <b>0</b> = yukarı</p><p class="f">➡️ <b>90</b> = sağa</p><p class="f">⬇️ <b>180</b> = aşağı</p><p class="f">⬅️ <b>−90</b> = sola</p></div><div style="flex:0 0 420px">${blocks([[['point', 90]], [['point', 0]]])}</div></div>`,
-    note: 'Yön sayısı tıpkı ok tuşu gibi: hangi yöne bakacağını söyler. “90 = sağ” en çok kullanılanı.' }),
-  L2.s({ tag: 'İZLE 👀', title: 'Roketin yönü', body: scratch(D.b14, 'Roketin yönü', { top: '<p class="demo-guide">Bayrağa bas. Roketin önce hangi yöne, sonra hangi yöne uçtuğunu izle.</p>' }), note: 'Roket önce yukarı (0), sonra sağa (90) döner ve uçar.' }),
-  L2.pc(['❓ Orta nokta', '❓ Köşeyi bul', '⭐ Yıldıza ışınlan', '🐝 Arı iki çiçeğe', '❓ x değişirse', '🚀 Roket sağa uçsun', '🚀 Roketin yönü', '⭐ Dört köşe', '⭐ Bayrağa tırman', '⭐ Bal toplayan arı']),
 
   weekEnd({ week: W, color: '#4c97ff', next: 'Döngü, ses, algılama ve kalem 🔁🎵',
     items: ['Karakterlere <b>kukla</b>, arkadaki resme <b>dekor</b>, hepsinin oynadığı yere <b>sahne</b> denir.', 'Bloklar renklerine göre ayrılır: <b>mavi hareket</b>, <b>mor görünüm</b>, <b>sarı olaylar</b>.', 'Her betik sarı bir <b>olay bloğuyla</b> başlar; bloklar yukarıdan aşağıya çalışır.', 'Sahne bir harita: <b>x</b> sağ-sol, <b>y</b> yukarı-aşağı, ortası <b>0, 0</b>.', 'Bir kuklanın <b>birden fazla betiği</b> olabilir.', '<b>Animasyon</b>: kostümleri hızlıca değiştirmek.'] }),

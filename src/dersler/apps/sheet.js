@@ -376,10 +376,10 @@ export function sheet({ desk, body, args, emit, setTitle }) {
   const guard = (ids) => { const hit = ids.find(locked); return hit ? lockedWarn(hit) : false; };
   function protectDialog() {
     const b = $('[data-act="protect"]');
-    openPop(prot ? `<b>🔓 Sayfa Korumasını Kaldır</b>${prot.pass ? '<p>Korurken verdiğiniz parolayı yazın:</p><div class="xl-row"><input type="password" class="xl-ppass" size="14" autocomplete="off"></div>' : '<p>Bu sayfa parolasız korunuyor.</p>'}<p class="xl-vnote"></p>
+    openPop(prot ? `<b>🔓 Sayfa Korumasını Kaldır</b>${prot.pass ? '<p>Korurken verdiğiniz parolayı yazın:</p><div class="xl-row"><input type="text" class="xl-ppass masked" size="14" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other"></div>' : '<p>Bu sayfa parolasız korunuyor.</p>'}<p class="xl-vnote"></p>
       <div class="xl-row"><button type="button" class="xl-unprot primary">Korumayı kaldır</button><button type="button" class="xl-px">İptal</button></div>`
       : `<b>🔒 Sayfayı Koru</b><p>Kilidi açılmamış bütün hücreler değiştirilemez. ${Object.values(fmt).some((f) => f?.open) ? 'Kilidini açtığınız hücrelere yine yazılabilir.' : 'Bazı hücrelere yazılabilsin istiyorsanız önce onları seçip <b>🔓 Hücre Kilidini Aç</b>\'a basın.'}</p>
-      <div class="xl-row">Parola (isteğe bağlı): <input type="password" class="xl-ppass" size="12" autocomplete="off"></div><p class="xl-vnote">Parolayı unutursanız korumayı kaldıramazsınız; bir yere yazın.</p>
+      <div class="xl-row">Parola (isteğe bağlı): <input type="text" class="xl-ppass masked" size="12" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other"></div><p class="xl-vnote">Parolayı unutursanız korumayı kaldıramazsınız; bir yere yazın.</p>
       <div class="xl-row"><button type="button" class="xl-prot primary">Koru</button><button type="button" class="xl-px">İptal</button></div>`, b);
     pop.querySelector('.xl-ppass')?.focus();
   }
@@ -1714,17 +1714,17 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     }
     if (t.classList.contains('xl-ch-x')) { chart = null; $('.xl-chart').hidden = true; emit('xl-chart-remove'); return; }
     if (t.classList.contains('xl-prot')) {
-      prot = { pass: pop.querySelector('.xl-ppass').value };
+      prot = { pass: pop.querySelector('.xl-ppass').value.trim() };
       pop.hidden = true; dirty = true; render();
       const open = Object.entries(fmt).filter(([, f]) => f?.open).map(([k]) => k);
       resetHist(); // Excel'de de koruma değişince geri alma geçmişi silinir
-      emit('xl-protect', { on: true, pass: !!prot.pass, open });
+      emit('xl-protect', { on: true, pass: !!prot.pass, passValue: prot.pass, open });
       wrap.focus({ preventScroll: true });
       return;
     }
     if (t.classList.contains('xl-unprot')) {
-      const pw = pop.querySelector('.xl-ppass')?.value ?? '';
-      if (prot.pass && pw !== prot.pass) { const n = pop.querySelector('.xl-vnote'); n.textContent = 'Parola yanlış.'; n.classList.add('bad'); emit('xl-protect-err'); return; }
+      const pw = (pop.querySelector('.xl-ppass')?.value ?? '').trim();
+      if (prot.pass && pw.toLocaleLowerCase('tr') !== prot.pass.toLocaleLowerCase('tr')) { const n = pop.querySelector('.xl-vnote'); n.textContent = 'Parola yanlış.'; n.classList.add('bad'); emit('xl-protect-err'); return; }
       prot = null; pop.hidden = true; dirty = true; render();
       resetHist(); // Excel'de de koruma değişince geri alma geçmişi silinir
       emit('xl-protect', { on: false });
@@ -1846,5 +1846,6 @@ export function sheet({ desk, body, args, emit, setTitle }) {
       return true;
     },
     filterClear() { if (!filt) return false; filt = null; render(); return true; },
+    protectSet(pass) { prot = pass == null ? null : { pass: String(pass) }; dirty = true; render(); return true; },
   };
 }

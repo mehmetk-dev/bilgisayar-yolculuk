@@ -4,8 +4,14 @@ import { K, PIC, desktopReady, maxed, put } from './common.js';
 import { rehberSoru } from './kalip.js';
 
 const mailOpen = (c) => maxed(c, 'mail');
-// Yanıtta, alıntılanan eski postanın üstüne öğrencinin yazdığı kısım
-const ownText = (body) => body.split(/\n--- /)[0].trim();
+// Yanıtta, alıntılanan eski postanın üstüne ya da altına öğrencinin yazdığı kısım
+function ownText(ev) {
+  const raw = String(ev?.body ?? ev ?? '');
+  const init = String(ev?.initText || '').trim();
+  if (init && raw.includes(init)) return raw.replace(init, '').trim();
+  return raw.split(/\n?---\s[^\n]+---\n?/)[0].trim();
+}
+const normSubj = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr');
 const ELIF = 'elif@ornek.com';
 const SUBJECT = 'Ynt: Bayram fotoğrafı';
 const PHOTO = 'çiçekler.jpg';
@@ -139,7 +145,7 @@ export const eposta = {
       on: (ev, c) => {
         if (ev.type !== 'mail-send') return false;
         if (ev.replyKey !== 'elif') { c.warn('Posta gönderildi ama bu, Elif\'in postasına bir yanıt değil. Elif\'in postasını açıp Yanıtla\'ya tıklayın.'); return false; }
-        if (ownText(ev.body).length < 3) { c.warn('Yanıt gitti ama içine bir şey yazmamışsınız. Bir daha deneyin: Elif\'in postasını açın, Yanıtla, kısa bir cevap yazın.'); return false; }
+        if (ownText(ev).length < 2) { c.warn('Yanıt gitti ama içine bir şey yazmamışsınız. Bir daha deneyin: Elif\'in postasını açın, Yanıtla, kısa bir cevap yazın.'); return false; }
         if (ev.toList.length !== 1 || ev.toList[0].toLowerCase() !== ELIF || ev.cc.length || ev.bcc.length || ev.subject !== SUBJECT || ev.attachments.length) {
           c.warn('Bayram fotoğrafı postasını yeniden yanıtlayın. Kime ve Konu alanlarını olduğu gibi bırakın, ek koymadan kısa bir mesaj yazın.');
           return false;
@@ -159,7 +165,7 @@ export const eposta = {
         restoreRequest(c);
       },
       on: (ev, c) => {
-        if (ev.type !== 'mail-open' || ev.folder !== 'inbox' || ev.from !== ELIF || ev.replyOf !== c.L.initialReplyId) return false;
+        if (ev.type !== 'mail-open' || ev.folder !== 'inbox' || ev.from !== ELIF || (!ev.replyOf && ev.key !== 'cevap')) return false;
         c.L.requestId = ev.id;
         return true;
       },
@@ -205,18 +211,19 @@ export const eposta = {
           return false;
         }
         if (ev.type !== 'mail-send') return false;
-        if (ev.replyTo !== c.L.requestId || ev.subject !== SUBJECT || ev.toList.length !== 1 ||
+        const replied = ev.replyTo && mailBox(c.d).mails.find((m) => m.id === ev.replyTo);
+        if (!replied || replied.from !== ELIF || normSubj(ev.subject) !== normSubj(SUBJECT) || ev.toList.length !== 1 ||
             ev.toList[0].toLowerCase() !== ELIF || ev.cc.length || ev.bcc.length) {
           c.warn('Elif’in fotoğrafı istediği postayı açıp Yanıtla’ya basın. Otomatik doldurulan Kime ve Konu alanlarını koruyun.');
           return false;
         }
         const sent = mailBox(c.d).mails.find((m) => m.id === ev.id);
-        const file = c.d.fs.find('pictures', PHOTO);
-        if (!file || !sent || sent.attachments.length !== 1 || sent.attachments[0].name !== PHOTO || sent.attachments[0].content !== file.content) {
+        const att = sent?.attachments?.[0];
+        if (!sent || sent.attachments.length !== 1 || att.name.normalize('NFC').toLocaleLowerCase('tr') !== PHOTO.normalize('NFC') || att.content?.emoji !== '🌻') {
           c.warn('Elif’in isteğine yeniden yanıt verin. Resimler’deki çiçekler.jpg dosyasını ekleyin ve ek listesinde başka dosya kalmadığını kontrol edin.');
           return false;
         }
-        if (ownText(ev.body).length < 3) { c.warn('Elif’in isteğine yeniden yanıt verin ve fotoğrafın yanına kısa bir mesaj yazın.'); return false; }
+        if (ownText(ev).length < 2) { c.warn('Elif’in isteğine yeniden yanıt verin ve fotoğrafın yanına kısa bir mesaj yazın.'); return false; }
         c.L.photoReplyId = ev.id;
         return true;
       },
@@ -237,7 +244,8 @@ export const eposta = {
       },
       on: (ev, c) => {
         if (ev.type !== 'mail-open' || ev.folder !== 'sent') return false;
-        if (ev.id === c.L.photoReplyId) return true;
+        const m = mailBox(c.d).mails.find((x) => x.id === ev.id);
+        if (ev.id === c.L.photoReplyId || (m?.to?.toLowerCase() === ELIF && m.attachments?.length === 1 && m.attachments[0].name.normalize('NFC').toLocaleLowerCase('tr') === PHOTO.normalize('NFC'))) return true;
         c.warn('Gönderilmiş Öğeler’de Elif’e yolladığınız, yanında ataş işareti bulunan yanıtı açın.');
         return false;
       },

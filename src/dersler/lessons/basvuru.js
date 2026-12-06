@@ -1,5 +1,5 @@
 import { K as key, desktopReady, maxed } from './common.js';
-import { KURS_BASVURU as K, BASVURU_ALANLARI, BASVURU_BASLIK, basvuruBelgesiDolu } from '../apps/siteler-basvuru.js';
+import { KURS_BASVURU as K, BASVURU_ALANLARI, BASVURU_BASLIK, basvuruBelgesiDolu, basvuruBelgesiHata } from '../apps/siteler-basvuru.js';
 
 const sablon = {
   html: `<h1>${BASVURU_BASLIK}</h1>` +
@@ -95,8 +95,9 @@ export const basvuru = {
       check: formDolu,
       on: (ev, c) => {
         if (sablonuKoru(ev, c) || ev.type !== 'doc-save' || !ciktiDogrula(ev, c, K.docx)) return false;
-        if (formDolu(c)) return true;
-        c.warn('Üç satırı örnekle karşılaştırın. Başlığı ve alan adlarını koruyun, [yazınız] yerlerini doldurup tekrar kaydedin.');
+        const hata = basvuruBelgesiHata(kayit(c, K.docx));
+        if (!hata) return true;
+        c.warn(hata);
         return false;
       },
     },

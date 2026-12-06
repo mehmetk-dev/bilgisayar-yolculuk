@@ -114,8 +114,8 @@ function mapSvg(st) {
     route = `<polyline points="${pts}" fill="none" stroke="#0005" stroke-width="12" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="8" stroke-linejoin="round" ${st.dir.mode === 'walk' ? 'stroke-dasharray="2 12" stroke-linecap="round"' : ''}/>`;
     if (st.dir.mode === 'bus') route += `<text x="${r.pts[1][0] + 8}" y="${r.pts[1][1] - 10}" class="hr-bus">🚏</text>`;
   }
-  const marks = Object.entries(PLACES).filter(([id]) => id !== 'ev' || st.loc).map(([id, p]) => {
-    if (id === 'ev') return `<g transform="translate(${p.x} ${p.y}) scale(${k})"><circle r="16" fill="#1a73e833"/><circle r="7" fill="#1a73e8" stroke="#fff" stroke-width="3"/></g>`;
+  const marks = Object.entries(PLACES).filter(([id]) => id !== 'ev' || st.loc || st.place === 'ev').map(([id, p]) => {
+    if (id === 'ev' && st.place !== 'ev') return `<g transform="translate(${p.x} ${p.y}) scale(${k})"><circle r="16" fill="#1a73e833"/><circle r="7" fill="#1a73e8" stroke="#fff" stroke-width="3"/></g>`;
     const on = st.place === id || st.dir?.to === id;
     return `<g class="hr-mk${on ? ' on' : ''}" data-act="place" data-v="${id}" transform="translate(${p.x} ${p.y}) scale(${k})"><circle cx="0" cy="-22" r="${on ? 19 : 15}" fill="${on ? '#d93025' : '#fff'}" stroke="${on ? '#a50e0e' : '#888'}" stroke-width="2"/><text x="0" y="-15" class="hr-me">${p.emoji}</text>${z >= 2 || on ? `<text x="0" y="16" class="hr-pl">${esc(p.name)}</text>` : ''}</g>`;
   }).join('');

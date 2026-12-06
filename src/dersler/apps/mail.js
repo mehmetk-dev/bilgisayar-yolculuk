@@ -249,6 +249,7 @@ export function mail({ desk, body, emit, setTitle }) {
     const big = view.attachments.find((a) => attSize(desk, a) > MAX_ATTACH);
     if (big) { err(`Ek çok büyük: “${big.name}” ${fmtSize(attSize(desk, big))}. E-postayla en fazla 25 MB gönderilebilir. Dosyayı buluta (Bulut Depo) yükleyip paylaşım bağlantısını gönderin.`); emit('mail-too-big', { name: big.name }); return; }
     const go = () => {
+      const viewInitText = view.initText || '';
       const m = { id: 'm' + seq++, folder: 'sent', read: true, from: ME, fromName: 'Ben', to, cc: view.cc.trim(), bcc: view.bcc.trim(), subject: view.subject.trim(), body: view.text, attachments: view.attachments, date: today(), time: new Date().toTimeString().slice(0, 5), replyTo: view.replyTo, forwardOf: view.forwardOf };
       mb.mails.unshift(m);
       if (view.draftId) mb.mails = mb.mails.filter((x) => x.id !== view.draftId);
@@ -256,10 +257,10 @@ export function mail({ desk, body, emit, setTitle }) {
       view = null;
       render();
       desk.toast('Posta gönderildi', `Kime: ${esc(to)}`, ic('send'));
-      emit('mail-send', { id: m.id, to, toList: splitAddrs(to), cc: splitAddrs(m.cc), bcc: splitAddrs(m.bcc), subject: m.subject, body: m.body, attachments: m.attachments.map((a) => a.name), replyTo: m.replyTo, replyKey: m.replyTo && get(m.replyTo)?.key, forwardOf: m.forwardOf });
+      emit('mail-send', { id: m.id, to, toList: splitAddrs(to), cc: splitAddrs(m.cc), bcc: splitAddrs(m.bcc), subject: m.subject, body: m.body, initText: viewInitText, attachments: m.attachments.map((a) => a.name), replyTo: m.replyTo, replyKey: m.replyTo && get(m.replyTo)?.key, forwardOf: m.forwardOf });
       const c = CONTACTS[splitAddrs(to)[0].toLowerCase()];
       if (c) setTimeout(() => {
-        if (desk.mail !== mb) return; // bu arada ders değişti
+        if (desk.mail !== mb || mb.mails.some((x) => x.folder === 'inbox' && x.replyOf === m.id)) return; // bu arada ders değişti ya da ders cevabı zaten koydu
         const r = { id: 'm' + seq++, folder: 'inbox', read: false, from: splitAddrs(to)[0].toLowerCase(), fromName: c.name, to: ME, subject: /^Ynt:/.test(m.subject) ? m.subject : 'Ynt: ' + (m.subject || ''), body: c.reply(m), attachments: [], date: today(), time: new Date().toTimeString().slice(0, 5), replyOf: m.id, key: 'cevap' };
         mb.mails.unshift(r);
         if (view?.kind !== 'compose') render(); else setTitle(`E-posta (${unread()})`);

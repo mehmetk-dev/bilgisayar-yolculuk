@@ -7,8 +7,8 @@ import { HARITA_HOST } from '../apps/siteler-harita.js';
 const SOKAK = { ataturk: 'Atatürk Caddesi', hastane: 'Hastane Caddesi', lale: 'Lale Sokak', pazar: 'Pazar Caddesi', cinar: 'Çınar Bulvarı', menekse: 'Menekşe Sokak' };
 
 export const harita = {
-  id: 'harita', icon: '🗺', title: 'Haritalar, yol tarifi ve Sokak Görünümü', minutes: 25, stage: 'desktop',
-  desc: 'Gideceğiniz yeri önceden haritada bulmak, yol tarifi almak, sokağı ekranda gezmek.',
+  id: 'harita', icon: '🗺', title: 'Haritalar, yol tarifi ve Sokak Görünümü', minutes: 25, stage: 'desktop', progressVersion: 1,
+  desc: 'Gideceğiniz yeri ve kendi evinizi haritada bulmak, yol tarifi almak, sokağı ekranda gezmek.',
   summary: [
     ['Arama kutusu', 'Yerin adı ya da adresi: “hastane”, “Menekşe Sokak 8”'],
     ['＋ / －', 'Yakınlaştırır / uzaklaştırır (fare tekerleği de olur)'],
@@ -110,17 +110,37 @@ export const harita = {
       done: 'Acil girişi karşınızda! Yarın gittiğinizde burayı tanıyacaksınız.',
     },
     {
-      title: 'Ödev · Gerçek haritada evinizi bulun',
-      html: `<p>Şimdi aynısını gerçek haritada deneyin. Kendi bilgisayarınızda ya da telefonunuzda:</p>
-        <ol class="steps"><li>Tarayıcıda <b>maps.google.com</b> adresini açın (telefonda <b>Haritalar</b> uygulaması da olur).</li>
-        <li>Arama kutusuna <b>kendi adresinizi</b> yazın: mahalle, sokak, kapı numarası, ilçe. Örnek: <i>Lale Sokak 8, Çankaya</i>.</li>
-        <li>Çıkan kırmızı işareti <b>yakınlaştırın</b>; <b>Uydu</b> görünümüne geçip evinizin çatısını bulun.</li>
-        <li>Sarı insanı evinizin önündeki sokağa bırakın: <b>Sokak Görünümü</b>'nde kapınızı görün.</li>
-        <li>Son olarak <b>Yol tarifi</b> ile evinizden en yakın sağlık ocağına ya da eczaneye yürüyerek kaç dakika olduğuna bakın.</li></ol>
-        <p class="mut">Bazı küçük sokaklarda Sokak Görünümü olmayabilir; o zaman uydu görünümü yeter.</p>
-        <div class="box">⚠ Ödevi tamamlamak için ev adresinizi veya ekran görüntüsünü göndermeniz gerekmez.</div>`,
-      manual: '✔ Evimi buldum',
-      done: 'Harika! Gideceğiniz her yeri artık evden çıkmadan önce haritada görebilirsiniz.',
+      title: 'Tekrar · Şimdi kendi evinizi arayın',
+      html: `<p>Öğrendiklerimizi kendi ev adresimizle baştan sona tekrar edelim.</p>
+        <ol class="steps"><li>Sokak Görünümü açıksa sol üstteki <b>⬅ Haritaya dön</b> düğmesine basın.</li>
+        <li>Üstteki <b>Haritalarda arayın</b> kutusuna alıştırma adresiniz olan <b>Lale Sokak 5</b> yazıp Enter'a basın.</li></ol>`,
+      hint: 'Önce Haritaya dön ile Sokak Görünümü’nden çıkın, sonra arama kutusuna Lale Sokak 5 yazıp Enter’a basın.',
+      on: (ev, c) => {
+        if (ev.type !== 'map-search') return false;
+        if (ev.place !== 'ev') { c.note('Arama kutusuna <b>Lale Sokak 5</b> yazıp Enter\'a basın.'); return false; }
+        return true;
+      },
+      done: 'Eviniz haritada kırmızı işaretle bulundu; solda adres kartı açıldı.',
+    },
+    {
+      title: 'Tekrar · Evinizin sokağına inin',
+      html: `<p>Şimdi <b>🧍 sarı insanı</b> fareyle tutup <b>Lale Sokak</b>'ın üzerine sürükleyip bırakın (ya da soldaki karttan <b>Sokak Görünümü</b>'ne basın).</p>`,
+      hint: 'Sürüklemek zor gelirse soldaki Eviniz kartındaki “Sokak Görünümü” düğmesine ya da önce sarı insana, sonra Lale Sokak çizgisine tıklayın.',
+      on: (ev, c) => {
+        if (ev.type === 'sv-miss') c.note('Sarı insanı mavi çizgili Lale Sokak\'ın üzerine bırakın.');
+        if (ev.type !== 'sv-open') return false;
+        if (ev.street !== 'lale') { c.note(`Burası ${SOKAK[ev.street]}. Sol üstten Haritaya dön deyip Lale Sokak'a bırakın.`); return false; }
+        return true;
+      },
+      done: 'Lale Sokak\'tasınız! Şimdi evinizin kapısını bulalım.',
+    },
+    {
+      title: 'Tekrar · Evinizin kapısını bulun',
+      html: `<p>Alttaki <b>⬆ İlerle</b> ve <b>↶ Sol / ↷ Sağ</b> düğmeleriyle yürüyüp dönerek <b>Lale Sk. No: 5 · Eviniz</b> kapısını karşınıza alın.</p>
+        <p class="mut">Gerçek hayatta da <b>maps.google.com</b> adresinde kendi mahallenizi ve sokağınızı arayıp aynı şekilde evinizin çatısını ve kapısını görebilirsiniz.</p>`,
+      hint: 'Lale Sokak\'ta bir adım ilerleyip sağa (↷) ya da sola (↶) dönerek “Lale Sk. No: 5 · Eviniz” tabelasına bakın.',
+      on: (ev) => ev.type === 'sv-move' && ev.facing === 'ev',
+      done: 'Evinizin kapısı karşınızda! Artık hem gideceğiniz yerleri hem de adresleri haritada tek başınıza bulabilirsiniz.',
     },
     { final: true, title: 'Tebrikler! 🎉', html: '<p>Haritayla yer bulmayı, yol tarifi almayı ve sokağı ekranda gezmeyi öğrendiniz:</p>' },
   ],

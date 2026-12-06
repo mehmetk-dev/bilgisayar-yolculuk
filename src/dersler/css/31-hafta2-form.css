@@ -1,24 +1,81 @@
 .kurs-formu-dokunmatik { display: none; }
 body.touch .kurs-formu-dokunmatik { display: block; }
+#scene.sc-kurs-formu {
+  align-items: center;
+  justify-content: center;
+  padding: 1em;
+}
+.kf-wrap {
+  width: min(30em, 100%);
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px #00000012;
+  overflow: hidden;
+}
+.kf-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  padding: 0.75em 1.1em;
+  background: color-mix(in srgb, var(--acc, #1a66d2) 10%, var(--card));
+  border-bottom: 1px solid var(--line);
+}
+.kf-head small { opacity: 0.75; font-size: 0.85em; }
 .kurs-formu {
   display: grid;
-  gap: 0.55em;
-  padding: 0.7em;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  gap: 0.65em;
+  padding: 1em 1.1em;
 }
 .kurs-formu label {
   display: grid;
-  gap: 0.18em;
+  gap: 0.22em;
+  font-weight: 600;
+  font-size: 0.95em;
 }
 .kurs-formu input {
   min-width: 0;
-  padding: 0.35em 0.5em;
-  border: 1px solid currentColor;
-  border-radius: 6px;
+  padding: 0.45em 0.65em;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
   font: inherit;
+  font-weight: 400;
   color: inherit;
-  background: var(--card);
+  background: var(--bg, #fff);
 }
-.kurs-formu button { justify-self: start; }
-.kurs-formu [role="status"]:empty { display: none; }
+.kurs-formu input:focus {
+  outline: none;
+  border-color: var(--acc, #1a66d2);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc, #1a66d2) 22%, transparent);
+}
+.kf-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  font-size: 0.85em;
+}
+.kf-checks span {
+  padding: 0.22em 0.6em;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  opacity: 0.8;
+}
+.kf-checks span.ok {
+  background: #e3f5e8;
+  border-color: #2f7d4d;
+  color: #164b2b;
+  font-weight: 600;
+  opacity: 1;
+}
+.kf-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  flex-wrap: wrap;
+}
+.kf-status {
+  color: #b42318;
+  font-size: 0.9em;
+  font-weight: 600;
+}
+.kf-status:empty { display: none; }

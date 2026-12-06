@@ -271,6 +271,14 @@ button:hover, .btn:hover { border-color: #aab2bd; }
 .g-demo { background: var(--card); color: var(--fg); border: 2px solid var(--line); border-radius: 14px; padding: 0.9em 1em; width: 16em; display: flex; flex-direction: column; gap: 0.5em; align-items: stretch; }
 .g-paper { background: #fffdf5; color: #333; border: 1px solid #d9cfa8; border-radius: 6px; padding: 0.6em 0.8em; font-size: 0.92em; line-height: 1.5; }
 .g-paper.g-file { background: #eef4ff; border-color: #b9cdf0; }
+.g-card.seen { border-color: #2f7d4d; }
+.g-match { display: flex; flex-direction: column; gap: 0.7em; width: min(36em, 100%); }
+.g-mrow { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0.75em 0.9em; display: flex; flex-direction: column; gap: 0.45em; }
+.g-mopts { display: flex; flex-wrap: wrap; gap: 0.45em; }
+.g-opt { font: inherit; background: #f3f6fb; color: #1a2433; border: 1.5px solid #c9d5e8; border-radius: 8px; padding: 0.4em 0.75em; cursor: pointer; }
+.g-opt:hover:not(:disabled) { border-color: var(--acc); }
+.g-opt.ok { background: #e3f5e8; border-color: #2f7d4d; color: #164b2b; font-weight: 600; }
+.g-opt.bad { background: #fdeaea; border-color: #c94a4a; color: #7a1c1c; }
 .g-copy, .g-stale { font-size: 0.9em; line-height: 1.4; }
 .g-stale { color: #8a1c1c; }
 .g-stale.g-ok { color: #155a2e; }

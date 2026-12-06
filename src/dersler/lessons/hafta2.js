@@ -4,66 +4,87 @@ import { K, norm, lines } from './common.js';
 const hasCI = (c, word) => norm(c.np.value).split(/\s+/).includes(norm(word));
 
 const kursFormu = {
-  title: 'Kurs kayıt formunda alıştırma',
-  html: `<p>Ad Soyad alanına tıklayıp <b>Deniz Yılmaz</b> yazın. ${K('Tab')} ile önce Telefon, sonra E-posta alanına geçin. E-posta alanına <b>deniz@example.com</b> yazın.</p>
-    <p>Telefonun son rakamı yanlış. E-posta alanından ${K('Shift', 'Tab')} ile telefona dönüp numarayı <b>000 000 00 00</b> olarak düzeltin. Sonra <b>Kontrol et</b> düğmesine basın.</p>
-    <p class="mut kurs-formu-dokunmatik">Dokunmatik tuş şeridinde Tab’a veya sırasıyla Shift ve Tab’a dokunun.</p>
-    <p class="mut" id="kurs-formu-not">Örnek bilgileri kullanın. Formdaki bilgiler gönderilmez.</p>
-    <form class="kurs-formu" aria-label="Örnek kurs kayıt formu" aria-describedby="kurs-formu-not" autocomplete="off" novalidate>
-      <label>Ad Soyad <input type="text" required></label>
-      <label>Telefon <input type="tel" value="000 000 00 01" required></label>
-      <label>E-posta <input type="email" required></label>
-      <button type="submit" class="btn">Kontrol et</button>
-      <div role="status"></div>
-    </form>`,
-  setup: (c) => {
-    const form = document.querySelector('.kurs-formu');
+  title: 'Kurs kayıt formunda Tab ve Shift + Tab',
+  html: `<p>Gerçek hayatta internet formlarını doldururken her kutuya fareyle tek tek tıklamak yerine ${K('Tab')} tuşuyla hızla ilerler, yanlış ya da eksik bir kutuya dönmek için ${K('Shift', 'Tab')} kullanırız.</p>
+    <ol class="steps">
+      <li>Yandaki formda <b>Ad Soyad</b> kutusuna <b>Deniz Yılmaz</b> yazın.</li>
+      <li>${K('Tab')} ile <b>Telefon</b> kutusuna geçip <b>0555 123 45 67</b>, tekrar ${K('Tab')} ile <b>E-posta</b> kutusuna geçip <b>deniz@ornek.com</b> yazın.</li>
+      <li>Önceki kutuya dönmeyi denemek için ${K('Shift', 'Tab')} tuşlarına bir kez basın, ardından <b>Kaydı Tamamla</b> düğmesine tıklayın.</li>
+    </ol>
+    <p class="mut kurs-formu-dokunmatik">Dokunmatik tuş şeridinde Tab’a veya sırasıyla Shift ve Tab’a dokunun.</p>`,
+  scene: (el, c) => {
+    el.className = 'sc sc-kurs-formu';
+    el.innerHTML = `<div class="kf-wrap">
+      <div class="kf-head"><b>📋 Halk Eğitimi Merkezi · Kurs Kayıt Formu</b><small id="kurs-formu-not">Alıştırma formu · Bilgiler bir yere gönderilmez</small></div>
+      <form class="kurs-formu" aria-label="Örnek kurs kayıt formu" aria-describedby="kurs-formu-not" autocomplete="off" novalidate>
+        <label><span>Ad Soyad</span><input type="text" name="ad" placeholder="Örn: Deniz Yılmaz" required></label>
+        <label><span>Telefon Numarası</span><input type="tel" name="tel" placeholder="Örn: 0555 123 45 67" required></label>
+        <label><span>E-posta Adresi</span><input type="email" name="mail" placeholder="Örn: deniz@ornek.com" spellcheck="false" required></label>
+        <div class="kf-checks" aria-live="polite">
+          <span data-chk="tab">○ Tab ile sonraki kutuya geç</span>
+          <span data-chk="stab">○ Shift + Tab ile önceki kutuya dön</span>
+          <span data-chk="fill">○ Üç kutuyu doldur</span>
+        </div>
+        <div class="kf-foot">
+          <button type="submit" class="btn primary">Kaydı Tamamla</button>
+          <div class="kf-status" role="status"></div>
+        </div>
+      </form>
+    </div>`;
+    const form = el.querySelector('.kurs-formu');
     const alanlar = [...form.querySelectorAll('input, button')];
     const [ad, telefon, eposta] = alanlar;
-    const sonuc = form.querySelector('[role="status"]');
-    let fromTab = null;
-    let ters = false;
-    let adim = 0;
+    const sonuc = form.querySelector('.kf-status');
+    let fromTab = null, ters = false, usedTab = false, usedShiftTab = false;
+
+    const adOk = () => norm(ad.value).split(/\s+/).filter(Boolean).length >= 2;
+    const telOk = () => /^\d{10,11}$/.test(telefon.value.replace(/\D/g, ''));
+    const mailOk = () => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(eposta.value.trim());
+    const syncBadges = () => {
+      const set = (k, ok, txt) => {
+        const b = form.querySelector(`[data-chk="${k}"]`);
+        b.classList.toggle('ok', ok);
+        b.textContent = `${ok ? '✔' : '○'} ${txt}`;
+      };
+      set('tab', usedTab, 'Tab ile sonraki kutuya geç');
+      set('stab', usedShiftTab, 'Shift + Tab ile önceki kutuya dön');
+      set('fill', adOk() && telOk() && mailOk(), 'Üç kutuyu doldur');
+    };
 
     form.addEventListener('keydown', (e) => {
       fromTab = e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey ? e.target : null;
       ters = e.shiftKey;
-      // Dokunmatik tuş şeridinden gelen olay tarayıcının normal Tab hareketini başlatmaz.
       if (fromTab && !e.isTrusted) {
         const hedef = alanlar[alanlar.indexOf(fromTab) + (ters ? -1 : 1)];
-        if (hedef) {
-          e.preventDefault();
-          hedef.focus();
-        }
+        if (hedef) { e.preventDefault(); hedef.focus(); }
       }
     });
     form.addEventListener('focusin', (e) => {
-      if (fromTab === e.relatedTarget) {
-        if (!ters && fromTab === ad && e.target === telefon && adim === 0) adim = 1;
-        if (!ters && fromTab === telefon && e.target === eposta && adim === 1) adim = 2;
-        if (ters && fromTab === eposta && e.target === telefon && adim === 2) adim = 3;
+      if (fromTab && fromTab === e.relatedTarget && alanlar.includes(e.target)) {
+        if (ters) usedShiftTab = true;
+        else usedTab = true;
+        syncBadges();
       }
       fromTab = null;
     });
-    form.addEventListener('focusout', (e) => {
-      if (!form.contains(e.relatedTarget)) fromTab = null;
-    });
+    form.addEventListener('input', () => { sonuc.textContent = ''; syncBadges(); });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (adim < 2) sonuc.textContent = 'Tab ile Ad Soyad alanından Telefon, ardından E-posta alanına geçin.';
-      else if (adim < 3) sonuc.textContent = 'E-posta alanına tıklayın ve Shift + Tab ile Telefon alanına dönün.';
-      else if (norm(ad.value) !== norm('Deniz Yılmaz')) sonuc.textContent = 'Ad Soyad alanına Deniz Yılmaz yazın.';
-      else if (telefon.value.replace(/\s/g, '') !== '0000000000') sonuc.textContent = 'Telefonu 000 000 00 00 olarak düzeltin.';
-      else if (eposta.value.trim().toLowerCase() !== 'deniz@example.com') sonuc.textContent = 'E-posta alanına deniz@example.com yazın.';
+      if (!adOk()) { sonuc.textContent = 'Ad Soyad kutusuna ad ve soyad yazın (ör. Deniz Yılmaz).'; ad.focus(); }
+      else if (!telOk()) { sonuc.textContent = 'Telefon kutusuna 10 veya 11 rakamlı bir numara yazın (ör. 0555 123 45 67).'; telefon.focus(); }
+      else if (!mailOk()) { sonuc.textContent = 'E-posta kutusuna geçerli bir adres yazın (ör. deniz@ornek.com).'; eposta.focus(); }
+      else if (!usedTab) { sonuc.textContent = 'Kutular arasında ilerlemek için en az bir kez Tab tuşunu kullanın.'; ad.focus(); }
+      else if (!usedShiftTab) { sonuc.textContent = 'Bir önceki kutuya dönmek için Shift tuşunu basılı tutup Tab tuşuna basın.'; eposta.focus(); }
       else {
-        sonuc.textContent = 'Üç alan da doğru.';
+        sonuc.textContent = 'Kayıt formu eksiksiz tamamlandı!';
         c.emit('kurs-formu-dogru');
       }
     });
+    setTimeout(() => ad.focus(), 40);
   },
   keys: ['Tab', 'Shift'],
   on: (ev) => ev.type === 'kurs-formu-dogru',
-  done: 'Tab ile ileri gittiniz, Shift + Tab ile önceki alana dönüp telefonu düzelttiniz.',
+  done: 'Tab ile sonraki kutuya geçtiniz, Shift + Tab ile önceki kutuya döndünüz ve formu tamamladınız.',
 };
 
 export const klavye = {

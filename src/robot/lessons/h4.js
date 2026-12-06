@@ -15,7 +15,7 @@ export const b13 = {
   teacher: '<b>Not:</b> ⭐ ile başlayan adımlar isteğe bağlıdır, atlanabilir. <b>İnsan Scratch:</b> Tahtaya büyük bir 🏁 çizin. Bir öğrenci “kukla” olsun. Diğerleri kâğıtlara blok yazsın (“10 adım git”, “Merhaba de”). Kâğıtları sıraya dizip bayrağa dokunun; kukla blokları sırayla uygulasın. Bu bölümden sonra isteyen öğrenciler scratch.mit.edu adresinde aynı blokları görebilir.',
   steps: [
     { type: 'story', anim: 'wave', title: 'Scratch dünyasına hoş geldin! 🐱',
-      text: '<p>Şimdiye kadar Robo\'yu oklarla yönettin. Şimdi <b>Scratch</b> gibi çalışan bir dünyaya geçiyoruz: kendi oyunlarını, animasyonlarını ve hikâyelerini yapabileceksin!</p><p>Scratch\'te karakterlere <b>kukla</b>, arkalarındaki resme <b>dekor</b>, hepsinin oynadığı yere <b>sahne</b> denir.</p><p><a class="btn" href="robo-scratch-4-hafta.pdf" target="_blank" rel="noopener">4. hafta sunumunu aç (PDF · 48 sayfa)</a></p>',
+      text: '<p>Şimdiye kadar Robo\'yu oklarla yönettin. Şimdi <b>Scratch</b> gibi çalışan bir dünyaya geçiyoruz: kendi oyunlarını, animasyonlarını ve hikâyelerini yapabileceksin!</p><p>Scratch\'te karakterlere <b>kukla</b>, arkalarındaki resme <b>dekor</b>, hepsinin oynadığı yere <b>sahne</b> denir.</p><p><a class="btn" href="robo-scratch-4-hafta.html" target="_blank" rel="noopener">📽️ 4. hafta sunumunu aç</a></p>',
       pics: ['🐱', '🎭', '🎨', '🎮'] },
     { type: 'story', anim: 'think', title: 'Ekranı tanıyalım',
       text: `<p>Solda <b>bloklar</b> var; mesela ${blk('motion', 'Hareket')} mavi, ${blk('looks', 'Görünüm')} mor. Bloğa tıkla, <b>kod alanına</b> eklensin. Sağda <b>sahne</b> var: 🏁 başlatır, ⏹ durdurur.</p><p>Her program sarı bir <b>olay bloğu</b> ile başlar: ${blk('events', '🏁 tıklandığında', 1)}</p>` },

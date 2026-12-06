@@ -8,6 +8,7 @@
 .xl-swatch { position: absolute; left: 18%; right: 18%; bottom: 0.15em; height: 0.25em; border-radius: 1px; }
 .xl-pal { display: grid; grid-template-columns: repeat(5, 1.8em); gap: 0.3em; }
 .xl-pop .xl-pal button { width: 1.8em; height: 1.8em; padding: 0 !important; border: 1px solid #888 !important; border-radius: 3px !important; cursor: pointer; }
+.xl-ppass.masked { -webkit-text-security: disc; text-security: disc; }
 .xl-pop .xl-pal button:hover { outline: 2px solid #1e7145; }
 .xl-mvlist { font: inherit; min-width: 12em; }
 /* Dolgu rengi: seçili / etkin hücrede de görünsün */

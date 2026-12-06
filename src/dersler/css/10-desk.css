@@ -187,6 +187,7 @@
 .pw-user { font-size: 1.5em; font-weight: 600; text-shadow: 0 1px 6px #000a; }
 .pw-pass { display: flex; background: #fff; border-radius: 6px; overflow: hidden; border-bottom: 2px solid #0a5dc2; }
 .pw-pass input { border: 0; font: inherit; font-size: 1.1em; padding: 0.5em 0.8em; width: 12em; outline: none; color: #111; }
+.pw-pass input.masked { -webkit-text-security: disc; text-security: disc; }
 .pw-pass button { border: 0 !important; border-radius: 0 !important; background: #eef1f5; padding: 0 0.8em !important; font-size: 1.1em; color: #111; }
 .pw-pass .pw-go { background: #0a5dc2; color: #fff; }
 .pw-err { color: #ffd2d2; min-height: 1.2em; font-weight: 700; text-shadow: 0 1px 4px #000; }

@@ -258,9 +258,10 @@ export const alinti = {
     },
     {
       title: 'Hatayı bir cümleyle açıklayın',
-      html: `<p>Yardım isteyeceğiniz kişiye hatanın <b>hangi işlemi yaparken</b> çıktığını bir cümleyle yazın.</p>
+      html: `<p>Yardım isteyeceğiniz kişiye yalnızca resmi atmak bazen yetmez; hatanın <b>ne yaparken</b> çıktığını da kısaca yazmak gerekir.</p>
+        <p class="mut">Örnek: <i>“Belge yüklerken dosya 5 MB sınırını aşıyor hatası aldım.”</i> (E-posta adresi gibi kişisel bilgi yazmayın.)</p>
         <form id="alinti-message"><label for="alinti-text">Yardım mesajınız</label>
-          <textarea id="alinti-text" rows="2" maxlength="180" style="display:block;width:100%;margin:6px 0" placeholder="… yaparken hata aldım."></textarea>
+          <textarea id="alinti-text" rows="2" maxlength="180" style="display:block;width:100%;margin:6px 0" placeholder="Örn: Belge yüklerken hata aldım."></textarea>
           <button type="submit" class="btn">Cümleyi kontrol et</button>
         </form>`,
       setup: (c) => {
@@ -273,18 +274,17 @@ export const alinti = {
       on: (ev, c) => {
         if (ev.type !== 'alinti-message') return false;
         const value = ev.value.trim().toLocaleLowerCase('tr');
+        const words = value.split(/\s+/).filter(Boolean);
         if (/[\w.+-]+@[\w.-]+/.test(value)) {
           c.note('E-posta adresini mesajdan çıkarın ve yeniden deneyin.');
-        } else if (!/(belge|dosya|pdf)/.test(value) || !/(yükle|ekle|gönder)/.test(value)) {
-          c.note('Bir cümleyle hangi belge veya dosya işlemini yapmaya çalışırken hata aldığınızı yazın.');
-        } else if (!/^[^.!?\n]+[.!?]?$/.test(value)) {
-          c.note('Yaptığınız işlemi tek bir cümleyle anlatın.');
+        } else if (words.length < 2 || !/(belge|dosya|pdf|evrak|form|resim|foto|yükle|yukle|ekle|gönder|gonder|yolla|kaydet|boyut|mb|sınır|sinir|hata|uyarı|uyari)/.test(value)) {
+          c.note('Tek kelime yerine ne yaparken hata aldığınızı kısaca yazın; örneğin: <b>Belge yüklerken hata aldım.</b>');
         } else {
           return true;
         }
         return false;
       },
-      done: 'Yardım mesajınız, hatayı hangi işlem sırasında aldığınızı açıklıyor.',
+      done: 'Yardım mesajınız, hatayı hangi işlem sırasında aldığınızı açıkça anlatıyor.',
     },
     {
       final: true, title: 'Tebrikler! 🎉',

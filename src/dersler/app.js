@@ -490,7 +490,10 @@ function showStep(i, resumed = false) {
   document.body.classList.toggle('waiting', !info);
   if (info) { done = true; doneAt = now; }
 
-  if (lesson.stage === 'scene') {
+  const activeStage = step.scene ? 'scene' : (lesson.stage || 'notepad');
+  document.body.dataset.stage = activeStage;
+  np.active = activeStage === 'notepad';
+  if (activeStage === 'scene') {
     const sc = $('#scene');
     sc.innerHTML = '';
     sc.className = '';
@@ -507,7 +510,7 @@ function showStep(i, resumed = false) {
   if (step.hint) hintTimer = setTimeout(() => { if (!done) $('#hint').hidden = false; }, HINT_DELAY);
   $('#guide').scrollTop = 0;
   saveProgress();
-  if (!info && lesson.stage === 'notepad') np.focus();
+  if (!info && activeStage === 'notepad') np.focus();
   if (lesson.stage === 'desktop' && desk) setTimeout(() => desk.refocus(), 80);
   // Koşul zaten sağlanmışsa (ör. pencere zaten açık) adım hemen tamamlansın
   // Bu arada başka adıma geçildiyse (ör. hızlı çift tıklama) eski adımın koşuluna bakılmaz

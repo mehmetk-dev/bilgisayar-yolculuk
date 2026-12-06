@@ -256,7 +256,7 @@ export function slides({ desk, body, args, emit, setTitle }) {
     }
     renderChartData();
     $('.pp-sorter').hidden = view !== 'sorter';
-    if (view === 'sorter') $('.pp-sorter').innerHTML = deck.slides.map((s, i) => `<div class="pp-sth${i === cur ? ' on' : ''}${s.hidden ? ' pp-hid' : ''}" data-i="${i}" draggable="true"><span>${s.hidden ? `<s>${i + 1}</s>` : i + 1}${s.trans !== 'none' ? ' ★' : ''}${s.anim?.effect !== 'none' || s.anims?.length ? ' ✦' : ''}${s.auto > 0 ? `<em class="pp-stime">${fmtT(s.auto).slice(2)}</em>` : ''}</span><div class="pp-mini">${slideHtml(s, false)}</div></div>`).join('');
+    if (view === 'sorter') $('.pp-sorter').innerHTML = deck.slides.map((s, i) => `<div class="pp-sth${i === cur ? ' on' : ''}${s.hidden ? ' pp-hid' : ''}" data-i="${i}"><span>${s.hidden ? `<s>${i + 1}</s>` : i + 1}${s.trans !== 'none' ? ' ★' : ''}${s.anim?.effect !== 'none' || s.anims?.length ? ' ✦' : ''}${s.auto > 0 ? `<em class="pp-stime">${fmtT(s.auto).slice(2)}</em>` : ''}</span><div class="pp-mini">${slideHtml(s, false)}</div></div>`).join('');
     body.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === view));
     animUi();
     const s = deck.slides[cur];
@@ -1409,27 +1409,64 @@ export function slides({ desk, body, args, emit, setTitle }) {
     if (t.classList.contains('pp-play')) return startShow(0);
     if (t.classList.contains('pp-play-cur')) return startShow(cur);
   });
-  // Slayt Sıralayıcı: tıklayınca seçer, çift tıklayınca açar, sürükleyip bırakınca yerini değiştirir
-  let dragFrom = -1;
-  $('.pp-sorter').addEventListener('click', (e) => { const x = e.target.closest('.pp-sth'); if (x) { pull(); cur = +x.dataset.i; render(); } $('.pp-sorter').focus(); });
-  $('.pp-sorter').addEventListener('dblclick', (e) => { const x = e.target.closest('.pp-sth'); if (x) { cur = +x.dataset.i; view = 'normal'; render(); emit('ppt-view', { view: 'normal', open: cur }); } });
-  $('.pp-sorter').addEventListener('dragstart', (e) => { const x = e.target.closest('.pp-sth'); if (!x) return; dragFrom = +x.dataset.i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragFrom)); });
-  $('.pp-sorter').addEventListener('dragover', (e) => { if (dragFrom >= 0) e.preventDefault(); });
-  $('.pp-sorter').addEventListener('drop', (e) => {
+  // Slayt Sıralayıcı: tıklayınca seçer, çift tıklayınca (ya da Enter ile) açar, sürükleyip bırakınca yerini değiştirir
+  let sortDrag = null, sortDragged = false, lastSortTap = { i: -1, t: 0 };
+  const openFromSorter = (idx) => {
+    if (view !== 'sorter') return;
+    cur = idx; view = 'normal'; lastSortTap = { i: -1, t: 0 };
+    render();
+    emit('ppt-view', { view: 'normal', open: cur });
+  };
+  $('.pp-sorter').addEventListener('pointerdown', (e) => {
     const x = e.target.closest('.pp-sth');
-    if (!x || dragFrom < 0) return;
-    e.preventDefault();
-    const to = +x.dataset.i;
-    if (to !== dragFrom) {
-      pull();
-      const [m] = deck.slides.splice(dragFrom, 1);
-      deck.slides.splice(to, 0, m);
-      cur = to;
-      changed(); render();
-      emit('ppt-move', { index: cur, from: dragFrom, sorter: true });
-    }
-    dragFrom = -1;
+    if (!x || e.button !== 0) return;
+    sortDrag = { from: +x.dataset.i, x: e.clientX, y: e.clientY, moved: false };
   });
+  $('.pp-sorter').addEventListener('pointermove', (e) => {
+    if (!sortDrag) return;
+    if (!sortDrag.moved && Math.hypot(e.clientX - sortDrag.x, e.clientY - sortDrag.y) < 8) return;
+    if (!sortDrag.moved) {
+      sortDrag.moved = true;
+      $('.pp-sorter').setPointerCapture?.(e.pointerId);
+      $(`.pp-sorter .pp-sth[data-i="${sortDrag.from}"]`)?.classList.add('pp-thdrag');
+    }
+    const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('.pp-sth');
+    $('.pp-sorter').querySelectorAll('.pp-sth').forEach((el) => el.classList.toggle('pp-drop', el === over && +el.dataset.i !== sortDrag.from));
+    e.preventDefault();
+  });
+  $('.pp-sorter').addEventListener('pointerup', (e) => {
+    const d = sortDrag;
+    sortDrag = null;
+    if (!d?.moved) return;
+    sortDragged = true;
+    setTimeout(() => { sortDragged = false; }, 300);
+    const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('.pp-sth');
+    $('.pp-sorter').querySelectorAll('.pp-sth').forEach((el) => el.classList.remove('pp-drop', 'pp-thdrag'));
+    if (!over || +over.dataset.i === d.from) return;
+    const to = +over.dataset.i;
+    const [m] = deck.slides.splice(d.from, 1);
+    deck.slides.splice(to, 0, m);
+    if (deck.musicAt === d.from) deck.musicAt = to;
+    cur = to;
+    changed(); render();
+    emit('ppt-move', { index: cur, from: d.from, sorter: true });
+  });
+  $('.pp-sorter').addEventListener('pointercancel', () => { sortDrag = null; $('.pp-sorter').querySelectorAll('.pp-sth').forEach((el) => el.classList.remove('pp-drop', 'pp-thdrag')); });
+  $('.pp-sorter').addEventListener('click', (e) => {
+    if (sortDragged) { sortDragged = false; return; }
+    const x = e.target.closest('.pp-sth');
+    if (x) {
+      const idx = +x.dataset.i, now = performance.now();
+      cur = idx;
+      if (e.detail >= 2 || (lastSortTap.i === idx && now - lastSortTap.t < 450)) { openFromSorter(idx); return; }
+      lastSortTap = { i: idx, t: now };
+      $('.pp-sorter').querySelectorAll('.pp-sth').forEach((el) => el.classList.toggle('on', +el.dataset.i === cur));
+      $('.pp-st').textContent = `Slayt ${cur + 1} / ${deck.slides.length}`;
+    }
+    $('.pp-sorter').focus();
+  });
+  $('.pp-sorter').addEventListener('dblclick', (e) => { const x = e.target.closest('.pp-sth'); if (x) openFromSorter(+x.dataset.i); });
+  $('.pp-sorter').addEventListener('keydown', (e) => { if (e.key === 'Enter' && view === 'sorter') { e.preventDefault(); openFromSorter(cur); } });
   function showTab(name) {
     body.querySelectorAll('.pp-tabs [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
     body.querySelectorAll('.pp-rib').forEach((r) => { r.hidden = r.dataset.tab !== name; });

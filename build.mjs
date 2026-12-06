@@ -44,3 +44,7 @@ fs.mkdirSync('dist', { recursive: true });
 await page('src/main.js', 'src/index.html', ['dist/bilgisayar.html', 'dist/bilgisayarin-icine-yolculuk.html']);
 await page('src/dersler/app.js', 'src/dersler/index.html', ['dist/index.html', 'dist/dersler.html'], 'src/dersler/css');
 await page('src/robot/app.js', 'src/robot/index.html', ['dist/robot.html'], 'src/robot/css');
+if (fs.existsSync('sunum/robo/hafta-4.html')) {
+  fs.copyFileSync('sunum/robo/hafta-4.html', 'dist/robo-scratch-4-hafta.html');
+  console.log('dist/robo-scratch-4-hafta.html', (fs.statSync('dist/robo-scratch-4-hafta.html').size / 1024).toFixed(0) + ' KB');
+}

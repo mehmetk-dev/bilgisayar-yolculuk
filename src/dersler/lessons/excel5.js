@@ -120,33 +120,51 @@ export const excelYazi = {
       html: `<p>Listeyi komşulara gösterirken kimse adları bozmasın; yalnızca <b>Ödendi mi?</b> sütunu doldurulabilsin istiyoruz.</p>
         <p><b>H2</b>'den <b>H5</b>'e kadar seçin ve üstteki <b>🔓 Hücre Kilidini Aç</b>'a basın.</p>
         <p class="mut">Gerçek Excel'de böyle bir düğme yok. Hücreleri seçip sağ tıklayın → <b>Hücreleri Biçimlendir</b> → <b>Koruma</b> sekmesi → <b>Kilitli</b> kutusunun işaretini kaldırın → Tamam.</p>`,
+      onSkip: (c) => X(c)?.seed({}, { H2: { open: true }, H3: { open: true }, H4: { open: true }, H5: { open: true } }),
       on: (ev, c) => ev.type === 'xl-unlock' && ev.open && ['H2', 'H3', 'H4', 'H5'].every((a) => X(c).unlocked(a)),
       done: 'Bu dört hücre, sayfa korunsa da değiştirilebilecek.',
     },
     {
       title: 'Sayfayı koruyun',
-      html: '<p><b>🔒 Sayfayı Koru</b>\'ya basın. Parola kutusuna <b>Kermes2026</b> yazıp <b>Koru</b>.</p>',
+      html: '<p><b>🔒 Sayfayı Koru</b>\'ya basın. Parola kutusuna <b>kermes2026</b> yazıp <b>Koru</b>.</p>',
       hint: 'Gerçek hayatta parolayı unutmamak için bir yere yazın; unutursanız korumayı kaldıramazsınız. Gerçek Excel\'de: Gözden Geçir sekmesi → <b>Sayfayı Koru</b> → parola → Tamam; Excel parolayı onay için <b>bir kez daha</b> ister.',
-      on: (ev) => ev.type === 'xl-protect' && ev.on,
+      onSkip: (c) => X(c)?.protectSet('kermes2026'),
+      on: (ev, c) => {
+        if (ev.type !== 'xl-protect' || !ev.on) return false;
+        if (String(ev.passValue || '').toLocaleLowerCase('tr') !== 'kermes2026') {
+          X(c)?.protectSet(null);
+          c.warn('Parolayı yanlış ya da boş yazdınız; korumayı geri aldık. <b>🔒 Sayfayı Koru</b>’ya basıp parola olarak <b>kermes2026</b> yazın.');
+          return false;
+        }
+        return true;
+      },
       done: 'Sayfa korunuyor. Açık yeşil hücreler dışında hiçbir şey değiştirilemez.',
     },
     {
       title: 'Deneyin',
       html: '<p><b>A2</b> hücresine tıklayıp bir harf yazmayı deneyin. Ne oluyor? Çıkan uyarıyı <b>Tamam</b> ile kapatın.</p>',
+      setup: (c) => { if (!X(c)?.protected) X(c)?.protectSet('kermes2026'); },
       on: (ev) => ev.type === 'xl-locked',
       done: 'Korunan hücre değiştirilemedi. Yanlışlıkla silmelere karşı iyi bir önlem.',
     },
     {
       title: 'İzin verilen hücre',
       html: `<p><b>H2</b> hücresine <b>Evet</b> yazıp ${K('Enter')}.</p>`,
+      setup: (c) => {
+        if (!X(c)?.unlocked('H2')) X(c)?.seed({}, { H2: { open: true }, H3: { open: true }, H4: { open: true }, H5: { open: true } });
+        if (!X(c)?.protected) X(c)?.protectSet('kermes2026');
+      },
+      onSkip: (c) => X(c)?.seed({ H2: 'Evet' }),
       on: (ev) => ev.type === 'xl-edit' && ev.addr === 'H2' && /evet/i.test(ev.raw),
       done: 'Kilidini açtığınız hücreye yazılabildi.',
     },
     {
       title: 'Korumayı kaldırın',
-      html: '<p>Listeyi yeniden düzenlemek için <b>🔓 Sayfa Korumasını Kaldır</b>\'a basın, parolayı (<b>Kermes2026</b>) yazıp <b>Korumayı kaldır</b>.</p>',
+      html: '<p>Listeyi yeniden düzenlemek için <b>🔓 Sayfa Korumasını Kaldır</b>\'a basın, parolayı (<b>kermes2026</b>) yazıp <b>Korumayı kaldır</b>.</p>',
+      setup: (c) => { if (!X(c)?.protected) X(c)?.protectSet('kermes2026'); },
+      onSkip: (c) => X(c)?.protectSet(null),
       on: (ev, c) => {
-        if (ev.type === 'xl-protect-err') c.note('Parola yanlış. Korurken yazdığınız parolayı yazın: Kermes2026');
+        if (ev.type === 'xl-protect-err') c.note('Parola yanlış. Parola kutusuna <b>kermes2026</b> yazıp Korumayı kaldır düğmesine basın.');
         return ev.type === 'xl-protect' && !ev.on;
       },
       done: 'Koruma kalktı; artık bütün hücreler yeniden düzenlenebilir.',

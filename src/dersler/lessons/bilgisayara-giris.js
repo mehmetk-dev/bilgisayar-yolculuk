@@ -1,89 +1,109 @@
-import { info, rehberSoru } from './kalip.js';
+import { info } from './kalip.js';
 
-// İlk ders: metinler kısa, örnekler sahnede ve dokunulabilir. Öğrenci kartlara ve düğmelere
-// basarak sonucu kendi görür; adım ancak denemeler bitince ilerler.
+// İlk ders: orta yaşlı yetişkinler için kısa metinli, gerçek hayat odaklı, dokunulabilir örnekler.
 export const bilgisayaraGiris = {
-  id: 'bilgisayara-giris', icon: '💻', title: 'Bilgisayar ne işimize yarar?', minutes: 6, stage: 'scene',
-  desc: 'Üç günlük örneğe dokunarak bakın; kâğıtla dosyayı kendi denemenizle karşılaştırın.',
+  id: 'bilgisayara-giris', icon: '💻', title: 'Bilgisayar ne işimize yarar?', minutes: 6, stage: 'scene', progressVersion: 2,
+  desc: 'Devlet işleri, dilekçe, fatura ve arşiv: bilgisayarın günlük hayatta sağladığı kolaylıkları deneyin.',
   summary: [
-    ['Evde', 'Alışveriş listesi: yaz, kaydet, gerekince düzelt'],
-    ['Okulda veya kursta', 'Ders notunu aç, okuyabilmek için büyüt'],
-    ['Günlük işlerde', 'Haritadan yol tarifi al'],
-    ['Kaydetmenin gücü', 'Dosyada tek değişiklik yeter; kâğıtta her değişiklik yeni kopya'],
+    ['Devlet ve banka işleri', 'Sıra beklemeden e-Devlet belgesi alma, fatura ödeme'],
+    ['Dilekçe ve bütçe', 'Resmî dilekçe yazma, aylık harcama tablosu tutma'],
+    ['Bilgi ve iletişim', 'Hastane randevusu, yol tarifi, e-posta ve görüntülü görüşme'],
+    ['Güvenli arşiv', 'Fotoğraf, makbuz ve belgeleri klasörlerde saklama'],
+    ['Telefondan farkı', 'Büyük ekran, iki işi yan yana görme ve hızlı klavye'],
   ],
   steps: [
     {
-      title: 'Günlük hayatta bilgisayar',
-      html: '<p>Üç kartın <b>hepsine</b> tıklayın: bilgisayar o işte nasıl yardımcı oluyor?</p>',
+      title: 'Bilgisayarla neler yapılır?',
+      html: '<p>Dört işe tek tek tıklayın: bilgisayar günlük hayatta hangi yükü alır?</p>',
       scene: (el, c) => {
         el.className = 'sc sc-giris';
         el.innerHTML = `<div class="g-cards">
-          <button type="button" class="g-card"><b>🛒 Evde</b><span>Alışveriş listesi</span><small class="g-ex" hidden>Listeyi yazıp kaydedin; markette cebinizden açın. Bir şey mi unuttunuz? Satırı silip yenisini yazın: kâğıttaki gibi üstü çizilmez.</small></button>
-          <button type="button" class="g-card"><b>📖 Kursta</b><span>Ders notu</span><small class="g-ex" hidden>Notu bilgisayarda açıp okuyun; küçük geldiyse büyütün. Kâğıtta gözlük ararsınız, burada iki tık.</small></button>
-          <button type="button" class="g-card"><b>🗺 Günlük işlerde</b><span>Yol tarifi</span><small class="g-ex" hidden>Haritaya nereden bindiğinizi yazın: kaç dakikada, hangi otobüsle gideceğinizi görün; kaybolmazsınız.</small></button>
-        </div><p class="g-sayac">0 / 3 örneğe bakıldı</p>`;
-        let n = 0;
-        el.querySelectorAll('.g-card').forEach((b) => b.addEventListener('click', () => {
+          <button type="button" class="g-card"><b>🏛 Devlet ve Banka</b><span>Sıra beklemeden işlem</span><small class="g-ex" hidden>e-Devlet’ten ikametgâh veya SGK belgesi indirin, elektrik-su faturanızı evden ödeyin.</small></button>
+          <button type="button" class="g-card"><b>📄 Dilekçe ve Bütçe</b><span>Düzenli yazı ve hesap</span><small class="g-ex" hidden>Kuruma dilekçe yazın, aylık giderlerinizi tabloda otomatik toplayın; tek rakam değişince toplam güncellenir.</small></button>
+          <button type="button" class="g-card"><b>🌐 Bilgi ve İletişim</b><span>Randevu, yol, haberleşme</span><small class="g-ex" hidden>Hastane randevusu alın, otobüs güzergâhına bakın, e-posta gönderin ve yakınlarınızla görüşün.</small></button>
+          <button type="button" class="g-card"><b>🗂 Arşiv ve Fotoğraf</b><span>Kaybolmayan düzen</span><small class="g-ex" hidden>Aile fotoğraflarını, garanti belgelerini ve fatura makbuzlarını klasörlerde yıllarca saklayın.</small></button>
+        </div><p class="g-sayac">0 / 4 işe bakıldı</p>`;
+        const seen = new Set();
+        el.querySelectorAll('.g-card').forEach((b, i) => b.addEventListener('click', () => {
           const ex = b.querySelector('.g-ex');
           ex.hidden = !ex.hidden;
-          if (!ex.hidden) {
-            n++;
-            el.querySelector('.g-sayac').textContent = `${Math.min(n, 3)} / 3 örneğe bakıldı`;
-            if (n >= 3) c.emit('giris-cards');
-          }
+          b.classList.toggle('seen', !ex.hidden);
+          seen.add(i);
+          el.querySelector('.g-sayac').textContent = `${seen.size} / 4 işe bakıldı`;
+          if (seen.size >= 4) c.emit('giris-cards');
         }));
       },
       on: (ev) => ev.type === 'giris-cards',
-      done: 'Üç örneğin ortak noktası: yazıyı <b>kaydedip</b> sonra yeniden açabilmek.',
+      done: 'Bu dört alan, kurs boyunca adım adım öğreneceğiniz temel becerilerdir.',
     },
     {
-      title: 'Aynı iş: eskiden ve bugün',
-      html: '<p>İki kutuda da <b>⏰ Saat değişti!</b> düğmesine basın; sonuçları karşılaştırın.</p>',
+      title: 'Telefon varken neden bilgisayar?',
+      html: '<p>İki düğmeye de basın: aynı işin telefondan farkını ve dosya saklamanın kolaylığını görün.</p>',
       scene: (el, c) => {
         el.className = 'sc sc-giris';
         el.innerHTML = `<div class="g-cards">
-          <div class="g-demo"><b>📄 Eskiden: kâğıt</b>
-            <div class="g-paper">KURS DUYURUSU<br>Ders: Salı <b class="g-saat">10.00</b></div>
-            <div class="g-copy" hidden>📄📄📄📄📄 beş kopya çoğaltıldı, dağıtıldı.</div>
-            <div class="g-stale" hidden>❌ Saat değişti: dağıtılan beş kopya da eskidi.</div>
-            <button type="button" class="g-btn" data-b="old">⏰ Saat değişti!</button></div>
-          <div class="g-demo"><b>💾 Bugün: dosya</b>
-            <div class="g-paper g-file">duyuru.docx<br>Ders: Salı <b class="g-saat">10.00</b></div>
-            <div class="g-copy" hidden>💾 Tek dosya kaydedildi.</div>
-            <div class="g-stale g-ok" hidden>✔ Aynı dosyada saati düzelttik: <b>14.00</b>. Eskimiş kopya yok.</div>
-            <button type="button" class="g-btn" data-b="new">⏰ Saat değişti!</button></div>
+          <div class="g-demo"><b>📱 Telefon vs 💻 Bilgisayar</b>
+            <div class="g-paper">Küçük ekranda belge okuyup aynı anda dilekçe yazmak zordur.</div>
+            <div class="g-copy" hidden>💻 Büyük ekranda sol tarafta e-Devlet belgesi, sağ tarafta dilekçe açık; klavyeyle hızlı yazılır.</div>
+            <button type="button" class="g-btn" data-b="screen">Farkı gör</button></div>
+          <div class="g-demo"><b>💾 Tek dosya, kalıcı düzen</b>
+            <div class="g-paper g-file">aidat-tablosu.xlsx<br>Toplam: <b class="g-saat">1.200 ₺</b></div>
+            <div class="g-copy" hidden>✔ Bir tutar değiştiğinde yalnızca o hücreyi güncellersiniz; yeni toplam kendiliğinden çıkar.</div>
+            <button type="button" class="g-btn" data-b="file">Tutarı güncelle</button></div>
         </div>`;
-        const done = { old: false, new: false };
+        const done = { screen: false, file: false };
         el.querySelectorAll('.g-btn').forEach((b) => b.addEventListener('click', () => {
           const k = b.dataset.b, d = b.closest('.g-demo');
           d.querySelector('.g-copy').hidden = false;
-          d.querySelector('.g-stale').hidden = false;
-          if (k === 'old') d.querySelector('.g-saat').innerHTML = '10.00 <s>eskidi</s>';
-          else d.querySelector('.g-saat').textContent = '14.00';
+          if (k === 'file') d.querySelector('.g-saat').textContent = '1.450 ₺ (güncellendi)';
           b.disabled = true;
           done[k] = true;
-          if (done.old && done.new) c.emit('giris-demo');
+          if (done.screen && done.file) c.emit('giris-demo');
         }));
       },
       on: (ev) => ev.type === 'giris-demo',
-      done: 'Kâğıtta her değişiklik yeni kopya demek; dosyada <b>tek</b> değişiklik yeter.',
+      done: 'Bilgisayar büyük ekran, klavye rahatlığı ve kalıcı dosya düzeni sağlar.',
     },
     {
-      ...rehberSoru({
-        title: 'Kısa bir soru',
-        html: '<p>Kaydettiğiniz duyurunun saati değişti. Ne yaparsınız?</p>',
-        opts: ['Baştan yazarım.', 'Dosyayı açıp saati değiştiririm.', 'Eski saatiyle bırakırım.'],
-        ok: 1,
-        wrong: 'Az önceki kutularda ne olmuştu? Dosyada neyi düzeltmiştik?',
-        why: 'Doğru: dosyayı açıp yalnızca saati değiştirirsiniz; geri kalan yazı olduğu gibi kalır.',
-      }),
-      scene: info('<div class="sc-big">📄 ➜ 💾 ➜ ✏</div><p>yaz → kaydet → gerektiğinde düzelt</p>'),
+      title: 'Hangi iş için hangisi?',
+      html: '<p>Her durum için doğru aracı seçin; yanlış seçerseniz ipucu görürsünüz.</p>',
+      scene: (el, c) => {
+        el.className = 'sc sc-giris';
+        const rows = [
+          { q: '1. İkametgâh belgesi almak istiyorsunuz', opts: ['Tarayıcı (e-Devlet)', 'Hesap Tablosu', 'Paint'], ok: 0 },
+          { q: '2. Belediyeye dilekçe yazacaksınız', opts: ['Hesap Makinesi', 'Kelime İşlemci (Word)', 'Tarayıcı'], ok: 1 },
+          { q: '3. Aylık fatura toplamını hesaplayacaksınız', opts: ['Resim Çizme', 'Dosya Gezgini', 'Hesap Tablosu (Excel)'], ok: 2 },
+        ];
+        const solved = new Set();
+        el.innerHTML = `<div class="g-match">${rows.map((r, ri) => `
+          <div class="g-mrow" data-r="${ri}">
+            <b>${r.q}</b>
+            <div class="g-mopts">${r.opts.map((o, oi) => `<button type="button" class="g-opt" data-o="${oi}">${o}</button>`).join('')}</div>
+          </div>`).join('')}</div><p class="g-sayac">0 / 3 durum eşleştirildi</p>`;
+        el.querySelectorAll('.g-opt').forEach((btn) => btn.addEventListener('click', () => {
+          const rowEl = btn.closest('.g-mrow');
+          const ri = Number(rowEl.dataset.r);
+          const oi = Number(btn.dataset.o);
+          if (oi === rows[ri].ok) {
+            rowEl.querySelectorAll('.g-opt').forEach((x) => { x.disabled = true; x.classList.remove('bad'); });
+            btn.classList.add('ok');
+            solved.add(ri);
+            el.querySelector('.g-sayac').textContent = `${solved.size} / 3 durum eşleştirildi`;
+            if (solved.size === rows.length) c.emit('giris-match');
+          } else {
+            btn.classList.add('bad');
+            c.warn('Bu iş için daha uygun başka bir program var; tekrar deneyin.');
+          }
+        }));
+      },
+      on: (ev) => ev.type === 'giris-match',
+      done: 'Harika: hangi işte hangi programı açacağınızı biliyorsunuz.',
     },
     {
       final: true,
       title: 'Giriş dersini tamamladınız',
-      html: '<p>Bilgisayar işinizi <b>saklar</b> ve gerektiğinde <b>güncellemenizi</b> sağlar.</p>',
-      scene: info(`<p>Bilgisayarın yıllar içindeki değişimini 3B sayfada gezebilirsiniz.</p>
+      html: '<p>Artık bilgisayarın günlük hayatta ne işe yaradığını biliyorsunuz. Sıradaki derslerde fare, klavye ve bu programları tek tek uygulayacağız.</p>',
+      scene: info(`<p>Merak ederseniz bilgisayarın yıllar içindeki değişimini 3B zaman çizgisinde gezebilirsiniz.</p>
         <a class="btn" href="bilgisayar.html" target="_blank" rel="noopener">3B zaman çizgisini aç (yeni sekme)</a>`),
     },
   ],

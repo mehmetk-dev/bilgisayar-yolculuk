@@ -19,13 +19,41 @@ export const BASVURU_ALANLARI = [
 ];
 const ONAY_NO = 'KB-1048';
 
-const satir = (value) => value.normalize('NFC').toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim();
+const satir = (value) => String(value || '').normalize('NFC').toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim();
+const fold = (value) => satir(value).replace(/[çğıöşü]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' }[c] || c));
+const temizDeger = (value) => fold(value).replace(/^\[+|\]+$/g, '').replace(/[.!;:,]+$/g, '').trim();
+
+function belgeSatirlari(html) {
+  const belge = new DOMParser().parseFromString(html, 'text/html');
+  belge.querySelectorAll('br').forEach((br) => br.replaceWith('\n'));
+  belge.querySelectorAll('p, div, h1, h2, h3, h4, h5, h6, li, tr, blockquote').forEach((el) => el.append('\n'));
+  return (belge.body.textContent || '').split(/\r?\n/).map(satir).filter(Boolean);
+}
+
+export function basvuruBelgesiHata(content) {
+  if (typeof content?.html !== 'string') return 'Belge içeriği okunamadı. Word kopyasını kaydedip tekrar deneyin.';
+  const baslikKey = fold(BASVURU_BASLIK);
+  const satirlar = belgeSatirlari(content.html).filter((s) => fold(s) !== baslikKey);
+  const beklenen = [
+    ['Ad Soyad', 'Deniz Örnek', (v) => v === 'deniz ornek'],
+    ['Kurs', K.ad, (v) => v === 'temel bilgisayar kursu' || v === 'temel bilgisayar'],
+    ['Tercih', 'Sabah', (v) => /^sabah(\s+grubu)?(\s+10[.:]00)?$/.test(v) || v === 'sali ve persembe sabah' || v === 'sali persembe sabah'],
+  ];
+  for (const [alan, ornek, ok] of beklenen) {
+    const alanKey = fold(alan);
+    const bulunan = satirlar.find((s) => /^[:\-–]/.test(fold(s).slice(alanKey.length).trimStart()) && fold(s).startsWith(alanKey))
+      || satirlar.find((s) => { const f = fold(s); return f === alanKey || f.startsWith(alanKey + ' '); });
+    if (!bulunan) return `Belgede “${alan}” satırı bulunamadı. Alan adını silmeden “${alan}: ${ornek}” biçiminde yazın.`;
+    const ham = fold(bulunan).slice(alanKey.length).replace(/^\s*[:\-–]?\s*/, '');
+    const deger = temizDeger(ham);
+    if (!deger || deger.includes('yaziniz')) return `“${alan}” satırındaki [yazınız] yerini silip <b>${ornek}</b> yazın.`;
+    if (!ok(deger)) return `“${alan}” satırına örnek bilgi olan <b>${ornek}</b> değerini yazıp Ctrl + S ile kaydedin.`;
+  }
+  return '';
+}
+
 export function basvuruBelgesiDolu(content) {
-  if (typeof content?.html !== 'string') return false;
-  const belge = new DOMParser().parseFromString(content.html, 'text/html');
-  const satirlar = [...belge.body.children].map((el) => satir(el.textContent)).filter(Boolean);
-  return satirlar.length === 4 && satirlar[0] === satir(BASVURU_BASLIK) &&
-    BASVURU_ALANLARI.every(([alan, deger], i) => satirlar[i + 1].replace(/\s*:\s*/g, ': ') === satir(alan + ': ' + deger));
+  return !basvuruBelgesiHata(content);
 }
 
 function dosyaHatasi(desk, secim) {
