@@ -3,19 +3,8 @@ import { FOTOLAR } from '../apps/fotolar.js';
 import { iconFor, WIN_LOGO, MONO } from '../apps/appicons.js';
 import { keyboardMarkup, enableTyping } from './dizustu-klavye.js';
 
-function drawCord(canvas) {
-  const pen = canvas.getContext('2d');
-  pen.lineCap = 'round';
-  for (const [width, color, offset] of [[17,'#3c2b2270',6],[13,'#16191b',0],[8,'#35383a',-1],[2,'#696b69',-3]]) {
-    pen.beginPath();
-    pen.moveTo(0, 390 + offset);
-    pen.bezierCurveTo(100,390 + offset, 260,505 + offset, 246,365 + offset);
-    pen.bezierCurveTo(230,256 + offset, -24,32 + offset, 300,28 + offset);
-    pen.lineWidth = width;
-    pen.strokeStyle = color;
-    pen.stroke();
-  }
-}
+import { cableRenderer } from './dizustu-kablo.js';
+
 const desktopItems = [['pc','Bu bilgisayar'],['folder','Belgeler'],['recycle','Geri Dönüşüm Kutusu']];
 const desktopIcons = desktopItems.map(([id,name]) => `<button data-desktop="${id}">${iconFor(id)}<span>${name}</span></button>`).join('');
 
@@ -43,18 +32,84 @@ export function laptopScene(mode) {
       ${mode === 'type' ? '<textarea class="lp-editor" aria-label="Not metni" placeholder="Buraya yazın…" spellcheck="false"></textarea>' : ''}<div class="lp-paper"><h3>Bugün</h3><p class="lp-written" hidden></p><p>Alışveriş listem</p><p>Süt ve ekmek</p><p>Elma ve armut</p><p>Bir demet maydanoz</p><p>Bir paket makarna</p><p>Liste sonu</p></div></div>
       <div class="lp-startmenu" hidden><strong>Başlat</strong><button data-launch="folder">${iconFor('folder')} Belgeler</button><button data-launch="notepad">${iconFor('notepad')} Notlar</button></div>
       <i class="lp-pointer"></i><div class="lp-task"><button class="lp-start" aria-label="Başlat">${WIN_LOGO}</button><button data-launch="folder" aria-label="Dosya Gezgini">${iconFor('folder')}</button><button class="lp-shortcut" aria-label="Notlar">${iconFor('notepad')}</button><div class="lp-tray">${MONO.wifi}<span class="lp-battery">%24 ▰</span><time></time></div></div></div></div></div>
-      <div class="lp-charger"><i class="lp-mains"></i><div class="lp-adapter"><b>65 W</b><small>USB-C PD</small></div><canvas class="lp-cord" width="300" height="500"></canvas></div>
-      <button class="lp-plug" aria-label="USB-C kablosunu tak"><i></i></button></div></div></div></div>
-      <div class="lp-tools"><label>Görünüm <select aria-label="Model görünümü"><option value="front">Laptop</option><option value="keys">Klavye yakın plan</option><option value="ports">Şarj bağlantısı</option></select></label><span role="status"></span>${labels[mode] ? '<button class="lp-action">' + labels[mode] + '</button>' : ''}</div>`;
+      <div class="lp-charger"><i class="lp-mains"></i><div class="lp-adapter"><b>65 W</b><small>USB-C PD</small></div><div class="lp-cord" aria-hidden="true"></div></div>
+      <button class="lp-plug" aria-label="USB-C kablosunu tak"><span class="lp-grip-label">USB-C</span></button></div></div></div><canvas class="lp-render lp-main-render" aria-hidden="true"></canvas><div class="lp-inspect" tabindex="0" role="group" aria-label="USB-C ucunu sürükleyerek veya ok tuşlarıyla döndürün"><div class="lp-orbit"><div class="lp-tipmesh"></div></div><canvas class="lp-render lp-tip-render" aria-hidden="true"></canvas><span>Sürükleyerek döndürün</span></div></div>
+      <div class="lp-tools"><label>Görünüm <select aria-label="Model görünümü"><option value="front">Laptop</option><option value="keys">Klavye yakın plan</option><option value="ports">Şarj bağlantısı</option><option value="tip">USB-C ucu · yakın plan</option></select></label><span role="status"></span>${labels[mode] ? '<button class="lp-action">' + labels[mode] + '</button>' : ''}</div>`;
     el.dataset.mode = mode;
     const get = s => el.querySelector(s);
     get('.lp-view').style.setProperty('--lp-wood', 'url("' + wood + '")');
     get('.lp-screen').style.setProperty('--lp-wall', 'url("' + FOTOLAR.kapadokya.src + '")');
-    drawCord(get('.lp-cord'));
+    const plug = get('.lp-plug');
+    const inspection = get('.lp-inspect');
+    const orbit = get('.lp-orbit');
+    let updateCord, renderTip, travel = ['sleep','end'].includes(mode) ? 1 : 0, animation = 0;
+    function positionCord(fraction) {
+      travel = fraction;
+      plug.style.left = (-14 + 7.68*fraction) + 'em';
+      updateCord?.(fraction);
+    }
+    function ensureCable() {
+      if (updateCord) return;
+      updateCord = cableRenderer(get('.lp-cord'),get('.lp-main-render'),false);
+      positionCord(travel);
+    }
+    function slideCable(to) {
+      cancelAnimationFrame(animation);
+      const from = travel;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || from === to) { positionCord(to); return; }
+      const start = performance.now();
+      function frame(now) {
+        if (!plug.isConnected) return;
+        const t = Math.min(1,(now-start)/320);
+        positionCord(from + (to-from)*t*(2-t));
+        if (t < 1) animation = requestAnimationFrame(frame);
+      }
+      animation = requestAnimationFrame(frame);
+    }
+    let yaw = -58, pitch = -18, drag;
+    function rotate() {
+      orbit.style.transform = 'rotateX('+pitch+'deg) rotateY('+yaw+'deg)';
+      renderTip?.(0);
+    }
+    inspection.onpointerdown = e => {
+      inspection.setPointerCapture(e.pointerId);
+      drag = [e.clientX,e.clientY,yaw,pitch];
+    };
+    inspection.onpointermove = e => {
+      if (!drag) return;
+      yaw = drag[2] + (e.clientX-drag[0])*.65;
+      pitch = drag[3] - (e.clientY-drag[1])*.65;
+      rotate();
+    };
+    inspection.onlostpointercapture = () => { drag = null; };
+    inspection.onkeydown = e => {
+      if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+      e.preventDefault();
+      if (e.key === 'ArrowLeft') yaw -= 15;
+      if (e.key === 'ArrowRight') yaw += 15;
+      if (e.key === 'ArrowUp') pitch += 15;
+      if (e.key === 'ArrowDown') pitch -= 15;
+      rotate();
+    };
     const camera = get('select');
     camera.value = mode === 'type' ? 'keys' : mode === 'charge' ? 'ports' : 'front';
-    camera.onchange = () => { el.dataset.camera = camera.value; };
+    camera.onchange = () => {
+      el.dataset.camera = camera.value;
+      if (camera.value === 'ports' || travel > 0) ensureCable();
+      updateCord?.(travel);
+      if (camera.value === 'tip') {
+        const mesh = get('.lp-tipmesh');
+        renderTip ||= cableRenderer(mesh,get('.lp-tip-render'),true);
+        rotate();
+      }
+    };
     camera.onchange();
+    const resize = new ResizeObserver(() => {
+      if (!plug.isConnected) { resize.disconnect(); return; }
+      updateCord?.(travel);
+      renderTip?.(0);
+    });
+    resize.observe(get('.lp-view'));
     const clock = new Date();
     get('time').textContent = clock.toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit'}) + '\n' + clock.toLocaleDateString('tr-TR');
     const status = get('[role=status]');
@@ -147,38 +202,45 @@ export function laptopScene(mode) {
         case 'pad': move(x > 80 ? -35 : 15, 0); break;
         case 'tap': openApp('notepad'); complete('Notlar açık'); break;
         case 'scroll': scrollNote(paper.clientHeight * .8); break;
-        case 'charge': set('connected'); get('.lp-battery').textContent = '%24 ⚡'; complete('Pil %24 • şarj oluyor'); break;
+        case 'charge':
+          updateCord?.(travel);
+      if (camera.value === 'tip') { camera.value = 'ports'; camera.onchange(); }
+          ensureCable(); slideCable(1); set('connected'); get('.lp-battery').textContent = '%24 ⚡'; complete('Pil %24 • şarj oluyor'); break;
         case 'sleep': set('closed'); el.classList.remove('lp-awake'); complete('Uyku modu'); break;
       }
     }
     get('.lp-action').onclick = act;
     if (mode === 'charge') {
-      const cord = get('.lp-cord');
-      let start;
+      let start, moved = false;
       part.onpointerdown = e => {
+        if (el.classList.contains('lp-connected')) return;
+        cancelAnimationFrame(animation);
         start = e.clientX;
+        moved = false;
         part.setPointerCapture(e.pointerId);
       };
       part.onpointermove = e => {
         if (start === undefined || el.classList.contains('lp-connected')) return;
-        const fraction = Math.min(1, Math.max(0, (e.clientX - start) / part.getBoundingClientRect().width));
-        part.style.left = (-14 + 7.05 * fraction) + 'em';
-        cord.style.width = (10.4 + 7.05 * fraction) + 'em';
-        if (fraction > .8) act();
+        const dx = e.clientX-start;
+        if (Math.abs(dx) > 3) moved = true;
+        const fraction = Math.min(1,Math.max(0,dx/part.getBoundingClientRect().width));
+        positionCord(fraction);
+        if (fraction >= .85) act();
       };
       part.onlostpointercapture = () => {
         start = undefined;
-        part.style.removeProperty('left');
-        cord.style.removeProperty('width');
+        if (!el.classList.contains('lp-connected')) slideCable(0);
       };
+      part.onclick = () => { if (!moved && !el.classList.contains('lp-connected')) act(); };
+      return;
     }
-    let travel = 0, lastTap = 0;
+    let padTravel = 0, lastTap = 0;
     part.onclick = e => {
       if (mode !== 'pad' || !e.detail) {
         if (mode !== 'scroll' || !e.detail) act();
         return;
       }
-      if (travel > 4) return;
+      if (padTravel > 4) return;
       const pos = pointer.getBoundingClientRect();
       const target = document.elementFromPoint(pos.left + 1, pos.top + 1)?.closest('button');
       if (target && screen.contains(target)) {
@@ -189,14 +251,14 @@ export function laptopScene(mode) {
     };
     if (mode !== 'pad' && mode !== 'scroll') return;
     const points = new Map();
-    pad.onpointerdown = e => { travel = 0; pad.setPointerCapture(e.pointerId); points.set(e.pointerId, [e.clientX, e.clientY]); };
+    pad.onpointerdown = e => { padTravel = 0; pad.setPointerCapture(e.pointerId); points.set(e.pointerId, [e.clientX, e.clientY]); };
     pad.onpointermove = e => {
       const last = points.get(e.pointerId);
       if (!last) return;
       const dx = e.clientX - last[0], dy = e.clientY - last[1];
       points.set(e.pointerId, [e.clientX, e.clientY]);
       if (mode === 'pad' && (dx || dy)) {
-        travel += Math.abs(dx) + Math.abs(dy);
+        padTravel += Math.abs(dx) + Math.abs(dy);
         const gain = 100 / Math.max(1, pad.getBoundingClientRect().width);
         move(dx * gain, dy * gain);
       }
