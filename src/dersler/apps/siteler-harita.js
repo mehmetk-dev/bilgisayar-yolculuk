@@ -1,5 +1,6 @@
 // 13. hafta sitesi (uydurma): Haritalar. Yer arama, yakınlaştırma, uydu görünümü, konumum (izin ister),
 // yürüyerek / toplu taşımayla / arabayla yol tarifi ve sarı insanı sokağa sürükleyerek Sokak Görünümü.
+import { streetScene } from './harita-sokak.js';
 import { esc } from './util.js';
 
 export const HARITA_HOST = 'www.haritalar.com.tr';
@@ -82,10 +83,19 @@ function mapSvg(st) {
     const park = (i === 0 && j === 0) || (i === 3 && j === 3);
     const x = xs[i] + 14, y = ys[j] + 14, bw = xs[i + 1] - xs[i] - 28, bh = ys[j + 1] - ys[j] - 28;
     if (bw < 10 || bh < 10) continue;
-    if (sat) {
-      blocks += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" fill="${park ? '#4e6b3a' : '#7b7266'}"/>`;
-      if (!park) for (let k = 0; k < 6; k++) blocks += `<rect x="${x + 6 + ((k * 37) % Math.max(10, bw - 40))}" y="${y + 6 + ((k * 23) % Math.max(10, bh - 30))}" width="30" height="22" fill="${['#9e8f7e', '#b5a48f', '#6d655b'][k % 3]}"/>`;
-    } else blocks += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="4" fill="${park ? '#cfe8c4' : '#ece8df'}"/>`;
+    blocks += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="4" fill="${park ? (sat ? '#729263' : '#c6dfbd') : (sat ? '#a79f8f' : '#eeeae1')}"/>`;
+    const cols = Math.max(2, Math.floor(bw / 39)), rows = Math.max(2, Math.floor(bh / 34));
+    for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
+      const seed = i * 7 + j * 11 + row * 3 + col;
+      const bx = x + col * bw / cols + 4, by = y + row * bh / rows + 4;
+      if (park || seed % 7 === 0) {
+        blocks += `<circle cx="${bx+9}" cy="${by+9}" r="8" fill="${sat ? '#57734e' : '#b3cfa8'}"/><circle cx="${bx+7}" cy="${by+7}" r="6" fill="${sat ? '#799163' : '#c1d9b5'}"/>`;
+        continue;
+      }
+      const rw = bw / cols - 10, rh = bh / rows - 10;
+      const roof = sat ? ['#a97761','#b99e88','#998f86'][seed%3] : ['#dbd4c8','#ddd9cf','#e2d9cf'][seed%3];
+      blocks += `<g transform="translate(${bx} ${by})"><rect x="2" y="3" width="${rw}" height="${rh}" fill="${sat ? '#827d72' : '#cfc9bd'}"/><rect width="${rw}" height="${rh}" fill="${roof}"/><path d="M0 0l5 ${rh/2}h${rw-10}l5 ${-rh/2} M0 ${rh}l5 ${-rh/2}m${rw-10} 0l5 ${rh/2}" fill="none" stroke="${sat ? '#826e61' : '#cec7bc'}" stroke-width=".9"/></g>`;
+    }
   }
   const line = (s, sw, col) => `<line x1="${s.a[0]}" y1="${s.a[1]}" x2="${s.b[0]}" y2="${s.b[1]}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`;
   const streets = STREETS.map((s) => (sat ? line(s, s.kind === 'cad' ? 12 : 8, '#9a9a9a') : line(s, s.kind === 'cad' ? 20 : 14, '#d6cfc2') + line(s, s.kind === 'cad' ? 16 : 10, '#ffffff'))).join('');
@@ -118,22 +128,13 @@ function svHtml(st) {
   const { i, h } = st.sv;
   const sl = s.slots[i];
   const abs = (s.horiz ? [1, 2, 3, 0] : [2, 3, 0, 1])[h];
-  const bld = (b, cls) => `<div class="sv-b ${cls}" style="--bc:${b.c}"><span class="sv-be">${b.e}</span><b>${esc(b.n)}</b>${b.door ? `<i class="sv-door">${esc(b.door)}</i>` : '<i class="sv-door plain"></i>'}</div>`;
-  let view;
-  if (h === 1 || h === 3) {
-    const b = h === 1 ? sl.r : sl.l;
-    view = `<div class="sv-face">${bld(b, 'big')}<div class="sv-walk"></div></div>`;
-  } else {
-    const fwd = h === 0 ? 1 : -1, far = s.slots[i + fwd];
-    const L = h === 0 ? sl.l : sl.r, R = h === 0 ? sl.r : sl.l;
-    view = `<div class="sv-road"></div>${far ? `<div class="sv-far">${bld(h === 0 ? far.l : far.r, 'small')}${bld(h === 0 ? far.r : far.l, 'small')}</div>` : '<div class="sv-far end">Yolun sonu</div>'}
-      <div class="sv-side l">${bld(L, 'side')}</div><div class="sv-side r">${bld(R, 'side')}</div>`;
-  }
+  const facing = h === 1 ? sl.r : h === 3 ? sl.l : null;
+  const view = streetScene(s, i, h);
   const ahead = h === 0 ? i < s.n - 1 : h === 2 ? i > 0 : false;
   return `<div class="sv" data-h="${h}"><div class="sv-sky"></div>${view}
     <div class="sv-top"><button type="button" class="sv-exit" data-act="sv-exit">⬅ Haritaya dön</button><span class="sv-name">📍 ${esc(s.name)}</span><span class="sv-comp">🧭 Yön: <b>${DIRS[abs]}</b></span></div>
     <div class="sv-ctl"><button type="button" data-act="sv" data-v="l" title="Sola dön">↶</button><button type="button" data-act="sv" data-v="f" title="İlerle" ${ahead ? '' : 'disabled'}>⬆</button><button type="button" data-act="sv" data-v="r" title="Sağa dön">↷</button></div>
-    <div class="sv-hint">${h === 1 || h === 3 ? 'Yola dönmek için ↶ ya da ↷' : 'İlerlemek için ⬆ · Binalara bakmak için ↶ ↷'}</div></div>`;
+    <div class="sv-hint">${h === 1 || h === 3 ? esc([facing.n, facing.door].filter(Boolean).join(' · ')) + ' · ↶ ↷' : 'İlerlemek için ⬆ · Binalara bakmak için ↶ ↷'}</div></div>`;
 }
 
 function side(st) {
@@ -161,7 +162,7 @@ function side(st) {
   }
   if (st.place) {
     const p = PLACES[st.place];
-    return `<div class="hr-card"><div class="hr-photo">${p.emoji}</div><h2>${esc(p.name)}</h2><p>📌 ${esc(p.addr)}</p>${p.info ? `<p>🕘 ${esc(p.info)}</p>` : ''}${p.tel ? `<p>📞 ${esc(p.tel)}</p>` : ''}
+    return `<div class="hr-card"><div class="hr-photo" style="position:relative;overflow:hidden;height:115px">${streetScene(STREETS.find(s => s.id === p.street), p.slot, p.side === 'r' ? 1 : 3)}</div><h2>${esc(p.name)}</h2><p>📌 ${esc(p.addr)}</p>${p.info ? `<p>🕘 ${esc(p.info)}</p>` : ''}${p.tel ? `<p>📞 ${esc(p.tel)}</p>` : ''}
       <div class="hr-cbtn"><button type="button" class="hr-go" data-act="dirto" data-v="${st.place}">➜ Yol tarifi</button><button type="button" data-act="svplace" data-v="${st.place}">🧍 Sokak Görünümü</button></div></div>`;
   }
   if (st.miss) return `<div class="hr-card"><p>“${esc(st.miss)}” için sonuç bulunamadı.</p><p class="hr-tip">Yerin adını ya da sokağını yazın: ör. <b>hastane</b>, <b>eczane</b>, <b>Menekşe Sokak</b>.</p></div>`;
