@@ -1,6 +1,7 @@
 // Video, radyo ve gazete siteleri (hepsi uydurmadır): İzleyelim (arama, reklamı atla, tam ekran, altyazı, hız, radyo)
 // ve Gazete Oku (haber okurken reklam ve galeri tuzakları).
 import { esc, playTune } from './util.js';
+import { ic } from './google-ui.js';
 import { FOTOLAR } from './fotolar.js';
 
 const page = (title, html, cls = '') => ({ title, html: `<div class="wp ${cls}">${html}</div>` });
@@ -17,8 +18,9 @@ const SPEEDS = [1, 0.75, 0.5, 1.25, 1.5];
 const fmtT = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const LEN = 60;
 
-const izHead = (q = '') => `<header class="iz-head"><a data-href="www.izleyelim.com" class="iz-logo">▶ İzleyelim</a><form class="iz-search" data-act="search"><input name="q" value="${esc(q)}" placeholder="Video ara" autocomplete="off"><button>🔍</button></form><a data-href="www.izleyelim.com/radyo" class="iz-nav">📻 Radyo</a></header>`;
-const thumb = (v) => `<a class="iz-card" data-href="www.izleyelim.com/izle/${v.id}"><div class="iz-th"><img src="${FOTOLAR[v.img].src}" alt=""><i class="iz-play">▶</i><b class="iz-dur">${fmtT(v.dur)}</b></div><b>${esc(v.title)}</b><small>${esc(v.by)} · ${v.views} izlenme · ${v.cat}</small></a>`;
+const izHead = (q = '') => `<header class="iz-head"><a href="#iz-home" data-href="www.izleyelim.com" class="iz-logo"><span>${ic('play', 23)}</span>İzleyelim</a><form class="iz-search" data-act="search"><input name="q" aria-label="Video ara" value="${esc(q)}" placeholder="Video ara" autocomplete="off"><button aria-label="Ara">${ic('search',21)}</button></form><a href="#iz-radio" data-href="www.izleyelim.com/radyo" class="iz-nav">${ic('volume',18)} Radyo</a></header>`;
+const avatar = (v) => `<span aria-hidden="true" class="iz-avatar iz-avatar-${v.id}">${v.by.split(' ').map(w => w[0]).join('')}</span>`;
+const thumb = (v) => `<a href="#iz-${v.id}" class="iz-card" data-href="www.izleyelim.com/izle/${v.id}"><div class="iz-th"><img src="${FOTOLAR[v.img].src}" alt=""><b class="iz-dur">${fmtT(v.dur)}</b></div><div class="iz-meta">${avatar(v)}<div><b>${esc(v.title)}</b><small>${esc(v.by)}</small><small>${v.views} görüntüleme</small></div></div></a>`;
 
 const IZ = {
   name: 'İzleyelim', secure: true,
@@ -44,14 +46,14 @@ const IZ = {
         <div class="iz-screen"><img class="iz-bg" src="${FOTOLAR[v.img].src}" alt="">${!st.adDone ? `<div class="iz-ad" data-act="adclick" data-ad="1"><span class="iz-adtag">Reklam</span><b>Yeni nesil diz ağrısı kremi: %50 indirim!</b><small>Reklamı <span class="iz-adtxt">${st.adLeft}</span> sn sonra atlayabilirsiniz</small><button type="button" class="iz-skip" data-act="skipad" ${st.adLeft > 0 ? 'hidden' : ''}>Reklamı atla ▶</button></div>` : ''}
           ${st.cc && st.adDone ? `<div class="iz-cc">${esc(line)}</div>` : ''}${st.adDone && !st.playing ? '<div class="iz-pause">⏸</div>' : ''}</div>
         <div class="iz-bar"><div class="iz-prog"><i style="width:${st.t / dur * 100}%"></i></div>
-          <div class="iz-ctrls"><button type="button" data-act="play" title="Oynat / durdur">${st.playing ? '⏸' : '▶'}</button><span class="iz-time">${fmtT(st.t)} / ${fmtT(dur)}</span>
-            <button type="button" data-act="mute" title="Ses">${st.mute ? '🔇' : '🔊'}</button><span class="iz-sp"></span>
+          <div class="iz-ctrls"><button type="button" data-act="play" title="Oynat / durdur">${st.playing ? '<span class="iz-pause-icon"></span>' : ic('play')}</button><span class="iz-time">${fmtT(st.t)} / ${fmtT(dur)}</span>
+            <button type="button" data-act="mute" title="Ses">${ic('volume',20,st.mute ? 'iz-muted' : '')}</button><span class="iz-sp"></span>
             <button type="button" data-act="cc" class="${st.cc ? 'on' : ''}" title="Altyazı">CC</button>
-            <button type="button" data-act="speed" title="Oynatma hızı">⚙ ${String(st.speed).replace('.', ',')}x</button>
-            <button type="button" data-act="full" title="Tam ekran">${st.full ? '🗗' : '⛶'}</button></div></div>
+            <button type="button" data-act="speed" title="Oynatma hızı">${ic('gear',17)} ${String(st.speed).replace('.', ',')}x</button>
+            <button type="button" data-act="full" title="Tam ekran">${ic('expand')}</button></div></div>
         ${st.full ? '<div class="iz-esc">Tam ekrandan çıkmak için <b>Esc</b> tuşuna basın</div>' : ''}</div>`;
-      return page(v.title, `${izHead()}<div class="iz-body iz-watch">${player}${st.full ? '' : `<h1>${esc(v.title)}</h1><p class="iz-by">${esc(v.by)} · ${v.views} izlenme</p>
-        <h3>Önerilen videolar</h3><div class="iz-grid">${VIDEOS.filter((x) => x.id !== v.id).slice(0, 2).map(thumb).join('')}<a class="iz-card ad" data-ad="1" data-act="adclick"><div class="iz-th bait">😱</div><b>ŞOK! Bu videoyu izleyen herkes hayretler içinde kaldı…</b><small>Sponsorlu</small></a></div>`}</div>`, 'iz');
+      return page(v.title, `${izHead()}<div class="iz-body iz-watch"><section>${player}${st.full ? '' : `<h1>${esc(v.title)}</h1><div class="iz-by">${avatar(v)}<div><b>${esc(v.by)}</b><small>${v.views} görüntüleme</small></div></div></section><aside>
+        <h3>Önerilen videolar</h3><div class="iz-grid">${VIDEOS.filter((x) => x.id !== v.id).slice(0, 2).map(thumb).join('')}<a class="iz-card ad" data-ad="1" data-act="adclick"><div class="iz-th bait">😱</div><b>ŞOK! Bu videoyu izleyen herkes hayretler içinde kaldı…</b><small>Sponsorlu</small></a></div></aside>`}${st.full ? '</section>' : ''}</div>`, 'iz');
     }
     return page('İzleyelim', `${izHead()}<div class="iz-body"><div class="iz-cats">${['Tümü', ...new Set(VIDEOS.map((x) => x.cat))].map((k) => `<button type="button" class="${(st.cat || 'Tümü') === k ? 'on' : ''}" data-act="icat" data-v="${esc(k)}">${esc(k)}</button>`).join('')}</div>
       <h2>${st.cat && st.cat !== 'Tümü' ? `${esc(st.cat)} videoları` : 'Sizin için seçtiklerimiz'}</h2><div class="iz-grid">${VIDEOS.filter((x) => !st.cat || st.cat === 'Tümü' || x.cat === st.cat).map(thumb).join('')}</div></div>`, 'iz');
