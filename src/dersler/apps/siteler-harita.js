@@ -1,5 +1,6 @@
 // 13. hafta sitesi (uydurma): Haritalar. Yer arama, yakınlaştırma, uydu görünümü, konumum (izin ister),
 // yürüyerek / toplu taşımayla / arabayla yol tarifi ve sarı insanı sokağa sürükleyerek Sokak Görünümü.
+import { ic } from './google-ui.js';
 import { streetScene } from './harita-sokak.js';
 import { esc } from './util.js';
 
@@ -132,8 +133,8 @@ function svHtml(st) {
   const view = streetScene(s, i, h);
   const ahead = h === 0 ? i < s.n - 1 : h === 2 ? i > 0 : false;
   return `<div class="sv" data-h="${h}"><div class="sv-sky"></div>${view}
-    <div class="sv-top"><button type="button" class="sv-exit" data-act="sv-exit">⬅ Haritaya dön</button><span class="sv-name">📍 ${esc(s.name)}</span><span class="sv-comp">🧭 Yön: <b>${DIRS[abs]}</b></span></div>
-    <div class="sv-ctl"><button type="button" data-act="sv" data-v="l" title="Sola dön">↶</button><button type="button" data-act="sv" data-v="f" title="İlerle" ${ahead ? '' : 'disabled'}>⬆</button><button type="button" data-act="sv" data-v="r" title="Sağa dön">↷</button></div>
+    <div class="sv-top"><button type="button" class="sv-exit" data-act="sv-exit"> ${ic('back',18)} Haritaya dön</button><span class="sv-name">${ic('pin',17)} ${esc(s.name)}</span><span class="sv-comp">Yön <b>${DIRS[abs]}</b></span></div>
+    <div class="sv-ctl"><button type="button" data-act="sv" data-v="l" title="Sola dön"> ${ic('back')} <span>Sol</span></button><button type="button" data-act="sv" data-v="f" title="İlerle" ${ahead ? '' : 'disabled'}> ${ic('fwd',20,'hr-north')} <span>İlerle</span></button><button type="button" data-act="sv" data-v="r" title="Sağa dön"> ${ic('fwd')} <span>Sağ</span></button></div>
     <div class="sv-hint">${h === 1 || h === 3 ? esc([facing.n, facing.door].filter(Boolean).join(' · ')) + ' · ↶ ↷' : 'İlerlemek için ⬆ · Binalara bakmak için ↶ ↷'}</div></div>`;
 }
 
@@ -163,7 +164,7 @@ function side(st) {
   if (st.place) {
     const p = PLACES[st.place];
     return `<div class="hr-card"><div class="hr-photo" style="position:relative;overflow:hidden;height:115px">${streetScene(STREETS.find(s => s.id === p.street), p.slot, p.side === 'r' ? 1 : 3)}</div><h2>${esc(p.name)}</h2><p>📌 ${esc(p.addr)}</p>${p.info ? `<p>🕘 ${esc(p.info)}</p>` : ''}${p.tel ? `<p>📞 ${esc(p.tel)}</p>` : ''}
-      <div class="hr-cbtn"><button type="button" class="hr-go" data-act="dirto" data-v="${st.place}">➜ Yol tarifi</button><button type="button" data-act="svplace" data-v="${st.place}">🧍 Sokak Görünümü</button></div></div>`;
+      <div class="hr-cbtn"><button type="button" class="hr-go" data-act="dirto" data-v="${st.place}"> ${ic('fwd',18)} Yol tarifi</button><button type="button" data-act="svplace" data-v="${st.place}"> ${ic('person',18)} Sokak Görünümü</button></div></div>`;
   }
   if (st.miss) return `<div class="hr-card"><p>“${esc(st.miss)}” için sonuç bulunamadı.</p><p class="hr-tip">Yerin adını ya da sokağını yazın: ör. <b>hastane</b>, <b>eczane</b>, <b>Menekşe Sokak</b>.</p></div>`;
   return `<div class="hr-card"><p class="hr-tip">🔍 Yukarıdaki kutuya bir yer yazın (hastane, eczane…) ya da haritadaki simgelere tıklayın.</p><p class="hr-tip">🧍 Sağ alttaki <b>sarı insanı</b> bir sokağın üzerine sürükleyip bırakırsanız, o sokağı oradaymış gibi gezersiniz.</p></div>`;
@@ -175,18 +176,33 @@ const HARITA = {
     const st = ctx.state;
     st.zoom ||= 0;
     const main = st.sv ? svHtml(st) : `${mapSvg(st)}
-      <div class="hr-zoom"><button type="button" data-act="zoom" data-v="1" title="Yakınlaştır">＋</button><button type="button" data-act="zoom" data-v="-1" title="Uzaklaştır">－</button></div>
-      <button type="button" class="hr-layer" data-act="layer">${st.layer === 'sat' ? '🗺 Harita' : '🛰 Uydu'}</button>
+      <div class="hr-zoom"><button type="button" data-act="zoom" data-v="1" title="Yakınlaştır" aria-label="Yakınlaştır">${ic('add')}</button><button type="button" data-act="zoom" data-v="-1" title="Uzaklaştır" aria-label="Uzaklaştır"><span class="hr-minus"></span></button></div>
+      <button type="button" class="hr-layer" data-act="layer">${ic('image',18)} ${st.layer === 'sat' ? 'Harita' : 'Uydu'}</button>
       <div class="hr-peg${st.pegArm ? ' on' : ''}" title="Sokak Görünümü: sarı insanı bir sokağın üzerine sürükleyin">🧍</div>
       ${st.pegArm ? '<div class="hr-armnote">Mavi çizgili bir sokağa bırakın ya da tıklayın · Vazgeçmek için Esc</div>' : ''}`;
-    return { title: 'Haritalar', html: `<div class="wp hr"><header class="hr-head"><span class="hr-logo">🗺 Haritalar</span>
-      <form class="hr-search" data-act="search"><input name="q" value="${esc(st.q || '')}" placeholder="Haritalarda arayın" autocomplete="off"><button>🔍</button></form>
-      <button type="button" class="hr-dbtn" data-act="diropen" title="Yol tarifi">➜ Yol tarifi</button></header>
-      <div class="hr-body"><aside class="hr-side">${side(st)}</aside><div class="hr-map">${main}</div></div></div>` };
+    return { title: 'Haritalar', html: `<div class="wp hr"><header class="hr-head"><span class="hr-logo">${ic('pin',25)} Haritalar</span>
+      <form class="hr-search" data-act="search"><input name="q" value="${esc(st.q || '')}" placeholder="Haritalarda arayın" autocomplete="off"><button aria-label="Ara">${ic('search')}</button></form>
+      <button type="button" class="hr-dbtn" data-act="diropen" title="Yol tarifi"> ${ic('fwd',18)} Yol tarifi</button><button type="button" class="hr-full" data-act="map-full" title="Tam ekranı aç veya kapat">${ic('expand')}<span class="hr-enter">Tam ekran</span><span class="hr-leave">Küçült</span></button></header>
+      <div class="hr-body">${!st.sv && (st.dirOpen || st.place || st.miss) ? `<aside class="hr-side">${side(st)}</aside>` : ''}<div class="hr-map">${main}</div></div></div>` };
   },
   act(a, v, ctx, el) {
     const st = ctx.state;
     const val = el?.dataset?.v;
+    if (a === 'map-full') {
+      const browser = el.closest('.br');
+      if (document.fullscreenElement === browser) document.exitFullscreen();
+      else if (browser.matches(':popover-open')) browser.hidePopover();
+      else {
+        const expandWindow = () => { browser.setAttribute('popover', 'auto'); browser.showPopover();
+          const closed = (event) => {
+            if (event.newState === 'closed') { browser.removeAttribute('popover'); browser.removeEventListener('toggle', closed); }
+          };
+          browser.addEventListener('toggle', closed); };
+        if (browser.requestFullscreen) browser.requestFullscreen().catch(expandWindow);
+        else expandWindow();
+      }
+      return;
+    }
     if (st.dirOpen && st.dir) { if ('from' in v) st.dir.from = v.from; if ('to' in v) st.dir.toText = v.to; }
     if (a === 'search') {
       st.q = v.q; const id = findPlace(v.q);
