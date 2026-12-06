@@ -1,12 +1,23 @@
-// The deck is the XY plane. The display rotates about its rear edge.
-const rows = [
-  'Esc F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12', '" 1 2 3 4 5 6 7 8 9 0 * − Sil',
-  'Tab Q W E R T Y U I O P Ğ Ü', 'Caps A S D F G H J K L Ş İ Enter',
-  'Shift < Z X C V B N M Ö Ç . Shift', 'Ctrl Fn ❖ Alt Boşluk AltGr Ctrl ← ↑ ↓ →',
-];
-const keys = rows.map((row, i) => '<div class="lp-row">' + row.split(' ').map(key =>
-  '<i class="' + (key === 'Boşluk' ? 'lp-space' : '') + '">' + (key === '<' ? '&lt;' : key) + '</i>').join('') +
-  (i === 0 ? '<button class="lp-power" aria-label="Güç düğmesi">⏻</button>' : '') + '</div>').join('');
+import wood from '../media/laptop/ahsap.webp';
+import { FOTOLAR } from '../apps/fotolar.js';
+import { iconFor, WIN_LOGO, MONO } from '../apps/appicons.js';
+import { keyboardMarkup, enableTyping } from './dizustu-klavye.js';
+
+function drawCord(canvas) {
+  const pen = canvas.getContext('2d');
+  pen.lineCap = 'round';
+  for (const [width, color, offset] of [[17,'#3c2b2270',6],[13,'#16191b',0],[8,'#35383a',-1],[2,'#696b69',-3]]) {
+    pen.beginPath();
+    pen.moveTo(0, 390 + offset);
+    pen.bezierCurveTo(100,390 + offset, 260,505 + offset, 246,365 + offset);
+    pen.bezierCurveTo(230,256 + offset, -24,32 + offset, 300,28 + offset);
+    pen.lineWidth = width;
+    pen.strokeStyle = color;
+    pen.stroke();
+  }
+}
+const desktopItems = [['pc','Bu bilgisayar'],['folder','Belgeler'],['recycle','Geri Dönüşüm Kutusu']];
+const desktopIcons = desktopItems.map(([id,name]) => `<button data-desktop="${id}">${iconFor(id)}<span>${name}</span></button>`).join('');
 
 const labels = {
   lid: 'Kapağı aç', power: 'Güç düğmesine bas', pad: 'Oku sağa hareket ettir',
@@ -15,7 +26,7 @@ const labels = {
 };
 const details = {
   lid: 'Kapak kapalı', power: 'Bilgisayar kapalı', pad: 'Touchpad • hareket',
-  tap: 'Touchpad • tek dokunuş', scroll: 'Touchpad • iki parmak', charge: 'Pil %24 • pil gücüyle', sleep: 'Bilgisayar açık', end: 'Uyku modu',
+  type: 'Türkçe Q klavye', tap: 'Touchpad • tek dokunuş', scroll: 'Touchpad • iki parmak', charge: 'Pil %24 • pil gücüyle', sleep: 'Bilgisayar açık', end: 'Uyku modu',
 };
 export function laptopScene(mode) {
   return (el, ctx) => {
@@ -23,16 +34,29 @@ export function laptopScene(mode) {
     el.innerHTML = `<div class="lp-view"><div class="lp-frame"><div class="lp-space3d"><div class="lp-unit">
       <div class="lp-bottom"></div><div class="lp-front"></div>
       <div class="lp-side"><i class="lp-port"></i><i class="lp-usb"></i><i class="lp-led"></i></div>
-      <div class="lp-deck"><div class="lp-hinge"></div><div class="lp-keys">${keys}</div>
+      <div class="lp-deck"><div class="lp-hinge"></div><div class="lp-grille"></div><div class="lp-keys">${keyboardMarkup}</div>
       <button class="lp-pad" aria-label="Touchpad"></button></div>
       <div class="lp-display"><button class="lp-shell" aria-label="Kapağı aç"><i></i></button>
       <div class="lp-bezel"><button class="lp-rim" aria-label="Kapağı kapat"></button><div class="lp-screen">
-      <div class="lp-note"><strong>Notlar</strong><div class="lp-paper"><h3>Bugün</h3><p>Alışveriş listem</p><p>Süt ve ekmek</p><p>Elma ve armut</p><p>Bir demet maydanoz</p><p>Bir paket makarna</p><p>Liste sonu</p></div></div>
-      <i class="lp-pointer"></i><div class="lp-task"><i>⊞</i><span class="lp-shortcut">▤ Notlar</span><span class="lp-battery">%24 ▰</span></div></div></div></div>
+      <div class="lp-icons">${desktopIcons}</div><div class="lp-folderwin" hidden></div>
+      <div class="lp-note"><strong>${iconFor('notepad')} Notlar <button class="lp-note-close" aria-label="Notları kapat">×</button></strong>
+      ${mode === 'type' ? '<textarea class="lp-editor" aria-label="Not metni" placeholder="Buraya yazın…" spellcheck="false"></textarea>' : ''}<div class="lp-paper"><h3>Bugün</h3><p class="lp-written" hidden></p><p>Alışveriş listem</p><p>Süt ve ekmek</p><p>Elma ve armut</p><p>Bir demet maydanoz</p><p>Bir paket makarna</p><p>Liste sonu</p></div></div>
+      <div class="lp-startmenu" hidden><strong>Başlat</strong><button data-launch="folder">${iconFor('folder')} Belgeler</button><button data-launch="notepad">${iconFor('notepad')} Notlar</button></div>
+      <i class="lp-pointer"></i><div class="lp-task"><button class="lp-start" aria-label="Başlat">${WIN_LOGO}</button><button data-launch="folder" aria-label="Dosya Gezgini">${iconFor('folder')}</button><button class="lp-shortcut" aria-label="Notlar">${iconFor('notepad')}</button><div class="lp-tray">${MONO.wifi}<span class="lp-battery">%24 ▰</span><time></time></div></div></div></div></div>
+      <div class="lp-charger"><i class="lp-mains"></i><div class="lp-adapter"><b>65 W</b><small>USB-C PD</small></div><canvas class="lp-cord" width="300" height="500"></canvas></div>
       <button class="lp-plug" aria-label="USB-C kablosunu tak"><i></i></button></div></div></div></div>
-      <div class="lp-tools"><span role="status"></span>${labels[mode] ? '<button class="lp-action">' + labels[mode] + '</button>' : ''}</div>`;
+      <div class="lp-tools"><label>Görünüm <select aria-label="Model görünümü"><option value="front">Laptop</option><option value="keys">Klavye yakın plan</option><option value="ports">Şarj bağlantısı</option></select></label><span role="status"></span>${labels[mode] ? '<button class="lp-action">' + labels[mode] + '</button>' : ''}</div>`;
     el.dataset.mode = mode;
     const get = s => el.querySelector(s);
+    get('.lp-view').style.setProperty('--lp-wood', 'url("' + wood + '")');
+    get('.lp-screen').style.setProperty('--lp-wall', 'url("' + FOTOLAR.kapadokya.src + '")');
+    drawCord(get('.lp-cord'));
+    const camera = get('select');
+    camera.value = mode === 'type' ? 'keys' : mode === 'charge' ? 'ports' : 'front';
+    camera.onchange = () => { el.dataset.camera = camera.value; };
+    camera.onchange();
+    const clock = new Date();
+    get('time').textContent = clock.toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit'}) + '\n' + clock.toLocaleDateString('tr-TR');
     const status = get('[role=status]');
     const pad = get('.lp-pad');
     const pointer = get('.lp-pointer');
@@ -44,11 +68,62 @@ export function laptopScene(mode) {
     const set = name => el.classList.add('lp-' + name);
     if (['lid', 'end'].includes(mode)) set('closed');
     if (!['lid', 'power', 'end'].includes(mode)) set('awake');
-    if (mode === 'scroll') set('reading');
-    if (['sleep','end'].includes(mode)) set('connected');
+    if (mode === 'scroll' || mode === 'type') set('reading');
+    const written = get('.lp-written');
+    written.textContent = ctx.L.laptopNote || '';
+    written.hidden = !written.textContent;
+    if (mode === 'type') set('writing');
+    if (['sleep','end'].includes(mode)) { set('connected'); get('.lp-battery').textContent = '%24 ⚡'; }
     const paper = get('.lp-paper');
     const activePart = { lid: '.lp-shell', power: '.lp-power', pad: '.lp-pad', tap: '.lp-pad', scroll: '.lp-pad', charge: '.lp-plug', sleep: '.lp-rim' }[mode];
     el.querySelectorAll('.lp-unit button').forEach(b => { b.disabled = !activePart || !b.matches(activePart); });
+    const folder = get('.lp-folderwin');
+    const screen = get('.lp-screen');
+    const startMenu = get('.lp-startmenu');
+    function openApp(id) {
+      if (!el.classList.contains('lp-awake')) return;
+      startMenu.hidden = true;
+      folder.hidden = id === 'notepad';
+      el.classList.toggle('lp-reading', id === 'notepad');
+      if (id === 'notepad') {
+        if (mode === 'tap') { status.textContent = 'Notlar açık'; ctx.emit('laptop-tap'); }
+        return;
+      }
+      const name = desktopItems.find(([key]) => id === key)[1];
+      const files = {pc:'Yerel Disk (C:)',folder:'Alışveriş listem.txt',recycle:'Bu klasör boş.'};
+      folder.innerHTML = '<header>' + iconFor(id) + name + '<button aria-label="Pencereyi kapat">×</button></header><p>' + files[id] + '</p>';
+      folder.querySelector('button').onclick = () => { folder.hidden = true; };
+    }
+    if (['power','pad','tap','charge'].includes(mode)) {
+      const start = get('.lp-start');
+      start.disabled = false;
+      start.onclick = () => { startMenu.hidden = !startMenu.hidden; };
+      for (const item of screen.querySelectorAll('[data-launch]')) {
+        item.disabled = false;
+        item.onclick = () => openApp(item.dataset.launch);
+      }
+      const close = get('.lp-note-close');
+      close.disabled = false;
+      close.onclick = () => el.classList.remove('lp-reading');
+      for (const item of screen.querySelectorAll('[data-desktop]')) {
+        item.disabled = false;
+        item.onclick = () => {
+          screen.querySelector('.lp-selected')?.classList.remove('lp-selected');
+          item.classList.add('lp-selected');
+        };
+        item.ondblclick = () => openApp(item.dataset.desktop);
+      }
+      get('.lp-shortcut').disabled = false;
+      get('.lp-shortcut').onclick = () => openApp('notepad');
+    }
+    if (mode === 'type') {
+      const editor = get('.lp-editor');
+      editor.value = ctx.L.laptopNote || '';
+      enableTyping(get('.lp-keys'), editor, () => {
+        ctx.L.laptopNote = editor.value;
+        if (editor.value.trim()) { status.textContent = 'Not yazılıyor'; ctx.emit('laptop-type'); }
+      });
+    }
     if (!activePart) return;
     const part = get(activePart);
     part.classList.add('lp-target');
@@ -70,23 +145,58 @@ export function laptopScene(mode) {
         case 'lid': el.classList.remove('lp-closed'); complete('Kapak açık'); break;
         case 'power': set('awake'); complete('Masaüstü hazır'); break;
         case 'pad': move(x > 80 ? -35 : 15, 0); break;
-        case 'tap': set('reading'); complete('Notlar açık'); break;
+        case 'tap': openApp('notepad'); complete('Notlar açık'); break;
         case 'scroll': scrollNote(paper.clientHeight * .8); break;
         case 'charge': set('connected'); get('.lp-battery').textContent = '%24 ⚡'; complete('Pil %24 • şarj oluyor'); break;
         case 'sleep': set('closed'); el.classList.remove('lp-awake'); complete('Uyku modu'); break;
       }
     }
     get('.lp-action').onclick = act;
-    part.onclick = e => { if (!['pad','scroll'].includes(mode) || e.detail === 0) act(); };
+    if (mode === 'charge') {
+      const cord = get('.lp-cord');
+      let start;
+      part.onpointerdown = e => {
+        start = e.clientX;
+        part.setPointerCapture(e.pointerId);
+      };
+      part.onpointermove = e => {
+        if (start === undefined || el.classList.contains('lp-connected')) return;
+        const fraction = Math.min(1, Math.max(0, (e.clientX - start) / part.getBoundingClientRect().width));
+        part.style.left = (-14 + 7.05 * fraction) + 'em';
+        cord.style.width = (10.4 + 7.05 * fraction) + 'em';
+        if (fraction > .8) act();
+      };
+      part.onlostpointercapture = () => {
+        start = undefined;
+        part.style.removeProperty('left');
+        cord.style.removeProperty('width');
+      };
+    }
+    let travel = 0, lastTap = 0;
+    part.onclick = e => {
+      if (mode !== 'pad' || !e.detail) {
+        if (mode !== 'scroll' || !e.detail) act();
+        return;
+      }
+      if (travel > 4) return;
+      const pos = pointer.getBoundingClientRect();
+      const target = document.elementFromPoint(pos.left + 1, pos.top + 1)?.closest('button');
+      if (target && screen.contains(target)) {
+        target.click();
+        if (performance.now() - lastTap < 450) target.ondblclick?.();
+      }
+      lastTap = performance.now();
+    };
     if (mode !== 'pad' && mode !== 'scroll') return;
     const points = new Map();
-    pad.onpointerdown = e => { pad.setPointerCapture(e.pointerId); points.set(e.pointerId, [e.clientX, e.clientY]); };
+    pad.onpointerdown = e => { travel = 0; pad.setPointerCapture(e.pointerId); points.set(e.pointerId, [e.clientX, e.clientY]); };
     pad.onpointermove = e => {
       const last = points.get(e.pointerId);
       if (!last) return;
       const dx = e.clientX - last[0], dy = e.clientY - last[1];
       points.set(e.pointerId, [e.clientX, e.clientY]);
       if (mode === 'pad' && (dx || dy)) {
+        travel += Math.abs(dx) + Math.abs(dy);
         const gain = 100 / Math.max(1, pad.getBoundingClientRect().width);
         move(dx * gain, dy * gain);
       }
