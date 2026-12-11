@@ -100,3 +100,22 @@ article.gh p { line-height: 1.6; }
 /* --- Google görsel/video küçük resimleri --- */
 .gg-imgs figure > img { width: 100%; height: 5.6em; object-fit: cover; border-radius: 0.3em; display: block; }
 .wp.gg .gg-vth img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0.25em; }
+
+.br-page > .wp:has(> .fp-head, > .hd-head) { padding: 0; }
+.fp-head, .hd-head { flex-wrap: wrap; }
+.fp-top { align-self: stretch; }
+.fp-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr)); }
+.hd-cities { flex-wrap: wrap; }
+.hd-days, .hd-hours { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7em), 1fr)); }
+.hd-now { background: linear-gradient(110deg, #d2edff, #edf8fd); }
+
+.wp:has(> .fp-head) { background:#f6f4f7; }
+.wp > .fp-head + .pi, .wp > .hd-head + .hd { box-sizing:border-box; width:100%; max-width:none; padding:clamp(12px,3cqw,36px); }
+.fp-grid .fp-card { background:white; align-items:stretch; text-align:left; padding:clamp(10px,1.5cqw,20px); gap:.45em; }
+.fp-grid .fp-cbtns { margin-top:auto; justify-content:flex-start; }
+.fp-grid .fp-card img { aspect-ratio:4/3; object-fit:contain; background:#fafafa; }
+.wp:has(> .hd-head) { background:#f1f7fb; }
+.hd-now { padding:clamp(16px,4cqw,48px); background:linear-gradient(115deg,#114a72,#227398); color:white; }
+.hd-now small { color:#ecf8ff; }
+.hd-days div, .hd-hours div { background:white; border:1px solid #c8dce9; }
+.fp-grid .fp-card .fp-cbtns { font-size:1em; }

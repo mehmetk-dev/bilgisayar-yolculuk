@@ -71,74 +71,59 @@ export const b13 = {
   ],
 };
 
+function adres(title, x, y, text, hint, start = [0, 0]) {
+  return {
+    type: 'scratch', title, draftId: `harita-${x}-${y}`, hideMouseCoords: true, hint,
+    text: `<p>${text}</p><p>Denemek için sahnenin üstündeki <b>🏁</b> düğmesine bas.</p>`,
+    setup: { backdrop: 'ilkAdres', sprites: [
+      sp('Yıldız', 'yildiz', x, y, { size: 65, locked: true }),
+      sp('Kedi', 'kedi', 0, 0, { size: 65, scripts: [[['flag'], ['goto', ...start]]] }),
+    ] },
+    blocks: ['flag', 'goto'],
+    goals: [{ t: 'Kediyi yıldızın tam ortasına götür.', f: (a) => {
+      const kedi = a.sp('Kedi');
+      return kedi.x === x && kedi.y === y;
+    } }],
+    retryFeedback: (a) => {
+      const kedi = a.sp('Kedi');
+      if (kedi.x !== x) return kedi.x === -x
+        ? 'Kedi öbür tarafta. x kutusundaki sayının önünü kontrol et.'
+        : 'Önce yatay çizgiye bak. Yıldız hangi x sayısının hizasında?';
+      if (kedi.y !== y) return kedi.y === -y
+        ? 'Kedi öbür yükseklikte. y kutusundaki sayının önünü kontrol et.'
+        : 'x doğru. Şimdi yıldızın yüksekliğine bakıp y kutusunu düzelt.';
+      return '';
+    },
+    sol: { Kedi: [[['flag'], ['goto', x, y]]] },
+  };
+}
+
 export const b14 = {
   icon: '🧭', color: '#2f6fd6', title: 'Hareket ve Koordinatlar', concept: 'x ve y',
-  desc: 'Sahne bir harita: x sağ-sol, y yukarı-aşağı. Kuklaları istediğin noktaya ışınla, süzdür ve yönlendir.',
-  learned: ['Sahnenin ortası x: 0, y: 0 noktasıdır.', 'x sağa doğru büyür, sola doğru küçülür; y yukarı doğru büyür, aşağı doğru küçülür.', 'Yön 0 yukarı, 90 sağ, 180 aşağı, -90 soldur.'],
-  teacher: '<b>Not:</b> ⭐ Bonus adımlar isteğe bağlıdır, atlanabilir. <b>Sınıf koordinat oyunu:</b> Yere bantla iki çizgi yapıştırın (x ve y ekseni). Öğrencilere “x: 2, y: -1” gibi koordinatlar söyleyin, o noktaya gitsinler. Sonra öğrenciler birbirine koordinat sorsun. Satranç tahtasındaki “e4” gibi adlandırmalarla bağ kurabilirsiniz.',
+  desc: 'Kedinin haritasını oku. İki sayı kutusunu kullanarak kediyi yıldıza götür.',
+  learned: ['x kutusu kedinin sağda mı solda mı olacağını gösterir.', 'y kutusu kedinin yüksekliğini gösterir.', 'İki kutuya da 0 yazınca kedi ortaya gelir.'],
+  teacher: '<b>Başlarken:</b> Tahtada ortayı gösterin. Çocuklar önce parmaklarıyla yatay çizgiyi, sonra dik çizgiyi izlesin. İlk kutuyu siz değiştirin. Bayrağa basmadan önce herkes kedinin gideceği yeri göstersin. <b>Takıldıklarında:</b> 100 yerine 1000 yazan öğrenciye sayıyı seçip yeniden yazmayı gösterin. Kedi soldaki yıldızın karşısında kaldıysa “Hangi kutu doğru? Hangi işaret eksik?” diye sorun. <b>Çıkış sorusu:</b> “Yıldız kedinin tam altında olsa hangi kutuyu değiştirirdin? Diğer kutu neden aynı kalır?” Bonusları erken bitirenler yapabilir.',
   steps: [
-    { type: 'story', anim: 'think', title: 'Sahne bir harita gibidir 🗺️',
-      text: `<p>Sahnedeki her noktanın bir adresi var: <b>x</b> ve <b>y</b>.</p><p>Sahne bir harita. Her yerin iki sayısı var: <b>x</b> = sağa-sola, <b>y</b> = yukarı-aşağı. Tam ortası <b>0, 0</b>.</p><p>Sağa ve yukarı <b>+</b>, sola ve aşağı <b>−</b> (eksi). Sayının önünde <b>−</b> varsa <b>ters yöne</b> gider: x'te <b>sola</b>, y'de <b>aşağı</b>. Asansör gibi: zemin kat 0, bodrum −1, −2.</p>${bdPic('koordinat', 280)}` },
-    { type: 'quiz', title: 'Orta nokta',
-      q: '<b>x: 0, y: 0</b> sahnenin neresidir?',
-      opts: ['Sol üst köşe', 'Tam ortası', 'Sağ alt köşe'], a: 1,
-      ok: 'Sahnenin tam ortası! Oradan sağa x büyür, yukarı y büyür.' },
-    { type: 'quiz', title: 'Köşeyi bul',
-      pic: bdPic('koordinat', 220),
-      q: 'Hangi nokta <b>sağ üst köşeye</b> en yakındır? İpucu: sağ = x <b>artı</b>, yukarı = y <b>artı</b>.',
-      opts: ['↖ solda ve yukarıda: x: -200, y: 150', '↘ sağda ve aşağıda: x: 200, y: -150', '↗ sağda ve yukarıda: x: 200, y: 150'], a: 2,
-      ok: 'Sağ için x artı (+), yukarı için y artı (+) olmalı.' },
-    { type: 'scratch', title: 'Yıldıza ışınlan',
-      text: `<p>${blk('motion', 'x: 0 y: 0 konumuna git')} bloğu kuklayı bir anda o noktaya ışınlar. Yıldızın koordinatını bul ve kediyi oraya gönder!</p><p class="mut">İpucu: Fareyi <b>yıldızın üstüne</b> getir, sahnenin üstündeki <b>x</b> ve <b>y</b> sayılarını blokta aynen yaz.</p>`,
-      setup: { backdrop: 'koordinat', sprites: [sp('Kedi', 'kedi', 0, 0, { size: 70 }), sp('Yıldız', 'yildiz', 150, 100)] },
-      blocks: ['flag', 'goto', 'move'],
-      goals: [{ t: '“konumuna git” bloğunu kullan', use: 'goto' }, { t: 'Kedi yıldıza dokunsun', f: (a) => a.touching('Kedi', 'Yıldız') }],
-      sol: { Kedi: [[['flag'], ['goto', 150, 100]]] } },
-    { type: 'scratch', title: 'Arı iki çiçeğe uğrasın',
-      text: `<p>Arı iki çiçeği ziyaret etsin! ${blk('motion', '1 saniyede x: 0 y: 0 konumuna süzül')} bloğu kuklayı yavaşça kaydırır. İki çiçek de <b>y: 100</b> hizasında. Sol çiçeğin x sayısının önünde <b>−</b> var: sola gider.</p>`,
-      setup: { backdrop: 'koordinat', sprites: [sp('Çiçek1', 'cicek', 100, 100), sp('Çiçek2', 'cicek', -100, 100), sp('Arı', 'ari', 0, 0)] },
-      blocks: ['flag', 'glide', 'goto', 'wait'],
-      goals: [1, 2].map((n) => ({ t: `${n}. çiçeğe uğra 🌸`, f: (a) => a.touching('Arı', 'Çiçek' + n) })),
-      hint: 'Sağ çiçek (100, 100), sol çiçek (-100, 100). Fareyi çiçeğin üstüne getirip sayıları oku.',
-      sol: { Arı: [[['flag'], ['glide', 1, 100, 100], ['glide', 1, -100, 100]]] } },
-    { type: 'quiz', title: 'x değişirse',
-      q: `${blk('motion', 'x\'i 10 değiştir')}: kukla <b>x yönünde</b>, yani sağa-sola 10 adım gider. −10 yazarsan <b>sola</b> gider. Bu blok kuklayı nasıl hareket ettirir?`,
-      opts: ['10 adım yukarı kaydırır', '10 adım sağa kaydırır', 'Kuklayı 10 derece döndürür'], a: 1,
-      ok: 'x sağ-sol demek. +10 sağa, -10 sola kaydırır. Yukarı-aşağı için y kullanılır.' },
-    { type: 'scratch', title: 'Roket sağa uçsun',
-      text: `<p>${blk('motion', '90 yönüne dön')} bloğu kuklanın baktığı yönü ayarlar; tıpkı ok tuşu gibi. <b>90</b> sağ demektir. Roketi sağa çevir, yıldıza kadar uçur!</p>`,
-      setup: { backdrop: 'uzay', sprites: [sp('Yıldız', 'yildiz', 100, 0), sp('Roket', 'roket', -150, 0, { rot: 'all' })] },
-      blocks: ['flag', 'point', 'move', 'wait'],
-      goals: [{ t: '“yönüne dön” bloğunu kullan', use: 'point' }, { t: 'Roket yıldıza ulaşsın 🚀', f: (a) => a.touching('Roket', 'Yıldız') }],
-      hint: '🏁 → 90 yönüne dön → 250 adım git',
-      sol: { Roket: [[['flag'], ['point', 90], ['move', 250]]] } },
-    { type: 'scratch', title: 'Roketin yönü',
-      text: `<p>${blk('motion', '90 yönüne dön')} bloğu kuklanın baktığı yönü ayarlar: <b>0</b> yukarı, <b>90</b> sağ, <b>180</b> aşağı, <b>-90</b> sol. Roketi önce <b>yukarı</b> (0), sonra <b>sağa</b> (90) uçurarak yıldıza götür. Sol için <b>-90</b> kullanılır.</p>`,
-      setup: { backdrop: 'uzay', sprites: [sp('Yıldız', 'yildiz', 100, 100), sp('Roket', 'roket', -150, -120, { rot: 'all' })] },
-      blocks: ['flag', 'point', 'move', 'wait'],
-      goals: [{ t: '“yönüne dön” bloğunu kullan', use: 'point' }, { t: 'Roket yıldıza ulaşsın 🚀', f: (a) => a.touching('Roket', 'Yıldız') }],
-      hint: '0 yönüne dön → 200 adım git → 90 yönüne dön → 250 adım git',
-      sol: { Roket: [[['flag'], ['point', 0], ['move', 200], ['wait', 0.3], ['point', 90], ['move', 250]]] } },
-    { type: 'scratch', title: '⭐ Bonus: Dört köşedeki çiçekler',
-      text: `<p>Arı dört çiçeği de ziyaret etmeli! ${blk('motion', '1 saniyede x: 0 y: 0 konumuna süzül')} bloğu kuklayı yavaşça kaydırır. Her çiçeğin koordinatını bul.</p>`,
-      setup: { backdrop: 'koordinat', sprites: [sp('Çiçek1', 'cicek', -100, 100), sp('Çiçek2', 'cicek', 100, 100), sp('Çiçek3', 'cicek', 100, -100), sp('Çiçek4', 'cicek', -100, -100), sp('Arı', 'ari', 0, 0)] },
-      blocks: ['flag', 'glide', 'goto', 'wait'],
-      goals: [1, 2, 3, 4].map((n) => ({ t: `${n}. çiçeğe uğra 🌸`, f: (a) => a.touching('Arı', 'Çiçek' + n) })),
-      hint: 'Çiçekler: sol üst (-100, 100), sağ üst (100, 100), sağ alt (100, -100), sol alt (-100, -100).',
-      sol: { Arı: [[['flag'], ['glide', 1, -100, 100], ['glide', 1, 100, 100], ['glide', 1, 100, -100], ['glide', 1, -100, -100]]] } },
-    { type: 'scratch', title: '⭐ Bonus: Bayrağa tırman',
-      text: `<p>Robo bayrağa ulaşmak istiyor ama ${blk('motion', 'x\'i 10 değiştir')} ve ${blk('motion', 'y\'yi 10 değiştir')} bloklarını, bir de döngüyü kullanabilirsin. Döngüyle kısaltmayı unutma!</p>`,
-      setup: { backdrop: 'koordinat', sprites: [sp('Bayrak', 'bayrak', 150, 100), sp('Robo', 'robo', -150, -100)] },
-      blocks: ['flag', 'chx', 'chy', 'repeat', 'wait'],
-      goals: [{ t: '“x\'i değiştir” kullan', use: 'chx' }, { t: '“y\'yi değiştir” kullan', use: 'chy' }, { t: 'Robo bayrağa ulaşsın 🏁', f: (a) => a.touching('Robo', 'Bayrak') }],
-      hint: 'Bayrak 300 adım sağda, 200 adım yukarıda. 10 kez [x\'i 30 değiştir], sonra 10 kez [y\'yi 20 değiştir].',
-      sol: { Robo: [[['flag'], ['repeat', 10, [['chx', 30], ['wait', 0.05]]], ['repeat', 10, [['chy', 20], ['wait', 0.05]]]]] } },
-    { type: 'scratch', title: '⭐ Bonus: Bal toplayan arı',
-      text: '<p>Arı üç çiçeği sırayla gezsin ve her çiçekte <b>“Bzz!”</b> desin.</p>',
-      setup: { backdrop: 'cayir', sprites: [sp('Çiçek1', 'cicek', -150, -100), sp('Çiçek2', 'cicek', 0, -50), sp('Çiçek3', 'cicek', 150, -100), sp('Arı', 'ari', -200, 150)] },
-      blocks: ['flag', 'glide', 'goto', 'sayFor', 'wait'],
-      goals: [1, 2, 3].map((n) => ({ t: `${n}. çiçek`, f: (a) => a.touching('Arı', 'Çiçek' + n) })).concat([{ t: 'Arı “Bzz” desin', f: (a) => a.said('bzz') }]),
-      sol: { Arı: [[['flag'], ['glide', 1, -150, -100], ['sayFor', 'Bzz!', 0.5], ['glide', 1, 0, -50], ['sayFor', 'Bzz!', 0.5], ['glide', 1, 150, -100], ['sayFor', 'Bzz!', 0.5]]] } },
+    { type: 'story', anim: 'think', title: 'Parmağınla ortayı bul',
+      text: `<p>İki çizginin buluştuğu yere parmağını koy. Kedi burada başlar. İki kutusunda da <b>0</b> yazar.</p>${bdPic('ilkAdres', 320)}<p>Parmağını <b>sağ</b> yazısına doğru kaydır. Hangi sayının yanından geçtin?</p>` },
+    adres('Kediyi sağa götür', 100, 0, 'Sarı bloğun altındaki mavi bloğu bul. <b>x</b> yanındaki <b>0</b>’a tıkla ve <b>100</b> yaz. <b>y</b> kutusunda 0 kalsın.', 'Kutuda fazladan rakam mı var? Sayıya çift tıkla, sonra 100 yaz.'),
+    adres('Karşıdaki yıldıza geç', -100, 0, 'Bu kez yıldız solda. Haritada sol tarafta <b>-100</b> yazıyor. İlk kutuya önce klavyedeki <b>-</b> tuşuyla eksi işaretini, sonra <b>100</b> yaz.', 'Sol ve sağ yıldız ortaya eşit uzaklıkta. Soldaki adresin başında eksi var. y yine 0.'),
+    adres('Kediyi yukarı götür', 0, 80, 'Ortadan yukarı doğru bak. Yıldız <b>80</b> hizasında. İlk kutuda 0 kalsın. Bu kez <b>y</b> yanındaki 0’a tıkla ve <b>80</b> yaz.', 'Kedi sağa gittiyse 80’i ilk kutuya yazmış olabilirsin. x = 0, y = 80 olmalı.'),
+    adres('Aşağıdaki yıldızı bul', 0, -80, 'Ortadan aşağıya doğru çizgiyi izle. Yıldızın yanındaki sayıyı oku. Hangi kutuya yazacaksın?', 'Yüksekliği y belirler. Aşağıdaki çizgide -80 yazıyor. x kutusunda 0 kalsın.'),
+    { type: 'quiz', title: 'Çalıştırmadan tahmin et',
+      q: `Kedi ortada. ${blk('motion', 'x: -100 y: 0 konumuna git')} çalışınca nerede durur?`,
+      opts: ['Ortanın altında', 'Ortanın solunda', 'Ortanın sağında'], a: 1,
+      no: 'y sıfır, yani kedi aynı yükseklikte kalacak. Yatay çizgide -100 hangi taraftaydı?',
+      ok: 'Solda! x kutusundaki -100 kedinin yerini, y kutusundaki 0 ortayla aynı yükseklikte olduğunu söylüyor.' },
+    adres('İki kutuyu birlikte kullan', 100, 80, 'Yıldız sağ üstte. Yıldızdan aşağı doğru parmağınla in ve x sayısını bul. Sonra yıldızdan sola doğru git ve y sayısını bul. İkisini mavi bloğa yaz.', 'Yıldız sağdaki 100 ile yukarıdaki 80 hizasında. Önce x, sonra y kutusunu doldur.'),
+    { type: 'quiz', title: 'Bir arkadaşına yardım et',
+      q: 'Kedi sağ üstte. Yıldız kedinin tam altında. Yıldızla aynı hizaya inmek için hangi kutuyu değiştirirsin?',
+      opts: ['Yalnız x', 'İkisini de', 'Yalnız y'], a: 2,
+      no: 'Parmağını dümdüz aşağı indir. Sağa ya da sola kaydın mı? Hangi kutu yüksekliği gösteriyordu?',
+      ok: 'Yalnız y değişir. Kedi ve yıldız zaten aynı dik çizgide.' },
+    adres('⭐ Solda ve yukarıda', -100, 80, 'Sol üstteki yıldızın adresini kendin bul. Bayrağa basmadan önce iki kutuyu sesli oku.', 'Yatay çizgide soldaki sayı -100. Üstteki yükseklik 80.'),
+    adres('⭐ Bir yanlışı düzelt', 100, -80, 'Bir arkadaşın sağ alttaki yıldıza gitmek için kod yazdı. Bayrağa bas ve sonucu gör. Hangi kutu zaten doğru? Yalnız öbür kutuyu düzelt.', 'Kedi sağa ulaştı. x doğru. Alt çizgideki -80 sayısını y kutusuna yaz.', [100, 80]),
+    adres('⭐ Son adresi sen bul', -100, -80, 'Yıldız sol altta. Haritayı oku ve kediyi oraya gönder. Arkadaşına iki sayının da neden eksiyle başladığını anlat.', 'Sol çizgide x = -100. Alt çizgide y = -80.'),
   ],
 };
 

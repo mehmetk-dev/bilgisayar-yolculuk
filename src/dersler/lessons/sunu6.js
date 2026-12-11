@@ -17,6 +17,7 @@ const KERMES = {
     sl('title', { title: 'Okul Aile Birliği Kermesi', sub: 'Bütün mahalle davetlidir' }),
     sl('content', {
       title: 'Hayır Kermesi',
+      anims: [{ t: 'title', effect: 'fade', start: 'click', dur: 0.5, delay: 0 }],
       body: li('Ev yapımı börek ve tatlılar', 'El işi örgüler', 'Çocuklar için oyunlar'),
       shapes: [
         { kind: 'rect', text: '18 Ekim Cumartesi', fill: '#7f7f7f', x: 62, y: 24, w: 32, h: 13 },
@@ -37,7 +38,7 @@ const eskiYol = (ev, c) => {
 };
 
 export const animasyonBolmesi = {
-  id: 'animasyon-bolmesi', icon: '🌟', title: 'Vurgu ve çıkış animasyonları, Animasyon Bölmesi', minutes: 40, stage: 'desktop',
+  id: 'animasyon-bolmesi', icon: '🌟', title: 'Vurgu ve çıkış animasyonları, Animasyon Bölmesi', minutes: 40, stage: 'desktop', progressVersion: 2,
   desc: 'Nesnelere tek tek animasyon vermek; Darbe ile vurgulamak, Kaybolma ile çıkarmak; Animasyon Bölmesi\'nde sırayı düzeltmek; Öncekiyle ve Öncekinden Sonra ile tıklamadan oynatmak.',
   summary: [
     ['Nesneye tıkla → Animasyonlar', 'Efekt yalnızca seçili nesneye (başlık, maddeler, şekil, resim) verilir'],
@@ -61,17 +62,8 @@ export const animasyonBolmesi = {
       setup: (c) => { desktopReady(c); c.d.closeAll(); maxed(c, 'slides', { data: KERMES }); },
     },
     {
-      title: 'Başlık gelsin',
-      html: '<p>Soldan <b>2. slayda</b> (Hayır Kermesi) tıklayın. Sonra slayttaki <b>Hayır Kermesi</b> başlığının üzerine bir kez tıklayın. Üstte <b>Animasyonlar</b> sekmesini açın ve yeşil <b>Giriş</b> öbeğinden <b>Belirme</b>\'yi seçin.</p>',
-      mouse: '🖱 2. slayt → başlığa tıkla → Animasyonlar → Giriş: Belirme',
-      hint: 'Şeridin sağında “Seçili: Başlık: Hayır Kermesi” yazmalı. Yazmıyorsa önce başlığın üzerine tıklayın.',
-      check: (c) => !!bul(c, 'title', 'fade'),
-      on: (ev, c) => { eskiYol(ev, c); return ev.type.startsWith('ppt-') && !!bul(c, 'title', 'fade'); },
-      done: 'Başlığın sol üstünde küçük bir <b>1</b> belirdi: gösteride ilk tıklamada bu başlık gelecek. Bu numaralar yalnızca düzenlerken görünür.',
-    },
-    {
       title: 'Fiyatı vurgulayın',
-      html: '<p>Sağ alttaki kırmızı <b>Bir tabak 50 TL</b> balonuna tıklayın. Sarı <b>Vurgu</b> öbeğinden <b>Darbe</b>\'yi seçin.</p>',
+      html: '<p>Soldan <b>2. slaydı (Hayır Kermesi)</b> açın. Başlığın giriş animasyonu hazır. Sağ alttaki kırmızı <b>Bir tabak 50 TL</b> balonuna tıklayın. Üstten <b>Animasyonlar</b> sekmesini açın. Sarı <b>Vurgu</b> öbeğinden <b>Darbe</b>\'yi seçin.</p>',
       mouse: '🖱 Fiyat balonuna tıkla → Vurgu: Darbe',
       hint: 'Vurgu efekti, zaten ekranda duran bir nesnenin dikkat çekmesi içindir: atar, döner, büyür.',
       check: (c) => !!bul(c, FIYAT, 'pulse'),

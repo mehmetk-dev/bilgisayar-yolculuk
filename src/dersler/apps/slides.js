@@ -127,6 +127,7 @@ export function slides({ desk, body, args, emit, setTitle }) {
     <div class="pp-notes"><label>📝 Konuşmacı notları <small>(yalnızca siz görürsünüz; izleyiciye gösterilmez)</small></label><textarea class="pp-nt" placeholder="Bu slaytta söylemek istediklerinizi buraya yazın" spellcheck="false"></textarea></div>
     <div class="pp-status"><span class="pp-st"></span><span>Türkçe (Türkiye)</span></div>
     <div class="pp-show" hidden tabindex="0"></div>
+    <div class="pp-inkbar" hidden aria-label="Gösteri araçları"><button type="button" data-pointer="arrow">Ok</button><button type="button" data-pointer="pen">Kalem (Ctrl+P)</button><button type="button" data-pointer="hl">Vurgulayıcı</button><button type="button" data-pointer="clear">Çizimleri sil (E)</button></div>
     <div class="pp-rhbar" hidden><b>⏱ Kayıt</b><span class="pp-rh-t"></span><button type="button" class="pp-rh-next">➡ Sonraki</button></div>
     <div class="pp-read" hidden tabindex="0"><div class="pp-rd-st"></div><div class="pp-rd-bar"><span class="pp-rd-no"></span><span class="pp-rd-nav"><button type="button" class="pp-rd-prev" title="Önceki">◀</button><button type="button" class="pp-rd-next" title="Sonraki">▶</button></span><button type="button" class="pp-rd-normal">▭ Normal</button></div></div>`;
   const $ = (s) => body.querySelector(s);
@@ -468,7 +469,7 @@ export function slides({ desk, body, args, emit, setTitle }) {
     $('.pp-adur').textContent = fmtS(a ? a.dur : 0);
     $('.pp-adel').textContent = fmtS(a ? a.delay : 0);
     const who = selObj || a?.t;
-    $('.pp-anote').innerHTML = who ? `Seçili: <b>${esc(objName(s, who))}</b>` : 'Önce slayttaki bir nesneye (başlık, maddeler, resim, şekil) tıklayın';
+    $('.pp-anote').innerHTML = who ? `Seçili: <b>${esc(objName(s, who))}</b>` + (a && fxOf(a.effect) ? ' · ' + FX_KIND[fxOf(a.effect)[2]][0] + ' → ' + fxOf(a.effect)[1] : '') : 'Önce slayttaki bir nesneye (başlık, maddeler, resim, şekil) tıklayın';
     // Animasyon Bölmesi
     const pane = $('.pp-apane');
     pane.hidden = !(paneOpen && view === 'normal' && $('.pp-cdata').hidden);
@@ -486,7 +487,7 @@ export function slides({ desk, body, args, emit, setTitle }) {
     if (!pane.hidden) {
       pane.querySelector('.pp-ap-list').innerHTML = an.length ? an.map((x, i) => {
         const f = fxOf(x.effect) || FX[0], st = STARTS.find((y) => y[0] === x.start) || STARTS[0];
-        return `<div class="pp-ap-row${i === selAnim ? ' on' : ''}" data-ai="${i}" title="${esc(f[1])} · ${st[1]} · Süre ${fmtS(x.dur)} sn"><span class="pp-ap-no">${x.start === 'click' ? nums[i] : ''}</span><span class="pp-ap-st">${st[2]}</span><i class="pp-ap-star" style="color:${FX_KIND[f[2]][1]}">★</i><span class="pp-ap-nm">${esc(objName(s, x.t))}</span><span class="pp-ap-fx">${esc(f[1])}</span></div>`;
+        return `<div class="pp-ap-row${i === selAnim ? ' on' : ''}" data-ai="${i}" title="${esc(f[1])} · ${st[1]} · Süre ${fmtS(x.dur)} sn"><span class="pp-ap-no">${x.start === 'click' ? nums[i] : ''}</span><span class="pp-ap-st">${st[2]}</span><i class="pp-ap-star" style="color:${FX_KIND[f[2]][1]}">★</i><span class="pp-ap-nm">${esc(objName(s, x.t))}</span><span class="pp-ap-fx">${FX_KIND[f[2]][0]} · ${esc(f[1])}</span></div>`;
       }).join('') : '<div class="pp-ap-empty">Bu slaytta nesne animasyonu yok.<br>Slayttaki bir nesneye tıklayıp Animasyonlar sekmesinden bir efekt seçin.</div>';
       pane.querySelectorAll('[data-amove], .pp-ap-del').forEach((b) => { b.disabled = !a; });
     }
@@ -702,6 +703,7 @@ export function slides({ desk, body, args, emit, setTitle }) {
     ink = deck.slides.map((s) => structuredClone(s.ink || []));
     inkDirty = false; setTool(null);
     rehearse = opts.rehearse ? { times: deck.slides.map(() => 0), seen: new Set(), at: performance.now(), start: performance.now() } : null;
+    $('.pp-inkbar').hidden = !!rehearse;
     $('.pp-rhbar').hidden = !rehearse;
     if (rehearse) { rhTick(); rhTimer = setInterval(rhTick, 250); }
     clearInterval(musicTimer); musicTimer = 0;
@@ -717,6 +719,7 @@ export function slides({ desk, body, args, emit, setTitle }) {
     if (sh.hidden) return;
     lap();
     const rh = rehearse;
+    $('.pp-inkbar').hidden = true;
     rehearse = null; clearInterval(rhTimer); $('.pp-rhbar').hidden = true;
     sh.hidden = true;
     sh.dataset.screen = ''; sh.classList.remove('pp-scr-b', 'pp-scr-w'); jumpBuf = '';
@@ -758,6 +761,7 @@ export function slides({ desk, body, args, emit, setTitle }) {
     const sh = $('.pp-show');
     sh.classList.toggle('pp-pen', t === 'pen');
     sh.classList.toggle('pp-hl', t === 'hl');
+    body.querySelectorAll('[data-pointer]:not([data-pointer="clear"])').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pointer === (t || 'arrow'))));
     if (how) emit('ppt-show-tool', { tool: t || 'arrow', how });
   }
   // E: bu slayttaki bütün çizimleri siler
@@ -783,6 +787,13 @@ export function slides({ desk, body, args, emit, setTitle }) {
     showSlide(k, k < at ? -1 : 1);
     emit('ppt-show-link', { kind: 'slide', to: k + 1, link: href, from, index: at });
   }
+  $('.pp-inkbar').addEventListener('click', e => {
+    const action = e.target.closest('[data-pointer]')?.dataset.pointer;
+    if (!action) return;
+    if (action === 'clear') clearInk('button');
+    else setTool(action === 'arrow' ? null : action, 'button');
+    $('.pp-show').focus();
+  });
   function closeMenu() { $('.pp-show .pp-shmenu')?.remove(); }
   function onShowClick(e) {
     const mi = e.target.closest('.pp-shmenu [data-sm]');
@@ -866,14 +877,23 @@ export function slides({ desk, body, args, emit, setTitle }) {
   };
   $('.pp-show').addEventListener('pointerup', endStroke);
   $('.pp-show').addEventListener('pointercancel', endStroke);
+  function inkShortcut(e) {
+    if ($('.pp-show').hidden || e.altKey) return false;
+    const key = e.key.toLowerCase();
+    if (e.ctrlKey || e.metaKey) {
+      if (key !== 'p' && key !== 'a') return false;
+      closeMenu();
+      setTool(key === 'p' ? 'pen' : null, 'key');
+    } else if (key === 'e') clearInk('key');
+    else return false;
+    $('.pp-show').focus();
+    return true;
+  }
   $('.pp-show').addEventListener('keydown', (e) => {
     e.preventDefault();
     e.stopPropagation();
     if (e.key === 'Escape') return endShow();
-    // Ctrl + P: kalem, Ctrl + A: ok işaretçi, E: çizimleri sil
-    if ((e.ctrlKey || e.metaKey) && e.code === 'KeyP') { closeMenu(); setTool('pen', 'key'); return; }
-    if ((e.ctrlKey || e.metaKey) && e.code === 'KeyA') { closeMenu(); setTool(null, 'key'); return; }
-    if (!e.ctrlKey && !e.metaKey && !e.altKey && e.code === 'KeyE') { clearInk('key'); return; }
+    if (inkShortcut(e)) return;
     closeMenu();
     const sh = $('.pp-show');
     // B: kara ekran, W: beyaz ekran (aynı tuşa ya da başka bir tuşa basınca sunu geri gelir)
@@ -1773,8 +1793,12 @@ export function slides({ desk, body, args, emit, setTitle }) {
           ink: (s.ink || []).length })),
       };
     },
+    inkShortcut,
     show: () => { if ($('.pp-show').hidden) startShow(0); },
     confirmClose: confirmDiscard,
-    focus: () => {},
+    focus: () => {
+      if (!$('.pp-show').hidden) $('.pp-show').focus({ preventScroll: true });
+      else if (view === 'reading') $('.pp-read').focus({ preventScroll: true });
+    },
   };
 }

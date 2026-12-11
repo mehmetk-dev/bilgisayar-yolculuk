@@ -239,3 +239,7 @@
 .pp-bg-cols .pp-mcol.on { outline: 2px solid #c43e1c; }
 .pp-bg-cols .pp-mcol i { display: block; width: 1.2em; height: 1.2em; margin: auto; border: 1px solid #0003; }
 .pp-bg-ins { border: 1px solid #bbb; background: #f7f7f7; border-radius: 4px; padding: 0.2em 0.8em; cursor: pointer; }
+
+.pp-inkbar { position:absolute; bottom:.5em; right:.5em; z-index:22; display:flex; flex-wrap:wrap; gap:.25em; max-width:95%; padding:.25em; border-radius:.4em; background:#263443; }
+.pp-inkbar button { font:inherit; font-size:.8em; border:0; border-radius:.3em; padding:.35em .55em; background:#fff; color:#192834; }
+.pp-inkbar button[aria-pressed="true"] { background:#bce5ff; box-shadow:inset 0 -3px #0074ad; }

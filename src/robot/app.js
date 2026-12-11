@@ -23,6 +23,7 @@ const revised = {
   10: { revision: 3, firstChanged: 3, firstBonus: 5 },
   11: { revision: 3, firstChanged: 2, firstBonus: 5 },
   12: { revision: 3, firstChanged: 1, firstBonus: 5 },
+  14: { revision: 2, firstChanged: 0, firstBonus: 8 },
 };
 for (const [no, { revision, firstChanged, firstBonus, introRevision }] of Object.entries(revised)) {
   const saved = progress[no];

@@ -26,10 +26,10 @@ const METINLER = {
     'Ankara 3. Asliye Hukuk Mahkemesinin 2026/145 esas sayılı dosyasında, 12 Mart 2026 tarihli duruşma saat 10.30\'da başlamıştır. Tarafların kimlikleri tutanağa geçirilmiş, yeminli tanığın beyanları zabıt altına alınmıştır. Bir sonraki duruşma 4 Haziran 2026 gününe bırakılmış; kararın tefhim edildiği taraflara bildirilmiştir.',
   ],
 };
-const SEVIYE = [['kolay', 'Kolay', 'Kısa, günlük cümleler. Yeni başlayanlar için.'], ['orta', 'Orta', 'Günlük işlerden biraz uzun metinler.'], ['zor', 'Zor · sınav metni', 'Zabıt kâtipliği sınavı tarzı resmî metin: noktalama, sayı ve tarihler.']];
+const SEVIYE = [['kolay', 'Kolay', 'Kısa, günlük cümleler. Yeni başlayanlar için.'], ['orta', 'Orta', 'Günlük işlerden biraz uzun metinler.'], ['zor', 'Zor · sınav metni', 'Zabıt kâtipliği sınavı tarzı resmî metinler. Büyük harf ve noktalama gerekmez.']];
 const seviyeAd = (k) => SEVIYE.find(([x]) => x === k)?.[1] || k;
 
-const words = (s) => s.trim().split(/\s+/).filter(Boolean);
+const words = (s) => s.normalize('NFC').toLocaleLowerCase('tr').replace(/\p{P}/gu, '').trim().split(/\s+/).filter(Boolean);
 const metin = (c) => { const pool = METINLER[c.L.level || 'orta']; return pool[c.logs.length % pool.length]; };
 
 // Doğru yazılan kelime sayısı: atlanan ya da fazladan yazılan bir kelime sonrakileri bozmasın diye en uzun ortak dizi
@@ -73,7 +73,7 @@ export const hiz = {
   steps: [
     {
       title: 'Seviyenizi seçin',
-      html: (c) => `<ul class="big-list"><li>Bir sonraki adımda seçtiğiniz seviyeden bir metin göreceksiniz. Not Defteri'ne <b>aynısını</b> yazın.</li>
+      html: (c) => `<ul class="big-list"><li>Bir sonraki adımda seçtiğiniz seviyeden bir metin göreceksiniz. Not Defteri'ne kelimeleri sırayla yazın. Büyük harf ve noktalama puanı etkilemez.</li>
         <li>Süre, <b>ilk tuşa bastığınızda</b> başlar. Acele etmeyin; hazır olunca başlayın.</li>
         <li>Yazdıkça kelimeler ekranda <b>tek tek</b> işaretlenir: doğru olan yeşil, hatalı olan kırmızı olur.</li>
         <li>Bitince ${K('Enter')} tuşuna basın. Hata yaparsanız düzeltebilirsiniz; hızdan önce <b>doğru yazmak</b> önemlidir.</li></ul>
@@ -95,7 +95,7 @@ export const hiz = {
       html: (c) => `<p>Not Defteri'ne tıklayın ve bu metni yazın (${seviyeAd(c.L.level || 'orta')} seviye). Bitince ${K('Enter')}:</p>
         <div class="target hiz-hedef" id="hizHedef">${words(metin(c)).map((w) => `<span>${esc(w)}</span>`).join(' ')}</div>
         <p class="hiz-sayac mut" id="hizSayac"></p>`,
-      hint: 'Büyük harf için Shift, nokta için sağ alttaki <kbd>.</kbd> tuşu, virgül için İ\'nin sağındaki tuş.',
+      hint: 'Kelimeleri boşlukla ayırın. Noktalama işaretlerini atlayabilirsiniz.',
       setup: (c) => { c.np.setText(''); c.np.focus(); isaretle(c); },
       on: (ev, c) => {
         if (ev.type !== 'input') return false;

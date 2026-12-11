@@ -105,3 +105,38 @@
 /* Görsel turda klavye veya sağ tık kullanılmaz. */
 body:has(.tg-sc .tg-full) #telNot { display:none; }
 .tg-sc > * { flex-shrink:0; }
+
+/* Atölye penceresi: sekme şeridi, adres alanı ve sitenin kendi sayfası. */
+.tb-window { --strip:#dce5f4; --active:#fff; box-shadow:0 5px 18px #16375518; }
+.tb-window[data-browser="edge"] { --strip:#dce9e7; }
+.tb-window[data-browser="firefox"] { --strip:#e8e4ed; }
+.tb-window[data-browser="safari"] { --strip:#e7e8eb; }
+.tb-window .tb-title { background:var(--strip); color:#263449; min-height:0; font-size:.86em; padding:.45em .8em .2em; }
+.tb-tabs { background:var(--strip); padding:.3em .5em 0; border:0; gap:.2em; }
+.tb-tab { border-radius:.75em .75em 0 0; align-items:center; max-width:min(19em,90%); }
+.tb-tab:has([aria-pressed=true]) { background:var(--active); }
+.tb-window .tb-tab button,.tb-window .tb-tools > button,.tb-window [data-web=new] { border:0; background:transparent; min-height:2.4em; }
+.tb-window .tb-tab [aria-pressed=true] { color:#162c45; }
+.tb-window[data-browser=firefox] .tb-tab:has([aria-pressed=true]) { border-radius:.3em; box-shadow:0 1px 4px #20334930; }
+.tb-window[data-browser=safari] .tb-tabs { padding-bottom:.3em; }
+.tb-window[data-browser=safari] .tb-tab { flex:1; justify-content:space-between; border-radius:.45em; }
+.tb-window .tb-tools { background:white; gap:.15em; }
+.tb-address { background:#edf1f7; border-radius:2em; padding:0 .45em; align-items:center; }
+.tb-address input,.tb-address button { border:0; background:transparent; }
+.tb-window[data-browser=firefox] .tb-address { border-radius:.35em; }
+.tb-home { min-height:13em; display:grid; place-content:center; gap:.7em; text-align:center; }
+.tb-search { display:flex; gap:.4em; max-width:34em; }
+.tb-search input { flex:1; min-width:0; padding:.65em 1em; border:1px solid #abb8c9; border-radius:2em; font:inherit; color:#162c45; background:#fff; }
+.tb-results { max-width:42em; }
+.tb-results article { margin-top:.75em; }
+.tb-results article a { display:block; min-height:0; font-size:1.1em; font-weight:650; }
+.tb-results article p { font-size:.9em; }
+.tb-site { --ink:#285748; --paper:#f3f5e8; background:var(--paper); color:var(--ink); min-height:14em; }
+.tb-site.museum { --ink:#553642; --paper:#faf0e4; }
+.tb-site header { display:flex; justify-content:space-between; gap:.75em; flex-wrap:wrap; background:var(--ink); color:white; padding:.75em 1em; }
+.tb-site header span { font-size:.85em; }
+.tb-site section { padding:clamp(1em,3vw,2em); }
+.tb-site section h3 { color:var(--ink); font:700 clamp(1.5em,3vw,2.3em)/1.15 Georgia,serif; }
+.tb-site section p { max-width:40em; }
+.tb-site section a { color:var(--ink); font-weight:700; }
+.tb-status:empty { display:none; }

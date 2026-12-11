@@ -53,7 +53,7 @@ export const APPS = {
   sheet: { name: 'Hesap Tablosu', icon: APP_ICONS.sheet, w: 0.9, h: 0.92, keywords: ['excel', 'hesap', 'tablo', 'bütçe', 'çizelge'], create: sheet },
   slides: { name: 'Sunu', icon: APP_ICONS.slides, w: 0.92, h: 0.92, keywords: ['powerpoint', 'sunu', 'slayt', 'sunum'], create: slides },
   mail: { name: 'E-posta', icon: APP_ICONS.mail, w: 0.86, h: 0.86, single: true, keywords: ['posta', 'e-posta', 'eposta', 'mail', 'mektup'], create: mail },
-  browser: { name: 'İnternet', icon: APP_ICONS.browser, w: 0.9, h: 0.9, keywords: ['tarayıcı', 'internet', 'edge', 'chrome', 'web'], create: browser },
+  browser: { name: 'İnternet', icon: APP_ICONS.browser, max: true, w: 0.9, h: 0.9, keywords: ['tarayıcı', 'internet', 'edge', 'chrome', 'web'], create: browser },
   photos: { name: 'Fotoğraflar', icon: APP_ICONS.photos, w: 0.66, h: 0.78, keywords: ['fotoğraf', 'resim'], create: photos },
   viewer: { name: 'Resim Gösterici', icon: APP_ICONS.viewer, w: 0.66, h: 0.78, installable: true, keywords: ['resim', 'gösterici'], create: viewer },
   pdf: { name: 'PDF Okuyucu', icon: APP_ICONS.pdf, w: 0.55, h: 0.8, hidden: true, create: pdf },

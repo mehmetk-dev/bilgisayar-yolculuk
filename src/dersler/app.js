@@ -493,10 +493,10 @@ function showStep(i, resumed = false) {
   const activeStage = step.scene ? 'scene' : (lesson.stage || 'notepad');
   document.body.dataset.stage = activeStage;
   np.active = activeStage === 'notepad';
+  const sc = $('#scene');
+  sc.replaceChildren();
+  sc.className = '';
   if (activeStage === 'scene') {
-    const sc = $('#scene');
-    sc.innerHTML = '';
-    sc.className = '';
     try { (step.scene || lesson.scene)?.(sc, ctx); } catch (err) { console.error(err); }
   }
   try { step.setup?.(ctx); } catch (err) { console.error(err); }
@@ -791,6 +791,10 @@ document.addEventListener('keydown', (e) => {
 });
 // Masaüstü derslerinde Ctrl+S/O/P gibi kısayollar tarayıcının kendi pencerelerini açmasın
 document.addEventListener('keydown', (e) => {
+  if (lesson?.stage === 'desktop' && !desk?.dialogs.busy && desk?.active?.api?.inkShortcut?.(e)) {
+    e.preventDefault();
+    return;
+  }
   if (lesson?.stage === 'desktop' && (e.ctrlKey || e.metaKey) && ['KeyS', 'KeyO', 'KeyP', 'KeyF', 'KeyD', 'KeyH', 'KeyJ', 'KeyK'].includes(e.code)) e.preventDefault();
   if (lesson?.stage === 'desktop' && e.key === 'F7') e.preventDefault(); // tarayıcının “imleçle gezinme” sorusu çıkmasın
   // F5 sayfayı yenilemesin; sunu açıksa slayt gösterisini başlatsın (odak sunudaysa sunu bunu zaten yapmıştır)

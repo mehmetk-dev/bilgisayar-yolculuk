@@ -123,6 +123,17 @@ const wallSVG = (walls, fill, stroke) => walls.map(([x1, y1, x2, y2]) => `<rect 
 
 export const BACKDROPS = {
   beyaz: { name: 'Beyaz', svg: bd('<rect width="480" height="360" fill="#fff"/>') },
+  ilkAdres: { name: 'Kedinin haritası', svg: bd(`
+    <rect width="480" height="360" fill="#fffdf6"/>
+    <g fill="none" stroke-width="3">
+      <path d="M24 180H456 M33 173l-9 7 9 7 M447 173l9 7-9 7 M140 173v14 M340 173v14" stroke="#235e91"/>
+      <path d="M240 22V338 M233 32l7-10 7 10 M233 328l7 10 7-10 M233 100h14 M233 260h14" stroke="#805027"/>
+    </g>
+    <g font-family="sans-serif" font-size="18" font-weight="bold">
+      <g fill="#235e91"><text x="18" y="160">sol</text><text x="407" y="160">sağ</text><text x="117" y="213">-100</text><text x="326" y="213">100</text><text x="429" y="204">x</text></g>
+      <g fill="#805027"><text x="258" y="34">yukarı</text><text x="258" y="339">aşağı</text><text x="261" y="105">80</text><text x="261" y="266">-80</text><text x="218" y="35">y</text></g>
+      <circle cx="240" cy="180" r="5" fill="#292f38"/><text x="194" y="209" fill="#292f38">orta</text>
+    </g>`) },
   koordinat: { name: 'Koordinat', svg: bd(`<rect width="480" height="360" fill="#fff"/>${Array.from({ length: 11 }, (_, i) => `<line x1="${i * 48}" y1="0" x2="${i * 48}" y2="360" stroke="#e4e9f0"/>`).join('')}${Array.from({ length: 8 }, (_, i) => `<line x1="0" y1="${i * 45 + 22.5}" x2="480" y2="${i * 45 + 22.5}" stroke="#e4e9f0"/>`).join('')}<line x1="0" y1="180" x2="480" y2="180" stroke="#8a93a3" stroke-width="2"/><line x1="240" y1="0" x2="240" y2="360" stroke="#8a93a3" stroke-width="2"/><g font-family="sans-serif" font-size="13" font-weight="700" fill="#5a6676"><text x="462" y="174">x</text><text x="248" y="16">y</text><text x="244" y="196">0</text><text x="440" y="196">240</text><text x="4" y="196">-240</text><text x="246" y="34">180</text><text x="246" y="352">-180</text></g>`) },
   cayir: { name: 'Çayır', svg: bd(`<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8ff"/><stop offset="1" stop-color="#d9f1ff"/></linearGradient></defs><rect width="480" height="360" fill="url(#g1)"/><circle cx="410" cy="60" r="34" fill="#ffe14d"/><g fill="#fff" opacity="0.9"><ellipse cx="90" cy="60" rx="40" ry="16"/><ellipse cx="120" cy="50" rx="28" ry="18"/><ellipse cx="270" cy="90" rx="34" ry="12"/></g><path d="M0 250 Q120 190 240 240 Q360 290 480 220 V360 H0 Z" fill="#7ccf5e"/><path d="M0 290 Q160 250 300 290 Q400 315 480 290 V360 H0 Z" fill="#5db544"/>`) },
   uzay: { name: 'Uzay', svg: bd(`<defs><radialGradient id="g2" cx="0.3" cy="0.3" r="1"><stop offset="0" stop-color="#2c2a6b"/><stop offset="1" stop-color="#0b0b26"/></radialGradient></defs><rect width="480" height="360" fill="url(#g2)"/>${stars(90, 7)}<circle cx="390" cy="280" r="50" fill="#ff8a3d"/><ellipse cx="390" cy="280" rx="80" ry="16" fill="none" stroke="#ffd23f" stroke-width="5" transform="rotate(-15 390 280)"/><circle cx="80" cy="70" r="18" fill="#d9d9e6"/><circle cx="74" cy="66" r="4" fill="#b9b9c9"/>`) },

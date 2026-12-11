@@ -249,7 +249,7 @@ mark.br-hit.on { background: #ff9632; }
 .pdf-small { font-size: 0.8em; color: #555; }
 
 /* Örnek siteler */
-.wp { padding: 1em 1.4em 2em; max-width: 56em; margin: 0 auto; }
+.wp { box-sizing: border-box; min-height: 100%; padding: 1em 1.4em 2em; }
 .wp a, .wp [data-href] { color: #1a0dab; cursor: pointer; text-decoration: underline; }
 .ad-tag { font-weight: 800; color: #111; border: 1px solid #111; padding: 0 0.3em; border-radius: 3px; margin-right: 0.4em; }
 .err { text-align: center; padding-top: 3em; }

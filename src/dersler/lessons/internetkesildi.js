@@ -28,8 +28,8 @@ export const internetKesildi = {
     },
     {
       title: 'Sağ alttaki simgeye bakın',
-      html: '<p>Saatin yanındaki ağ simgesi değişti: <b>🌐</b>. Üzerine tıklayın; Wi-Fi düğmesinde ne yazdığını okuyun.</p>',
-      mouse: '🖱 Sağ alttaki 🌐 simgesi',
+      html: '<p>Sağ alt köşede, saatin solundaki <b>küçük kırmızı ünlemli Wi-Fi simgesine</b> tıklayın. Açılan panelde mavi Wi-Fi kutusunun altındaki bağlantı durumunu okuyun.</p>',
+      mouse: '🖱 Saatin yanındaki ağ ve ses düğmesi',
       on: (ev) => ev.type === 'quick' && ev.open,
       done: '“EvAğı · İnternet yok”: bilgisayar modeme bağlı, ama modemin interneti yok. Sorunu modemde arayacağız.',
     },

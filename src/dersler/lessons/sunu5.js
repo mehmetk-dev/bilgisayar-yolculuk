@@ -100,7 +100,7 @@ export const sunuProva = {
     },
     {
       title: 'Kalem: Ctrl + P',
-      html: `<p>Gösteri açıkken ${K('Ctrl', 'P')}'ye basın: fare <b>kalem</b> olur. Sonra farenin sol tuşunu basılı tutarak <b>“Günde 30 dakika”</b> yazısının çevresine bir daire çizin.</p>`,
+      html: `<p>Gösteri açıkken ${K('Ctrl', 'P')}'ye basın: fare <b>kalem</b> olur. Alt köşedeki <b>Kalem (Ctrl+P)</b> düğmesi seçili görünür. İsterseniz bu düğmeye tıklayarak da kalemi açabilirsiniz. Sonra farenin sol tuşunu basılı tutarak <b>“Günde 30 dakika”</b> yazısının çevresine bir daire çizin.</p>`,
       combo: ['Ctrl', 'KeyP'],
       hint: 'Ctrl tuşunu basılı tutup P\'ye basın; imleç artı (+) işaretine döner. Gösteriden çıktıysanız soldan 2. slaydı seçip Shift + F5.',
       on: (ev, c) => {
@@ -111,7 +111,7 @@ export const sunuProva = {
     },
     {
       title: 'Çizimi silin: E',
-      html: `<p>Çizim yanlış oldu diyelim. Klavyeden <b>E</b> harfine basın: bu slayttaki bütün çizimler silinir.</p>`,
+      html: `<p>Çizim yanlış oldu diyelim. Klavyeden <b>E</b> harfine basın: bu slayttaki bütün çizimler silinir. Fareyle yapmak için alt köşedeki <b>Çizimleri sil (E)</b> düğmesine tıklayın.</p>`,
       keys: ['KeyE'],
       hint: 'Yalnızca E harfine basın (Ctrl olmadan). Silgi gibi düşünün.',
       on: (ev) => ev.type === 'ppt-ink-clear' && ev.had > 0,
