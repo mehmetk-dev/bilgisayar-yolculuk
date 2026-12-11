@@ -38,31 +38,34 @@ const dugme = (eylem, etiket, simge = etiket, ozellik = '') =>
   `<button type="button" data-web="${eylem}" title="${etiket}" aria-label="${etiket}" ${ozellik}>${simge}</button>`;
 
 function icerik(s) {
-  if (!s.adres) return '<h3>Yeni sekme</h3><p>Adres çubuğuna bir site adresi veya aramak istediğiniz kelimeleri yazın.</p>';
-  if (s.hata) return '<h3>Sayfa bulunamadı</h3><p>Adresin yazımına bakın. Bu örnek tarayıcı yalnızca ders için hazırlanan sayfaları açar.</p>';
+  if (!s.adres) return `<div class="tb-home"><h3>Yeni sekme</h3><form class="tb-search"><input name="sorgu" aria-label="Web’de ara" placeholder="Web’de ara" autocomplete="off"><button>Ara</button></form></div>`;
+  if (s.hata) return '<h3>Sayfa bulunamadı</h3><p>Adresin yazımını kontrol et. Bu tarayıcı atölyedeki siteleri açar.</p>';
   if (s.arama) {
-    const muze = /müze|muze/i.test(s.arama);
-    const adres = muze ? MUZE : KUTUPHANE;
-    return `<p class="tb-kind">Örnek arama motoru</p><h3>“${esc(s.arama)}” için sonuçlar</h3>
-      ${baglanti(adres, siteler[adres].baslik)}<small>${adres}</small>`;
+    const sorgu = s.arama.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const muze = /muze|gezi|kent|saat/.test(sorgu);
+    const kitap = /kutuphane|kitap|kent|saat/.test(sorgu);
+    const sonuclar = muze || kitap ? (kitap && !muze ? [KUTUPHANE, MUZE] : [MUZE, KUTUPHANE]) : [];
+    return `<div class="tb-results"><form class="tb-search"><input name="sorgu" aria-label="Arama kelimeleri" value="${esc(s.arama)}"><button>Ara</button></form>
+      <h3>Arama sonuçları</h3>${sonuclar.map(adres => `<article><small>${adres}</small>${baglanti(adres, siteler[adres].baslik)}<p>${adres === MUZE ? 'Ziyaret bilgileri, sergiler ve müzenin açılış saatleri.' : 'Kitaplar, çalışma salonu ve kütüphane saatleri.'}</p></article>`).join('') || '<p>Sonuç bulunamadı. Kent Müzesi veya kütüphane gibi bir yer adı dene.</p>'}</div>`;
   }
   const site = siteler[s.adres];
-  return `<p class="tb-kind">Örnek internet sitesi</p>
-    <h3>${site.simge} ${site.baslik}</h3><p>${site.metin}</p>
-    ${s.adres === KUTUPHANE ? baglanti(SAATLER, 'Çalışma saatleri') : ''}
-    ${s.adres === SAATLER ? dugme('download', 'Saatleri indir', '↓ Saatleri indir') : ''}`;
+  const muze = s.adres === MUZE;
+  return `<div class="tb-site ${muze ? 'museum' : 'library'}">
+    <header><strong>${muze ? 'Kent Müzesi' : 'Kent Kütüphanesi'}</strong><span>${muze ? 'Kültür ve sanat' : 'Okuma salonu'}</span></header>
+    <section><h3>${s.adres === KUTUPHANE ? 'Kütüphaneye hoş geldin' : muze ? 'Müzeyi ziyaret et' : 'Çalışma saatleri'}</h3><p>${site.metin}</p>
+    ${s.adres === KUTUPHANE ? baglanti(SAATLER, 'Çalışma saatleri') : s.adres === SAATLER ? dugme('download', 'Saatleri indir', '↓ Saatleri indir') : ''}</section></div>`;
 }
 
 const baglanti = (adres, etiket) => `<a href="#tb-ornek-sayfa" data-web="link" data-page="${adres}">${etiket}</a>`;
 
-export function tarayiciSahnesi(el, ctx, { baslangic, markalariGoster = false, yenidenKur = false } = {}) {
+export function tarayiciSahnesi(el, ctx, { baslangic, markalariGoster = false, yenidenKur = false, oncekiZiyaretler = [] } = {}) {
   el.className = 'sc tb-sc';
   el.innerHTML = `<div class="tb-demo">
     ${markalariGoster ? `<div class="tb-brands" role="group" aria-label="Açılacak tarayıcıyı seçin">
       ${markalar.map((m) => dugme('brand', m.ad, `<span aria-hidden="true">${m.simge}</span> ${m.ad}`, `data-brand="${m.id}" aria-pressed="${m === markalar[1]}"`)).join('')}
     </div>` : ''}
     <div class="tb-window" aria-label="Çevrimdışı eğitim tarayıcısı"></div>
-    <p class="tb-help">${markalariGoster ? 'Tarayıcı eğitim şemaları · Hepsinde aynı Kent Kütüphanesi sayfası' : 'Çevrimdışı örnek tarayıcı'}</p>
+
     <p class="tb-status" role="status"></p>
     ${yenidenKur ? dugme('reset', 'Örneği baştan al') : ''}
   </div>`;
@@ -92,6 +95,7 @@ export function tarayiciSahnesi(el, ctx, { baslangic, markalariGoster = false, y
     durum.textContent = mesaj;
     ctx.emit('tb-' + tur, {
       marka: marka.id, ...veri, sayfa: etkinSayfa(), sekmeSirasi: sekmeler.indexOf(etkin) + 1,
+      acikAdresler: sekmeler.map(t => t.gecmis[t.sira].adres),
       ilkSayfa: sekmeler[0].gecmis[sekmeler[0].sira],
     });
   }
@@ -108,11 +112,18 @@ export function tarayiciSahnesi(el, ctx, { baslangic, markalariGoster = false, y
     haber('git', { kaynak }, s.hata ? 'Bu adres açılmadı.' : s.arama ? 'Arama sonuçları açıldı.' : s.baslik + ' açıldı.', '.tb-page');
   }
 
+  pencere.onkeydown = (event) => {
+    if (event.key === 'F5' && !event.ctrlKey && !event.shiftKey) {
+      event.preventDefault();
+      pencere.querySelector('[data-web="reload"]')?.click();
+    }
+  };
+
   function panelIcerik() {
     if (panel === 'menu') return `<div class="tb-menu" aria-label="Tarayıcı menüsü">
       ${dugme('history', 'Geçmiş')}${dugme('downloads', 'İndirilenler')}${ozel ? '' : dugme('private', 'Yeni ' + marka.gizli)}
     </div>`;
-    if (panel === 'history') return `<div class="tb-menu"><strong>Geçmiş</strong><p>Dün baktığınız tarifi yeniden bulmak için ziyaret edilen sayfalara bakabilirsiniz.</p>
+    if (panel === 'history') return `<div class="tb-menu"><strong>Geçmiş</strong><p>Son ziyaret edilen sayfalar</p>
       ${!ozel && gecmis.size ? [...gecmis.values()].reverse().map((s, i) => dugme('history-item', esc(s.baslik), esc(s.baslik), `data-index="${i}"`)).join('') : '<p>Bu pencerede gösterilecek geçmiş yok.</p>'}
     </div>`;
     if (panel === 'downloads') return `<div class="tb-menu"><strong>İndirilenler</strong><p>İndirdiğiniz bir biletin veya belgenin adını burada bulabilirsiniz.</p>
@@ -168,6 +179,7 @@ export function tarayiciSahnesi(el, ctx, { baslangic, markalariGoster = false, y
     panel = '';
     indirmeler = [];
     gecmis.clear();
+    oncekiZiyaretler.forEach(adres => gecmis.set(adres, sayfa(adres)));
     imler.clear();
     sekmeEkle(baslangic ? sayfa(baslangic) : undefined);
     if (baslangic) gecmis.set(baslangic, etkinSayfa());
@@ -176,7 +188,18 @@ export function tarayiciSahnesi(el, ctx, { baslangic, markalariGoster = false, y
   if (marka) baslat();
   ciz();
 
+  kok.addEventListener('focusin', ev => {
+    if (ev.target.matches('.tb-address input')) ev.target.select();
+  });
+
   kok.addEventListener('submit', (ev) => {
+    if (ev.target.matches('.tb-search')) {
+      ev.preventDefault();
+      const metin = ev.target.elements.sorgu.value.trim();
+      if (metin) git({ adres: 'arama.example/?q=' + encodeURIComponent(metin), baslik: 'Arama sonuçları', arama: metin }, 'search');
+      else ctx.emit('tb-bos-adres');
+      return;
+    }
     if (!ev.target.matches('.tb-address')) return;
     ev.preventDefault();
     const s = adresiCoz(ev.target.elements.adres.value);
@@ -191,12 +214,12 @@ export function tarayiciSahnesi(el, ctx, { baslangic, markalariGoster = false, y
 
     if (eylem === 'brand') {
       marka = markalar.find((m) => m.id === b.dataset.brand);
-      baslat();
       el.querySelectorAll('[data-brand]').forEach((bt) => bt.setAttribute('aria-pressed', String(bt === b)));
       haber('marka', { marka: marka.id }, marka.bilgi);
       return;
     }
 
+    if (['new', 'tab', 'close', 'back', 'forward'].includes(eylem)) panel = '';
     if (eylem === 'reset') {
       baslat();
       haber('reset', {}, 'Örnek baştan başladı.', '[data-web="new"]');

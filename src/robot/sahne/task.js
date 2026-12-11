@@ -8,7 +8,7 @@ import { playSound, playNote } from './sound.js';
 import { play, confetti, toast, hideToast, pload as load, psave as save, pdel, esc } from '../robo.js';
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
-const draftKey = (ctx, i) => `robo-taslak-${ctx.L.no}-${i}`;
+const draftKey = (ctx, i) => `robo-taslak-${ctx.L.no}-${ctx.L.steps[i].draftId ?? i}`;
 
 // Kısa yazımlı kurulumdan (step.setup) programları üretir
 function presetProgs(setup) {
@@ -75,11 +75,13 @@ export function renderScratch(el, step, done, prev, ctx) {
   let acc = 0;
   let won = false;
   let flagged = false;
+  let pendingFeedback = false;
 
   el.innerHTML = `<div class="sact">
   <div class="sinfo">
     <div class="stext"><h3>${step.title}</h3>${step.text}</div>
     ${goals.length ? `<ul class="goals">${goals.map((g) => `<li><span class="gbox"></span>${g.t}</li>`).join('')}</ul>` : ''}
+    ${step.retryFeedback ? '<p class="retry-feedback" role="status" hidden></p>' : ''}
     <div class="sbtns">${step.hint ? '<button type="button" class="hintbtn">💡 İpucu</button>' : ''}<button type="button" class="restart">↩ Kodu baştan başlat</button>${step.free ? '<button type="button" class="primary finish">✔ Bitirdim</button>' : ''}</div>
     <div class="hint" hidden></div>
   </div>
@@ -98,11 +100,12 @@ export function renderScratch(el, step, done, prev, ctx) {
   const goalEls = [...el.querySelectorAll('.goals li')];
   const mxy = q('.mxy');
   const spinfo = q('.spinfo');
+  const feedback = q('.retry-feedback');
 
   const persist = () => save(draftKey(ctx, ctx.i), { setup: step.library ? setup : null, progs });
   const allVars = () => Object.keys(setup.vars || {});
 
-  const stage = createStage(q('.stghost'), { showVars: step.showVars, onMouse: (m) => { mxy.textContent = `fare  x: ${m.x}  y: ${m.y}`; } });
+  const stage = createStage(q('.stghost'), { showVars: step.showVars, onMouse: step.hideMouseCoords ? undefined : (m) => { mxy.textContent = `fare  x: ${m.x}  y: ${m.y}`; } });
   let editor = makeEditor();
 
   function makeEditor() {
@@ -122,6 +125,8 @@ export function renderScratch(el, step, done, prev, ctx) {
   }
 
   function reset() {
+    pendingFeedback = false;
+    if (feedback) feedback.hidden = true;
     w?.stopAll();
     w = createWorld(setup, progs);
     w.onSound = (snd, sp) => { playSound(snd); stage.fx(sp, '🔊 ' + (SOUNDS[snd] || snd)); };
@@ -168,8 +173,14 @@ export function renderScratch(el, step, done, prev, ctx) {
       stage.render();
       editor.glow(w.threads);
       check();
+      if (pendingFeedback && n > 0 && !w.threads.length) {
+        pendingFeedback = false;
+        const message = step.retryFeedback(makeApi(w, progs));
+        feedback.textContent = message;
+        feedback.hidden = !message;
+      }
       const sp = w.sprite(editor.sprite);
-      if (sp) spinfo.innerHTML = `${thumb(sp.costume, sp.frame)} <b>${esc(sp.name)}</b> <span>x: ${Math.round(sp.x)}</span> <span>y: ${Math.round(sp.y)}</span> <span>yön: ${Math.round(sp.dir)}</span>`;
+      if (sp) spinfo.innerHTML = `${thumb(sp.costume, sp.frame)} <b>${esc(sp.name)}</b> <span>x: ${Math.round(sp.x)}</span> <span>y: ${Math.round(sp.y)}</span> ${step.retryFeedback ? '' : `<span>yön: ${Math.round(sp.dir)}</span>`}`;
     }
     raf = requestAnimationFrame(loop);
   }
@@ -180,6 +191,7 @@ export function renderScratch(el, step, done, prev, ctx) {
     if (!step.noReset) reset();
     flagged = true;
     w.flag();
+    pendingFeedback = !!feedback;
     play('click');
   };
   q('.stopb').onclick = (e) => { e.currentTarget.blur(); w.stopAll(); play('click'); };
