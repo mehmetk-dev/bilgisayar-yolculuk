@@ -31,10 +31,13 @@ function status(msg) {
   if (!badge.isConnected) document.body.append(badge);
 }
 async function request(islem, bilgi = {}) {
+  const body = JSON.stringify({ anahtar: device(), islem, bilgi });
   const res = await fetch(api, {
     method: 'POST',
     headers: { apikey, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ anahtar: device(), islem, bilgi }),
+    body,
+    // Sayfa kapanırken de istek yarıda kesilmesin (tarayıcı sınırı 64 KB).
+    keepalive: body.length < 60000,
     signal: AbortSignal.timeout(10000),
   });
   if (!res.ok) throw Error('Kayıt isteği başarısız (' + res.status + ').');
@@ -101,6 +104,7 @@ async function sync() {
 }
 function flush() {
   if (!device()) return;
+  clearTimeout(timer);
   if (!busy)
     busy = sync()
       .catch((e) => status(e.message.includes('onay') ? e.message : 'Yerel kayıt · eşitleme bekliyor'))
@@ -109,18 +113,29 @@ function flush() {
       });
   return busy;
 }
+// Çıkmadan önce bekleyen kayıtları gönder (en çok birkaç saniye bekler), sonra oturumu kapat.
+async function logout() {
+  const wait = new Promise((r) => setTimeout(r, 5000));
+  for (let i = 0; i < 2 && keys().some((k) => read(k)?.dirty); i++) await Promise.race([flush(), wait]);
+  sessionStorage.removeItem('okul-aktif');
+  location.replace(location.pathname);
+}
+// Bu cihazda biriken, başka öğrencilere ait ve sunucuya gitmiş kayıtları ile 30 günden eski yedekleri siler.
+function tidy(keep) {
+  const old = Date.now() - 30 * 24 * 60 * 60 * 1000;
+  for (const k of Object.keys(localStorage)) {
+    if (k.startsWith(prefix + 'veri:')) {
+      const [, , id] = k.split(':');
+      if (id !== String(keep) && !read(k)?.dirty) localStorage.removeItem(k);
+    } else if (k.startsWith(prefix + 'yedek:') && +k.split(':')[2] < old) localStorage.removeItem(k);
+  }
+}
 if (student) {
   // Ortak bilgisayarda ders sonrasında önceki öğrenci açık kalmasın.
   let idle;
   function resetIdle() {
     clearTimeout(idle);
-    idle = setTimeout(
-      () => {
-        sessionStorage.removeItem('okul-aktif');
-        location.replace(location.pathname);
-      },
-      15 * 60 * 1000,
-    );
+    idle = setTimeout(logout, 15 * 60 * 1000);
   }
   for (const e of ['pointerdown', 'keydown', 'wheel']) addEventListener(e, resetIdle, { passive: true });
   resetIdle();
@@ -198,10 +213,12 @@ export function school(box, robo, local, before = () => {}) {
   }
   q('.exit').onclick = () => {
     leave();
-    sessionStorage.removeItem('okul-aktif');
     if (student) {
-      location.replace(location.pathname);
+      before();
+      status('Kaydediliyor…');
+      logout();
     } else {
+      sessionStorage.removeItem('okul-aktif');
       local();
       const b = document.createElement('button');
       b.textContent = '☁ Sınıfıma dön';
@@ -218,6 +235,7 @@ export function school(box, robo, local, before = () => {}) {
       await flush();
       const { kayit } = await request('oku', { id: p.id });
       if (!current()) return;
+      tidy(p.id);
       for (const [alan, r] of Object.entries(kayit)) {
         const k = key(p.id, alan),
           old = read(k);

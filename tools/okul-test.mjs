@@ -164,4 +164,25 @@ for (let i = 0; i < 2; i++) {
   console.log('pc', Object.keys(db.pc.v.lessons));
   pc.close();
 }
+// Oturumu kapat: bekleyen kayıt önce sunucuya gider; girişte başka öğrencinin eşitlenmiş kaydı silinir
+ls['okul-v1:veri:example:robo-taslak-cikis'] = JSON.stringify({ v: 7, s: 0, dirty: true });
+ls['okul-v1:veri:baska:pc'] = JSON.stringify({ v: {}, s: 1 });
+let r = page('robot');
+await wait();
+r.q('#who').click();
+await wait();
+r.q('.school .exit').click();
+await wait(150);
+assert.equal(db['robo-taslak-cikis']?.v, 7);
+assert.equal(r.w.sessionStorage.getItem('okul-aktif'), null);
+r.close();
+ss = {};
+r = page('index');
+await wait();
+r.q('.school .names button').click();
+r.q('.school .start button').click();
+await wait();
+assert.equal(r.w.localStorage.getItem('okul-v1:veri:baska:pc'), null);
+console.log('logout flush + tidy passed');
+r.close();
 assert.equal(errors.length, 0);
