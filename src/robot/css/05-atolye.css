@@ -1,0 +1,280 @@
+dialog.atolye {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(950px, 96vw);
+  max-width: none;
+  max-height: 96dvh;
+  padding: 0;
+  background: #fff;
+  color: #18294a;
+  border: 0;
+  border-radius: 26px;
+  box-shadow: 0 22px 80px #08153166;
+  overflow: auto;
+  font-size: 16px;
+}
+.atolye::backdrop {
+  background: #111e41ab;
+  backdrop-filter: blur(4px);
+}
+.atolye form {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: min(710px, 94dvh);
+  min-height: 425px;
+}
+.atolye header,
+.atolye footer {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 22px;
+  background: #fff;
+  color: inherit;
+  border: 0;
+  box-shadow: none;
+}
+.atolye h2 {
+  font-size: 1.45em;
+  line-height: 1.1;
+}
+.atolye button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: #eff3fc;
+  color: #23365b;
+  font: inherit;
+  font-weight: 750;
+  line-height: 1.15;
+  box-shadow: none;
+  cursor: pointer;
+  padding: 10px 14px;
+  margin: 0;
+}
+.atolye button:hover {
+  border-color: #9eb6ff;
+  transform: none;
+}
+.atolye button:focus-visible {
+  outline: 3px solid #ec8e21;
+  outline-offset: 1px;
+}
+.atolye button:disabled {
+  opacity: 0.45;
+}
+.atolye .parts {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 35% minmax(0, 1fr);
+  gap: 20px;
+  padding: 0 22px;
+}
+.atolye .showcase {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background:
+    radial-gradient(#fff9 1.6px, transparent 2px) 0 0/20px 20px,
+    linear-gradient(150deg, #dcf8fc, #ced9ff 70%, #e5ddff);
+  border-radius: 22px;
+  padding: 16px;
+  min-height: 0;
+}
+.atolye .preview {
+  width: min(90%, 245px);
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  flex: 1;
+}
+.atolye .preview svg {
+  height: 100%;
+  max-height: 32dvh;
+  filter: drop-shadow(0 9px 0 #34569618);
+}
+.atolye label {
+  font-size: 0.95em;
+  font-weight: 800;
+  text-align: center;
+  width: 100%;
+}
+.atolye input {
+  font: inherit;
+  text-align: center;
+  font-size: 1.2em;
+  display: block;
+  color: inherit;
+  width: 100%;
+  margin-top: 6px;
+  background: white;
+  border: 2px solid #abbdec;
+  border-radius: 12px;
+  padding: 9px;
+  box-sizing: border-box;
+}
+.atolye .surpriz {
+  background: #ffffffba;
+}
+.atolye .choices {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+}
+.atolye nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  background: #eff3fc;
+  border-radius: 16px;
+  padding: 4px;
+}
+.atolye nav button {
+  padding: 12px 0;
+}
+.atolye nav button[aria-pressed='true'],
+.atolye .save {
+  background: #394fc5;
+  color: white;
+}
+.atolye .options {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 7px 10px 2px;
+}
+.atolye h3 {
+  font-size: 1.05em;
+  margin: 16px 0 8px;
+}
+.atolye .items,
+.atolye .paints {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.atolye .items button {
+  background: #f6f8fe;
+  font-size: 0.85em;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 1px;
+  border: 2px solid #e6ebf8;
+  position: relative;
+}
+.atolye .items button:hover,
+.atolye .options button[aria-pressed='true'] {
+  background: #e2eaff;
+  border-color: #405add;
+}
+.atolye .items button[aria-pressed='true']::after {
+  content: '✓';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  color: white;
+  background: #3a57cc;
+  border-radius: 50%;
+  width: 19px;
+  line-height: 19px;
+}
+.atolye .items span {
+  width: 100%;
+  height: 64px;
+}
+.atolye .items svg {
+  height: 100%;
+  width: 100%;
+}
+.atolye .items svg * {
+  animation: none !important;
+}
+.atolye .paints {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.atolye .paints button {
+  background: white;
+  padding: 3px;
+}
+.atolye .swatch {
+  border-radius: 9px;
+  height: 36px;
+  width: 100%;
+  box-shadow:
+    inset 0 -4px 0 #12234a18,
+    inset 0 0 0 1px #101f4915;
+}
+.atolye .save {
+  margin-left: auto;
+  padding-inline: 25px;
+}
+.pics .robo {
+  width: 1.2em;
+  vertical-align: middle;
+}
+@media (max-width: 720px) {
+  dialog.atolye {
+    font-size: 14px;
+    border-radius: 18px;
+  }
+  .atolye .parts {
+    grid-template-columns: 100%;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 9px;
+    padding: 0 10px;
+  }
+  .atolye .showcase {
+    display: grid;
+    grid-template-columns: 38% minmax(0, 1fr);
+    gap: 5px 10px;
+    padding: 9px 12px;
+  }
+  .atolye .preview {
+    grid-row: 1/3;
+    height: clamp(95px, 17dvh, 148px);
+    width: 100%;
+  }
+  .atolye .preview svg {
+    max-height: clamp(95px, 17dvh, 148px);
+  }
+  .atolye header,
+  .atolye footer {
+    padding: 9px 12px;
+    gap: 5px;
+  }
+  .atolye button,
+  .atolye .save {
+    padding: 9px;
+  }
+  .atolye .items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .atolye nav button {
+    font-size: 0.91em;
+  }
+  .atolye .items span {
+    height: 50px;
+  }
+  .atolye .options {
+    padding-right: 2px;
+  }
+}
+.quiz-bot .robo {
+  width: 2.3em;
+  vertical-align: middle;
+  margin-right: 0.5em;
+}
+.bubble .dress {
+  margin-top: 0.7em;
+  font-size: 0.85em;
+}

@@ -2,7 +2,7 @@
 import { roboSVG, play, confetti } from './robo.js';
 
 export function renderStory(el, s, done) {
-  const pics = s.pics ? `<div class="pics">${s.pics.map((p, i) => `<span style="--i:${i}">${p}</span>`).join('')}</div>` : '';
+  const pics = s.pics ? `<div class="pics">${s.pics.map((p, i) => `<span style="--i:${i}">${p==='🤖'?roboSVG():p}</span>`).join('')}</div>` : '';
   el.innerHTML = `<div class="story ${s.anim || 'wave'}"><div class="sbot">${roboSVG()}</div><div class="bubble"><h3>${s.title}</h3>${s.text}${pics}</div></div>`;
   done();
 }
@@ -62,7 +62,7 @@ export function renderOrder(el, s, done) {
 // Çoktan seçmeli soru
 export function renderQuiz(el, s, done) {
   el.innerHTML = `<div class="act quiz">
-  <h3>${s.title}</h3>
+  <h3>${s.pic?.includes('class="rb ')?'':`<span class="quiz-bot">${roboSVG()}</span>`}${s.title}</h3>
   ${s.pic ? `<div class="qpic">${s.pic}</div>` : ''}
   <p class="qq">${s.q}</p>
   <div class="opts">${s.opts.map((o, i) => `<button type="button" class="opt" data-i="${i}">${o}</button>`).join('')}</div>

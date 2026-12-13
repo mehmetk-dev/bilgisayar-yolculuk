@@ -7,7 +7,7 @@ import { renderGrid } from './board.js';
 import { renderScratch } from './sahne/task.js';
 import { renderGuide } from './guide.js';
 import { renderSunum, hasSunum } from './sunum.js';
-import { fromHome, roboSVG, play, confetti, prefs, save, pload as load, psave, pdelPrefix, profile, profiles, setProfile, removeProfile, esc } from './robo.js';
+import { fromHome, maskot, roboSVG, play, confetti, prefs, save, pload as load, psave, pdelPrefix, profile, profiles, setProfile, removeProfile, esc } from './robo.js';
 import { startIcons } from '../icons.js';
 
 const $ = (s) => document.querySelector(s);
@@ -120,7 +120,7 @@ function showMap() {
   <p>Adımlar arasında üstteki numaralı düğmelerle serbestçe geçebilirsiniz. İlerleme yalnızca bu tarayıcıda saklanır. <button type="button" class="link" id="resetAll">İlerlemeyi sıfırla</button></p>
 </section></div>`;
   mapEl.querySelector('.notme')?.addEventListener('click', openPicker);
-  $('#atolye').onclick=()=>atolye(showMap);
+  $('#atolye').onclick=()=>atolye(()=>location.reload());
   if(student){$('#resetAll').parentElement.textContent='Çalışmaların sınıf profiline kaydedilir.';return;}
   $('#resetAll').onclick = () => {
     if (!confirm('Tüm bölümlerdeki ilerleme ve yazdığın kodlar silinsin mi? (Yalnızca seçili öğrencinin kayıtları silinir.)')) return;
@@ -137,6 +137,24 @@ function lessonHead(L, i) {
   return `<div class="lbar"><span class="ltag">${L.icon} ${L.no}. Bölüm</span><h2>${L.title}</h2><nav class="dots" aria-label="Adımlar">${dots}<a class="dot fin${i === 'son' ? ' cur' : ''}${r.done ? ' ok' : ''}" href="#b${L.no}/son" title="Bitiş">🏁</a></nav></div>`;
 }
 
+// Yalnız ders metni değişir. Öğrencinin seçtiği ad hiçbir zaman HTML olarak işlenmez.
+function robotMetni(root, ad){
+  if (!ad || ad==='Robo') return;
+  function update(node){
+    if(node.nodeType===3){
+      if(!node.data.includes('Robo'))return;
+      const next=node.data.replace(/\bRobo(?:['’](nun|ya|yu|yla|dan|da))?(?![a-zA-ZçğıöşüÇĞİÖŞÜ])/gu,
+        (_,ek)=>ad+(ek?({nun:' adlı robotun',ya:' adlı robota',yu:' adlı robotu',yla:' adlı robotla',dan:' adlı robottan',da:' adlı robotta'})[ek]:''));
+      if(next!==node.data)node.data=next;
+    }else if(node.nodeType===1&&!node.matches('svg,textarea,input,script,style,code,[contenteditable]')){
+      node.childNodes.forEach(update);
+    }
+  }
+  update(root);
+  const observer=new MutationObserver(events=>{for(const e of events)e.addedNodes.forEach(update)});
+  observer.observe(root,{childList:true,subtree:true});
+  return ()=>observer.disconnect();
+}
 function showStep(L, i) {
   if(student && (progress.last?.no!==L.no || progress.last?.i!==i)){progress.last={no:L.no,i};psave(KEY,progress);}
   show('lesson');
@@ -179,6 +197,16 @@ function showStep(L, i) {
   };
   if (r.steps[i]) done();
   cleanup = RENDER[s.type](lesEl.querySelector('.stage'), s, done, r.score[i], { L, i }) || null;
+  if(L.no<=12 && s.type!=='scratch'){
+    const stop=robotMetni(lesEl,maskot().ad), finish=cleanup;
+    cleanup=()=>{stop?.();finish?.();};
+    if(i===0 && s.type==='story'){
+      const edit=document.createElement('button');
+      edit.type='button';edit.className='btn dress';edit.textContent='🎨 Robotumu tasarla';
+      edit.onclick=()=>atolye(()=>location.reload());
+      lesEl.querySelector('.bubble')?.append(edit);
+    }
+  }
 }
 
 function showFinish(L) {
