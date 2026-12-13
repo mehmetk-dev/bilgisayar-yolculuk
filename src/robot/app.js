@@ -1,4 +1,6 @@
+import { student, get, put, school } from '../okul.js';
 // Robo ile Kodlama: macera haritası ve bölüm ekranı
+import { atolye } from './atolye.js';
 import { LESSONS, WEEKS, isBonus } from './lessons/index.js';
 import { renderStory, renderOrder, renderQuiz } from './acts.js';
 import { renderGrid } from './board.js';
@@ -83,8 +85,9 @@ function showMap() {
   show('map');
   crumb.textContent = '';
   lesEl.innerHTML = '';
-  const next = LESSONS.find((l) => !rec(l.no).done) || LESSONS[0];
-  const started = LESSONS.some((l) => Object.keys(rec(l.no).steps).length);
+  const resume = LESSONS.find(l=>l.no===progress.last?.no && !rec(l.no).done);
+  const next = resume || LESSONS.find((l) => !rec(l.no).done) || LESSONS[0];
+  const started = !!resume || LESSONS.some((l) => Object.keys(rec(l.no).steps).length);
   const node = (l) => {
     const r = rec(l.no);
     const req = reqIdx(l);
@@ -103,8 +106,9 @@ function showMap() {
   <div class="sbot wave">${roboSVG()}</div>
   <div class="htxt">
     <h1>${profile.name ? `Merhaba ${esc(profile.name)}! 👋` : 'Robo ile Kodlama Macerası'}</h1>
+    <button type="button" class="btn" id="atolye">🎨 ${esc(load('robo-maskot',{})?.ad||'Robo')} · Robotumu tasarla</button>
     <p>Önce Robo'ya <b>adım adım komut</b> vererek algoritmanın sırlarını öğren; sonra Scratch gibi renkli bloklarla kendi animasyonlarını ve oyunlarını yap! <b>8 hafta, 32 bölüm</b> ve hızlı bitirenler için <b>ek bölümler</b> (bulmaca, müzik, oyunlar).</p>
-    <a class="btn primary big" href="#b${next.no}">${started ? 'Kaldığın yerden devam et' : 'Maceraya başla'} ▶</a>
+    <a class="btn primary big" href="#b${next.no}${resume && Number.isInteger(progress.last.i) ? "/"+progress.last.i : ""}">${started ? 'Kaldığın yerden devam et' : 'Maceraya başla'} ▶</a>
     ${profile.name ? `<button type="button" class="link notme">Sen ${esc(profile.name)} değil misin? Değiştir</button>` : ''}
   </div>
 </section>
@@ -116,6 +120,8 @@ function showMap() {
   <p>Adımlar arasında üstteki numaralı düğmelerle serbestçe geçebilirsiniz. İlerleme yalnızca bu tarayıcıda saklanır. <button type="button" class="link" id="resetAll">İlerlemeyi sıfırla</button></p>
 </section></div>`;
   mapEl.querySelector('.notme')?.addEventListener('click', openPicker);
+  $('#atolye').onclick=()=>atolye(showMap);
+  if(student){$('#resetAll').parentElement.textContent='Çalışmaların sınıf profiline kaydedilir.';return;}
   $('#resetAll').onclick = () => {
     if (!confirm('Tüm bölümlerdeki ilerleme ve yazdığın kodlar silinsin mi? (Yalnızca seçili öğrencinin kayıtları silinir.)')) return;
     for (const k of Object.keys(progress)) delete progress[k];
@@ -132,6 +138,7 @@ function lessonHead(L, i) {
 }
 
 function showStep(L, i) {
+  if(student && (progress.last?.no!==L.no || progress.last?.i!==i)){progress.last={no:L.no,i};psave(KEY,progress);}
   show('lesson');
   crumb.textContent = `${wkLabel(L)} · ${L.no}. Bölüm`;
   const r = rec(L.no);
@@ -249,7 +256,8 @@ function choose(name) {
   location.reload();
 }
 
-function openPicker() {
+function openPicker(){school(pick,true,localPicker);}
+function localPicker() {
   pick.hidden = false;
   pick.innerHTML = `<div class="pickbox" role="dialog" aria-label="Öğrenci seç">
   <div class="sbot wave">${roboSVG()}</div>

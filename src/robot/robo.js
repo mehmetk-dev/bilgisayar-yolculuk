@@ -1,3 +1,4 @@
+import { student, get, put, school } from '../okul.js';
 // Robo karakteri, sesler, konfeti ve kayıtlı tercihler
 
 export function load(key, def) {
@@ -17,11 +18,11 @@ export function save(key, val) {
 // Öğrenci profilleri: aynı bilgisayarı kullanan çocukların ilerlemesi ve kodları ayrı saklanır
 // Ortak anahtar: ana sayfa ve Robo aynı "şu anki öğrenci" adını kullanır (yoksa null)
 const SHARED_KEY = 'ogrenci-ortak';
-export const profile = { name: load('robo-profil', '') };
+export const profile = { name: student?.ad ?? load('robo-profil', '') };
 const pkey = (k) => (profile.name ? `robo@${profile.name}:${k}` : k);
-export const pload = (k, d) => load(pkey(k), d);
-export const psave = (k, v) => save(pkey(k), v);
-export const pdel = (k) => { try { localStorage.removeItem(pkey(k)); } catch { /* yok say */ } };
+export const pload = (k, d) => student ? get(k,d) : load(pkey(k), d);
+export const psave = (k, v) => student ? (k!=='robo-ad' && put(k,v)) : save(pkey(k), v);
+export const pdel = (k) => { if(student)return put(k,null); try { localStorage.removeItem(pkey(k)); } catch { /* yok say */ } };
 // Bu profilin (misafirse ortak kayıtların) belirli önekle başlayan anahtarlarını siler
 export const pdelPrefix = (prefix) => {
   try {
@@ -43,6 +44,7 @@ export function setProfile(name) {
 }
 // Ana sayfadan bu oturumda ad seçilerek geldiyse o ad kullanılır; true dönerse öğrenci seçme penceresi gerekmez
 export const fromHome = (() => {
+  if(student)return true;
   let flag = false;
   try { flag = !!sessionStorage.getItem('ogrenci-ortak-oturum'); } catch { /* yok say */ }
   const shared = load(SHARED_KEY, null);
@@ -64,22 +66,27 @@ export function removeProfile(name) {
 
 export const prefs = { fast: load('robo-hizli', false), sound: load('robo-ses', true) };
 
-export function roboSVG() {
+export function roboSVG(m=pload('robo-maskot',{})||{}) {
+  const colors=['#6cc9ff','#ffb547','#fb7193','#5adbc4','#b99aff','#ffe267'];
+  const color=(n,d)=>colors.find((_,i)=>i===n)||colors[d];
+  const radius=m.tip===1?5:m.tip===2?25:17;
+  const extra=m.aksesuar===1?'<path fill="#ffe16a" stroke="#b57813" d="M50 -3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/>':m.aksesuar===2?'<g stroke="#ffcb44" fill="none" stroke-width="2"><circle cx="39" cy="38" r="10"/><circle cx="61" cy="38" r="10"/></g>':m.aksesuar===3?'<path d="M32 20L29 3 42 11 50 0 58 11 71 3 68 20Z" fill="#ffd454" stroke="#a65a10" stroke-width="2"/>':'';
+
   return `<svg class="robo" viewBox="0 0 100 106" aria-hidden="true">
   <g class="ant"><line x1="50" y1="7" x2="50" y2="20"/><circle class="bulb" cx="50" cy="7" r="5.5"/></g>
   <g class="arm arm-l"><rect x="9" y="62" width="17" height="8" rx="4"/><circle cx="10" cy="66" r="5.5"/></g>
   <g class="arm arm-r"><rect x="74" y="62" width="17" height="8" rx="4"/><circle cx="90" cy="66" r="5.5"/></g>
   <rect class="wheel" x="27" y="88" width="17" height="13" rx="5"/><rect class="wheel" x="56" y="88" width="17" height="13" rx="5"/>
-  <rect class="body" x="25" y="57" width="50" height="34" rx="11"/>
+  <rect class="body" style="fill:${color(m.govde,1)}" x="25" y="57" width="50" height="34" rx="11"/>
   <circle class="heart" cx="50" cy="74" r="6.5"/>
-  <rect class="head" x="16" y="18" width="68" height="45" rx="17"/>
+  <rect class="head" style="fill:${color(m.kafa,0)}" x="16" y="18" width="68" height="45" rx="${radius}"/>
   <rect class="face" x="24" y="25" width="52" height="31" rx="12"/>
   <g class="eye"><circle cx="39" cy="38" r="7.5"/><circle class="pup" cx="39" cy="38" r="3.8"/></g>
   <g class="eye"><circle cx="61" cy="38" r="7.5"/><circle class="pup" cx="61" cy="38" r="3.8"/></g>
   <path class="mouth smile" d="M42 47 Q50 54 58 47"/>
   <path class="mouth frown" d="M42 51 Q50 45 58 51"/>
   <circle class="cheek" cx="29" cy="49" r="3.5"/><circle class="cheek" cx="71" cy="49" r="3.5"/>
-</svg>`;
+${extra}</svg>`;
 }
 
 // Yönü belli, tek karelik küçük Robo (sorularda kullanılır)

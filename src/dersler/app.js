@@ -1,3 +1,4 @@
+import { student, get, put, school } from '../okul.js';
 // Dersler sayfası: ders listesi, adım adım yönlendirme, ilerlemenin ve adım sürelerinin kaydı.
 // Üç tür sahne vardır: 'notepad' (tek Not Defteri + klavye), 'desktop' (benzetim Windows), 'scene' (etkinlik).
 import { emojiIcon, watchIcons } from './svgicons.js';
@@ -21,16 +22,22 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 const PROF_KEY = 'bilgisayar-dersleri.ogrenci', LIST_KEY = 'bilgisayar-dersleri.ogrenciler', ASKED_KEY = 'bilgisayar-dersleri.secildi';
 // Ortak anahtar: dersler ve Robo aynı "şu anki öğrenci" adını kullanır (yoksa null, misafirse '')
 const SHARED_KEY = 'ogrenci-ortak', SESSION_KEY = 'ogrenci-ortak-oturum', ROBO_LIST_KEY = 'robo-profiller';
-const who = lsGet(SHARED_KEY, null) ?? lsGet(PROF_KEY, '');
-const profiles = () => lsGet(LIST_KEY, []);
+const who = student?.ad ?? lsGet(SHARED_KEY, null) ?? lsGet(PROF_KEY, '');
+const profiles = () => student ? [student.ad] : lsGet(LIST_KEY, []);
 // Misafir eski anahtarı kullanır; profiller öncesinden kalan ilerleme kaybolmaz
 const storeKey = (name) => 'bilgisayar-dersleri.v2' + (name ? '@' + name : '');
 
 // ---- Kalıcı ayarlar ve ilerleme (yalnızca bu tarayıcıda) ----
 const STORE_KEY = storeKey(who);
 let store = { fs: 20, sound: true, lessons: {} };
-try { store = { ...store, ...JSON.parse(localStorage.getItem(STORE_KEY) || '{}') }; } catch { /* gizli pencere vb. */ }
-const persist = () => { store.seen = Date.now(); try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch { /* yoksay */ } };
+try { store = { ...store, ...(student ? get('pc',{}) : JSON.parse(localStorage.getItem(STORE_KEY) || '{}')) }; } catch { /* gizli pencere vb. */ }
+const persist = () => { store.seen = Date.now(); if(student){
+  const next={...store,lessons:{...store.lessons}};
+  for(const [id,prev] of Object.entries(get('pc',{}).lessons||{})){
+    if(prev.done && !next.lessons[id]?.done)next.lessons[id]=prev;
+  }
+  return put('pc',next);
+ } try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch { /* yoksay */ } };
 let saveTimer = 0;
 const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(saveProgress, 400); };
 
@@ -92,7 +99,7 @@ function route() {
 // ---- Eğitmen özeti: bu bilgisayardaki bütün öğrencilerin ilerlemesi ----
 function ozetTable() {
   const rows = [...profiles().map((n) => [n, n === who ? store : lsGet(storeKey(n), {})])];
-  const guest = who ? lsGet(storeKey(''), {}) : store;
+  const guest = student ? {} : who ? lsGet(storeKey(''), {}) : store;
   if (Object.keys(guest.lessons || {}).length || guest.logs) rows.push(['Misafir', guest]);
   const weeks = WEEKS.filter((w) => w.no);
   const cell = (w, st) => {
@@ -868,7 +875,8 @@ function choose(name, dest) {
 }
 
 let pickFirst = false;
-function openPicker(first = false) {
+function openPicker(first=false){school(pick,false,()=>localPicker(first),saveProgress);}
+function localPicker(first = false) {
   pickFirst = first;
   pick.hidden = false;
   pick.innerHTML = `<div class="pickbox" role="dialog" aria-label="Öğrenci seçimi">
@@ -917,7 +925,7 @@ route();
 // Bu oturumda henüz kimse seçilmediyse sorulur
 let asked = false;
 try { asked = !!sessionStorage.getItem(ASKED_KEY); } catch { asked = true; }
-if (!asked) openPicker(true);
+if (!student && !asked) openPicker(true);
 
 // Testler ve eğitmen için: konsoldan erişim
 window.DERS = { get desk() { return desk; }, np, get lesson() { return lesson; }, get idx() { return idx; }, get done() { return done; }, showStep: (i) => showStep(i) };
