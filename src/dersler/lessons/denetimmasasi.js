@@ -107,7 +107,7 @@ export const denetimMasasi = {
     rehberSoru({
       title: 'Hangisi hangisi?',
       html: '<p>Eski bir <b>Windows 7</b> bilgisayarda yazıcı eklemek istiyorsunuz. Ayarlar uygulaması yok. Nereye bakarsınız?</p>',
-      opts: ['Denetim Masası → Aygıtlar ve Yazıcılar', 'Hesap Makinesi', 'Paint'], ok: 0,
+      opts: ['Denetim Masası → Aygıtlar ve Yazıcılar', 'Not Defteri', 'Dosya Gezgini'], ok: 0,
       wrong: 'Windows 7\'de bütün ayarlar tek bir yerdeydi. Neydi o?',
       why: 'Doğru. Windows 7\'de yazıcı, ses, program kaldırma gibi her ayar Denetim Masası\'ndadır. Yeni Windows\'ta aynı iş için Ayarlar → Bluetooth ve cihazlar da kullanılır.',
     }),

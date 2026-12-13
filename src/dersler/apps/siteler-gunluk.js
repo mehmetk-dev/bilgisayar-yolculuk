@@ -326,7 +326,7 @@ const SHOP = {
   name: 'Fırsat Pazarı', secure: true, askNotify: true,
   render(path, q, ctx) {
     const st = ctx.state, f = st.form || {};
-    const head = `<header class="pi-head fp-head">🛒 Fırsat Pazarı<nav><a data-href="www.firsat-pazari.com.tr">Ürünler</a> <a data-href="www.firsat-pazari.com.tr/siparisler">Siparişlerim</a> <a data-href="www.firsat-pazari.com.tr/sepet" class="fp-cart">🛒 Sepetim <b>${count(st)}</b></a></nav></header>`;
+    const head = `<header class="pi-head fp-head"><a class="fp-logo" data-href="www.firsat-pazari.com.tr"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#ffe49a" d="M5 11h26l2 22H3z"/><path stroke="#fff" fill="none" stroke-width="3" d="M11 12V9a7 7 0 0 1 14 0v3"/><path stroke="#542478" fill="none" stroke-width="2.5" d="M11 19q7 10 14 0"/></svg>Fırsat Pazarı</a><nav><a data-href="www.firsat-pazari.com.tr">Ürünler</a> <a data-href="www.firsat-pazari.com.tr/siparisler">Siparişlerim</a> <a data-href="www.firsat-pazari.com.tr/sepet" class="fp-cart">🛒 Sepetim <b>${count(st)}</b></a></nav></header>`;
     const steps = (i) => `<ol class="fp-steps">${['Sepet', 'Adres', 'Ödeme', 'Onay'].map((s, j) => `<li class="${j <= i ? 'on' : ''}">${s}</li>`).join('')}</ol>`;
     const sum = () => `<div class="fp-sum"><div><span>Ürünler</span><b>${tl(total(st))}</b></div><div><span>Kargo</span><b>${cargo(st) ? tl(cargo(st)) : 'Bedava'}</b></div>${st.pay === 'kapida' ? `<div><span>Kapıda ödeme hizmet bedeli</span><b>${tl(KAPIDA)}</b></div>` : ''}<div class="fp-tot"><span>Toplam</span><b>${tl(total(st) + cargo(st) + (st.pay === 'kapida' ? KAPIDA : 0))}</b></div></div>`;
     if (path === '/sepet') {
@@ -337,7 +337,7 @@ const SHOP = {
         : '<p>Sepetiniz boş. <a data-href="www.firsat-pazari.com.tr">Ürünlere göz atın</a></p>'}</div>`);
     }
     if (path === '/adres') {
-      return page('Teslimat adresi - Fırsat Pazarı', `${head}<form class="wf" data-act="addr">${steps(1)}<h1>Teslimat adresi</h1>${errTop(st)}
+      return page('Teslimat adresi - Fırsat Pazarı', `${head}<form class="wf" data-act="addr"><small class="fp-practice">Alıştırma mağazası · Yalnızca örnek bilgiler kullanın.</small>${steps(1)}<h1>Teslimat adresi</h1>${errTop(st)}
         <label>Ad Soyad *<input name="ad" value="${val(st, 'ad')}" autocomplete="off"></label>${errOf(st, 'ad')}
         <label>Cep telefonu *<input name="tel" placeholder="05XX XXX XX XX" value="${val(st, 'tel')}" autocomplete="off"></label>${errOf(st, 'tel')}
         <label>İl *<select name="il"><option value="">Seçiniz</option>${['Ankara', 'İstanbul', 'İzmir', 'Bursa', 'Konya'].map((x) => `<option ${f.il === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>${errOf(st, 'il')}
@@ -345,7 +345,7 @@ const SHOP = {
         <button class="ed-btn">Kaydet ve devam et ›</button></form>`);
     }
     if (path === '/odeme') {
-      return page('Ödeme - Fırsat Pazarı', `${head}<form class="wf" data-act="pay">${steps(2)}<h1>Ödeme</h1>${errTop(st)}
+      return page('Ödeme - Fırsat Pazarı', `${head}<form class="wf" data-act="pay"><small class="fp-practice">Alıştırma mağazası · Gerçek kart bilgilerinizi girmeyin.</small>${steps(2)}<h1>Ödeme</h1>${errTop(st)}
         <fieldset><legend>Ödeme yöntemi *</legend><label><input type="radio" name="yontem" value="kart" ${f.yontem !== 'kapida' ? 'checked' : ''}> 💳 Kart ile öde</label><label><input type="radio" name="yontem" value="kapida" ${f.yontem === 'kapida' ? 'checked' : ''}> 🚪 Kapıda nakit/kartla öde (+${tl(KAPIDA)})</label></fieldset>
         <div class="fp-card"><label>Kart numarası<input name="kart" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000" autocomplete="off" value="${val(st, 'kart')}"></label>${errOf(st, 'kart')}
           <label>Kart üzerindeki ad<input name="kartad" autocomplete="off" value="${val(st, 'kartad')}"></label>${errOf(st, 'kartad')}
@@ -374,7 +374,7 @@ const SHOP = {
         const inCart = (st.cart || []).find((c) => c.id === u.id)?.n || 0;
         return page(`${u.name} - Fırsat Pazarı`, `${head}<div class="pi fp-detail">
           <div class="fp-dimg"><img src="${FOTOLAR[u.img].src}" alt="${esc(u.name)}"></div>
-          <div class="fp-dinfo"><h1>${esc(u.name)}</h1><small class="fp-stars">★ ${String(u.stars).replace('.', ',')} · ${(u.stars * 431 | 0)} değerlendirme</small>
+          <div class="fp-dinfo"><a data-href="www.firsat-pazari.com.tr">‹ Ürünlere dön</a><h1>${esc(u.name)}</h1><small class="fp-stars">★ ${String(u.stars).replace('.', ',')} · ${(u.stars * 431 | 0)} değerlendirme</small>
           <p class="fp-dprice">${tl(u.price)} <small>KDV dahil</small></p>
           <p>${esc(u.desc)}</p><ul class="fp-doz">${u.oz.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>
           <p><button type="button" class="ed-btn" data-act="add" data-id="${u.id}">🛒 Sepete ekle</button>${inCart ? ` <span class="fp-incart">Sepette ${inCart} adet</span>` : ''} <a class="ed-btn ghost" data-href="www.firsat-pazari.com.tr/sepet">Sepete git</a></p>
@@ -383,19 +383,54 @@ const SHOP = {
     }
     const cats = ['Tümü', ...new Set(URUNLER.map((u) => u.cat))];
     const pcat = st.pcat || 'Tümü';
-    const pq = (st.pq || '').toLocaleLowerCase('tr').trim();
-    const plist = URUNLER.filter((u) => (pcat === 'Tümü' || u.cat === pcat) && (!pq || u.name.toLocaleLowerCase('tr').includes(pq)));
-    return page('Fırsat Pazarı', `${head}<div class="pi"><div class="fp-top"><h1>Günün fırsatları</h1>
-      <form class="fp-search" data-act="psearch"><input name="q" value="${esc(st.pq || '')}" placeholder="Ürün ara (ör. tava)" autocomplete="off" aria-label="Ürün ara"><button>🔍</button></form></div>
-      <div class="fp-cats">${cats.map((k) => `<button type="button" class="${pcat === k ? 'on' : ''}" data-act="pcat" data-v="${esc(k)}">${esc(k)}</button>`).join('')}</div>
-      <div class="fp-grid">${plist.map((u) => `<div class="fp-card"><a class="fp-cimg" data-href="www.firsat-pazari.com.tr/urun/${u.id}"><img src="${FOTOLAR[u.img].src}" alt="${esc(u.name)}"></a><b>${esc(u.name)}</b><small class="fp-stars">★ ${String(u.stars).replace('.', ',')}</small><small>${tl(u.price)}</small>
-        <span class="fp-cbtns"><button type="button" class="ed-btn small" data-act="add" data-id="${u.id}">Sepete ekle</button><a class="ed-btn ghost small" data-href="www.firsat-pazari.com.tr/urun/${u.id}">İncele</a></span></div>`).join('') || '<p class="mut">Aradığınız ürün bulunamadı. Başka bir kelime deneyin.</p>'}</div></div>`);
+    const fold = s => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g,'i');
+    const pq = fold(st.pq || '').trim();
+    const plist = URUNLER.filter((u) => (pcat === 'Tümü' || u.cat === pcat) && (!pq || fold(u.name).includes(pq)));
+    const sorts = { default: 'Önerilen', low: 'En düşük fiyat', high: 'En yüksek fiyat', rating: 'En yüksek puan' };
+    if (st.sort === 'low') plist.sort((a,b) => a.price-b.price);
+    if (st.sort === 'high') plist.sort((a,b) => b.price-a.price);
+    if (st.sort === 'rating') plist.sort((a,b) => b.stars-a.stars);
+    const cards = plist.map(u => {
+      const link = 'www.firsat-pazari.com.tr/urun/' + u.id;
+      const n = st.cart?.find(c => c.id === u.id)?.n;
+      return `<article class="fp-card">
+        <a class="fp-cimg" data-href="${link}"><img src="${FOTOLAR[u.img].src}" alt="${esc(u.name)}">${n ? `<em>Sepette ${n} adet</em>` : ''}</a>
+        <div class="fp-meta">${u.cat}<small class="fp-stars">★ ${String(u.stars).replace('.', ',')}</small></div>
+        <a class="fp-name" data-href="${link}">${esc(u.name)}</a>
+        <strong class="fp-price">${tl(u.price)}</strong>
+        <div class="fp-cbtns"><button type="button" class="ed-btn small" data-act="add" data-id="${u.id}">Sepete ekle</button><a class="ed-btn ghost small" data-href="${link}">İncele</a></div>
+      </article>`;
+    }).join('');
+    return page('Fırsat Pazarı', `${head}<main class="pi fp-catalog">
+      <div class="fp-top"><h1>Günün fırsatları</h1>
+        <form class="fp-search" data-act="psearch"><input name="q" value="${esc(st.pq || '')}" placeholder="Ürün ara (ör. tava)" autocomplete="off" aria-label="Ürün ara"><button type="submit">Ara</button></form>
+      </div>
+      <div class="fp-shipping"><svg aria-hidden="true" viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M2 23V4h26v19H14m14-14h9l8 9v5h-4m-13 0h5M12 11H1m13 5H5"/><circle cx="10" cy="24" r="4"/><circle cx="37" cy="24" r="4"/></svg>
+        <b>${!count(st) ? BEDAVA+' ₺ ve üzeri kargo bedava' : cargo(st) ? 'Ücretsiz kargoya '+tl(BEDAVA-total(st))+' kaldı' : 'Kargo bedava!'}</b>
+        <progress max="${BEDAVA}" value="${Math.min(BEDAVA,total(st))}" aria-label="Ücretsiz kargo hedefi"></progress>
+        <a data-href="www.firsat-pazari.com.tr/sepet">Sepet · ${tl(total(st))} ›</a>
+      </div>
+      <div class="fp-tools">
+        <div class="fp-cats">${cats.map(k=>`<button type="button" class="${pcat===k?'on':''}" aria-pressed="${pcat===k}" data-act="pcat" data-v="${k}">${k}</button>`).join('')}</div>
+        <small>${plist.length} ürün</small>
+        <label>Sırala <select data-shop-sort>${Object.entries(sorts).map(([k,label])=>`<option value="${k}" ${st.sort===k?'selected':''}>${label}</option>`).join('')}</select></label>
+        ${pq || pcat!=='Tümü' ? '<button type="button" data-act="clearProducts">Filtreleri temizle</button>' : ''}
+      </div>
+      <div class="fp-grid">${cards || '<p>Ürün bulunamadı. Aramayı veya kategoriyi değiştirin.</p>'}</div></main>`);
+  },
+  mount(root,ctx) {
+    root.querySelector('[data-shop-sort]')?.addEventListener('change',e=>{
+      ctx.state.sort=e.target.value;
+      ctx.refresh();
+      root.querySelector('[data-shop-sort]')?.focus({preventScroll:true});
+    });
   },
   act(a, v, ctx, el) {
     const st = ctx.state;
     const cart = (st.cart ||= []);
     const line = el?.dataset.id && cart.find((c) => c.id === el.dataset.id);
     st.err = {};
+    if (a === 'clearProducts') { st.pcat = 'Tümü'; st.pq = ''; ctx.refresh(); return; }
     if (a === 'psearch') { st.pq = v.q || ''; ctx.refresh(); return; }
     if (a === 'pcat') { st.pcat = el.dataset.v; ctx.refresh(); return; }
     if (a === 'add') {

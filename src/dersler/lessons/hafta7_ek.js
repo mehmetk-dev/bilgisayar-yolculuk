@@ -279,7 +279,7 @@ export const ayarlarParkur = {
       title: '5. Parlaklık', html: '<p>Ekran parlaklığını <b>60 ile 80 arasına</b> getirin.</p>', hint: 'Sistem → Ekran → Parlaklık çubuğu.', setup: settingsAt(),
       on: (ev, c) => ev.type === 'setting' && ev.key === 'brightness' && c.d.settings.brightness >= 60 && c.d.settings.brightness <= 80,
     },
-    { title: '6. Yazıları büyütün', html: '<p>Metin boyutunu <b>%130</b> yapıp uygulayın.</p>', hint: 'Erişilebilirlik → Metin boyutu çubuğu → Uygula.', setup: settingsAt(), on: (ev) => ev.type === 'text-scale' && ev.value === 130 },
+    { title: '6. Yazıları büyütün', html: '<p>Metin boyutunu <b>en az %120</b> (ör. %130) yapıp uygulayın.</p>', hint: 'Erişilebilirlik → Metin boyutu çubuğu → Uygula.', setup: settingsAt(), on: (ev) => ev.type === 'text-scale' && ev.value >= 120 },
     { title: '7. Eski boyuta dönün', html: '<p>Metin boyutunu yeniden <b>%100</b> yapın.</p>', setup: settingsAt(), on: (ev) => ev.type === 'text-scale' && ev.value === 100 },
     {
       title: '8. Açık ağa bağlanın', html: '<p>Bir kafedesiniz: <b>Kafe_Ücretsiz</b> ağına bağlanın.</p>', hint: 'Ağ ve internet → Kafe_Ücretsiz → Bağlan. Çıkan uyarıyı okuyun.', setup: settingsAt(),

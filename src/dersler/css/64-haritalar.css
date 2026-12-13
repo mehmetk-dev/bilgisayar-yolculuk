@@ -38,3 +38,23 @@
   .hr .hr-photo { display: none; }
   .hr .hr-full,.hr .hr-dbtn { padding: 0 8px!important; font-size: 12px; }
 }
+.hr .hr-svg { touch-action: none; cursor: grab; user-select: none; }
+.hr .hr-svg:active { cursor: grabbing; }
+.hr .hr-svg.arm .hr-mk { pointer-events: none; }
+.hr .hr-svg.arm .hr-hit { pointer-events: stroke; }
+.hr .hr-mk:hover path { stroke-width: 4; }
+.hr .hr-map { background: #eef0eb; }
+.hr .sv-signs { position:absolute; bottom:76px; inset-inline:3%; display:flex; justify-content:space-between; gap:8px; pointer-events:none; }
+.hr .sv-signs button { pointer-events:auto; display:grid; justify-items:start; justify-content:start; gap:2px; padding:9px 14px!important; width:min(245px,49%); text-align:left; color:white; border:1px solid #ffffff45!important; border-radius:14px!important; background:#112f39f2; box-shadow:0 3px 14px #15283338; }
+.hr .sv-signs button:last-child { justify-items:end; justify-content:end; text-align:right; }
+.hr .sv-signs small { color:#9ce8cf; font-size:12px; }
+.hr .sv-signs strong { font-size:16px; line-height:1.2; }
+.hr .sv-signs span { font-size:12px; color:#d6e2e9; font-weight:500; }
+.hr .sv-hint { background:#112f39f2; font-size:14px; padding:6px 14px; }
+.hr .sv-sky { display:none; }
+.hr .sv,.hr .hr-photo { background:linear-gradient(#7aaaca 0%,#e8e6dc 51%,#aaa79f 52%,#64676a); }
+@container (max-width:580px) {
+  .hr .sv-signs button { padding:6px!important; }
+  .hr .sv-signs strong { font-size:13px; }
+  .hr .sv-signs { bottom:66px; }
+}

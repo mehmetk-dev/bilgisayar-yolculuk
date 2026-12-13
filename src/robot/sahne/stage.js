@@ -2,6 +2,8 @@
 import { COSTUMES, BACKDROPS } from './costumes.js';
 import { W, H } from './runtime.js';
 
+import { unlockSound } from './sound.js';
+
 const KEYMAP = { ArrowRight: 'right', ArrowLeft: 'left', ArrowUp: 'up', ArrowDown: 'down', ' ': 'space', a: 'a', s: 's', d: 'd', w: 'w', A: 'a', S: 's', D: 'd', W: 'w' };
 
 function transform(sp) {
@@ -170,6 +172,7 @@ export function createStage(host, opt = {}) {
     const k2 = KEYMAP[e.key];
     if (!k2) return;
     if (k2 === 'space' || k2.length > 1) e.preventDefault();
+    unlockSound();
     w.keyDown(k2);
   };
   const ku = (e) => { const k2 = KEYMAP[e.key]; if (k2 && w) w.keyUp(k2); };

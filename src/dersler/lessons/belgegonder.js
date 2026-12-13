@@ -11,7 +11,7 @@ const isPdf = (n) => /\.pdf$/i.test(n || '');
 const isDocx = (n) => /\.docx$/i.test(n || '');
 
 export const belgeGonder = {
-  id: 'belge-gonder', icon: '📨', title: 'Belgeyi PDF yapıp e-postayla gönderin', minutes: 25, stage: 'desktop', parkur: true,
+  id: 'belge-gonder', icon: '📨', title: 'Belgeyi PDF yapıp e-postayla gönderin', minutes: 25, stage: 'desktop', parkur: true, restartOnResume: true,
   desc: 'Kısa bir dilekçe yazın, PDF yapın, e-postaya ekleyip gönderin; Gönderilmiş Öğeler\'den kontrol edin.',
   summary: [
     ['Ctrl + S', 'Word belgesini kaydeder (Belgeler klasörü)'],
@@ -88,9 +88,12 @@ export const belgeGonder = {
     {
       title: '7. Kime, konu ve mesaj',
       html: `<ol class="steps"><li><b>Kime</b>: <b>muhtarlik@ornek.com</b></li><li><b>Konu</b>: <b>Sokak lambası dilekçesi</b></li><li>Büyük beyaz alana kısa bir mesaj: <b>Ekte dilekçem var. Bilgilerinize sunarım.</b></li></ol>
-        <p>Üçünü de yazdıktan sonra aşağıdaki düğmeye basın.</p>`,
+        <p>Üç alan da örneğe uyduğunda adım tamamlanır.</p>`,
       hint: `@ işareti için ${K('AltGr', 'Q')}. Adreste Türkçe harf ve boşluk olmaz: muhtarlik@ornek.com. Kutudan kutuya geçmek için ${K('Tab')} ya da fareyle tıklayın.`,
-      manual: 'Yazdım ✔',
+      on: (e) => e.type === 'mail-fields'
+        && (e.to || '').trim().toLowerCase() === 'muhtarlik@ornek.com'
+        && norm(e.subject || '') === norm('Sokak lambası dilekçesi')
+        && norm(e.message || '').includes('dilekçem') && norm(e.message || '').includes('sunarım'),
     },
     {
       title: '8. PDF dosyasını ekleyin',

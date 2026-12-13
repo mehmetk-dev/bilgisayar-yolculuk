@@ -8,7 +8,7 @@
 //   -v         geçen görevleri de tek tek yazar
 // Izgara: sol bütün haritalarda kazanır mı, max/tools/conds sınırına uyar mı, preset kendiliğinden kazanıyor mu (watch hariç), tut tarifi sol ile uyuşuyor mu.
 // Sahne: sol hedefleri testTime (yoksa 20 sn) içinde sağlıyor mu; sol palette (blocks/reporters/conds) olmayan blok
-//   kullanıyor mu (PALET); boş programla hedefler sağlanıyor mu (BOŞ, uyarı). Quiz: a geçerli şık mı + dağılım.
+//   kullanıyor mu (PALET); başlangıç koduyla hedefler sağlanıyor mu (BOŞ, uyarı). Quiz: a geçerli şık mı + dağılım.
 // Çıktı sonunda özet satırı; başarısız varsa çıkış kodu 1. Geçici paket node_modules/.cache/robo-test/ altına yazılır.
 import { build } from 'esbuild';
 import fs from 'node:fs';
@@ -145,13 +145,14 @@ function runScratch(st, progs, setup, base, seed, T, forceChanged = false) {
   for (let f = 0; f < T * 30; f++) {
     const t = f / 30;
     while (ei < tl.length && tl[ei][0] <= t + 1e-9) tl[ei++][1](w);
-    if (w.asking) {
+    if (w.asking && st.answers !== false) {
       askAt ??= t;
       if (t - askAt >= 0.5) { const A = typeof st.answers === 'function' ? st.answers(w) : (st.answers || ['a'])[ai++ % (st.answers || ['a']).length]; w.answerQ(A); askAt = null; }
     }
     w.step(1 / 30);
     const api = makeApi(w, progs, changed);
     st.goals.forEach((g, k) => { if (!latch[k]) { try { latch[k] = g.use ? [].concat(g.use).every((o) => api.uses(o)) : !!g.f(api); } catch { /* sağlanmadı say */ } } });
+    if (st.hud && typeof st.hud(api) !== 'string') throw new Error('Oyun göstergesi metin döndürmedi');
     if (latch.every(Boolean)) return { ok: true, t, latch };
   }
   return { ok: false, latch };
@@ -192,7 +193,7 @@ function testScratch(st, ctx) {
   const initProgs = {};
   for (const s of setup.sprites) initProgs[s.name] = mkProgs(s.scripts);
   const baseProgs = clone(initProgs);
-  if (st.keep && ctx.prev) for (const n of unlocked) if (ctx.prev[n]) baseProgs[n] = clone(ctx.prev[n]);
+  if (st.keep && ctx.prev) for (const n of unlocked) if (ctx.prev[n]?.length || !initProgs[n].length) baseProgs[n] = clone(ctx.prev[n] || []);
   const base = snapOf(baseProgs, setup);
   if (!st.sol) return { bad: [], info: 'sol yok', eff: baseProgs };
   const solProgs = clone(baseProgs);
@@ -206,13 +207,23 @@ function testScratch(st, ctx) {
     else fails.push({ s, missing: st.goals.filter((g, k) => !r.latch[k]).map((g) => g.t) });
   }
   if (fails.length) bad.push(`hedef sağlanmadı (${fails.length}/${SEEDS} tohum, ${T} sn): ${[...new Set(fails.flatMap((f) => f.missing))].join('; ')}`);
+  // Büyük sahnede editör kapalı başlar. Önceki kod, çözümle değiştirilmeden de oynanabilmeli.
+  if (st.arcade) {
+    for (let seed = 1; seed <= SEEDS; seed++) {
+      if (!runScratch(st, clone(baseProgs), clone(setup), base, seed, T).ok) {
+        bad.push('Önceki adımın koduyla oyun tamamlanamıyor, tohum ' + seed);
+        break;
+      }
+    }
+  }
   const pal = paletteIssues(st, st.sol);
   if (pal.length) warn.push(`PALET: ${pal.join(', ')}`);
-  // boş program
-  const empty = {};
-  for (const s of setup.sprites) empty[s.name] = mkProgs(s.scripts);
-  const re = runScratch(st, empty, clone(setup), snapOf(empty, setup), 1, T);
-  if (re.ok) warn.push('BOŞ: hedefler boş programla da sağlanıyor');
+  // Başlangıçta, devralınan kod dahil, yeni işlem gerekmeden geçiliyor mu?
+  // Keşif ve oyun turlarında ne tuşlara bas ne de soruları cevapla. Yalnız beklemek yetmemeli.
+  const initial = st.explore ? { ...st, play: [], answers: false } : st;
+  const re = runScratch(initial, clone(baseProgs), clone(setup), base, 1, T);
+  if (re.ok && st.arcade) bad.push('Oyuncu etkileşimi olmadan kazanılıyor');
+  else if (re.ok) warn.push('BOŞ: başlangıç kodu değiştirilmeden geçiliyor');
   let mut = null;
   if (MUTATE && !st.free && !bad.length) {
     const m = clone(solProgs);
@@ -233,6 +244,7 @@ for (const f of files) {
   const c = { grid: 0, gridOk: 0, sc: 0, scOk: 0, quiz: 0 };
   const dist = {};
   for (const [name, L] of lessons) {
+    const drafts = new Set();
     let prev = null; // keep için önceki sahne adımının etkin kodu
     for (const [i, st] of L.steps.entries()) {
       const tag = `${f} ${name}/${i} "${st.title || st.type}"`;
@@ -243,6 +255,11 @@ for (const f of files) {
           c.grid++; total.grid++;
           if (r.bad.length) { total.fail++; console.log(`BAŞARISIZ ${tag}`); lines(r.bad, '    '); } else { c.gridOk++; total.gridOk++; if (VERBOSE) console.log(`ok ${tag}`); }
         } else if (st.type === 'scratch') {
+          const id = String(st.draftId ?? i);
+          if (drafts.has(id)) throw new Error('Taslak numarası çakışıyor: ' + id);
+          drafts.add(id);
+          if (st.keep && !prev) throw new Error('Devralınacak önceki görev yok');
+          if (st.shortlist?.some(op => !st.blocks.includes(op))) throw new Error('Önerilen blok palette yok');
           const r = testScratch(st, { prev });
           prev = r.eff || prev;
           if (r.info) { total.skip++; console.log(`UYARI ${tag}: ${r.info}`); continue; }
@@ -264,6 +281,6 @@ for (const f of files) {
   console.log(`${f.padEnd(4)} Izgara ${c.gridOk}/${c.grid}, Sahne ${c.scOk}/${c.sc}, Quiz ${c.quiz} (doğru şık dağılımı: ${Object.entries(dist).map(([k, v]) => `${'ABCDEF'[k] || k}=${v}`).join(' ') || '-'})`);
 }
 if (MUTATE) console.log(`Ayırt edilemeyen (mutate): ${total.mut}`);
-console.log(`Boş programla geçen: ${total.bos}, sol'süz atlanan: ${total.skip}`);
+console.log(`Başlangıç koduyla geçen: ${total.bos}, sol'süz atlanan: ${total.skip}`);
 console.log(`Izgara: ${total.gridOk}/${total.grid}, Sahne: ${total.scOk}/${total.sc}, Palet uyarısı: ${total.pal}, Başarısız: ${total.fail}`);
 process.exit(total.fail ? 1 : 0);

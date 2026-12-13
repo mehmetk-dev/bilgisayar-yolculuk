@@ -43,7 +43,7 @@ export const kayipDosya = {
     {
       title: 'Kaydettim ama nerede?',
       html: `<p>Yarım saat önce Word'de <b>kira artış dilekçesi</b> yazıp kaydettiniz. Şimdi bulamıyorsunuz: ne masaüstünde ne Belgeler'de.</p>
-        <p>Paniğe gerek yok; dosya silinmedi, yalnızca <b>başka bir klasöre</b> kaydedildi. Bulmanın üç kolay yolu var.</p>`,
+        <p>Paniğe gerek yok; dosya silinmedi, yalnızca <b>başka bir klasöre</b> kaydedildi. Bulmanın dört kolay yolu var.</p>`,
       setup: (c) => { desktopReady(c); c.d.closeAll(); },
     },
     {

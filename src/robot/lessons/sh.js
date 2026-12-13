@@ -45,3 +45,29 @@ export const key = (k) => ({ k: 'key', key: k });
 export const cmp = (a, op, b) => ({ k: 'cmp', a, op, b });
 export const has = (a, name, s) => JSON.stringify(a.w.sprite(name)?.scripts || []).includes(s);
 export const visibleCount = (a, name) => a.w.sprites.filter((s) => s.name === name && s.isClone && s.visible).length;
+
+// Yeni alıştırmaları araya eklerken eski taslak adreslerini sabit tut.
+export function prepare(lesson, additions) {
+  lesson.steps = lesson.steps.flatMap((step, index) => {
+    step.previousIndex = index;
+    if (step.type === 'scratch') step.draftId ??= index;
+    return [...(additions[index] || []), step];
+  });
+}
+
+// Ortak sahneyi diğer görevler için değiştirmeden tek kuklaya başlangıç kodu ekle.
+export function withCode(setup, name, scripts) {
+  return { ...setup, sprites: setup.sprites.map(s => s.name === name ? { ...s, scripts } : s) };
+}
+
+// prepare() sonrasındaki sırayı da kaydet. Bir önceki sürümde eklenen
+// alıştırmaların kendi kayıtları var, bunlar da yeni konumlarına taşınmalı.
+export function addPractice(lesson, before) {
+  lesson.practiceOrder = [];
+  lesson.steps = lesson.steps.flatMap((step, i) => {
+    const added = before[i] || [];
+    if (step.type === 'scratch') step.draftId ??= i;
+    lesson.practiceOrder.push(...added.map(() => null), i);
+    return [...added, step];
+  });
+}

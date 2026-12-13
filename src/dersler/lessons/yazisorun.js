@@ -103,10 +103,10 @@ export const yaziSorun = {
     },
     rehberSoru({
       title: 'Sayılar yazılmıyor',
-      html: '<p><i>(Dizüstünüzde sayı tuş takımı yoksa bu soruyu geçin.)</i></p><p>Masaüstü klavyenin sağındaki <b>sayı tuş takımında</b> 7, 8, 9 tuşlarına basıyorsunuz. Rakam yerine imleç hareket ediyor, hiçbir şey yazılmıyor. Neden?</p>',
+      html: '<p><i>(Dizüstünüzde sayı tuş takımı olmasa da bu kuralı bilmek işinize yarar.)</i></p><p>Masaüstü klavyenin sağındaki <b>sayı tuş takımında</b> 7, 8, 9 tuşlarına basıyorsunuz. Rakam yerine imleç hareket ediyor, hiçbir şey yazılmıyor. Neden?</p>',
       opts: ['Klavye bozuk', '<b>Num Lock</b> kapalı', 'Caps Lock açık'], ok: 1,
       wrong: 'Bu değil. O tuş takımının rakam mı ok mu olacağını belirleyen bir kilit tuşu var.',
-      why: `<b>Num Lock</b> kapalıyken sağdaki tuşlar ok, Home, End gibi çalışır. ${K('Num Lock')}'a bir kez basınca rakam yazarlar. Klavyede ışığı yanıyorsa açıktır. Rakam sırasındaki (harflerin üstündeki) tuşlar her zaman çalışır. Dizüstü bilgisayarınızda sağda ayrı sayı tuş takımı yoksa bu soruyu geçebilirsiniz.`,
+      why: `<b>Num Lock</b> kapalıyken sağdaki tuşlar ok, Home, End gibi çalışır. ${K('Num Lock')}'a bir kez basınca rakam yazarlar. Klavyede ışığı yanıyorsa açıktır. Rakam sırasındaki (harflerin üstündeki) tuşlar her zaman çalışır.`,
     }),
     rehberSoru({
       title: 'ş, ğ, ü çıkmıyor',

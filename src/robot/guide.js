@@ -69,10 +69,32 @@ function answer(s) {
   return '';
 }
 
+// Adım numarası değişse bile aynı alıştırmaya dön.
+const review = [
+  [14, 'kesfet-x', 'Sağa giderken hangi sayı değişiyor?', 'X’i bulup Y’nin sabit kaldığını göstersin.'],
+  [15, 'ok-0--80', 'Asansörü iki kez aşağı indirirsen Y kaç olur?', 'İki kez 40 azalınca -80 olduğunu açıklasın.'],
+  [16, 'iki-poz', 'Bekleme bloğunu döngünün dışına koyarsan ne görürsün?', 'İki pozu ayrı ayrı göstermek için beklemeyi döngüye taşısın.'],
+  [17, 'iki-bayrak', 'Balık konuşurken nasıl yüzüyor?', 'Aynı bayrakla başlayan iki kodu bulsun.'],
+  [19, 'basili', 'Tuşu bırakınca kedi neden duruyor?', 'Döngünün sürdüğünü, koşulun artık sağlanmadığını anlatsın.'],
+  [21, 'esit', 'Zil beşinci tıklamada çalsın. Neyi değiştirirsin?', 'Puan artışına dokunmadan karşılaştırılan sayıyı değiştirsin.'],
+  [22, 'sayi-sec', 'Zar iki kez 4 gösterebilir mi?', 'Aynı sayının yeniden gelebileceğini söylesin.'],
+  [23, 'bekle', 'Zil çalarken kedi neden bekliyor?', 'Gönderen ve haberi alan kuklanın kodlarını göstersin.'],
+  [26, 'can-azalt', 'Elmayı kaçırınca hangi kutu değişiyor?', 'Canı azaltan bloğu yere düşme koşulunun içinde bulsun.'],
+  [27, 'sola-uc', 'Göktaşı neden alçalmıyor?', 'X azalırken Y’nin değişmediğini göstersin.'],
+  [29, 'ikinci-soru', 'İlk soruya yanlış cevap verirsen ikinci soru gelir mi?', 'İkinci soruyu ilk koşulun dışına yerleştirsin.'],
+  [30, 'ilk-sayi', 'İkinci cevaptan sonra birinci sayı nerede?', 'İlk cevabı ikinci sorudan önce saklasın.'],
+  [31, 'tek-tane', 'Kar tanesi durunca neden hâlâ görünüyor?', 'Döngüyü bitirmekle kopyayı silmek arasındaki farkı anlatsın.'],
+];
+
 export function renderGuide(el) {
+  const practice = review.map(([no, id, question, goal]) => {
+    const lesson = LESSONS.find(l => l.no === no);
+    const i = lesson.steps.findIndex(s => s.draftId === id);
+    return `<tr><td><a href="#b${no}/${i}">${no}. ${lesson.steps[i].title}</a></td><td>${question}</td><td>${goal}</td></tr>`;
+  }).join('');
   const weeks = WEEKS.map((w, wi) => {
-    const lessons = w.lessons.map((L) => `<section class="glesson" style="--c:${L.color}">
-  <h3>${L.icon} ${L.no}. ${L.title} <small>Kavram: ${L.concept} · ${L.steps.filter((s) => !isBonus(s)).length} adım${L.steps.some(isBonus) ? ` + ${L.steps.filter(isBonus).length} ⭐ bonus` : ''} · ~40 dk</small></h3>
+    const lessons = w.route.map((L) => `<section class="glesson" style="--c:${L.color}">
+  <h3>${L.icon} ${L.label}. ${L.title} <small>Kavram: ${L.concept} · ${L.steps.filter((s) => !isBonus(s)).length} adım${L.steps.some(isBonus) ? ` + ${L.steps.filter(isBonus).length} ⭐ bonus` : ''} · ${L.game ? '🎮 10–15 dk · isteğe bağlı' : '~40 dk'}</small></h3>
   <p>${L.desc}</p>
   <div class="gcols">
     <div><h4>Öğrenme kazanımları</h4><ul>${L.learned.map((x) => `<li>${x}</li>`).join('')}</ul></div>
@@ -90,7 +112,7 @@ export function renderGuide(el) {
   el.innerHTML = `<div class="guide">
   <div class="ghead">
     <h1>📘 Öğretmen Kılavuzu</h1>
-    <p>Robo ile Kodlama: 8–12 yaş · ${WEEKS.filter((w) => !w.extra).length} hafta · ${LESSONS.filter((l) => !l.extra).length} bölüm (+ ${LESSONS.filter((l) => l.extra).length} ek bölüm) · haftada bir gün, 4 ders × 40 dakika.</p>
+    <p>Robo ile Kodlama: 8–12 yaş · ${WEEKS.filter((w) => !w.extra).length} hafta · ${LESSONS.filter((l) => !l.extra && !l.game).length} bölüm (+ ${LESSONS.filter(l => l.game).length} mini oyun ve ${LESSONS.filter((l) => l.extra).length} ek bölüm) · haftada bir gün, 4 ders × 40 dakika.</p>
     <div class="gbtns"><a class="btn" href="#">🗺 Haritaya dön</a><button type="button" class="btn gopen">Bütün cevapları aç</button><button type="button" class="primary gprint">🖨 Yazdır</button></div>
   </div>
   <section class="gplan">
@@ -99,6 +121,9 @@ export function renderGuide(el) {
     <p><b>İpuçları:</b> Her öğrenci başta kendi adını seçmeli (sağ üstte 👤); ilerlemesi ve kodları o bilgisayarda ayrı saklanır. Numaralı adım düğmeleriyle istediğiniz adıma geçebilirsiniz. Gerçek Scratch'ten farklı olarak burada 🏁 sahneyi başa alır.</p>
     <p><b>📽️ Haftalık sunum:</b> Haritada her haftanın başlığındaki <b>Sunum ve tarama testi</b> düğmesi tahtaya yansıtmak içindir: haftanın kavramları, “bu hafta öğrendiklerimiz” ve sınıfça hep birlikte cevaplanan tarama soruları. Ok tuşları ya da sunum kumandasıyla ilerler, <b>F</b> tam ekran, <b>Enter</b> cevabı gösterir.</p>
     <table class="gtable"><thead><tr><th>Hafta</th><th>Konu</th><th>Bölümler</th></tr></thead><tbody>${WEEKS.map((w, wi) => `<tr><td>${w.extra ? 'Ek' : wi + 1}</td><td>${w.title}</td><td>${w.lessons.map((l) => `${l.no}. ${l.title}`).join(' · ')}</td></tr>`).join('')}</tbody></table>
+    <h2>Scratch’te hangi adımı tekrar edelim?</h2>
+    <p>Önce soruyu sorun. Öğrenci tahminini söylesin, ardından bağlantıdaki görevi çalıştırıp sonucu göstersin. Sonraki adıma geçmeden bir sayıyı değiştirip yeniden denemesini isteyin.</p>
+    <table class="gtable"><thead><tr><th>Alıştırmayı aç</th><th>Çocuğa sor</th><th>Beklenen açıklama veya uygulama</th></tr></thead><tbody>${practice}</tbody></table>
   </section>
   ${weeks}
 </div>`;

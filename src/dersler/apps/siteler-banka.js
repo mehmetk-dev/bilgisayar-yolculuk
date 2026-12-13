@@ -60,7 +60,8 @@ const BANKA = {
     if (!st.user) {
       if (st.loginCode) {
         return page('Bankam: SMS doğrulama', `${head}<div class="bn-box"><h1>📱 SMS doğrulama</h1><p>Telefonunuza 6 haneli bir kod gönderdik. Kodu yazın:</p>
-          <form class="bn-form" data-act="login2"><input name="kod" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="______">${err}<button class="bn-btn">Giriş</button></form>
+          <form class="bn-form" data-act="login2"><input name="kod" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="______">${err}<button class="bn-btn">Giriş</button>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="bn-btn ghost" data-act="resendLogin">🔄 Kodu yeniden gönder</button><button type="button" class="bn-btn ghost" data-act="backLogin">← Geri</button></div></form>
           <p class="bn-note">🔒 Bu kodu <b>kimseyle paylaşmayın</b>. Bankam sizi arayıp bu kodu asla sormaz.</p></div>`);
       }
       return page('Bankam İnternet Şubesi', `${head}<div class="bn-box"><h1>İnternet Şubesi Girişi</h1>
@@ -149,6 +150,13 @@ const BANKA = {
       setTimeout(() => sms('İnternet şubesi girişi', st.loginCode), 700);
       return;
     }
+    if (a === 'resendLogin') {
+      st.loginCode = code(6);
+      ctx.refresh();
+      setTimeout(() => sms('İnternet şubesi girişi', st.loginCode), 300);
+      return;
+    }
+    if (a === 'backLogin') { st.loginCode = ''; st.err = ''; smsDone(); ctx.refresh(); return; }
     if (a === 'login2') {
       if (digits(v.kod) !== st.loginCode) { st.err = 'Kod hatalı. SMS\'teki 6 haneli kodu yazın.'; ctx.refresh(); return; }
       st.user = true; st.loginCode = null; smsDone();

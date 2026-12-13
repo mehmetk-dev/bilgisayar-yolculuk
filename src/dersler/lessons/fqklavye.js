@@ -29,7 +29,7 @@ function klavyeSahnesi(el, c) {
 const kbIntro = '<div class="fq-big">⌨ Q &nbsp;·&nbsp; F</div>';
 
 export const fqKlavye = {
-  id: 'fq-klavye', icon: '🆚', title: 'F klavye ve Q klavye: fark nedir?', minutes: 20, stage: 'scene',
+  id: 'fq-klavye', icon: '🆚', title: 'F klavye ve Q klavye: fark nedir?', minutes: 10, stage: 'scene',
   desc: 'Q ve F klavye düzeni: hangisini kullandığınızı nasıl anlarsınız?',
   summary: [
     ['Q klavye', 'Üst sıra QWERTY…; bilgisayarların çoğunda böyledir; dünyada yaygın düzenin Türkçeye uyarlaması'],
@@ -63,11 +63,6 @@ export const fqKlavye = {
       title: 'Sesli harfler', text: '<div class="qz-pic">A E I İ O Ö U Ü</div>',
       q: 'F klavyede sesli harfler (a, e, ı, i, o, ö, u, ü) nerededir?', opts: ['Her yere dağılmıştır', 'Hepsi sol elin altında toplanmıştır; böylece eller sırayla çalışır', 'Hepsi sağ elin altındadır'], ok: 1,
       why: 'F klavye 1955\'te Türkçedeki harf sıklıklarına göre tasarlandı: sesli harfler solda, sessiz harfler sağda. Eller sırayla çalışır, yorulmadan hızlı yazılır.',
-    }),
-    sec({
-      title: 'Kendi klavyeniz', text: '<p>Bilgisayarınızın klavyesine bakıyorsunuz. Üst harf sırasının <b>en solundaki tuşta “Q”</b> yazıyor.</p>',
-      q: 'Klavyeniz hangisi?', opts: ['Q klavye', 'F klavye'], ok: 0,
-      why: 'Tuşların üstündeki harflere bakmak yeter: üst sıra Q ile başlıyorsa Q, F ile başlıyorsa F klavyedir. Tuşların harfleri silinmişse bir yazı programında “q” tuşuna basıp ne çıktığına da bakabilirsiniz.',
     }),
     sec({
       title: 'Daktilo bilen komşu', text: '<p>Komşunuz yıllarca <b>F klavyeyle daktilo</b> yazdı. Yeni bilgisayarının klavyesi Q düzeninde; harfleri aramaktan yazamıyor.</p>',

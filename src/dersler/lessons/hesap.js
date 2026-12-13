@@ -548,7 +548,7 @@ export const excelYuzde = {
       title: 'Aşağı çekin',
       html: '<p><b>C2</b>\'nin doldurma tutamacını (sağ alttaki küçük kare) <b>C6</b>\'ya kadar aşağı çekin. Ne oluyor?</p>',
       mouse: '🖱 Doldurma tutamacı → C6',
-      on: yz((c) => /^#/.test(cell(c, 'C3').text) && cell(c, 'C6').raw !== ''),
+      on: yz((c) => (/^#/.test(cell(c, 'C3').text) || near(cell(c, 'C3').value, 4500 / PAY_TOP)) && cell(c, 'C6').raw !== ''),
       onSkip: seedIt({ C3: '=B3/B8', C4: '=B4/B9', C5: '=B5/B10', C6: '=B6/B11' }),
       done: 'Alttaki hücrelerde <b>#SAYI/0!</b> çıktı. C3\'e tıklayıp formül çubuğuna bakın: <b>=B3/B8</b>. B7 de kayıp B8 oldu; B8 boş, boş hücreye bölünemez.',
     },

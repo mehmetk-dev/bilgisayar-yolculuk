@@ -1,6 +1,7 @@
 // Kukla kostümleri ve dekorlar (hepsi SVG, internetsiz çalışır)
 // Kostümler Scratch'teki gibi SAĞA bakacak şekilde çizilir; w,h sahnedeki boyutudur (%100 büyüklükte)
 import { roboSVG } from '../robo.js';
+import { GAME_SCENES } from './oyun-dekorlari.js';
 
 const svg = (vb, body) => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 
@@ -103,6 +104,19 @@ export const COSTUMES = {
   zil: { name: 'Zil', w: 54, h: 56, frames: [svg('0 0 54 56', '<path d="M27 4 Q44 4 46 26 Q47 40 52 44 H2 Q7 40 8 26 Q10 4 27 4 Z" fill="#ffd23f" stroke="#c99a00" stroke-width="3" stroke-linejoin="round"/><circle cx="27" cy="49" r="5" fill="#c99a00"/><path d="M17 14 Q14 22 15 32" stroke="#fff" stroke-width="3" fill="none" opacity="0.7" stroke-linecap="round"/>')] },
   lazer: { name: 'Lazer', w: 10, h: 34, frames: [svg('0 0 10 34', '<rect x="1" y="1" width="8" height="32" rx="4" fill="#ff3d7f"/><rect x="3.5" y="3" width="3" height="28" rx="1.5" fill="#fff"/>')] },
   zar: { name: 'Zar', w: 50, h: 50, frames: [1, 2, 3, 4, 5, 6].map(dice) },
+  sinyal: { name: 'Işık', w: 110, h: 110, frames: ['#ff425a', '#40f6a7'].map((color,i) => svg('0 0 110 110', `
+    <circle cx="55" cy="55" r="52" fill="#100f26" stroke="#63708c" stroke-width="4"/>
+    <circle cx="55" cy="55" r="43" fill="${color}"/><path d="M25 37Q42 10 73 24" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".5"/>
+    <text x="55" y="64" font-size="21" font-weight="bold" fill="#201936" text-anchor="middle">${i ? 'BAS!' : 'BEKLE'}</text>`)) },
+  sandik: { name: 'Sandık', w: 120, h: 94, frames: [false,true].map(open => svg('0 0 120 94', `
+    <g stroke="#672f24" stroke-width="4" stroke-linejoin="round">
+      <rect x="5" y="${open ? 4 : 22}" width="110" height="42" rx="15" fill="#b7633b"/>
+      ${open ? '<path fill="#fff685" d="M16 54L7 8 48 40 60 2 72 40 112 8 104 54Z"/><path fill="#76ecff" d="M33 32 44 18H76L87 32 60 61Z"/>' : ''}
+      <rect x="6" y="49" width="108" height="40" rx="6" fill="#d27a33"/>
+      <path d="M5 50H115M22 50V88M98 50V88" stroke="#ffd568" stroke-width="9"/>
+      <rect x="48" y="43" width="24" height="25" rx="4" fill="#ffcb3c"/><circle cx="60" cy="55" r="3"/>
+    </g>`)) },
+  futbol: { name: 'Futbol topu', w: 40, h: 40, frames: [svg('0 0 40 40', '<circle cx="20" cy="20" r="19" fill="#fff" stroke="#142343" stroke-width="2"/><path fill="#162237" d="M20 12 28 18 25 26H15L12 18ZM15 2H25L20 7ZM2 13 8 16 2 22ZM38 13 32 16 38 22ZM6 32 13 31 14 38ZM34 32 27 31 26 38Z"/>')] },
 };
 
 // --- dekorlar (480×360) ---
@@ -143,4 +157,5 @@ export const BACKDROPS = {
   orman: { name: 'Orman', svg: bd(`<rect width="480" height="360" fill="#c9f0d4"/><path d="M0 270 H480 V360 H0 Z" fill="#6cbf4f"/>${[30, 120, 210, 330, 430].map((x, i) => `<rect x="${x - 8}" y="${180 + (i % 2) * 20}" width="16" height="${90 - (i % 2) * 20}" fill="#8a5525"/><circle cx="${x}" cy="${160 + (i % 2) * 20}" r="${44 - (i % 2) * 8}" fill="#2f9e57"/><circle cx="${x - 20}" cy="${185 + (i % 2) * 20}" r="26" fill="#3cb46a"/><circle cx="${x + 22}" cy="${182 + (i % 2) * 20}" r="24" fill="#3cb46a"/>`).join('')}`) },
   labirent1: { name: 'Labirent 1', walls: MAZE1, svg: bd(`<rect width="480" height="360" fill="#eaf7e4"/>${wallSVG(MAZE1, '#2f9e57', '#1d6b39')}`) },
   labirent2: { name: 'Labirent 2', walls: MAZE2, svg: bd(`<rect width="480" height="360" fill="#eef1ff"/>${wallSVG(MAZE2, '#5b6ee1', '#2d3aa0')}`) },
+  ...GAME_SCENES,
 };

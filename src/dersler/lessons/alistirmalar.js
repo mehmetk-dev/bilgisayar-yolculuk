@@ -98,9 +98,9 @@ export const eslestir = {
 const MODS = ['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock'];
 
 // Soruyu okuyup tuşu kendisi bulması gereken adım (ekrandaki klavyede sarı ipucu yanmaz)
-function av({ title, q, codes, hint, done }) {
+function av({ title, q, codes, hint, done, manual }) {
   return {
-    title, hint, done,
+    title, hint, done, ...(manual ? { manual } : {}),
     html: `<p>${q}</p><p class="mut">Tuşu gerçek klavyenizde bulun ve <b>bir kez</b> basın. Önce Not Defteri'nin beyaz alanına tıklayın.</p>`,
     on: (ev, c) => {
       if (ev.type !== 'key' || ev.e.repeat) return false;
@@ -126,7 +126,7 @@ export const tusavi = {
   steps: [
     {
       title: 'Tuş avı',
-      html: `<p>Bir önceki derste klavyenin önemli tuşlarını tanıdık. Bu sefer işin zor kısmı sizde: <b>ekrandaki klavyede sarı ışık yanmayacak.</b></p>
+      html: `<p>Önceki derslerde klavyenin önemli tuşlarını tanıdık. Bu sefer işin zor kısmı sizde: <b>ekrandaki klavyede sarı ışık yanmayacak.</b></p>
         <p>Her adımda bir tuş tarif edilecek. O tuşu gerçek klavyenizde bulup basacaksınız. Bastığınız tuş, aşağıdaki resimde mavi yanar.</p>
         <p>Takılırsanız <b>💡 İpucu</b> düğmesine basın.</p>`,
     },
@@ -135,11 +135,11 @@ export const tusavi = {
     av({ title: 'Soldakini silmek', q: 'İmlecin <b>solundaki</b> harfi silen tuş hangisi?', codes: ['Backspace'], hint: 'Rakamların sağ ucunda, üzerinde ← ya da “Backspace” yazan uzun tuş.', done: 'Backspace geriye doğru siler.' }),
     av({ title: 'Sağdakini silmek', q: 'İmlecin <b>sağındaki</b> harfi silen tuş hangisi?', codes: ['Delete'], hint: 'Üzerinde “Delete” ya da “Del” yazar. Genellikle Backspace\'in sağında ya da aşağısındadır.', done: 'Delete ileriye doğru siler. Dosya Gezgini\'nde de seçili dosyayı siler.' }),
     av({ title: 'Büyük harf kilidi', q: 'Basınca <b>her şeyi büyük harfle</b> yazdıran, bir daha basınca kapanan tuş hangisi?', codes: ['CapsLock'], hint: 'Klavyenin sol tarafında, A harfinin solunda.', done: 'Caps Lock. Unutmayın: açık kalırsa şifreniz yanlış yazılır. Şimdi bir kez daha basıp kapatın.' }),
-    av({ title: 'Satırın başı', q: 'İmleci <b>satırın en başına</b> götüren tuş hangisi?', codes: ['Home'], hint: 'Üzerinde “Home” yazar. Dizüstü bilgisayarlarda Fn tuşuyla birlikte basmak gerekebilir.', done: 'Home: satır başı.' }),
-    av({ title: 'Satırın sonu', q: 'İmleci <b>satırın en sonuna</b> götüren tuş hangisi?', codes: ['End'], hint: 'Üzerinde “End” yazar; Home\'un yakınındadır.', done: 'End: satır sonu.' }),
+    av({ title: 'Satırın başı', q: 'İmleci <b>satırın en başına</b> götüren tuş hangisi?', codes: ['Home'], hint: 'Üzerinde “Home” yazar. Dizüstü bilgisayarlarda Fn tuşuyla birlikte basmak gerekebilir.', done: 'Home: satır başı.', manual: '✔ Klavyemde Home tuşu yok' }),
+    av({ title: 'Satırın sonu', q: 'İmleci <b>satırın en sonuna</b> götüren tuş hangisi?', codes: ['End'], hint: 'Üzerinde “End” yazar; Home\'un yakınındadır.', done: 'End: satır sonu.', manual: '✔ Klavyemde End tuşu yok' }),
     av({ title: 'Vazgeçmek', q: 'Açılan bir menüyü ya da pencereyi <b>kapatıp vazgeçmeye</b> yarayan “kaçış” tuşu hangisi?', codes: ['Escape'], hint: 'Klavyenin en sol üst köşesindeki “Esc” tuşu.', done: 'Esc: bir şey yanlışlıkla açıldığında ilk denenecek tuş.' }),
     av({ title: 'Basılı tutulan tuş', q: '<b>Tek bir büyük harf</b> yazmak için basılı tutulan tuş hangisi?', codes: ['ShiftLeft', 'ShiftRight'], hint: 'Caps Lock\'ın hemen altında, üzerinde ⇧ oku olan tuş. Sağda da bir tane vardır.', done: 'Shift. Basılı tutarken tuşların üstündeki işaretleri de yazar (Shift + 1 = !).' }),
-    av({ title: '@ için tuş', q: '<b>@</b> işaretini yazarken Q ile birlikte basılı tutulan tuş hangisi?', codes: ['AltRight'], hint: 'Boşluk tuşunun hemen sağındaki <b>AltGr</b> tuşu.', done: 'AltGr. Tuşların sağ altındaki işaretleri yazar.' }),
+    av({ title: '@ için tuş', q: '<b>@</b> işaretini yazarken Q ile birlikte basılı tutulan tuş hangisi?', codes: ['AltRight'], hint: 'Boşluk tuşunun hemen sağındaki <b>AltGr</b> tuşu.', done: 'AltGr. Tuşların sağ altındaki işaretleri yazar.', manual: '✔ Klavyemde AltGr tuşu yok' }),
     {
       title: 'İşaretler',
       html: '<p>Yeni bir satıra şu cümleyi yazın. Soru işaretini ve ünlemi unutmayın:</p>',
@@ -307,7 +307,7 @@ export const liste = {
       html: '<p>Deterjan bitmiş! Sildiğiniz satırı <b>yeniden yazmadan</b> geri getirin.</p>',
       hint: `${K('Ctrl', 'Z')}. Bir kez yetmezse birkaç kez basın.`,
       on: (ev, c) => {
-        if (ev.type === 'input' && ev.inputType === 'insertText') c.warn(`Yazmadan geri getirmeyi deneyin. Yazdığınızı silip ${K('Ctrl', 'Z')}'ye basın.`);
+        if (ev.type === 'input' && ev.inputType === 'insertText') c.warn(`Elle yazmayın; doğrudan ${K('Ctrl', 'Z')} tuşlarına birkaç kez basın.`);
         return ev.type === 'undo' && count(c, 'Deterjan') === 1;
       },
       done: 'Geri geldi. Geri alma, yanlışlıkla silinen yazılar için de işe yarar.',

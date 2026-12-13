@@ -29,7 +29,7 @@ const TABS = [
 ];
 
 export const gmailHotmail = {
-  id: 'gmail-hotmail', icon: '✉', title: 'Gmail ve Hotmail (Outlook): farkları nelerdir?', minutes: 25, stage: 'scene',
+  id: 'gmail-hotmail', icon: '✉', title: 'Gmail ve Hotmail (Outlook): farkları nelerdir?', minutes: 12, stage: 'scene',
   desc: 'İki yaygın e-posta hizmeti: Gmail ve Hotmail; hangisini seçmeli?',
   summary: [
     ['Gmail', 'Google; adres sonu @gmail.com; Google hesabı (Android, YouTube, Drive)'],

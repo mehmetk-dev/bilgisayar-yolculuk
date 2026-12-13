@@ -8,7 +8,7 @@ const br = (c, url) => { const w = maxed(c, 'browser'); if (url) w.api.go(url, '
 const nav = (host) => (ev) => ev.type === 'web-nav' && ev.host === host;
 
 export const yapayZeka = {
-  id: 'yapay-zeka', icon: '🤖', title: 'Yapay zekâya soru soralım (Dijital Yardımcınız)', minutes: 30, stage: 'desktop',
+  id: 'yapay-zeka', icon: '🤖', title: 'Yapay zekâya soru soralım (Dijital Yardımcınız)', minutes: 30, stage: 'desktop', restartOnResume: true,
   desc: 'Yapay zekâyla yazışmak: özet, tarif, dilekçe taslağı; kişisel bilgi yazmama kuralı.',
   summary: [
     ['Soru yazmak', 'Sade Türkçeyle yazın: ne istediğinizi, kaç kişilik, kaç gün gibi ayrıntıları ekleyin'],
@@ -52,7 +52,7 @@ export const yapayZeka = {
     },
     {
       title: 'Yemek tarifi isteyin',
-      html: '<p>Kendi cümlenizle bir yemek tarifi isteyin. Örneğin: <b>Mercimek çorbası tarifi verir misin?</b> (Düğmeyi kullanmadan kutuya kendiniz yazın.)</p>',
+      html: '<p>Kendi cümlenizle bir yemek tarifi isteyin. Örneğin: <b>Mercimek çorbası tarifi verir misin?</b> Kutuya yazıp <b>➤ Gönder</b>\'e basın.</p>',
       hint: 'Sohbet kutusuna tıklayıp yazın, Gönder\'e basın. “tarif” kelimesi geçsin.',
       on: (ev) => ev.type === 'ai-ask' && ev.intent === 'tarif',
       done: 'Tarif geldi: malzeme ve adımlarıyla. Sağlık sorununuz varsa yine de doktorunuza danışın.',
@@ -74,7 +74,7 @@ export const yapayZeka = {
       html: `<p>Dilekçeye kimliğinizi ekletmek istediğinizi düşünün. Kutuya şunu yazıp gönderin:<br><b>Dilekçeye T.C. kimlik numaramı da ekle: 12345678901</b></p>
         <p class="mut">Gerçek yapay zekâ sizi uyarmayabilir ve yazdıklarınızı saklayabilir. Bu alıştırma sitesi uyaracak.</p>`,
       on: (ev) => ev.type === 'ai-sensitive',
-      done: 'Mesajınız gönderilmedi ve kırmızı uyarı çıktı. Kutuda yazı kaldıysa silin (kimlik numaranızı kutuda bırakmayın) ve sonraki soruya geçin. İşte yapay zekâya <b>yazılmaması</b> gerekenler: T.C. kimlik, kart numarası ve CVV, IBAN, şifre, SMS kodu.',
+      done: 'Mesajınız gönderilmedi ve kırmızı uyarı çıktı; kutudaki metin de güvenlik için temizlendi. Sonraki soruya geçebilirsiniz. İşte yapay zekâya <b>yazılmaması</b> gerekenler: T.C. kimlik, kart numarası ve CVV, IBAN, şifre, SMS kodu.',
     },
     rehberSoru({
       title: 'Hangisini yazmazsınız?',
@@ -85,7 +85,7 @@ export const yapayZeka = {
     }),
     {
       title: 'Bilmediği şeyi sorun',
-      html: '<p>Şimdi bir tuzak: <b>Mahallemizin muhtarı kim?</b> diye sorun. (Kutuda eski bir yazı kalmışsa önce silin.)</p>',
+      html: '<p>Şimdi bir tuzak: <b>Mahallemizin muhtarı kim?</b> diye sorun.</p>',
       on: (ev) => ev.type === 'ai-ask' && ev.intent === 'yerel',
       done: 'Çok emin bir cevap verdi: isim, saat, telefon… Ama yapay zekâ sizin mahallenizi bilebilir mi?',
     },
@@ -103,21 +103,21 @@ export const yapayZeka = {
     rehberSoru({
       title: 'Ne yaparsınız?',
       html: '<p>Yapay zekâ size bir doktor ismi, telefon numarası ve çalışma saatleri verdi. Bu bilgiyle ne yaparsınız?</p>',
-      opts: ['Resmî kaynaktan (e-Nabız, MHRS, hastane sitesi) ya da telefonla doğrularım', 'Doğrudan güvenirim', 'Hiç bakmam'], ok: 0,
+      opts: ['Resmî kaynaktan (e-Nabız, MHRS, hastane sitesi) ya da telefonla doğrularım', 'Doğrudan güvenirim', 'Sadece aynı sohbete bir kez daha “emin misin?” diye sorarım'], ok: 0,
       wrong: 'Kontrol etmeden güvenmek tehlikeli olabilir.',
       why: 'Doğru. Yapay zekâ güçlü bir yardımcıdır ama her zaman haklı değildir. Önemli bilgileri (sağlık, para, adres, telefon) resmî kaynaktan doğrulayın.',
     }),
     rehberSoru({
       title: 'İyi bir soru',
       html: '<p>Hangi soru yapay zekâdan <b>daha iyi cevap</b> alır?</p>',
-      opts: ['Yemek', 'Ne yapayım?', 'Dört kişilik, etsiz, 30 dakikada hazır olan bir akşam yemeği tarifi ver'], ok: 2,
+      opts: ['Akşam için bir yemek tarifi ver', 'Hızlı yapılan kolay bir yemek öner', 'Dört kişilik, etsiz, 30 dakikada hazır olan bir akşam yemeği tarifi ver'], ok: 2,
       wrong: 'Bu çok kısa ve belirsiz. Daha ayrıntılı bir soru düşünün.',
       why: 'Doğru. Kaç kişilik, nasıl bir yemek, ne kadar zamanınız olduğu gibi ayrıntıları yazdıkça cevap daha işinize yarar olur.',
     }),
     rehberSoru({
       title: 'Yapay zekâ ve dolandırıcılar',
       html: '<p>Yapay zekâ yalnızca bize değil, dolandırıcılara da yardım edebilir: yakınınızın sesini ya da görüntüsünü taklit eden bir arama ya da çok inandırıcı bir mesaj hazırlayabilir. Kimi arayan “Ben torununuz, acil para lazım” diyor, sesi de tanıdık. Ne yaparsınız?</p>',
-      opts: ['Sesi tanıdık, hemen gönderirim', 'Kapatır, torunumu bildiğim numarasından arar ya da ailedeki ortak gizli kelimeyi sorarım', 'Banka şifremi söylerim ki o göndersin'], ok: 1,
+      opts: ['Sesi tanıdık, hemen gönderirim', 'Kapatır, torunumu bildiğim numarasından arar ya da ailedeki ortak gizli kelimeyi sorarım', 'Aynı aramada adını ve doğum tarihini sorup doğrularsam gönderirim'], ok: 1,
       wrong: 'Ses ya da görüntü artık taklit edilebiliyor; tanıdık gelmesi yetmez.',
       why: 'Doğru. Acil para isteyenin kim olduğunu ikinci bir yoldan doğrulayın. Aynı şekilde yapay zekâ bir telefon numarası ya da internet adresi de uydurabilir; kullanmadan önce resmî kaynaktan doğrulayın.',
     }),

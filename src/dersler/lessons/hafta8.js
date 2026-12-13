@@ -142,6 +142,7 @@ export const kurulum = {
     {
       title: 'İzin penceresi',
       html: '<p>Ekran karardı ve “<b>Bu uygulamanın cihazınızda değişiklik yapmasına izin vermek istiyor musunuz?</b>” diye soruluyor.</p><p>Programı siz bilerek indirdiyseniz <b>Evet</b>\'e tıklayın.</p><p class="mut">Gerçek pencerede <b>Doğrulanmış yayımcı</b> ve şirketin adı yazar (örneğin Google LLC). “Bilinmeyen yayımcı” yazıyorsa ve programı resmî siteden indirmediyseniz <b>Hayır</b> deyin.</p>',
+      check: (c) => !!c.d.find('setup'),
       on: (ev, c) => {
         if (ev.type === 'uac' && ev.answer === 'no') c.note('Hayır dediniz; kurulum başlamadı. Dosyaya yeniden çift tıklayın ve bu sefer Evet deyin.');
         return ev.type === 'uac' && ev.answer === 'yes';

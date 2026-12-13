@@ -27,14 +27,14 @@ export const epostaParkur = {
     {
       title: '3. Doğru klasöre koyun', html: '<p>İndirdiğiniz <b>bayram.jpg</b>\'yi <b>Resimler</b> klasörüne taşıyın.</p>',
       hint: 'Dosya Gezgini → İndirilenler. bayram.jpg\'yi soldaki Resimler\'in üzerine sürükleyin (ya da Kes → Resimler → Yapıştır).',
-      check: (c) => !!c.d.fs.find('pictures', 'bayram.jpg'),
-      on: (ev, c) => (ev.type === 'fs' || ev.type === 'drop' || ev.type === 'file-paste') && !!c.d.fs.find('pictures', 'bayram.jpg'),
+      check: (c) => !!c.d.fs.find('pictures', 'bayram.jpg') && !c.d.fs.find('downloads', 'bayram.jpg'),
+      on: (ev, c) => (ev.type === 'fs' || ev.type === 'drop' || ev.type === 'file-paste') && !!c.d.fs.find('pictures', 'bayram.jpg') && !c.d.fs.find('downloads', 'bayram.jpg'),
     },
     {
       title: '4. Hocaya yanıt', html: '<p>Bilgisayar Hocası\'nın <b>“Bu haftaki ders”</b> postasını <b>yanıtlayın</b>: derse geleceğinizi yazın.</p>',
       hint: 'Postayı açın → Yanıtla. Kime ve Konu kendiliğinden dolar; yalnızca mesajı yazıp Gönder.',
       on: (ev, c) => {
-        if (ev.type === 'mail-send' && ev.replyKey === 'hoca' && ev.body.trim().length < 25) c.note('Gönderildi ama mesaj çok kısa görünüyor. Bir dahaki sefere birkaç kelime yazın.');
+        if (ev.type === 'mail-send' && ev.replyKey === 'hoca' && (ev.body || '').split('---')[0].trim().length < 10) c.note('Gönderildi ama mesaj çok kısa görünüyor. Bir dahaki sefere birkaç kelime yazın.');
         return ev.type === 'mail-send' && ev.replyKey === 'hoca';
       },
     },
@@ -91,7 +91,8 @@ export const gunlukParkur = {
     {
       title: '2. Ekran resmi', html: '<p>Yol tarifi ekrandayken <b>ekranın resmini</b> alın.</p>',
       hint: 'PrtSc tuşu bütün ekranı, ⊞ + Shift + S istediğiniz parçayı alır.',
-      on: (ev) => ev.type === 'printscreen' || ev.type === 'snip',
+      manual: '✔ Ekran görüntüsünü aldım (PrtSc)',
+      on: (ev) => ev.type === 'printscreen' || ev.type === 'snip' || ev.type === 'web-capture',
     },
     {
       title: '3. Resmi kaydedin', html: '<p>Ekran resmini Paint\'e yapıştırıp <b>Resimler</b> klasörüne <b>yol tarifi</b> adıyla kaydedin.</p>',
@@ -184,7 +185,8 @@ export const guvenlikParkur = {
       hint: '🤝 İstekler: zaten arkadaşınız olan Hasan Demir adına, 0 ortak arkadaşlı yeni hesap → ⚑ Sahte hesap.',
       on: (ev, c) => {
         if (ev.type !== 'ds-request') return false;
-        if (ev.id === 'sahte' && ev.action === 'ok') { c.warn('Taklit hesabı onayladınız! Gerçekte hemen arkadaşlıktan çıkarın.'); return false; }
+        if (ev.id === 'sahte' && ev.action === 'ok') { c.warn('Taklit hesabı onayladınız! Gerçekte hemen arkadaşlıktan çıkarın ve sahte hesap olarak bildirin.'); return true; }
+        if (ev.id === 'sahte' && ev.action === 'del') { c.note('İsteği sildiniz; bir dahaki sefere ⚑ Sahte hesap ile bildirmek diğer kullanıcıları da korur.'); return true; }
         if (ev.id === 'fatma' && ev.action === 'report') c.note('Fatma Kaya gerçek bir komşunuzdu (14 ortak arkadaş).');
         return ev.id === 'sahte' && ev.action === 'report';
       },
@@ -192,6 +194,7 @@ export const guvenlikParkur = {
     {
       title: '7. Çekiliş tuzağı', html: '<p>Akıştaki <b>çekiliş tuzağını</b> şikâyet edin. Bağlantısına tıklamayın.</p>',
       hint: '🏠 Akış → Dostlarım Hediye gönderisi → ⚑ Şikâyet et.',
+      check: (c) => !!c.d.webState?.['dostlarim.com.tr']?.reported?.cekilis,
       on: (ev, c) => { if (ev.type === 'ds-scam-link') c.warn('Bağlantıya tıkladınız! Gerçekte sahte sayfaya giderdiniz.'); return ev.type === 'ds-report' && ev.id === 'cekilis'; },
     },
     {

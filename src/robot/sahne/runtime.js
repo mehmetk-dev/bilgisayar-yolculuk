@@ -26,7 +26,7 @@ export function createWorld(setup, progs, opt = {}) {
     timer0: 0,
     penLines: [],
     penOps: [],
-    log: { touch: new Set(), answers: [], clones: 0, said: [], sounds: [], notes: [], bcasts: [], backdrops: [], keys: [], clicks: [], flags: 0 },
+    log: { touch: new Set(), answers: [], clones: 0, said: [], sounds: [], notes: [], keyNotes: new Set(), bcasts: [], backdrops: [], keys: [], clicks: [], flags: 0 },
     onSound: null,
     mem: {},
     onNote: null,
@@ -253,6 +253,8 @@ export function createWorld(setup, progs, opt = {}) {
       case 'note': {
         const beats = Math.max(0, N('b'));
         w.log.notes.push(+a.note);
+        const hat = th.script[0];
+        if (hat.op === 'key') w.log.keyNotes.add(hat.args.key + ':' + a.note);
         w.onNote?.(+a.note, beats * BEAT, sp);
         yield* waitFor(beats * BEAT);
         break;

@@ -123,7 +123,7 @@ export function browser({ desk, body, args, emit, setTitle }) {
     } else if (!loc) {
       // Yeni sekme sayfası (Chrome): Google yazısı, arama kutusu, sık girilen siteler
       html = `<div class="wp br-nt"><div class="br-nt-c">${gLogo('xl')}${searchBox('', true, '', 'Google\'da arayın ya da bir URL yazın')}
-        <div class="br-nt-tiles">${[['www.gunun-haberleri.com.tr', 'Haberler'], ['www.hava-durumu.com.tr', 'Hava durumu'], ['www.lezzetli-tarifler.com.tr', 'Tarifler']].map(([h, l]) => `<a data-href="${h}"><span>${favicon(l, h)}</span>${l}</a>`).join('')}<a data-soon="1"><span class="br-nt-add">${ic('add', 22)}</span>Kısayol ekle</a></div></div>
+        <div class="br-nt-tiles">${[['www.gunun-haberleri.com.tr', 'Haberler'], ['www.hava-durumu.com.tr', 'Hava durumu'], ['www.lezzetli-tarifler.com.tr', 'Tarifler'], ['www.firsat-pazari.com.tr', 'Alışveriş']].map(([h, l]) => `<a data-href="${h}"><span>${favicon(l, h)}</span>${l}</a>`).join('')}<a data-soon="1"><span class="br-nt-add">${ic('add', 22)}</span>Kısayol ekle</a></div></div>
         <a class="br-nt-cust" data-soon="1">${ic('gear', 16)} Chrome'u özelleştir</a></div>`;
     } else if (s.netSim && !online(desk)) {
       // Wi-Fi'ye bağlı ama internet yok (modem sorunu) ya da hiçbir ağa bağlı değil
@@ -150,6 +150,15 @@ export function browser({ desk, body, args, emit, setTitle }) {
     t.title = title;
     t.fav = !loc ? ic('search', 16) : internal(loc) && loc.host !== EXT_HOST ? icChrome(16) : loc.host === SEARCH_HOST ? '<span class="gg-fav g">G</span>' : loc.host === EXT_HOST ? icChrome(16) : favicon(site?.name || loc.host, loc.host);
     pageEl.innerHTML = html;
+    pageEl.dataset.site = loc?.host || '';
+    // Ders bağlantıları tarayıcının içinde kalır ve Tab / Enter ile kullanılabilir.
+    pageEl.querySelectorAll('a[data-href]:not([href]),a[data-q]:not([href])').forEach(link => {
+      link.tabIndex = 0;
+      link.setAttribute('role','link');
+      link.onkeydown = e => {
+        if (e.key === 'Enter') { e.preventDefault(); link.click(); }
+      };
+    });
     pageEl.scrollTop = 0;
     closeFind();
     // Reklam Kalkanı açıksa reklamlar sayfaya hiç gelmez

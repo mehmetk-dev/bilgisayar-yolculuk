@@ -281,3 +281,19 @@ button.link { background: none; border: 0; box-shadow: none; color: var(--acc); 
   body:not(.pcert) .gsteps details > * { display: block; }
   #lesson { overflow: visible; }
 }
+
+.node.game .ncard {
+  background: linear-gradient(115deg, #fff, color-mix(in srgb, var(--c) 9%, white));
+  border-style: dashed;
+}
+.game-tag {
+  display: block;
+  width: fit-content;
+  border-radius: 2em;
+  padding: .16em .75em;
+  margin-bottom: .25em;
+  background: #34245b;
+  color: white;
+  font-size: .8em;
+  font-weight: 800;
+}

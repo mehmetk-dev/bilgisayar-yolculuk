@@ -26,11 +26,22 @@ export const searchBox = (q, big, extra = '', ph = '') => `<form class="gg-frm" 
 
 const box = searchBox;
 export function googleSite({ SEARCH_HOST, RESULTS, AD, AD_DEVLET, PHOTOS, sorunSonuc, getSites, HARITA_HOST, GUN_HOST }) {
-  const words = (q) => q.toLocaleLowerCase('tr').split(/\s+/).filter(Boolean);
-  // Aramanın sonuçları ve (varsa) üstteki reklam
+  const fold = s => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g,'i');
+  const words = q => q.toLocaleLowerCase('tr').split(/\s+/).filter(Boolean);
+  const indexed = RESULTS.map(r => ({ r, keys: r.keys.map(fold) }));
   function search(q) {
     const w = words(q), sk = sorunSonuc(q);
-    const hits = sk ? sk.hits : RESULTS.map((r) => ({ r, score: w.filter((x) => r.keys.some((k) => k.includes(x) || x.includes(k))).length })).filter((x) => x.score).sort((a, b) => b.score - a.score).map((x) => x.r);
+    const phrase = fold(w.join(' ')), tokens = words(phrase).filter(x => x.length > 1);
+    // Kısa kelimeler yalnız tam eşleşirse puan alır. “e ticaret” tüm sayfaları getirmesin.
+    const hits = sk ? sk.hits : indexed.map(({r,keys}) => {
+      let score = 0;
+      for (const token of tokens) {
+        if (keys.includes(token)) score += 4;
+        else if (token.length >= 3 && keys.some(k => !k.includes(' ') && (k.includes(token) || (k.length >= 3 && token.includes(k))))) score++;
+      }
+      if (keys.some(k=>k.includes(' ') && phrase.includes(k))) score += 10;
+      return {r,score};
+    }).filter(x=>x.score).sort((a,b)=>b.score-a.score).map(x=>x.r);
     const devlet = w.some((x) => x.includes('devlet'));
     const showAd = sk || devlet || w.some((x) => ['indir', 'program', 'yavaş', 'hızlandır', 'resim'].some((k) => x.includes(k)));
     const ad = showAd ? (sk ? sk.ad : devlet ? AD_DEVLET : AD) : null;
@@ -44,8 +55,15 @@ export function googleSite({ SEARCH_HOST, RESULTS, AD, AD_DEVLET, PHOTOS, sorunS
   const header = (q, ctx, tab) => `<header class="gg-rh"><a class="gg-home" data-href="${SEARCH_HOST}" title="Google">${gLogo('sm')}</a>${box(q, false)}<span class="gg-rr">${soon('gg-ib', 'Ayarlar', ic('gear', 22))}${soon('gg-ib', 'Google uygulamaları', icApps(22))}${avatar(ctx)}</span></header>
     <nav class="gg-tabs">${TABS.map(([k, l]) => `<button type="button" data-act="tab" data-v="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}${soon('gg-tabmore', 'Diğer', `Diğer ${ic('down', 18)}`)}<span class="gg-tabsp"></span>${soon('gg-tabtools', 'Araçlar', 'Araçlar')}</nav>`;
 
+  const thumbs = {
+    'www.lezzetli-tarifler.com.tr/borek': 'borek',
+    'www.lezzetli-tarifler.com.tr/mercimek': 'mercimek',
+    'www.ucretsiz-fotograflar.com.tr': 'kapadokya',
+    'www.firsat-pazari.com.tr': 'urun-tava',
+  };
+  const preview = r => thumbs[r.url] ? `<img class="gg-preview" alt="" src="${FOTOLAR[thumbs[r.url]].src}">` : '';
   const row = (r, SITES, ad) => `<div class="gg-r${ad ? ' ad' : ''}">${ad ? '<div class="gg-sp"><b>Sponsorlu</b> · Reklam</div>' : ''}<div class="gg-rs">${favicon(siteLabel(r.url, SITES), r.url.split('/')[0])}<div class="gg-rn"><span class="gg-sn">${esc(siteLabel(r.url, SITES))}</span><cite class="gg-cite">${esc(crumb(r.url))}</cite></div></div>
-    <a class="gg-rt" data-href="${r.url}"${ad ? ' data-ad="1"' : ''}>${r.title}</a><p class="gg-rd">${r.snip}</p></div>`;
+    ${preview(r)}<a class="gg-rt" data-href="${r.url}"${ad ? ' data-ad="1"' : ''}>${r.title}</a><p class="gg-rd">${r.snip}</p></div>`;
 
   const imgs = (q) => {
     const w = words(q), all = Object.values(PHOTOS), pick = all.filter((p) => w.some((x) => (p.title + ' ' + p.name).toLocaleLowerCase('tr').includes(x)));
@@ -54,7 +72,7 @@ export function googleSite({ SEARCH_HOST, RESULTS, AD, AD_DEVLET, PHOTOS, sorunS
       <p class="gg-warn">Görsellerin çoğunun <b>telif hakkı</b> vardır: izinsiz kullanmayın; serbest kullanım yazan sitelerden alın.</p>`;
   };
   const NEWS = [['Belediyeden yaşlılara ücretsiz bilgisayar kursu', 'Kurslar her hafta salı ve perşembe günleri yapılacak; katılımcılara sertifika verilecek.', '2 saat önce'], ['Kış lastiği uygulaması yarın başlıyor', 'Sürücülerin kış lastiği takması için son gün yaklaşıyor.', '5 saat önce'], ['Dolandırıcılara karşı uyarı: kodunuzu kimseyle paylaşmayın', 'Bankalar, telefonla şifre ya da doğrulama kodu istenmesinin dolandırıcılık olduğunu hatırlattı.', 'Dün']];
-  const news = (q) => `<p class="gg-note">“${esc(q)}” için son haberler</p>${NEWS.map(([t, s, m], i) => `<div class="gg-r gg-news"><div class="gg-rs">${favicon('Günün Haberleri', 'gunun')}<div class="gg-rn"><span class="gg-sn">Günün Haberleri</span><cite class="gg-cite">${m}</cite></div></div><a class="gg-rt" data-href="${GUN_HOST}/haber/${i}">${t}</a><p class="gg-rd">${s}</p></div>`).join('')}
+  const news = (q) => `<p class="gg-note">“${esc(q)}” için son haberler</p>${NEWS.map(([t, s, m], i) => `<div class="gg-r gg-news"><div class="gg-rs">${favicon('Günün Haberleri', 'gunun')}<div class="gg-rn"><span class="gg-sn">Günün Haberleri</span><cite class="gg-cite">${m}</cite></div></div><a class="gg-rt" data-href="${GUN_HOST}/haber/${[1,0,2][i]}">${t}</a><p class="gg-rd">${s}</p></div>`).join('')}
     <p class="gg-warn">Haberler tarihe göre sıralanır; yine de haberin asıl kaynağına ve tarihine bakın.</p>`;
   const vids = (q) => {
     const w = words(q), pick = VIDEOS.filter((v) => w.some((x) => v.keys.some((k) => k.includes(x) || x.includes(k)) || v.title.toLocaleLowerCase('tr').includes(x)));
@@ -96,7 +114,7 @@ export function googleSite({ SEARCH_HOST, RESULTS, AD, AD_DEVLET, PHOTOS, sorunS
       }
       return page('Google', `<div class="gg-homepg">${topLinks(ctx)}<main class="gg-center">${gLogo('xl')}${box('', true, `<div class="gg-btns"><button type="submit" class="gg-btn">Google'da Ara</button><button type="button" class="gg-btn" data-act="lucky">Kendimi Şanslı Hissediyorum</button></div>`)}
         <p class="gg-lang">Google.com.tr şu dilde de kullanılabilir: ${soon('gg-lnk', 'English', 'English')}</p>
-        <p class="gg-tip">Deneyin: <a data-q="börek tarifi">börek tarifi</a> · <a data-q="hava durumu">hava durumu</a> · <a data-q="haberler">haberler</a></p></main>
+        <p class="gg-tip">Deneyin: <a data-q="börek tarifi">börek tarifi</a> · <a data-q="hava durumu">hava durumu</a> · <a data-q="haberler">haberler</a> · <a data-q="alışveriş">alışveriş</a></p></main>
         <footer class="gg-ft"><div class="gg-ft1">Türkiye</div><div class="gg-ft2"><span>${soon('gg-lnk', 'Hakkında', 'Hakkında')}${soon('gg-lnk', 'Reklam', 'Reklam')}${soon('gg-lnk', 'İşletme', 'İşletme')}${soon('gg-lnk', 'Arama nasıl çalışır?', 'Arama nasıl çalışır?')}</span><span>${soon('gg-lnk', 'Gizlilik', 'Gizlilik')}${soon('gg-lnk', 'Şartlar', 'Şartlar')}${soon('gg-lnk', 'Ayarlar', 'Ayarlar')}</span></div></footer></div>`);
     },
   };

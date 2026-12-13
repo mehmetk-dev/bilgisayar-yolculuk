@@ -167,6 +167,7 @@ export const whatsappWeb = {
     {
       title: 'Cevabı bekleyin',
       html: '<p>Birkaç saniye bekleyin: Ahmet belgeyi aldığını yazacak.</p>',
+      check: (c) => (c.d.webState?.['mesajlas.com']?.msgs?.ahmet || []).some((m) => m.f === 'o' && /belgeyi aldım/i.test(m.t)),
       on: (ev) => ev.type === 'wa-reply' && /Ahmet/.test(ev.from),
       done: 'Belge ulaştı. İş tamam: bankaya gitmeye gerek kalmadı.',
     },

@@ -177,7 +177,7 @@ export const videoHz = {
     },
     sec({
       title: 'Hz nedir?', text: '<div class="qz-pic">🖥 60 Hz</div>',
-      q: '60 Hz ne demektir?', opts: ['Ekranın saniyede 60 kez yenilenmesi', 'Ekranın 60 santim olması', 'Bilgisayarın 60 derece ısınması'], ok: 0,
+      q: '60 Hz ne demektir?', opts: ['Ekranın saniyede 60 kez yenilenmesi', 'Ekranın 60 dakika açık kalması', 'Videonun 60 MB boyutunda olması'], ok: 0,
       why: 'Hertz (Hz) “saniyedeki sayı”dır. 60 Hz = saniyede 60 resim. Kablolu elektrikteki 50 Hz de aynı mantık: saniyede 50 titreşim.',
     }),
     sec({
@@ -191,6 +191,7 @@ export const videoHz = {
       scene: ekranAyari,
       on: (ev, c) => {
         if (ev.type === 'vh-res' && !ev.rec) c.s.other = true;
+        if (ev.type === 'vh-res' && ev.rec && !c.s.other) c.note('Önce başka bir çözünürlük seçip farkı görün, sonra 1920 × 1080 (Önerilen) seçin.');
         return ev.type === 'vh-res' && ev.rec && !!c.s.other;
       },
       done: 'Önerilen değer, ekranın kendi nokta sayısıdır; en keskin görüntüyü o verir. Yazılar çok küçük gelirse çözünürlüğü değil, Ayarlar → Ekran → “Ölçek” ya da yazı boyutunu büyütün.',

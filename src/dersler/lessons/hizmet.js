@@ -137,7 +137,13 @@ export const ilanTuzak = {
       title: 'İl ve fiyatla arayın',
       html: '<p><b>İl</b>: <b>Ankara</b>; <b>En çok kira</b>: <b>12000</b> yazıp <b>🔍 İlanları göster</b>\'e tıklayın.</p>',
       hint: 'İl kutusuna tıklayıp Ankara\'yı seçin. Fiyat kutusuna yalnızca rakam yazın.',
-      on: (ev, c) => { const ok = ev.type === 'ilan-search' && ev.il === 'Ankara' && ev.max > 0 && ev.max <= 12000; if (ok) c.s.max = ev.max; return ok; },
+      on: (ev, c) => {
+        if (ev.type !== 'ilan-search') return false;
+        if (ev.il !== 'Ankara') { c.note('İl olarak <b>Ankara</b> seçin.'); return false; }
+        if (ev.max < 11500 || ev.max > 12000) { c.note('En çok kira kutusuna <b>12000</b> yazın ki 11.500 ₺’lik ilan listede görünsün.'); return false; }
+        c.s.max = ev.max;
+        return true;
+      },
       done: (c) => `Ankara\'daki kiralık evler, en çok ${c.s.max.toLocaleString('tr-TR')} ₺ kira ile listelendi. Filtre, yüzlerce ilanı birkaç tanesine indirir.`,
     },
     {

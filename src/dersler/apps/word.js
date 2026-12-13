@@ -279,7 +279,7 @@ export function word({ desk, body, args, emit, setTitle }) {
     emit(which === 'h' ? 'doc-header-open' : 'doc-footer-open');
   }
 
-  const pics = pictureTools({ page, body, emit, changed: () => changed() });
+  const pics = pictureTools({ page, body, emit, changed: () => { changed(); pushUndo(false); } });
   function load(html, name = null, fld = folder, layout = {}, hf = {}) {
     setPickedCells();
     range = null;
@@ -297,7 +297,12 @@ export function word({ desk, body, args, emit, setTitle }) {
   }
 
   // ---- Geri al / Yinele (anlık görüntü yığını) ----
-  function undoSnap() { return { html: page.innerHTML, fns: fnList.innerHTML, hdr: hdr.innerHTML, ftr: ftr.innerHTML, hh: hdr.hidden, fh: ftr.hidden, caret: caretOff() }; }
+  function commentData() { return [...cmtBox.children].map((b) => ({ id: b.dataset.cmt, author: b.dataset.author, html: b.querySelector('.wd-cbt').innerHTML })); }
+  function undoSnap() {
+    return { html: page.innerHTML, fns: fnList.innerHTML, hdr: hdr.innerHTML, footer: ftxt.innerHTML,
+      hh: hdr.hidden, fh: ftr.hidden, pageNum: pn.hidden ? false : pn.dataset.pos,
+      layout: structuredClone(layout), comments:commentData(), caret: caretOff() };
+  }
   function caretOff() {
     const s = getSelection();
     if (!s.rangeCount) return null;
@@ -333,7 +338,7 @@ export function word({ desk, body, args, emit, setTitle }) {
     const st = undoSnap();
     if (undoIdx >= 0) {
       const top = undoStates[undoIdx];
-      if (top.html === st.html && top.fns === st.fns && top.hdr === st.hdr && top.ftr === st.ftr) { top.caret = st.caret; undoLast = now; return; }
+      if (top.html === st.html && top.fns === st.fns && top.hdr === st.hdr && top.footer === st.footer && top.hh === st.hh && top.fh === st.fh && top.pageNum === st.pageNum && JSON.stringify(top.layout) === JSON.stringify(st.layout) && JSON.stringify(top.comments) === JSON.stringify(st.comments)) { top.caret = st.caret; undoLast = now; return; }
       if (coalesce && undoLastType && now - undoLast < UNDO_TYPE_MS) { undoStates[undoIdx] = st; undoLast = now; return; }
     }
     undoStates = undoStates.slice(0, undoIdx + 1);
@@ -346,12 +351,15 @@ export function word({ desk, body, args, emit, setTitle }) {
   function undoReset() { undoStates = [undoSnap()]; undoIdx = 0; undoLast = 0; undoLastType = false; }
   function applyUndoState() {
     const st = undoStates[undoIdx];
+    undoLastType = false;
     undoSuspend++;
     try {
       page.innerHTML = st.html;
       fnList.innerHTML = st.fns;
-      hdr.innerHTML = st.hdr;
-      ftr.innerHTML = st.ftr;
+      // Alt bilginin düzenlenebilir alanını ve numara düğümünü yerinde tut.
+      setHF({header:st.hdr, footer:st.footer, pageNum:st.pageNum});
+      setLayout(st.layout,true);
+      setComments(st.comments);
       hdr.hidden = st.hh;
       ftr.hidden = st.fh;
     } finally { undoSuspend--; }
@@ -392,6 +400,16 @@ export function word({ desk, body, args, emit, setTitle }) {
     if (s.rangeCount && page.contains(s.anchorNode)) { range = s.getRangeAt(0).cloneRange(); syncTools(); syncTableTab(); }
   };
   document.addEventListener('selectionchange', onSel);
+  function reportSelection(){
+    const sel=getSelection();
+    if(!sel.rangeCount || !page.contains(sel.anchorNode) || !page.contains(sel.focusNode)) return;
+    const r=sel.getRangeAt(0), before=r.cloneRange();
+    before.selectNodeContents(page);
+    before.setEnd(r.startContainer,r.startOffset);
+    emit('doc-selection',{selected:sel.toString().trim(),collapsed:r.collapsed,before:before.toString()});
+  }
+  page.addEventListener('mouseup',reportSelection);
+  page.addEventListener('keyup',reportSelection);
   function cellOf(node) {
     const el = node?.nodeType === 1 ? node : node?.parentElement;
     const cell = el?.closest('td, th');
@@ -558,7 +576,7 @@ export function word({ desk, body, args, emit, setTitle }) {
       placeInCell(corresponding(edited, keep), caret);
       if (formatting && selected.length > 1) setPickedCells(cells.map((cell) => corresponding(edited, cell)));
     } else { range = null; onSel(); syncTableTab(); }
-    if (modified) changed();
+    if (modified) { changed(); pushUndo(false); }
     emit('doc-table', { op, value, count: cells.length, ok: true, rows: edited?.rows.length || 0, cols: edited?.rows[0]?.cells.length || 0 });
   }
   function restore() {
@@ -659,7 +677,7 @@ export function word({ desk, body, args, emit, setTitle }) {
     return true;
   }
   async function confirmDiscard() {
-    if (!dirty || !page.innerText.trim()) return true;
+    if (!dirty) return true;
     const a = await desk.dialogs.ask({ title: 'Kelime İşlemci', icon: '❓', text: `<b>${esc(fileName || 'Belge1')}</b> belgesindeki değişiklikleri kaydetmek istiyor musunuz?`, buttons: [['save', 'Kaydet', true], ['no', 'Kaydetme'], ['cancel', 'İptal']] });
     if (a === 'save') return save();
     return a === 'no';
@@ -789,7 +807,7 @@ export function word({ desk, body, args, emit, setTitle }) {
     return c.innerHTML;
   }
   const content = () => ({ html: cleanHtml(), layout: { ...layout }, header: hdr.hidden ? '' : hdr.innerHTML, footer: ftr.hidden ? '' : ftxt.innerHTML, pageNum: pn.hidden ? false : pn.dataset.pos || 'sag', footnotes: [...fnList.children].map((li) => ({ id: li.dataset.fn, html: li.querySelector('.wd-fnt').innerHTML })),
-    ...(cmtBox.children.length ? { comments: [...cmtBox.children].map((b) => ({ id: b.dataset.cmt, author: b.dataset.author, html: b.querySelector('.wd-cbt').innerHTML })) } : {}),
+    ...(cmtBox.children.length ? { comments: commentData() } : {}),
     ...(track ? { track: true } : {}), ...(docPass ? { pass: docPass } : {}) });
 
   // ---- Paragraf: stiller ve satır aralığı ----
@@ -809,7 +827,7 @@ export function word({ desk, body, args, emit, setTitle }) {
     document.execCommand('formatBlock', false, `<${k === 'title' ? 'h1' : k}>`);
     onSel();
     selectedBlocks().forEach((b) => b.classList.toggle('wd-title', k === 'title'));
-    changed();
+    changed(); pushUndo(false);
     emit('doc-style', { style: k });
     emit('doc-format', { cmd: 'style', value: k });
     syncTools();
@@ -819,13 +837,13 @@ export function word({ desk, body, args, emit, setTitle }) {
     const t = getSelection().toString();
     if (!t) { desk.toast('Önce seçin', 'Harflerini değiştirmek istediğiniz yazıyı seçin.', 'Aa', 3000); return; }
     document.execCommand('insertText', false, CASES[k][1](t));
-    changed();
+    changed(); pushUndo(false);
     emit('doc-case', { mode: k });
   }
   function setSpacing(v) {
     const lh = parseFloat(v.replace(',', '.'));
     selectedBlocks().forEach((b) => { b.style.lineHeight = String(lh * 1.15); });
-    changed();
+    changed(); pushUndo(false);
     emit('doc-format', { cmd: 'lineHeight', value: lh });
     restore();
   }
@@ -987,7 +1005,7 @@ export function word({ desk, body, args, emit, setTitle }) {
     r.setStartBefore(inner[0]); r.setEndAfter(inner[inner.length - 1]);
     range = r;
     restore();
-    changed();
+    changed(); pushUndo(false);
     emit('doc-cols', { cols: n, part: true, count: inner.length });
     emit('doc-format', { cmd: 'columns', value: n });
   }
@@ -1024,14 +1042,14 @@ export function word({ desk, body, args, emit, setTitle }) {
     if (top && page.contains(top)) top.before(d); else page.prepend(d);
     if (!d.nextElementSibling) d.after(Object.assign(document.createElement('p'), { innerHTML: '<br>' }));
     fillToc(d);
-    changed();
+    changed(); pushUndo(false);
     emit('doc-toc', { op: 'insert', entries: tocInfo() });
   }
   function updateToc() {
     const d = page.querySelector('.wd-toc');
     if (!d) { desk.toast('İçindekiler tablosu yok', 'Önce Başvurular → <b>İçindekiler Tablosu</b> ile bir tablo ekleyin.', '📑', 4000); return; }
     fillToc(d);
-    changed();
+    changed(); pushUndo(false);
     desk.toast('Tabloyu Güncelleştir', `İçindekiler tablosu yenilendi: ${tocInfo().length} başlık.`, '📑', 2500);
     emit('doc-toc', { op: 'update', entries: tocInfo() });
   }
@@ -1206,7 +1224,7 @@ export function word({ desk, body, args, emit, setTitle }) {
     }
     fpos = null;
     $('.wd-fn').textContent = `${count} değişiklik`;
-    if (count) changed();
+    if (count) { changed(); pushUndo(false); }
     desk.toast('Tümünü değiştir', `${count} değişiklik yapıldı.`, '⇄', 3000);
     emit('doc-replace', { from: fq.value, to: rq.value, count, all: true });
     emit('doc-format', { cmd: 'replace' });
@@ -1317,7 +1335,7 @@ export function word({ desk, body, args, emit, setTitle }) {
     body.querySelectorAll('[data-pcolor]').forEach((b) => b.classList.toggle('on', b.dataset.pcolor === (layout.pcolor || '')));
     body.querySelectorAll('[data-orient]').forEach((b) => b.classList.toggle('on', b.dataset.orient === layout.orient));
     body.querySelectorAll('[data-cols]').forEach((b) => b.classList.toggle('on', +b.dataset.cols === layout.cols));
-    if (!quiet) { changed(); emit('doc-layout', { ...layout }); }
+    if (!quiet) { changed(); pushUndo(false); emit('doc-layout', { ...layout }); }
   }
 
   // Düzen → Kenar Boşlukları → Özel Kenar Boşlukları…: Sayfa Yapısı penceresinde dört kenar cm ile yazılır
@@ -1474,7 +1492,7 @@ export function word({ desk, body, args, emit, setTitle }) {
     s.removeAllRanges();
     s.addRange(c);
     range = c.cloneRange();
-    changed();
+    changed(); pushUndo(false);
     emit('doc-input', { text: page.innerText });
     emit('doc-revision', { type: 'ins', text: tn.parentElement.textContent });
   }
@@ -1508,7 +1526,7 @@ export function word({ desk, body, args, emit, setTitle }) {
     s.removeAllRanges();
     s.addRange(c);
     range = c.cloneRange();
-    changed();
+    changed(); pushUndo(false);
     emit('doc-input', { text: page.innerText });
     if (gone) emit('doc-revision', { type: 'del', text: gone });
   }
@@ -1568,7 +1586,7 @@ export function word({ desk, body, args, emit, setTitle }) {
     mk.remove();
     page.normalize();
     range = r;
-    changed();
+    changed(); pushUndo(false);
     const left = units().length;
     if (!all && left) selectUnit(nearUnit(false)); else restore();
     if (all) desk.toast(op === 'accept' ? 'Tüm Değişiklikleri Kabul Et' : 'Tüm Değişiklikleri Reddet', `${list.length} değişiklik ${op === 'accept' ? 'belgeye işlendi' : 'geri alındı'}.`, op === 'accept' ? '✔' : '✖', 3000);
@@ -1628,7 +1646,7 @@ export function word({ desk, body, args, emit, setTitle }) {
     sp.append(r.extractContents());
     r.insertNode(sp);
     cmtBox.insertAdjacentHTML('beforeend', balloonHtml(id, me()));
-    changed();
+    changed(); pushUndo(false);
     activeCmt(id);
     cmtBox.lastElementChild.querySelector('.wd-cbt').focus();
     emit('doc-comment', { op: 'add', ok: true, id, anchor: sp.innerText.trim(), count: cmtBox.children.length });
@@ -1642,13 +1660,13 @@ export function word({ desk, body, args, emit, setTitle }) {
     cmtBox.querySelector(`[data-cmt="${id}"]`)?.remove();
     cmtOn = null;
     page.normalize();
-    changed();
+    changed(); pushUndo(false);
     page.focus({ preventScroll: true });
     emit('doc-comment', { op: 'delete', id, count: cmtBox.children.length });
   }
   cmtBox.addEventListener('input', (e) => {
     const b = e.target.closest('.wd-cbal');
-    changed();
+    changed(); pushUndo(true);
     if (b) emit('doc-comment-text', { id: b.dataset.cmt, text: b.querySelector('.wd-cbt').innerText.trim() });
   });
   cmtBox.addEventListener('click', (e) => {
@@ -1967,9 +1985,9 @@ export function word({ desk, body, args, emit, setTitle }) {
     if (e.key === 'Enter') { e.preventDefault(); insertHtml('<hr class="wd-pb"><p><br></p>', 'pagebreak'); }
   }
   body.addEventListener('keydown', (e) => {
+    if (e.key === 'F7') { e.preventDefault(); spellCheck(); return; }
+    if (e.key === 'Escape' && !$('.wd-info').hidden && !desk.dialogs.busy) { e.preventDefault(); showInfo(false); return; }
     if (!page.contains(e.target) && !e.target.closest?.('input, textarea, select, [contenteditable="true"]') && !desk.dialogs.busy && !(e.ctrlKey && e.code === 'KeyS')) { page.focus({ preventScroll: true }); shortcut(e); return; }
-    if (e.key === 'F7') { e.preventDefault(); spellCheck(); }
-    if (e.key === 'Escape' && !$('.wd-info').hidden && !desk.dialogs.busy) { e.preventDefault(); showInfo(false); }
     // Ctrl + S açıklama balonunda, üst/alt bilgide ya da Bilgi ekranındayken de kaydeder (sayfanın içindekini sayfa kendisi yakalar)
     if ((e.ctrlKey || e.metaKey) && !e.altKey && e.code === 'KeyS' && !page.contains(e.target)) { e.preventDefault(); save(e.shiftKey); }
   });

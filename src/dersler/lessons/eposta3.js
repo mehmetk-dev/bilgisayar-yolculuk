@@ -51,8 +51,8 @@ export const epostaIletme = {
       hint: 'Bilgi / Gizli bağlantısı Kime kutusunun sağında, mavi altı çizili.',
       on: (ev, c) => {
         if (ev.type !== 'mail-send') return false;
-        if (!ev.toList.includes('elif@ornek.com')) { c.warn('Kime kutusuna elif@ornek.com yazın.'); return false; }
-        if (!ev.cc.includes('hoca@ornek.com')) { c.warn('Bilgi (Cc) alanına hoca@ornek.com yazmalıydınız. “Bilgi / Gizli” bağlantısıyla alanı açın.'); return false; }
+        if (!ev.toList.map((x) => x.toLowerCase()).includes('elif@ornek.com')) { c.warn('Kime kutusuna elif@ornek.com yazın.'); return false; }
+        if (!ev.cc.map((x) => x.toLowerCase()).includes('hoca@ornek.com')) { c.warn('Bilgi (Cc) alanına hoca@ornek.com yazmalıydınız. “Bilgi / Gizli” bağlantısıyla alanı açın.'); return false; }
         return true;
       },
       done: 'Elif asıl alıcı, hoca “bilgi” alıcısı. İkisi de posta geldiğini ve kimlere gittiğini görür.',
@@ -82,7 +82,7 @@ export const epostaIletme = {
       hint: 'Taslaklar klasörü Gelen Kutusu\'nun hemen altında.',
       on: (ev, c) => {
         if (ev.type === 'mail-draft-open') c.note('Taslak açıldı. Mesaj kutusuna bir şeyler yazıp Gönder\'e basın.');
-        return ev.type === 'mail-send' && ev.subject === 'Ödevim';
+        return ev.type === 'mail-send' && (ev.subject || '').toLocaleLowerCase('tr').includes('ödev');
       },
       done: 'Taslak gönderildi ve Taslaklar klasöründen kalktı. Yarım işleriniz hep orada bekler.',
     },
@@ -240,11 +240,11 @@ export const sifreSifirla = {
       done: 'Hesabınıza girdiniz. Çıkış yapmayı unutmayın.',
     },
     rehberSoru({
-      title: 'Telefon geldi',
-      html: '<p>Biri sizi arıyor: “Hesabınız bloke oldu, size gelen <b>SMS kodunu</b> bana söyler misiniz, açalım.” Ne yaparsınız?</p>',
-      opts: ['Kodu söylerim, yardımcı oluyor', 'Telefonu kapatırım; kodu kimseye söylemem', 'Kodu yarısını söylerim'], ok: 1,
-      wrong: 'Bu dolandırıcılığın klasik yolu. Kod kimseye söylenmez.',
-      why: 'Doğru. Doğrulama kodu yalnızca sizin yazmanız içindir; hiçbir görevli sizi arayıp kodu istemez. İsteyen dolandırıcıdır.',
+      title: 'İstemediğiniz sıfırlama postası',
+      html: '<p>Siz şifre sıfırlama istemediğiniz hâlde “Şifrenizi sıfırlamak için tıklayın” diye bir e-posta geldi. Ne yaparsınız?</p>',
+      opts: ['Bağlantıya tıklamam; isteği ben yapmadıysam postayı siler, hesabımın güvenliğini kontrol ederim', 'Merak edip bağlantıya tıklarım', 'Yeni şifremi yanıt olarak gönderirim'], ok: 0,
+      wrong: 'İstemediğiniz bir sıfırlama bağlantısına tıklamak sahte siteye ya da başkasının işlemine onay vermeye yol açabilir.',
+      why: 'Doğru. Siz istemediyseniz bağlantıya tıklamayın; e-postayı silin ve gerekirse kendi tarayıcınızdan siteye girip şifrenizi güçlendirin.',
     }),
     rehberSoru({
       title: 'Şifre defteri',

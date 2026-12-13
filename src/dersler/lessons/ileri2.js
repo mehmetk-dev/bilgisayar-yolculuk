@@ -89,7 +89,7 @@ const access = (c) => { const w = c.d.ensure('settings'); w.api.go('access'); re
 const npText = (c) => c.d.find('notepad')?.el.querySelector('textarea')?.value || '';
 
 export const ekranKlavyesi = {
-  id: 'ekran-klavyesi', icon: '⌨', title: 'Ekran Klavyesi: fareyle yazmak', minutes: 20, stage: 'desktop',
+  id: 'ekran-klavyesi', icon: '⌨', title: 'Ekran Klavyesi: fareyle yazmak', minutes: 8, stage: 'desktop',
   desc: 'Klavyesi bozuk ya da dokunmatik ekranlı bilgisayarda fareyle yazmak.',
   summary: [
     ['Ayarlar → Erişilebilirlik → Ekran klavyesi', 'Başlat\'ta “ekran klavyesi” yazmak da olur'],
@@ -127,7 +127,7 @@ export const ekranKlavyesi = {
     rehberSoru({
       title: 'Ekran klavyesi ne zaman işe yarar?',
       html: '<p>Hangisinde ekran klavyesi <b>en çok</b> işe yarar?</p>',
-      opts: ['Klavyedeki bir tuş bozulduğunda', 'Hızlı yazmak istediğimde', 'İnternet daha hızlı olsun diye'],
+      opts: ['Klavyedeki bir tuş bozulduğunda', 'Hızlı yazmak istediğimde', 'Ekran parlaklığını artırmak için'],
       ok: 0,
       wrong: 'Fareyle tek tek tıklamak klavyeden yavaştır; internetle de ilgisi yoktur.',
       why: 'Bozuk ya da eksik klavye, dokunmatik ekran, elleri titreyen ya da klavye kullanamayan kişiler için. Bankaların bazı “sanal klavye”leri de aynı fikirle çalışır.',
@@ -290,7 +290,7 @@ export const sanalMasaustu = {
       done: 'Masaüstü kapandı ama içindeki <b>Paint ve Hesap Makinesi kapanmadı</b>: Masaüstü 1\'e taşındılar.',
     },
     rehberSoru({
-      title: 'Sanal masaüstü ne değildir?',
+      title: 'Sanal masaüstü ne işe yarar?',
       html: '<p>Sanal masaüstleri için hangisi <b>doğrudur</b>?</p>',
       opts: ['Pencereleri işlerine göre ayırmaya yarar', 'Bilgisayarı daha hızlı yapar', 'Masaüstü kapatılınca içindeki programlar da kapanır'],
       ok: 0,
@@ -364,7 +364,7 @@ export const gorevAyrinti = {
     rehberSoru({
       title: 'Şüpheli program: ne yaparsınız?',
       html: '<p><b>Süper Arama Yardımcısı</b> tanımadığınız, işlemciyi ve interneti kullanan bir program. Hangisi en doğrusudur?</p>',
-      opts: ['Adını internette aratır, güvenli değilse açılışta çalışmasını kapatırım', 'Bilgisayar çalıştığı için dokunmam', 'Bilgisayarı atarım'],
+      opts: ['Adını internette aratır, güvenli değilse açılışta çalışmasını kapatırım', 'Bilgisayar çalıştığı için dokunmam', 'Tüm dosyalarımı silerim'],
       ok: 0,
       wrong: 'Bu aşırı ya da çok pasif kalıyor. Önce programın ne olduğunu öğrenmek gerekir.',
       why: 'Önce araştırın. Güvenilmezse <b>Başlangıç uygulamaları</b>\'ndan devre dışı bırakın (bu adımı “Program dondu!” dersinde yapmıştınız). Emin değilseniz bir bilene gösterin.',

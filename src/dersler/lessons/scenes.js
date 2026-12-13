@@ -99,7 +99,7 @@ export function strength(pw) {
   if (/[a-zçğıöşü]/.test(pw) && /[A-ZÇĞİÖŞÜ]/.test(pw)) s++;
   if (/\d/.test(pw)) s += 0.5;
   if (/[^\p{L}\p{N}]/u.test(pw)) s += 0.5;
-  if (/^(123|1234|12345|123456|qwerty|şifre|sifre|password|parola)/i.test(pw) || /(19|20)\d\d/.test(pw)) s = Math.min(s, 1);
+  if (/(123|1234|12345|123456|qwerty|şifre|sifre|password|parola)/i.test(pw) || /(19|20)\d\d/.test(pw)) s = Math.min(s, 1);
   return Math.min(4, Math.floor(s));
 }
 

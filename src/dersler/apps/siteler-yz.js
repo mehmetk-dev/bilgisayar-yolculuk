@@ -55,12 +55,13 @@ const YZ = {
     if (a === 'send') {
       const text = (v.msg || '').trim();
       if (!text) return;
-      const bad = SENSITIVE.find(([, re]) => re.test(text));
+      const low = text.toLocaleLowerCase('tr');
+      const bad = SENSITIVE.find(([, re]) => re.test(text) || re.test(low));
       // özel bilgi kutuda kalmasın: sonraki soru onun arkasına eklenmesin
       if (bad) { st.warn = bad[2]; st.draft = ''; ctx.emit('ai-sensitive', { kind: bad[0] }); ctx.refresh(); return; }
       st.warn = ''; st.draft = '';
       st.msgs.push({ f: 'me', t: text });
-      const rule = RULES.find((r) => r.re.test(text));
+      const rule = RULES.find((r) => r.re.test(text) || r.re.test(low));
       ctx.emit('ai-ask', { intent: rule?.intent || 'diger', text });
       st.typing = true;
       ctx.refresh();

@@ -61,10 +61,11 @@ export const yedekleme = {
       html: `<ol class="steps"><li>Soldan <b>🖼 Resimler</b>'e gidin.</li><li>${K('Ctrl', 'A')} ile hepsini seçin, ${K('Ctrl', 'C')} ile kopyalayın.</li><li>USB Bellek › <b>Yedek</b> klasörünü açın ve ${K('Ctrl', 'V')} ile yapıştırın.</li></ol>`,
       hint: 'Kes (Ctrl + X) değil, Kopyala (Ctrl + C) kullanın: asılları bilgisayarda kalmalı. Düğün videosu büyük olduğu için yapıştırmak biraz sürebilir.',
       setup: explorerAt(),
-      check: (c) => PICS.every((n) => namesIn(c, yedek(c)?.id).includes(n)),
+      check: (c) => PICS.every((n) => namesIn(c, yedek(c)?.id).includes(n)) && PICS.every((n) => namesIn(c, 'pictures').includes(n)),
       on: (ev, c) => {
         if (ev.type !== 'fs' && ev.type !== 'file-paste') return false;
-        if (ev.type === 'file-paste' && ev.op === 'cut') c.warn('Dosyaları taşıdınız! Asılları Resimler\'de kalmalıydı. Yedek\'ten Resimler\'e geri kopyalayın; bir dahaki sefere Ctrl + C kullanın.');
+        if (ev.type === 'file-paste' && ev.op === 'cut') { c.warn('Dosyaları taşıdınız! Asılları Resimler\'de kalmalıydı. Yedek\'ten Resimler\'e geri kopyalayın; bir dahaki sefere Ctrl + C kullanın.'); return false; }
+        if (!PICS.every((n) => namesIn(c, 'pictures').includes(n))) { c.warn('Asılları Resimler\'den silinmiş ya da taşınmış; Yedek\'ten geri kopyalayın.'); return false; }
         return PICS.every((n) => namesIn(c, yedek(c)?.id).includes(n));
       },
       done: 'Dört dosya da bellekte. Asılları Resimler\'de duruyor: artık iki kopyası var.',
@@ -343,7 +344,12 @@ export const sosyalMedya = {
     {
       title: 'Gerçek istek',
       html: '<p><b>Fatma Kaya</b>\'nın isteğine bakın: 14 ortak arkadaş, 6 yıllık hesap, komşunuz. <b>Onayla</b>\'ya basın.</p>',
-      on: (ev) => ev.type === 'ds-request' && ev.id === 'fatma',
+      check: (c) => !!dost(c).reqs?.fatma,
+      on: (ev, c) => {
+        if (ev.type !== 'ds-request' || ev.id !== 'fatma') return false;
+        if (ev.action !== 'ok') { c.note('Fatma Kaya gerçek bir komşunuzdu (14 ortak arkadaş). Bir dahaki sefere tanıdığınız kişileri onaylayabilirsiniz.'); return true; }
+        return true;
+      },
       done: 'Ortak arkadaşı çok, eski ve tanıdığınız biri: güvenle eklenir.',
     },
     {

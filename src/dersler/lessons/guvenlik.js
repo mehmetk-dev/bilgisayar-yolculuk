@@ -12,7 +12,7 @@ const card = (opts) => ({
   done: opts.done || 'Doğru bildiniz.',
 });
 
-const clue = (t, why) => `<span class="clue" title="${why}">${t}<em>${why}</em></span>`;
+const clue = (t, why) => `<span class="clue">${t}<em>${why}</em></span>`;
 
 export const guvenlik = {
   id: 'guvenlik', icon: '🛡', title: 'İnternette güvenlik', minutes: 20, stage: 'scene',
@@ -24,8 +24,6 @@ export const guvenlik = {
     ['“Polisiz / savcıyız / bankadanız, paranızı aktarın”', 'Kapatın. Hiçbiri telefonla para istemez, “güvenli hesaba” yollatmaz. Bankanızı kartın arkasındaki numaradan kendiniz arayın; acil durum varsa 112'],
     ['“Şu programı kurun, ekranı paylaşın”', 'Kurmayın, paylaşmayın, gelen dosyayı açmayın. Kurduysanız interneti kesip bankayı arayın'],
     ['“Acil para lazım” diyen yakın', 'Önce bildiğiniz eski numarasından arayıp doğrulayın'],
-    ['“Kısa sürede çok kazanç” reklamı', 'Ünlü kişinin adıyla bile olsa yatırım vaadine para yatırmayın; bankanız ya da SPK izinli bir aracı kurum dışında kimseye para yatırmayın'],
-    ['“Hediye gönderdim, gümrükte kaldı”', 'Tanımadığınız birine vergi, harç ya da kargo parası göndermeyin'],
     ['Sahte virüs uyarısı', 'Numarayı aramayın; sekmeyi ya da tarayıcıyı kapatın'],
     ['Güçlü şifre', 'En az 12 karakter, harf + rakam + işaret; doğum yılı ve 1234 olmasın'],
   ],
@@ -58,18 +56,24 @@ export const guvenlik = {
     }),
     card({
       title: 'Telefon araması', kind: 'call', from: 'Bilinmeyen numara',
+      html: '<p>Yandaki telefon aramasını okuyun. Sizce güvenli mi, yoksa bir dolandırıcılık mı?</p>',
+      question: 'Sizce bu arama güvenli mi?',
       text: '“Merhaba, bankanızın güvenlik biriminden arıyorum. Kartınızdan şüpheli bir harcama yapıldı. İptal edebilmem için <b>telefonunuza gelen kodu</b> bana söyler misiniz?”',
       correct: 'scam',
       explain: 'Gelen kodu isteyen her arama dolandırıcılıktır; o kodla hesabınıza girerler. Telefonu kapatın, bankanızı <b>kartın arkasındaki numaradan</b> kendiniz arayın.',
     }),
     card({
       title: 'Telefon araması: polis', kind: 'call', from: 'Görünen numara: bir emniyet numarası gibi',
+      html: '<p>Yandaki telefon aramasını okuyun. Sizce güvenli mi, yoksa bir dolandırıcılık mı?</p>',
+      question: 'Sizce bu arama güvenli mi?',
       text: '“Ben Ankara Emniyeti\'nden komiser. Adınıza bir soruşturma var, paranız tehlikede. Hepsini <b>bizim verdiğimiz güvenli hesaba</b> aktarın. <b>Kimseye söylemeyin, telefonu kapatmayın.</b>”',
       correct: 'scam',
       explain: 'Polis, savcı, banka ve devlet kurumları telefonda para istemez, “güvenli hesaba” da yollatmaz. “Kimseye söylemeyin” diyen kişi dolandırıcıdır. Ekranda görünen numara gerçek bir kurum numarası gibi olabilir, <b>görünene güvenmeyin</b>. Kapatın; bankanızı <b>kartın arkasındaki numaradan</b> kendiniz arayın, acil tehlike varsa polis veya jandarma için 112’yi arayın. Bir yakınınıza da anlatın.',
     }),
     card({
       title: 'Telefon araması: destek', kind: 'call', from: 'Bilinmeyen numara',
+      html: '<p>Yandaki telefon aramasını okuyun. Sizce güvenli mi, yoksa bir dolandırıcılık mı?</p>',
+      question: 'Sizce bu arama güvenli mi?',
       text: '“İşleminizi iptal edebilmem için size bir program göndereceğim. <b>Kurun ve ekranınızı benimle paylaşın</b>; ayrıca mesajla gelen dosyayı da açın.”',
       correct: 'scam',
       explain: 'AnyDesk, TeamViewer gibi programlar ekranınızı karşıdakine gösterir; banka uygulamanızdaki şifre ve kodlar onun eline geçer. Telefonla “yardım ediyorum” diyen birine program kurmayın, ekran paylaşmayın, gönderilen uygulama dosyasını (.apk) kurmayın. Kurduysanız interneti kesin, programı silin, bankayı arayın. Uygulamaları yalnızca telefonunuzun kendi mağazasından indirin.',
@@ -88,6 +92,7 @@ export const guvenlik = {
     }),
     card({
       title: 'Hangisi gerçek banka sitesi?', kind: 'plain',
+      html: '<p>İki adres çubuğunu kilit simgesi ve alan adı uzantısına göre karşılaştırın.</p>',
       text: '<div class="addr-cmp"><div><b>A</b><span class="fake-addr">🔒 www.bankam.com.tr</span></div><div><b>B</b><span class="fake-addr bad">⚠ Güvenli değil | www.bankam-guvenlik-giris.xyz</span></div></div>',
       question: 'Şifrenizi hangi siteye yazarsınız?',
       options: [['a', 'A'], ['b', 'B']],
@@ -96,6 +101,7 @@ export const guvenlik = {
     }),
     card({
       title: 'Virüs uyarısı', kind: 'web', from: '⚠ Güvenli değil | www.bedava-hediye-kazan.xyz',
+      html: '<p>Yandaki tarayıcı uyarısını inceleyin. Böyle bir durumda ne yapmalısınız?</p>',
       text: '<div class="fake-pop"><b>⚠ Windows Güvenlik Uyarısı</b><p>Bilgisayarınızda 5 VİRÜS bulundu! Verileriniz silinmek üzere. HEMEN arayın: 0850 000 00 00</p></div>',
       question: 'İnternette gezerken bu pencere çıktı. Ne yaparsınız?',
       options: [['call', '📞 Numarayı ararım'], ['ok', '🖱 Penceredeki “Tamam”a basarım'], ['close', '❌ Sekmeyi ya da tarayıcıyı kapatırım']],

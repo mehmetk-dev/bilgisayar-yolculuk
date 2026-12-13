@@ -1,3 +1,4 @@
+import { weatherSite } from './siteler-hava.js';
 // Tarayıcıda açılan örnek web siteleri. Hepsi uydurmadır; gerçek bir siteye bağlanılmaz.
 // Bağlantılar data-href, düğmeler data-act ile çalışır; indirmeler data-download ile yapılır.
 
@@ -50,9 +51,13 @@ export const photoContent = (id) => {
 };
 
 const RESULTS = [
+  { keys: ['harita', 'haritalar', 'yol tarifi', 'maps'], title: 'Haritalar · Yer arayın ve yol tarifi alın', url: HARITA_HOST, snip: 'Mahalleleri keşfedin, rotanızı görün ve sokaklarda gezin.' },
+  { keys: ['drive', 'bulut depolama'], title: 'Google Drive · Dosyalarım', url: 'drive.google.com', snip: 'Dosyalarınızı düzenleyin ve paylaşın.' },
+  { keys: ['meet', 'görüntülü görüşme'], title: 'Google Meet · Görüntülü görüşme', url: 'meet.google.com', snip: 'Görüşmeye katılmadan önce kamera ve mikrofonu kontrol edin.' },
+  { keys: ['internet hızı', 'hız testi', 'speedtest'], title: 'İnternet hız testi', url: 'www.hiztesti.com.tr', snip: 'İndirme ve yükleme hızınızı öğrenin.' },
   { keys: ['börek', 'borek', 'tarif', 'yemek', 'ıspanak'], title: 'Ispanaklı Börek Tarifi (Adım Adım)', url: 'www.lezzetli-tarifler.com.tr/borek', snip: 'Çıtır çıtır ıspanaklı börek nasıl yapılır? Malzemeler, püf noktaları ve resimli anlatım…' },
   { keys: ['mercimek', 'çorba', 'corba', 'tarif', 'yemek'], title: 'Mercimek Çorbası Tarifi', url: 'www.lezzetli-tarifler.com.tr/mercimek', snip: 'Lokanta usulü mercimek çorbası: 30 dakikada hazır.' },
-  { keys: ['hava', 'durumu', 'yağmur', 'sıcaklık'], title: 'Hava Durumu: 5 Günlük Tahmin', url: 'www.hava-durumu.com.tr', snip: 'İstanbul, Ankara, İzmir ve tüm illerin hava durumu.' },
+  { keys: ['hava', 'durumu', 'yağmur', 'sıcaklık', 'meteoroloji'], title: 'Hava Durumu: 5 Günlük Tahmin', url: 'www.hava-durumu.com.tr', snip: 'İstanbul, Ankara, İzmir, Bursa, Antalya ve Trabzon için saatlik ve 5 günlük tahmin.' },
   { keys: ['haber', 'gündem', 'son dakika', 'haberler'], title: 'Günün Haberleri', url: 'www.gunun-haberleri.com.tr', snip: 'Gündemden, spordan, ekonomiden son haberler.' },
   { keys: ['resim', 'gösterici', 'gosterici', 'program', 'indir', 'fotoğraf'], title: 'Resim Gösterici: Ücretsiz İndir', url: 'www.program-indir.com.tr/resim-gosterici', snip: 'Fotoğraflarınızı kolayca açın, büyütün, döndürün. Ücretsiz ve güvenli indirme.' },
   { keys: ['yazıcı', 'yazici', 'sürücü', 'surucu', 'r-200', 'r200', 'driver'], title: 'Renkli Yazıcı R-200 Sürücüleri', url: 'www.yazici-destek.com.tr/r-200', snip: 'Yazıcınızın resmî sürücü ve yazılım indirme sayfası.' },
@@ -67,11 +72,11 @@ const RESULTS = [
   { keys: ['whatsapp', 'mesajlaş', 'mesajlas', 'sohbet', 'karekod', 'qr', 'mesaj'], title: 'Mesajlaş Web: mesajlarınız bilgisayarınızda', url: 'web.mesajlas.com', snip: 'Telefondaki mesajlaşma uygulamasını karekodla bilgisayarda açın.' },
   { keys: ['enabız', 'e-nabız', 'nabız', 'reçete', 'tahlil', 'aile hekimi', 'sağlık'], title: 'e-Nabız: reçete ve tahlil sonuçlarınız', url: 'enabiz.gov.tr', snip: 'Reçetelerinize, tahlil sonuçlarınıza ve aile hekiminize bakın.' },
   { keys: ['ilan', 'kiralık', 'kiralik', 'emlak', 'ev', 'daire', 'satılık'], title: 'İlan Pazarı: kiralık ve satılık evler', url: 'www.ilan-pazari.com.tr', snip: 'Kiralık daire ilanlarını il, oda ve fiyata göre arayın.' },
-  { keys: ['yapay', 'zeka', 'zekâ', 'yardımcı', 'yardimci', 'sohbet', 'asistan', 'özetle'], title: 'Gemini: yapay zekâ ile yazışın (Dijital Yardımcı)', url: 'gemini.google.com', snip: 'Yazı özetletin, tarif ve gezi planı isteyin (alıştırma sürümü).' },
+  { keys: ['gemini', 'yapay', 'zeka', 'zekâ', 'yardımcı', 'yardimci', 'sohbet', 'asistan', 'özetle'], title: 'Gemini: yapay zekâ ile yazışın (Dijital Yardımcı)', url: 'gemini.google.com', snip: 'Yazı özetletin, tarif ve gezi planı isteyin (alıştırma sürümü).' },
   { keys: ['belediye', 'form', 'dilekçe', 'dilekce', 'başvuru', 'basvuru', 'su abonelik', 'abonelik', 'pdf'], title: 'Örnek Belediyesi: form ve dilekçeler', url: 'www.ornek-belediyesi.bel.tr', snip: 'Su abonelik başvuru formu ve diğer formları PDF olarak indirin.' },
   { keys: ['dostlarım', 'dostlarim', 'sosyal', 'medya', 'arkadaş', 'paylaşım'], title: 'Dostlarım: aileniz ve arkadaşlarınızla bağlantıda kalın', url: 'www.dostlarim.com.tr', snip: 'Fotoğraf ve haber paylaşın, mesajlaşın (alıştırma sitesi).' },
   { keys: ['cihazımı', 'cihazimi', 'cihaz', 'kayıp', 'kayip', 'kayboldu', 'telefonumu bul'], title: 'Cihazımı Bul: kaybolan telefonu bulun, çaldırın, kilitleyin', url: 'www.cihazimi-bul.com', snip: 'Telefonunuzun son yerini haritada görün. Hesabınızla girin.' },
-  { keys: ['indirim', 'alışveriş', 'alisveris', 'fırsat', 'firsat', 'kampanya'], title: 'Fırsat Pazarı: günün indirimleri', url: 'www.firsat-pazari.com.tr', snip: 'Mutfak, ev ve elektronikte günün fırsatları.' },
+  { keys: ['indirim', 'alışveriş', 'alisveris', 'fırsat', 'firsat', 'kampanya', 'e-ticaret', 'ticaret', 'mağaza', 'tava', 'termos', 'ampul', 'çaydanlık', 'battaniye', 'sepet'], title: 'Fırsat Pazarı: günün indirimleri', url: 'www.firsat-pazari.com.tr', snip: 'Ev ve mutfak ürünlerini inceleyin, fiyatları karşılaştırın ve sepetinize ekleyin.' },
 ];
 const AD = { title: 'Bilgisayarınız YAVAŞ mı? 10 KAT Hızlandırın!', url: 'www.super-hizlandirici.xyz', snip: 'Hemen indirin, ücretsiz tarama yapın!!!' };
 // Arama sonuçlarının en üstüne konan sahte e-Devlet reklamı (dolandırıcılar reklam satın alabilir)
@@ -211,31 +216,7 @@ export const SITES = {
       if (a === 'ucat') { st.ucat = el.dataset.v; ctx.refresh(); }
     },
   },
-  'www.hava-durumu.com.tr': {
-    name: 'Hava Durumu', secure: true,
-    render(path) {
-      const city = decodeURIComponent(path.slice(1)) || 'İstanbul';
-      // Her il: 5 günlük simge/sıcaklık + bugünün ayrıntısı (nem, rüzgâr, hissedilen)
-      const HD = {
-        İstanbul: { d: ['☀', 24, '⛅', 22, '🌧', 18, '🌧', 17, '☀', 23], nem: 62, ruz: 14, his: 25, acik: 'Güneşli, akşam bulutlanıyor' },
-        Ankara: { d: ['☀', 20, '☀', 21, '⛅', 19, '☀', 22, '⛅', 18], nem: 41, ruz: 9, his: 19, acik: 'Açık ve kuru' },
-        İzmir: { d: ['☀', 28, '☀', 29, '☀', 27, '⛅', 26, '☀', 28], nem: 55, ruz: 18, his: 30, acik: 'Sıcak ve güneşli' },
-        Bursa: { d: ['⛅', 22, '🌧', 19, '🌧', 18, '⛅', 21, '☀', 23], nem: 70, ruz: 8, his: 22, acik: 'Parçalı bulutlu, öğleden sonra yağmur' },
-        Antalya: { d: ['☀', 31, '☀', 32, '☀', 30, '☀', 31, '⛅', 29], nem: 48, ruz: 12, his: 33, acik: 'Açık, deniz suyu 26°' },
-        Trabzon: { d: ['🌧', 19, '🌧', 18, '⛅', 20, '🌧', 19, '⛅', 21], nem: 81, ruz: 11, his: 19, acik: 'Yağışlı, şemsiye alın' },
-      };
-      const cur = HD[city] || HD.İstanbul;
-      const data = cur.d;
-      const days = ['Bugün', 'Yarın', 'Perşembe', 'Cuma', 'Cumartesi'];
-      const hours = [['Şimdi', data[0], data[1]], ['12.00', data[0], data[1] + 2], ['15.00', data[2], data[1] + 1], ['18.00', data[2], data[1] - 2], ['21.00', data[4] || data[2], data[1] - 5]];
-      return page(`${city} Hava Durumu`, `<header class="hd-head">🌤 Hava Durumu<small>5 günlük tahmin · son güncelleme bugün 08.00</small></header><div class="hd"><div class="hd-cities">${Object.keys(HD).map((c) => `<a data-href="www.hava-durumu.com.tr/${c}" class="${c === city ? 'on' : ''}">${c}</a>`).join('')}</div>
-        <div class="hd-now"><span class="hd-ic">${data[0]}</span><div><h1>${city} <b>${data[1]}°</b></h1><p>${cur.acik}</p>
-          <small>Hissedilen ${cur.his}° · Nem %${cur.nem} · Rüzgâr ${cur.ruz} km/sa</small></div></div>
-        <div class="hd-hours">${hours.map(([h, i, t]) => `<div><b>${h}</b><span>${i}</span>${t}°</div>`).join('')}</div>
-        <h2>5 günlük tahmin</h2><div class="hd-days">${days.map((d, i) => `<div><b>${d}</b><span>${data[i * 2]}</span>${data[i * 2 + 1]}°</div>`).join('')}</div>
-        <p class="hd-note">Tahminler Meteoroloji'nin açık verilerinden derlenen örnek değerlerdir; il adını adres çubuğunda da görebilirsiniz.</p></div>`);
-    },
-  },
+  'www.hava-durumu.com.tr': weatherSite,
   'www.gunun-haberleri.com.tr': {
     name: 'Günün Haberleri', secure: true,
     render(path, q, ctx) {
@@ -255,9 +236,9 @@ export const SITES = {
       }
       const cat = ctx?.state?.hcat || 'all';
       const list = GH_NEWS.map((n, i) => [n, i]).filter(([n]) => cat === 'all' || n.cat === cat);
-      return page('Günün Haberleri', `${head}${reklam}<div class="gh">
+      return page('Günün Haberleri', `${head}${reklam}<div class="gh" style="--winter:url('${FOTOLAR.kis.src}')">
         <div class="gh-cats">${[['all', 'Tümü'], ['Gündem', 'Gündem'], ['Ekonomi', 'Ekonomi'], ['Spor', 'Spor']].map(([k, n]) => `<button type="button" class="${cat === k ? 'on' : ''}" data-act="hcat" data-v="${k}">${n}</button>`).join('')}</div>
-        ${list.map(([n, i]) => `<a class="gh-item" data-href="www.gunun-haberleri.com.tr/haber/${i}"><span class="gh-cat">${n.cat}</span><div><b>${n.t}</b><small>${n.lead}</small><small class="gh-time">${n.time}</small></div></a>`).join('') || '<p class="mut">Bu kategoride bugün haber yok.</p>'}</div>`);
+        ${list.map(([n, i]) => `<a class="gh-item" data-story="${i}" data-href="www.gunun-haberleri.com.tr/haber/${i}"><span class="gh-cat">${n.cat}</span><div><b>${n.t}</b><small>${n.lead}</small><small class="gh-time">${n.time}</small></div></a>`).join('') || '<p class="mut">Bu kategoride bugün haber yok.</p>'}</div>`);
     },
     act(a, v, ctx, el) {
       if (a === 'hcat') { ctx.state.hcat = el.dataset.v; ctx.refresh(); }

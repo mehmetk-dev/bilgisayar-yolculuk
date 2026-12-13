@@ -1,7 +1,7 @@
 // Ek bölümler (4): Usta Robo (ızgara) ve Dijital Sanat (kalem). Hızlı bitirenler ve tekrar için.
 // Harita karakterleri için h1.js'nin başındaki açıklamaya bakın.
 import { boardPic, codePic } from '../board.js';
-import { sp, blk, V, shape, has } from './sh.js';
+import { addPractice, withCode, sp, blk, V, shape, has } from './sh.js';
 
 // --- Usta Robo ---
 export const b39 = {
@@ -11,7 +11,7 @@ export const b39 = {
   teacher: '<b>Beden programı (bilgisayarsız):</b> Yere bant ya da tebeşirle 5×5 bir ızgara çizin. Bir öğrenci “Robo” olsun. Tahtaya <b>3 kez tekrarla: [2 ileri, sağa dön]</b> yazın. Sınıf önce “bu program Robo\'yu nereye götürür?” diye tahmin etsin, sonra Robo programı adım adım yürüsün. Tahminle gerçeği karşılaştırın: yanlış tahmin eden kendi hatasını bulsun (hata ayıklama). Sonra “aynı işi daha az blokla yapabilir miyiz?” diye sorun. <b>Paylaşılan bilgisayar:</b> Bir öğrenci “sürücü”, diğeri “yol gösterici” olsun; her görevde yer değiştirsinler.',
   steps: [
     { type: 'story', anim: 'wave', title: 'Usta Robo\'ya hoş geldin! 🎓',
-      text: '<p>Robo\'nun bütün komutlarını biliyorsun: <b>döngü</b> 🔁, <b>fonksiyon</b> 🧩 ve <b>koşul</b> ❓. Şimdi hepsini <b>birlikte</b> kullanma zamanı!</p><ol class="tips"><li><b>Tahmin et:</b> Programı çalıştırmadan önce Robo\'nun nereye gideceğini kafanda çalıştır.</li><li><b>Hatayı bul:</b> Bozuk bir programı onar.</li><li><b>Kısa yaz:</b> Her görevde en fazla kaç blok kullanabileceğin yazıyor. ⭐⭐⭐ için en kısasını bul!</li></ol>',
+      text: '<p>Kareli haritaya geri dönüyoruz. Önce Robo’nun yönüne bak: <b>döngü</b> 🔁, <b>fonksiyon</b> 🧩 ve <b>koşul</b> ❓. Şimdi hepsini <b>birlikte</b> kullanma zamanı!</p><ol class="tips"><li><b>Tahmin et:</b> Programı çalıştırmadan önce Robo\'nun nereye gideceğini kafanda çalıştır.</li><li><b>Hatayı bul:</b> Bozuk bir programı onar.</li><li><b>Kısa yaz:</b> Her görevde en fazla kaç blok kullanabileceğin yazıyor. ⭐⭐⭐ için en kısasını bul!</li></ol>',
       pics: ['🔮', '🐞', '✂️', '🎓'] },
     { type: 'grid', title: 'Çift basamak',
       text: '<p>Bu merdivenin her basamağı aynı: <b>2 ileri, sola dön, 1 ileri, sağa dön</b>. Üç basamak var. İç içe döngü kullanabilirsin. En fazla <b>6 blok</b>.</p>',
@@ -92,23 +92,23 @@ export const b40 = {
   teacher: '<b>Yerde çokgen (bilgisayarsız):</b> Yere bantla büyük bir çizgi çekin. Bir öğrenci “kalem” olsun, 5 adım yürüsün ve <b>60 derece</b> sağa dönsün; bunu 6 kez tekrarlasın. Sınıf neye benzediğini tahmin etsin (altıgen!). Sonra 5 kenarlı şekil için açıyı sorun: 360 ÷ 5 = 72. Tahtaya <b>“kenar sayısı × dönüş açısı = 360”</b> yazın. Son olarak her turda adımı 1 artırarak yürüyüp sarmalı deneyin. <b>Paylaşılan bilgisayar:</b> Bir öğrenci “sürücü”, diğeri “yol gösterici” olsun; her görevde yer değiştirsinler.',
   steps: [
     { type: 'story', anim: 'wave', title: 'Kodla resim yapalım! 🎨',
-      text: `<p>20. bölümde kalemle kare ve yıldız çizmiştin. Bu kez <b>sanatçı</b> olacaksın:</p><ol class="tips"><li>⬡ <b>Düzgün çokgenler:</b> açıyı kendin hesaplayacaksın.</li><li>🌸 <b>Rozet:</b> bir şekli döndüre döndüre çiçek çizeceksin.</li><li>🌀 <b>Sarmal:</b> ${blk('vars', 'kenar değişkenini 5 değiştir')} ile çizgi her turda uzayacak.</li><li>🖼️ <b>Kendi tablon:</b> hepsini birleştir!</li></ol><p class="mut">Hatırlatma: ${blk('pen', 'kalemi bastır')} ile çizersin, ${blk('pen', 'tümünü sil')} ile sahneyi temizlersin.</p>`,
+      text: `<p>Şimdi Scratch sahnesine dön. 20. bölümdeki kareyi hatırla. Bu kez <b>sanatçı</b> olacaksın:</p><ol class="tips"><li>⬡ <b>Düzgün çokgenler:</b> açıyı kendin hesaplayacaksın.</li><li>🌸 <b>Rozet:</b> bir şekli döndüre döndüre çiçek çizeceksin.</li><li>🌀 <b>Sarmal:</b> ${blk('vars', 'kenar değişkenini 5 değiştir')} ile çizgi her turda uzayacak.</li><li>🖼️ <b>Kendi tablon:</b> hepsini birleştir!</li></ol><p class="mut">Hatırlatma: ${blk('pen', 'kalemi bastır')} ile çizersin, ${blk('pen', 'tümünü sil')} ile sahneyi temizlersin.</p>`,
       pics: ['⬡', '🌸', '🌀', '🖼️'] },
     { type: 'quiz', title: 'Altıgenin açısı',
       q: 'Kalem bir tam tur, yani <b>360 derece</b> döner. Altıgenin 6 köşesi var. Her köşede kaç derece dönmeli?',
       opts: ['30', '90', '60'], a: 2,
       ok: '360 ÷ 6 = 60. Üçgende 360 ÷ 3 = 120, karede 360 ÷ 4 = 90 idi. Aynı kural!' },
     { type: 'scratch', title: 'Altıgen ⬡',
-      text: `<p>6 kez tekrarla: [ ${blk('motion', '70 adım git')}, ${blk('motion', '↻ 60 derece dön')} ]. Altı eşit kenarlı, kapalı bir altıgen çıkmalı.</p>`,
-      setup: kalem(-35, 60), blocks: PEN,
+      text: `<p>Karede 4 kenar çizmiştin. Şimdi 6 kenar çizeceksin. Boş döngüye <b>70 adım git</b> ve <b>sağa 60 derece dön</b> koy. Çizgi başladığı noktaya döndü mü?</p>`,
+      setup: withCode(kalem(-35, 60),'Kalem',[[['flag'],['clear'],['down'],['repeat',6,[]]]]), focusBody:true, blocks: PEN,
       goals: [{ t: '“tekrarla” kullan', use: 'repeat' }, { t: 'Altı eşit kenarlı, kapalı bir altıgen çiz ⬡', f: (a) => poly(a.lines, 6) }],
       hint: '🏁 → tümünü sil → kalemi bastır → 6 kez tekrarla [70 adım git, ↻ 60 derece dön].',
       sol: { Kalem: [[...START(-35, 60), ['down'], ['repeat', 6, [['move', 70], ['turnR', 60]]]]] } },
-    { type: 'scratch', title: 'Çokgen makinesi ⚙️',
-      text: `<p>Bu kez <b>köşe</b> adlı bir değişken var; şimdilik 5. Hem tekrar sayısı hem dönüş açısı <b>köşe</b>'ye bağlı olsun:<br>${blk('control', 'köşe kez tekrarla')}, ${blk('motion', '80 adım git')}, ${blk('motion', '↻ 360 ÷ köşe derece dön')}.</p><p class="mut">Sayı kutusundaki ▾ düğmesinden <b>değişken</b> ve <b>işlem (+ − × ÷)</b> seçeneklerini bul. Çalışınca <b>köşe</b> değişkenini 8 yap, sekizgen çiz!</p>`,
+    { type: 'scratch', title: 'Çokgen makinesi ⚙️', keep: true,
+      text: `<p>Tekrar sayısı kutudan geliyor. Dönüşü de bilgisayara hesaplatalım. <b>72</b> yanındaki ▾ ile <b>işlem</b> seç. İlk kutuya 360 yaz. İşareti ÷ yap. İkinci kutuda ▾ ile <b>köşe</b> seç.</p><p>Bayrağa bas. 360 ÷ 5 işlemi yine 72 verdi mi?</p>`,
       setup: { backdrop: 'beyaz', vars: { köşe: 5 }, sprites: [sp('Kalem', 'kalem', -40, 60, { rot: 'all' })] },
       blocks: PEN.concat(['setv']), reporters: ['var', 'op'],
-      goals: [{ t: 'Tekrar sayısında “köşe” değişkenini kullan', f: (a) => has(a, 'Kalem', '"b":{"r":"var","v":"köşe"}') || has(a, 'Kalem', '"n":{"r":"var","v":"köşe"}') }, { t: 'Dönüşte 360 ÷ köşe işlemini kullan', f: (a) => has(a, 'Kalem', '"o":"/"') }, { t: 'Düzgün bir beşgen çiz ⬠', f: (a) => poly(a.lines, 5) }],
+      goals: [{ t: 'Tekrar sayısında “köşe” değişkenini kullan', f: (a) => a.sp('Kalem').scripts.some(sc => sc.some(b => b.op === 'repeat' && b.args.n?.v === 'köşe')) }, { t: 'Dönüşte 360 ÷ köşe işlemini kullan', f: (a) => a.sp('Kalem').scripts.some(sc => sc.some(b => b.body?.some(m => m.op === 'turnR' && m.args.n?.o === '/' && +m.args.n.a === 360 && m.args.n.b?.v === 'köşe'))) }, { t: 'Düzgün bir beşgen çiz ⬠', f: (a) => poly(a.lines, 5) }],
       hint: '🏁 → … → köşe kez tekrarla [80 adım git, ↻ (360 ÷ köşe) derece dön]. Dönüş kutusuna önce işlemi seç, sonra 360 yaz ve ikinci kutuya köşe değişkenini koy.',
       sol: { Kalem: [[...START(-40, 60), ['down'], ['repeat', V('köşe'), [['move', 80], ['turnR', { r: 'op', o: '/', a: 360, b: V('köşe') }]]]]] } },
     { type: 'quiz', title: 'Köşe arttıkça',
@@ -116,8 +116,8 @@ export const b40 = {
       opts: ['Küçülür, çünkü 360 daha çok parçaya bölünür', 'Büyür', 'Hep aynı kalır'], a: 0,
       ok: 'Üçgen 120, kare 90, beşgen 72, altıgen 60… Köşe çoğaldıkça şekil daireye benzer! ⭕' },
     { type: 'scratch', title: 'Beşgen rozeti 🌸',
-      text: `<p>Bir beşgeni döndüre döndüre çiçek yap! İç içe döngü:<br>10 kez tekrarla [ <b>5 kez tekrarla</b> [60 adım git, ↻ 72 derece dön], ↻ 36 derece dön ]</p><p class="mut">İçteki döngü bir beşgen çizer; dıştaki döngü onu 36 derece çevirir. 10 × 36 = 360: tam tur!</p>`,
-      setup: kalem(0, 0), blocks: PEN,
+      text: `<p>Bir beşgenin kodu hazır. Çalıştır. Aynı çizginin üzerinden on kez geçiyor. İçteki <b>5 kez tekrarla</b> bloğunun alt kenarına tıkla. Büyük döngünün içinde kalacak şekilde <b>36 derece sağa dön</b> ekle. Yeniden dene.</p>`,
+      setup: withCode(kalem(), 'Kalem', [[['flag'], ['down'], ['repeat', 10, [['repeat', 5, [['move', 60], ['turnR', 72]]]]]]]), blocks: PEN,
       goals: [{ t: 'İç içe iki “tekrarla” kullan', f: (a) => a.count('repeat') >= 2 }, { t: '10 beşgen çiz (50 çizgi, her köşede 72 derece)', f: (a) => a.lines.length >= 50 && turnsNear(a.lines, 72) >= 40 }, { t: 'Rozet yuvarlak olsun: genişlik ve yükseklik birbirine yakın', f: (a) => { const s = shape(a.lines); return s.w > 100 && s.h > 100 && Math.abs(s.w - s.h) < 40; } }],
       hint: '🏁 → … → 10 kez tekrarla [5 kez tekrarla [60 adım git, ↻ 72 derece dön], ↻ 36 derece dön].',
       sol: { Kalem: [[...START(0, 0), ['pcolor', '#ff6fb5'], ['down'], ['repeat', 10, [['repeat', 5, [['move', 60], ['turnR', 72]]], ['turnR', 36]]]]] } },
@@ -157,3 +157,14 @@ export const b40 = {
       pics: ['⬡', '🌸', '🌀', '🖼️'] },
   ],
 };
+
+addPractice(b40, {
+  3: [{ type: 'scratch', draftId: 'kose', title: 'Beş kenarı kim saysın?',
+    text: '<p>Beşgenin dönüşü hazır. Tekrar sayısı hâlâ 4. Bayrağa bas. Nerede boşluk kaldı?</p><p>4’ün yanındaki ▾ ile <b>köşe</b> seç. Kutuda 5 var. Tekrar çalıştır. Şekil kapandı mı?</p>',
+    setup: withCode({ ...kalem(-40, 60), vars: { köşe: 5 } }, 'Kalem',
+      [[['flag'], ['clear'], ['down'], ['repeat', 4, [['move', 80], ['turnR', 72]]]]]),
+    blocks: PEN, reporters: ['var'],
+    goals: [{ t: 'Köşe sayısını kullanıp beşgeni kapat', f: a => poly(a.lines, 5) &&
+      a.sp('Kalem').scripts.some(sc => sc.some(b => b.op === 'repeat' && b.args.n?.v === 'köşe')) }],
+    sol: { Kalem: [[['flag'], ['clear'], ['down'], ['repeat', V('köşe'), [['move', 80], ['turnR', 72]]]]] } }],
+});

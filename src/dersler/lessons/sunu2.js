@@ -218,6 +218,7 @@ export const animasyon = {
       title: 'Esc ile çıkın',
       html: `<p>${K('Esc')} tuşuyla gösteriden çıkın.</p>`,
       keys: ['Escape'],
+      check: (c) => !c.d.find('slides')?.api.info().showing,
       on: (ev) => ev.type === 'ppt-show-exit',
       done: 'Gösteri kapandı, düzenleme ekranına döndünüz.',
     },

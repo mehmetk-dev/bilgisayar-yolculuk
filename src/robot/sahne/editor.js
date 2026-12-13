@@ -321,9 +321,7 @@ export function createEditor(host, cfg) {
     const t = e.target.closest('.stab');
     if (!t) return;
     cur = t.dataset.name;
-    caret = null;
-    const s = scripts();
-    if (s.length) caret = { list: s[s.length - 1], i: s[s.length - 1].length };
+    placeCaret();
     play('click');
     draw();
     cfg.onSprite?.(cur);
@@ -392,6 +390,7 @@ export function createEditor(host, cfg) {
     else parent[last] = t.value;
     if (type === 'color') t.previousElementSibling.style.background = t.value;
     if (t.tagName === 'INPUT') t.size = Math.max(t.classList.contains('txt') ? 4 : 2, t.value.length);
+    if (type === 'note' || type === 'key') t.blur();
     changed();
     if (redraw) draw();
   }
@@ -488,15 +487,49 @@ export function createEditor(host, cfg) {
   }
 
   drawPalette();
-  const s0 = scripts();
-  if (s0.length) caret = { list: s0[s0.length - 1], i: s0[s0.length - 1].length };
+  if (cfg.suggested?.length && cfg.suggested.length < allowed.length) {
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'palette-toggle';
+    host.querySelector('.spal').prepend(toggle);
+    const update = full => {
+      toggle.textContent = full ? 'Görev bloklarına dön' : 'Tüm bloklar';
+      toggle.setAttribute('aria-expanded', String(full));
+      for (const item of pal.querySelectorAll('.pitem')) {
+        item.hidden = !full && !cfg.suggested.includes(item.dataset.op);
+      }
+      for (const group of pal.querySelectorAll('.pgroup')) {
+        group.hidden = !group.querySelector('.pitem:not([hidden])');
+        host.querySelector(`.scat[data-c="${group.dataset.c}"]`).hidden = group.hidden;
+      }
+      pal.scrollTop = 0;
+    };
+    toggle.onclick = () => update(toggle.getAttribute('aria-expanded') !== 'true');
+    update(false);
+  }
+  function placeCaret() {
+    const ss = scripts();
+    caret = null;
+    if (!ss.length || locked()) return;
+    let list = ss[ss.length - 1];
+    // Sürekli döngünün sonrasına eklenen komut asla çalışmaz.
+    const last = list[list.length - 1];
+    if (cfg.focusBody === true) {
+      while (list[list.length - 1]?.body) list = list[list.length - 1].body;
+    } else if (typeof cfg.focusBody === 'string') {
+      const loop = ss.flat().find(b => b.op === cfg.focusBody);
+      if (loop) list = loop.body;
+    } else if (last?.op === 'forever') list = last.body;
+    caret = { list, i: list.length };
+  }
+  placeCaret();
   draw();
 
   return {
     draw,
     glow,
     get sprite() { return cur; },
-    select(name) { cur = name; caret = null; draw(); },
+    select(name) { cur = name; placeCaret(); draw(); },
     destroy() {
       removeEventListener('pointermove', onMove);
       removeEventListener('pointerup', onUp);

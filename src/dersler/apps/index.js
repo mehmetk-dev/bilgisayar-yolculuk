@@ -44,6 +44,15 @@ function notepad({ desk, win, body, args, setTitle }) {
 
 // w, h: masaüstüne göre pencere boyutu (oran). single: tek pencere açılır. hidden: aramada çıkmaz.
 export const APPS = {
+  workshop: {name:'Uygulama atölyesi', icon:APP_ICONS.notepad, hidden:true, single:true, w:.92, h:.94,
+    create({body,args,setTitle}){
+      setTitle(args.title||"Uygulama atölyesi");
+      body.classList.add('workshop-body');
+      const panel=document.createElement('div');
+      body.append(panel);
+      args.mount?.(panel);
+      return {};
+    }},
   notepad: { name: 'Not Defteri', icon: APP_ICONS.notepad, w: 0.62, h: 0.7, keywords: ['not', 'metin', 'yazı'], create: notepad },
   calc: { name: 'Hesap Makinesi', icon: APP_ICONS.calc, w: 0.34, h: 0.85, minW: 330, minH: 480, keywords: ['hesap', 'toplama', 'calculator'], create: calc },
   explorer: { name: 'Dosya Gezgini', icon: APP_ICONS.explorer, w: 0.8, h: 0.8, keywords: ['dosya', 'klasör', 'gezgin', 'belgeler'], create: explorer },

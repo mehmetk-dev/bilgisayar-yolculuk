@@ -26,7 +26,7 @@ const seed = () => ({
 });
 const REPLY = {
   elif: (m) => (m.kind === 'photo' ? 'Çok güzel olmuş dedeciğim! 😍' : m.kind === 'doc' ? 'Teşekkürler dede, aldım.' : 'Tamam dedeciğim 💙'),
-  ahmet: (m) => (m.kind === 'doc' && /ikametg/i.test(m.name) ? 'Teşekkürler baba, belgeyi aldım 👍 Bu iş tamam.' : m.kind === 'doc' ? 'Bu başka bir dosya galiba baba, ikametgâh belgesini gönderir misin?' : 'Tamam baba.'),
+  ahmet: (m) => (m.kind === 'doc' && /ikametg|fatura|elektrik/i.test(m.name) ? 'Teşekkürler baba, belgeyi aldım 👍 Bu iş tamam.' : m.kind === 'doc' ? 'Bu başka bir dosya galiba baba, ikametgâh belgesini gönderir misin?' : 'Tamam baba.'),
   komsu: () => 'Teşekkürler! 👍',
   yonetici: (m) => (m.kind === 'doc' && /dekont/i.test(m.name) ? 'Dekont geldi, aidatınız ulaştı. Teşekkür ederim 🙏' : m.kind === 'doc' ? 'Bu dekont değil galiba; bankadan indirdiğiniz dekontu gönderir misiniz?' : 'Tamamdır 👍'),
   kendime: () => '',
@@ -83,9 +83,9 @@ const WA = {
     const cur = () => CONTACTS[st.chat];
     const clock = () => ctx.desk.now().toTimeString().slice(0, 5);
     const reply = (m) => {
-      const who = cur().id, text = REPLY[who](m);
+      const who = cur().id, whoName = cur().name, text = REPLY[who](m);
       if (!text) return;
-      setTimeout(() => { if (!st.linked) return; st.msgs[who].push({ f: 'o', t: text, time: clock() }); ctx.refresh(); ctx.emit('wa-reply', { from: cur().name }); }, 1600);
+      setTimeout(() => { if (!st.linked) return; st.msgs[who].push({ f: 'o', t: text, time: clock() }); ctx.refresh(); ctx.emit('wa-reply', { from: whoName }); }, 1600);
     };
     if (a === 'scan') { st.linked = true; ctx.desk.toast('Telefon bağlandı', 'Mesajlaş Web artık telefonunuzla eşleşti.', '✅'); ctx.emit('wa-scan'); ctx.refresh(); return; }
     if (a === 'menu') { st.menu = !st.menu; ctx.refresh(); return; }

@@ -1,0 +1,15 @@
+.ofis-level{grid-column:1/-1;margin:1em 0 0;display:flex;gap:.8em;align-items:center;font-size:1.2em}
+.ofis-level::after{content:"";flex:1;height:1px;background:currentColor;opacity:.22}
+.ofis-preview{min-width:0;overflow:auto;padding:.75em;background:#e6eef4;border-radius:.6em;text-align:center}
+.ofis-preview table{border-collapse:collapse;background:white;width:100%;text-align:left}
+.ofis-preview th,.ofis-preview td{padding:.35em;border:1px solid #bbcad4}
+.ofis-preview th{background:#096656;color:white}
+.ofis-preview svg{max-width:24em}
+.ofis-paper,.ofis-slide{background:white;box-shadow:0 2px 8px #20304020;padding:4%;overflow-wrap:anywhere}
+.ofis-paper{width:44%;min-height:8em;display:inline-block;vertical-align:top;text-align:left;margin:1%;font:12pt/1.5 Georgia,serif}
+.ofis-paper.wide{width:85%;min-height:5em}
+.ofis-slide{max-width:24em;aspect-ratio:16/9;margin:auto;display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden}
+.ofis-preview progress{max-width:100%}
+.atolye form:has(.ofis-preview){grid-template-columns:minmax(0,1fr)}
+.ofis-record{display:flex;gap:.5em;flex-wrap:wrap}
+.ofis-record button:disabled{opacity:.45;cursor:default}

@@ -148,10 +148,13 @@ export const okumaKolay = {
       setup: (c) => { desktopReady(c); c.d.closeAll(); },
     },
     {
-      title: 'Not Defteri\'ni açın',
-      html: '<p>⊞ Başlat → <b>📝 Not Defteri</b>. İçine bir iki cümle yazın.</p>',
-      check: (c) => !!c.d.find('notepad'),
-      on: (ev) => ev.type === 'app-open' && ev.app === 'notepad',
+      title: 'Not Defteri\'ni açıp bir şeyler yazın',
+      html: '<p>⊞ Başlat → <b>📝 Not Defteri</b>. Açılan pencereye kısa bir cümle yazın (ör. <i>Bugün hava güzel.</i>).</p>',
+      check: (c) => (c.d.find('notepad')?.el.querySelector('textarea')?.value.trim().length || 0) >= 5,
+      on: (ev, c) => {
+        if (ev.type === 'app-open' && ev.app === 'notepad') c.note('Açıldı! Şimdi içine birkaç kelime yazın.');
+        return ev.type === 'input' && ev.app === 'notepad' && ev.value.trim().length >= 5;
+      },
     },
     {
       title: 'Ctrl ile tekerlek',
@@ -191,13 +194,14 @@ export const okumaKolay = {
     {
       title: 'Büyüteç\'i kapatın',
       html: `<p>İşiniz bitince üstteki çubuktaki <b>✕</b> düğmesine tıklayarak Büyüteç'i kapatın. (Gerçek bilgisayarda ${K('⊞', 'Esc')}.)</p>`,
+      check: (c) => !c.d.settings.magnifier,
       on: (ev, c) => (ev.type === 'magnifier' || (ev.type === 'toggle' && ev.key === 'magnifier')) && !c.d.settings.magnifier,
       done: 'Büyüteç kapandı, ekran eski boyuna döndü.',
     },
     rehberSoru({
       title: 'Hangi yol?',
       html: '<p>Bir internet sayfasındaki yazı küçük, ama bilgisayarın geri kalanı iyi. En hızlı çözüm hangisi?</p>',
-      opts: ['Bilgisayarı yeniden başlatmak', `${K('Ctrl')} basılıyken fare tekerleğiyle sayfayı yakınlaştırmak`, 'Ekranı değiştirmek'], ok: 1,
+      opts: ['Ekran çözünürlüğünü en düşüğe çekmek', `${K('Ctrl')} basılıyken fare tekerleğiyle sayfayı yakınlaştırmak`, 'Ekran parlaklığını sonuna kadar açmak'], ok: 1,
       wrong: 'Bu kadar büyük bir işe gerek yok. Pencerenin içindeki yazıyı büyütmenin kısa bir yolu var.',
       why: 'Evet. Ctrl + tekerlek yalnızca o sayfayı büyütür; beğenmezseniz Ctrl + 0 ile eski boyuna dönersiniz.',
     }),

@@ -8,13 +8,12 @@ function officeGorevi({ id, uygulama, icon, title, minutes, gorevler, ciktiKontr
       {
         title: 'Göreve hazırlanın',
         html: `<p>Bu görevi gerçek bir bilgisayarda <b>${uygulama}</b> ile yapın. Belgeler klasörünüzde <b>Kurs Çalışmalarım</b> adlı klasörü hazırlayın. Bu klasör varsa onu kullanın.</p>
-          <p>Her işi bitirince <b>Yaptım ✔</b> düğmesine basın. Düğme sizin bildiriminizi kaydeder. Eğitmen dosyaları ve çalışmanızı bilgisayarınızda kontrol eder.</p>`,
+          <p>Bu çalışma isteğe bağlıdır ve puanlanmaz. Eğitmen dosyaları ve çalışmanızı bilgisayarınızda kontrol eder.</p>`,
         scene: info(`<div class="sc-big">${icon}</div><p>${uygulama} · Gerçek bilgisayarda uygulama</p>`),
       },
       ...gorevler.map(([baslik, html], i) => ({
         title: baslik,
         html,
-        manual: 'Yaptım ✔',
         scene: info(`<div class="sc-big">${icon}</div><p>Görev ${i + 1} / ${gorevler.length}</p>`),
       })),
       {

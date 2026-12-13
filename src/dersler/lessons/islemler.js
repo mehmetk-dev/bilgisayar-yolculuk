@@ -449,7 +449,7 @@ export const telefon = {
       title: 'Bir fotoğrafı kopyalayın',
       html: `<p>Listedeki <b>ilk fotoğrafa</b> (adı <b>IMG_20261001_0912</b>) bir kez tıklayıp ${K('Ctrl', 'C')} ile kopyalayın. Soldan <b>🖼 Resimler</b>'e geçip ${K('Ctrl', 'V')} ile yapıştırın.</p>`,
       hint: 'Resimler\'e geçince pencerede dosyaların olduğu boş bir yere tıklayın, sonra Ctrl + V\'ye basın.',
-      on: (ev) => ev.type === 'file-paste' && ev.to === 'pictures' && /^IMG_/.test(ev.name),
+      on: (ev) => (ev.type === 'file-paste' || ev.type === 'drop') && ev.to === 'pictures' && /^IMG_/.test(ev.name),
       done: 'Fotoğraf bilgisayarın <b>Resimler</b> klasörüne kopyalandı. Telefondaki de yerinde duruyor (kopyaladık, taşımadık).',
     },
     {

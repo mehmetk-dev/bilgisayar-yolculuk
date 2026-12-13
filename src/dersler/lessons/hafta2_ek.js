@@ -67,10 +67,11 @@ export const rakamlar = {
       html: `<p>Klavyenizin en sağında sayı tuşları varsa:</p><ol class="steps"><li>Üstündeki <b>Num Lock</b> ışığına bakın. Işık sönükse rakam yazmaz; <b>Num Lock</b>'a bir kez basın.</li><li>Sağdaki tuşlarla <b>2026</b> yazın.</li></ol>
         <p class="mut">Dizüstü bilgisayarınızda bu tuşlar yoksa alttaki düğmeye basın.</p>`,
       manual: '✔ Klavyemde sayı tuşları yok',
+      setup: (c) => { c.s.startLen = c.np.value.length; },
       on: (ev, c) => {
         if (ev.type === 'key' && ev.e.code === 'NumLock') c.note(`Num Lock şu an: <b>${ev.e.getModifierState('NumLock') ? 'AÇIK' : 'KAPALI'}</b>`);
         if (ev.type === 'key' && /^Numpad\d$/.test(ev.e.code)) c.s.pad = (c.s.pad || 0) + 1;
-        return ev.type === 'input' && (c.s.pad || 0) >= 4 && c.np.value.includes('2026');
+        return ev.type === 'input' && (c.s.pad || 0) >= 4 && c.np.value.slice(c.s.startLen || 0).includes('2026');
       },
       done: 'Sayı tuş takımı, çok rakam yazanlar için (fatura, hesap) çok hızlıdır.',
     },

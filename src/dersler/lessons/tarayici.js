@@ -70,7 +70,7 @@ export const tarayici = {
       mouse: '🖱 ⋮ → Uzantılar → Kaldır',
       setup: (c) => {
         const s = c.d.settings;
-        if (s.ext.fake === undefined) { s.ext.fake = true; c.d.setSetting('toolbar', true); }
+        if (!s.ext.fake) { s.ext.fake = true; c.d.setSetting('toolbar', true); }
         c.d.wins.filter((w) => w.app === 'browser').forEach((w) => w.api.refresh?.());
       },
       on: (ev) => ev.type === 'ext-remove' && ev.fake,

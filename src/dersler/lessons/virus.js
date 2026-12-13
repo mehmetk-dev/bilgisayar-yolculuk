@@ -56,7 +56,7 @@ export const virusAntivirus = {
     }),
     sec({
       title: 'Bu belirtiler?', text: '<p>Bir tanıdığınızın bilgisayarı <b>birden çok yavaşladı</b>. Tarayıcının açılış sayfası kendiliğinden değişmiş, ekranda <b>durmadan reklam pencereleri</b> çıkıyor ve tanımadığı bir “araç çubuğu” belirmiş.</p>',
-      q: 'Ne olmuş olabilir?', opts: ['Reklam yazılımı bulaşmış olabilir', 'Bilgisayarın saati bozulmuş', 'Klavye kirlenmiş'], ok: 0,
+      q: 'Ne olmuş olabilir?', opts: ['Reklam yazılımı bulaşmış olabilir', 'İnternet kotası dolmuş', 'Ekran parlaklığı kısılmış'], ok: 0,
       why: 'Bunlar reklam yazılımının tipik belirtileridir. Çoğu zaman bedava bir programı kurarken işaretli kalan ek kutudan gelir. Windows Güvenliği ile tarama yapın ve tanımadığınız programları kaldırın.',
     }),
     sec({

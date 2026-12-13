@@ -48,3 +48,5 @@ if (fs.existsSync('sunum/robo/hafta-4.html')) {
   fs.copyFileSync('sunum/robo/hafta-4.html', 'dist/robo-scratch-4-hafta.html');
   console.log('dist/robo-scratch-4-hafta.html', (fs.statSync('dist/robo-scratch-4-hafta.html').size / 1024).toFixed(0) + ' KB');
 }
+
+await import('./src/clio/build.mjs');

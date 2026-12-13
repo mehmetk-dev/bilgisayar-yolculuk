@@ -100,7 +100,7 @@ const DOST = {
     if (path === '/iki-adim') {
       if (st.twofa) return page('İki adımlı doğrulama - Dostlarım', `${head}<div class="ds-main"><h1>✅ İki adımlı doğrulama açık</h1>${codesHtml(st)}<p><a class="ds-btn" data-href="${DOST_HOST}/ayarlar">Bitti</a></p></div>`);
       const f = st.fa || {};
-      const step = f.sent ? `<form class="ds-sec" data-act="faverify"><h2>2. Kodu yazın</h2><p>Telefonunuza (<b>0555 *** ** 34</b>) gelen 6 haneli kodu yazın.</p><label>Doğrulama kodu<input name="kod" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="______"></label>${err}<button class="ds-btn">Doğrula ve aç</button></form>`
+      const step = f.sent ? `<form class="ds-sec" data-act="faverify"><h2>2. Kodu yazın</h2><p>Telefonunuza (<b>0555 *** ** 34</b>) gelen 6 haneli kodu yazın.</p><label>Doğrulama kodu<input name="kod" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="______"></label>${err}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ds-btn">Doğrula ve aç</button><button type="button" class="ds-btn ghost" data-act="faresend">🔄 Kodu tekrar gönder</button></div></form>`
         : `<form class="ds-sec" data-act="fasend"><h2>1. Yöntem seçin</h2>
           <label class="ds-opt"><input type="radio" name="yol" value="sms" checked> <span><b>💬 SMS ile kod</b><small>Her girişte telefonunuza 6 haneli kod gelir. Telefon: 0555 *** ** 34</small></span></label>
           <label class="ds-opt"><input type="radio" name="yol" value="uyg"> <span><b>🔐 Doğrulama uygulaması</b><small>Telefona kurulan bir uygulama her 30 saniyede yeni kod üretir. İnternet ya da SMS gerekmez.</small></span></label>${err}
@@ -209,6 +209,12 @@ const DOST = {
       ctx.emit('ds-2fa-method', { method: 'sms' });
       ctx.refresh();
       setTimeout(() => sms(st.fa.code), 700);
+      return;
+    }
+    if (a === 'faresend') {
+      st.fa = { sent: true, code: code(6) };
+      ctx.refresh();
+      setTimeout(() => sms(st.fa.code), 300);
       return;
     }
     if (a === 'faverify') {

@@ -1,5 +1,5 @@
 // Her haftanın sonunda “Gerçek bilgisayarda deneyin” ödevi: alıştırma bilgisayarı yerine kursiyerin kendi (ya da kurstaki gerçek) bilgisayarında
-// yapacağı 6–10 küçük görev. Her görev “Yaptım” ile işaretlenir; son ekran yazdırılabilir ödev kâğıdıdır (takıldığım yerler için boşluklu).
+// yapacağı 6–10 küçük görev. Görevler isteğe bağlıdır; son ekran yazdırılabilir ödev kâğıdıdır (takıldığım yerler için boşluklu).
 import { info } from './kalip.js';
 import { downloadXlsx } from '../xlsx.js';
 
@@ -14,14 +14,13 @@ function odev(n, konu, icon, gorevler, ortam) {
     {
       title: baslik,
       html: `<p>${ortam?.giris || `Bu ödev <b>alıştırma bilgisayarında değil</b>, <b>kendi bilgisayarınızda</b> (ya da kurstaki gerçek bilgisayarda) yapılır. ${n}. haftada öğrendiğiniz <b>${konu}</b> konusunu gerçekte denersiniz.`}</p>
-        ${ortam?.baslamadan || ''}<p>${kac} küçük görev var. Her birini yapınca <b>Yaptım ✔</b>'ya basın. Hepsi bitince son ekranda yazdırılabilir <b>ödev kâğıdı</b> çıkar.</p>${ortam?.giris ? '' : KURAL}`,
+        ${ortam?.baslamadan || ''}<p>${kac} küçük görev var. Bu çalışma puanlanmaz. Hepsi bitince son ekranda yazdırılabilir <b>ödev kâğıdı</b> çıkar.</p>${ortam?.giris ? '' : KURAL}`,
       scene: info(`<div class="sc-big">${icon}<br>💻</div><p>${n}. hafta ödevi: ${ortam?.kisa || 'kendi bilgisayarınızda'}</p>`),
     },
     ...gorevler.map(([t, h, ip, ic, ek], i) => ({
       title: `Görev ${i + 1}: ${t}`,
       html: `<p>${h}</p>${ek?.indir ? `<p><button type="button" class="btn odev-indir">⬇ ${ek.indir.dugme}</button></p>` : ''}`,
       hint: ip,
-      manual: 'Yaptım ✔',
       scene: info(`<div class="sc-big">${ic || '✅'}</div><p>Görev ${i + 1} / ${gorevler.length}</p>`),
       done: i === gorevler.length - 1 ? 'Son görevi de bitirdiniz!' : undefined,
       // İndirme düğmesi adımın setup'ında bağlanır: gerçek Excel (.xlsx) dosyası öğrencinin bilgisayarına iner
@@ -35,7 +34,7 @@ function odev(n, konu, icon, gorevler, ortam) {
         },
       }),
     })),
-    { final: true, title: 'Ödev kâğıdı 🎉', html: `<p>${n}. hafta ödevini bitirdiniz. Aşağıdaki kâğıdı yazdırıp çalışmanızı işaretleyebilir, takıldığınız yerleri not alıp derse getirebilirsiniz.</p>`, scene: info('<div class="sc-big">🏠✔</div>') },
+    { final: true, title: 'Ödev kâğıdı 🎉', html: `<p>Aşağıdaki kâğıdı yazdırıp çalışmanızı işaretleyebilir, takıldığınız yerleri not alıp derse getirebilirsiniz.</p>`, scene: info('<div class="sc-big">🏠✔</div>') },
   ];
   return {
     id: `odev${n}`, icon: '🏠', title: `${n}. hafta ödevi: ${baslik.toLocaleLowerCase('tr')}`, minutes: 25, stage: 'scene',
@@ -47,13 +46,13 @@ function odev(n, konu, icon, gorevler, ortam) {
 }
 
 export const odev1 = odev(1, 'açma-kapama ve fare', '🖱', [
-  ['Bilgisayarı açın', 'Bilgisayarı <b>kendiniz açın</b>: güç düğmesine bir kez basın, ekran gelene kadar bekleyin. Bilgisayar zaten açıksa önce kapatıp yeniden açın. Oturum açma ekranında <b>şifrenizi ya da PIN\'inizi</b> yazın ve masaüstünün gelmesini bekleyin.', 'Açılırken düğmeye tekrar tekrar basmayın; birkaç saniye bekleyin.', '⏻'],
+  ['Bilgisayarı açın', 'Bilgisayarı <b>kendiniz açın</b>: güç düğmesine bir kez basın, ekran gelene kadar bekleyin. Bilgisayar zaten açıksa açık bırakın. Oturum açma ekranında <b>şifrenizi ya da PIN\'inizi</b> yazın ve masaüstünün gelmesini bekleyin.', 'Açılırken düğmeye tekrar tekrar basmayın; birkaç saniye bekleyin.', '⏻'],
   ['İmleci gezdirin', 'Fareyi tutup imleci (oku) masaüstünde gezdirin. Bir simgenin üzerine <b>tıklamadan</b> götürün, sonra <b>bir kez tıklayarak</b> seçin (renkleniyor).', 'Fare kayıyorsa fare altına kitap ya da fare altlığı koyun.', '🖱'],
-  ['Çift tıklayıp kapatın', '<b>Dosya Gezgini</b>\'nde (ya da masaüstünde) bir klasöre (örneğin <b>Belgeler</b>) <b>çift tıklayarak</b> açın. Sonra pencerenin <b>sağ üstündeki ✕</b> ile kapatın.', 'Çift tıklamak zor geliyorsa: simgeyi bir kez tıklayıp Enter\'a basın. Hızı yavaşlatmak için: Ayarlar → Bluetooth ve cihazlar → Fare → Ek fare ayarları → Düğmeler sekmesi → “Çift tıklama hızı” çubuğunu sola çekin (Windows 10\'da: Ayarlar → Aygıtlar → Fare → Ek fare seçenekleri). 5. haftada bunu birlikte yapacağız.', '📂'],
+  ['Çift tıklayıp kapatın', '<b>Dosya Gezgini</b>\'nde (ya da masaüstünde) bir klasöre (örneğin <b>Belgeler</b>) <b>çift tıklayarak</b> açın. Sonra pencerenin <b>sağ üstündeki ✕</b> ile kapatın.', 'Çift tıklamak zor geliyorsa: simgeyi bir kez tıklayıp Enter\'a basın. Hızı yavaşlatmak için: Ayarlar → Bluetooth ve cihazlar → Fare → Ek fare ayarları → Düğmeler sekmesi → “Çift tıklama hızı” çubuğunu sola çekin (Windows 10\'da: Ayarlar → Aygıtlar → Fare → Ek fare seçenekleri). 7. haftada bunu birlikte yapacağız.', '📂'],
   ['Sağ tık menüsü', 'Masaüstünün boş bir yerine <b>sağ tıklayın</b>. Açılan menüyü okuyun; <b>hiçbir şeye basmadan</b> klavyede <b>Esc</b> tuşuyla kapatın.', 'Menüyü kapatmak için boş bir yere sol tıklamak da olur.', '☰'],
   ['Duyuruyu okuyup pencereye dönün', '<b>Örnek duyuru:</b> Bilgisayar dersi salı günü saat 14.00’te, 2. kattaki B-204 dersliğinde yapılacak.<br>Dersliğin kodunu bulun ve bir kâğıda yazın. Bu sayfanın açık olduğu tarayıcı penceresini sağ üstteki <b>— (Simge durumuna küçült)</b> düğmesiyle küçültün. Ekranın altındaki görev çubuğunda tarayıcı simgesine tıklayarak bu sayfaya dönün. Duyuruyla notunuzu karşılaştırın.', 'Küçültme düğmesi pencereyi görev çubuğuna indirir. Kapatma düğmesi ✕ işaretlidir.', '📌'],
   ['Pencereyi taşıyın', 'Bir programı (örneğin Hesap Makinesi) açın ve <b>başlık çubuğundan</b> tutup sürükleyerek masaüstünde başka yere taşıyın. Sonra kapatın.', 'Başlık çubuğu, pencerenin en üstündeki ad yazan çubuktur.', '🪟'],
-  ['Doğru kapatın', 'İşiniz bitince bilgisayarı <b>güç düğmesiyle değil</b> menüden kapatın: <b>Başlat → ⏻ Güç → Kapat</b>. Ekran kararıp ışık sönene kadar bekleyin.', 'Dizüstüyse kapağı kapatmak bilgisayarı kapatmaz, uykuya alır.', '🔌'],
+  ['Doğru kapatın', 'Ders sonunda eğitmeniniz uygun görürse bilgisayarı <b>güç düğmesiyle değil</b> menüden kapatın: <b>Başlat → ⏻ Güç → Kapat</b>. Ekran kararıp ışık sönene kadar bekleyin.', 'Dizüstüyse kapağı kapatmak bilgisayarı kapatmaz, uykuya alır.', '🔌'],
 ], {
   progressVersion: 1,
   baslamadan: '<p>Yazılar küçükse tarayıcının sağ üst köşesindeki menüyü açın. <b>Yakınlaştır</b> satırında <b>+</b> düğmesine, yazıları rahat okuyana kadar basın.</p>',
@@ -61,7 +60,7 @@ export const odev1 = odev(1, 'açma-kapama ve fare', '🖱', [
 
 export const odev2 = odev(2, 'klavye', '⌨', [
   ['Adınızı yazın', '<b>Not Defteri</b>\'ni açın ve adınızı soyadınızı yazın: ilk harfler büyük, kalanı küçük olsun (büyük harf için <b>Shift</b>).', 'Shift tuşunu basılı tutup harfe basın, sonra bırakın.', '✍'],
-  ['Türkçe harfler', 'Şu cümleyi yazın: <b>Şükrü öğlen İğdır\'dan çıkıp aşağı indi.</b> ş, ğ, ü, ö, ç, ı, İ harflerinin hepsi çıkmalı.', 'Harfler çıkmıyorsa sağ alttaki dil yazısı TUR mu? Alt + Shift ile değiştirin.', 'Ş'],
+  ['Türkçe harfler', 'Şu cümleyi yazın: <b>Şükrü öğlen Iğdır\'dan çıkıp aşağı indi.</b> ş, ğ, ü, ö, ç, ı, I, İ harflerine dikkat edin.', 'Harfler çıkmıyorsa sağ alttaki dil yazısı TUR mu? Alt + Shift ile değiştirin.', 'Ş'],
   ['Caps Lock\'u deneyin', '<b>Caps Lock</b>\'a basıp <b>MERHABA</b> yazın, sonra tekrar basıp kapatın ve <b>merhaba</b> yazın. Tuşun (ya da ekrandaki) ışığına bakın.', 'Şifreniz “yanlış” çıkıyorsa Caps Lock açık olabilir.', '🔠'],
   ['Silme tuşları', 'Bir cümle yazın. <b>Backspace</b> imlecin <b>solundaki</b> harfi, <b>Delete</b> ise <b>sağındakini</b> siler: ikisini de deneyin. <b>Enter</b> ile alt satıra geçin.', 'Ok tuşlarıyla imleci yazının içinde gezdirin.', '⌫'],
   ['@ işareti', 'Kendi e-posta adresinizi Not Defteri\'ne yazın. <b>@</b> işareti için <b>AltGr + Q</b> (ya da Ctrl + Alt + Q) tuşlarına basın.', 'Telefon numaralarınızı ve adresinizi bu şekilde ayrı satırlara yazıp kaydedebilirsiniz.', '@'],
@@ -69,12 +68,12 @@ export const odev2 = odev(2, 'klavye', '⌨', [
 ]);
 
 export const odev3 = odev(3, 'metin seçme ve kısayollar', '🖱', [
-  ['Seçip kopyalayın', 'Not Defteri\'nde iki üç cümle yazın. Bir cümleyi <b>çift ya da üç tıklayarak</b> seçin, <b>Ctrl + C</b> ile kopyalayın, satır sonuna gelip <b>Ctrl + V</b> ile yapıştırın.', 'C: kopyala, V: yapıştır, X: kes.', '📋'],
+  ['Seçip kopyalayın', 'Not Defteri\'nde iki üç cümle yazın. Bir kelimeyi <b>çift</b>, bütün satırı <b>üç kez tıklayarak</b> seçin; <b>Ctrl + C</b> ile kopyalayın, satır sonuna gelip <b>Ctrl + V</b> ile yapıştırın.', 'C: kopyala, V: yapıştır, X: kes.', '📋'],
   ['Geri alın', 'Bir cümleyi silin; <b>Ctrl + Z</b> ile geri getirin. Pişman olduğunuzda <b>Ctrl + Y</b> ile yineleyin.', 'Ctrl + Z, bilgisayardaki “bozdum” korkusunun ilacıdır.', '↶'],
   ['Hepsini seçin', '<b>Ctrl + A</b> ile bütün yazıyı seçin; sonra boş bir yere tıklayarak seçimi kaldırın. Seçili yazıyı yazarsanız üzerine yazılır: dikkat!', 'Yanlışlıkla silerseniz Ctrl + Z.', '🔲'],
   ['Randevu notunu ve kopyasını kaydedin', 'Not Defteri\'nde yeni bir dosyaya <b>Randevu saati 10.00</b> yazın. <b>Ctrl + S</b> ile <b>Belgeler</b> klasörüne <b>Randevu notu</b> adıyla kaydedin. <b>Dosya → Farklı kaydet</b> ile aynı klasöre <b>Randevu notu - kopya</b> adıyla kaydedin. Kopyadaki saati <b>11.00</b> yapın ve <b>Ctrl + S</b> ile kaydedin. Açık dosyaları kapatın, sonra <b>Dosya Gezgini → Belgeler</b> üzerinden iki dosyayı da açın. Asıl notta <b>10.00</b>, kopyada <b>11.00</b> olduğunu görün.', 'Asıl dosyanın saatini korumak için önce Farklı kaydet ile kopyayı oluşturun, sonra kopyadaki saati değiştirin.', '💾'],
   ['Kesip taşıyın', 'Yazının bir satırını <b>Ctrl + X</b> ile kesin ve başka bir yere <b>Ctrl + V</b> ile yapıştırarak taşıyın.', 'Kopyalama yazıyı çoğaltır, kesme taşır.', '✂'],
-  ['Pencere değiştirin', 'İki program açın (Not Defteri ve Hesap Makinesi). <b>Alt + Tab</b> ile aralarında geçiş yapın.', 'Alt\'ı basılı tutup Tab\'a basın; bıraktığınızda seçili pencere öne gelir.', '🔁'],
+  ['Başa ve sona gidin', 'Uzun bir yazıda <b>Ctrl + Home</b> ile en başa, <b>Ctrl + End</b> ile en sona gidin. Ardından <b>Shift + ok</b> tuşlarıyla birkaç kelime seçin.', 'Satır başı için Home, satır sonu için End; yazının tamamı için başlarına Ctrl eklenir.', '⤒'],
 ]);
 
 export const odev4 = odev(4, 'donanım ve yazılım', '🧰', [
@@ -101,7 +100,7 @@ export const odev6 = odev(6, 'dosyalar ve klasörler', '📁', [
   ['Randevu notunu kopyalayıp iki yerden açın', '<b>Dosya Gezgini → Belgeler</b> içinde <b>Randevu notu</b> dosyasını seçip <b>Ctrl + C</b>’ye basın. <b>Masaüstü → Ödevlerim</b> klasörünü açıp <b>Ctrl + V</b> ile yapıştırın. Önce buradaki kopyayı, ardından <b>Belgeler</b> içindeki asıl dosyayı çift tıklayarak açın. Her ikisinde de <b>Randevu saati 10.00</b> yazısını ve dosyanın iki konumda da durduğunu kontrol edin.', 'Not yoksa Not Defteri’nde <b>Randevu saati 10.00</b> yazıp <b>Ctrl + S</b> ile <b>Belgeler</b>’e <b>Randevu notu</b> adıyla kaydedin. Ödevlerim yoksa masaüstünün boş yerine <b>sağ tık → Yeni → Klasör</b> deyip <b>Ödevlerim</b> adını verin.', '📄'],
   ['Adını değiştirin', 'Açık notları kapatın. <b>Masaüstü → Ödevlerim</b> içindeki kopyayı seçip <b>F2</b> tuşuna basın. Adını <b>Randevu notu - çalışma kopyası</b> yapın. <b>.txt</b> uzantısı görünüyorsa olduğu gibi bırakın.', 'Sağ tık → Yeniden adlandır da aynı işi yapar.', '✏'],
   ['Silin ve geri alın', '<b>Ödevlerim</b> içindeki <b>Randevu notu - çalışma kopyası</b> dosyasını seçip <b>Delete</b> ile silin. Masaüstündeki <b>Geri Dönüşüm Kutusu</b>’nu açıp bu dosyayı bulun ve <b>sağ tık → Geri yükle</b> deyin. Kopyanın Ödevlerim’e döndüğünü kontrol edin.', 'Kutuyu boşaltırsanız dosyalar kalıcı olarak gider.', '🗑'],
-  ['Uzantıları gösterin', 'Dosya Gezgini\'nde <b>Görünüm → Göster → Dosya adı uzantıları</b>\'nı işaretleyin. Dosyaların sonundaki .txt, .jpg, .pdf yazılarını okuyun.', 'Sahte dosya hilesini (belge.pdf.exe) bu ayar sayesinde görürsünüz.', '🏷'],
+  ['Uzantıları gösterin', 'Dosya Gezgini\'nde <b>Görüntüle → Göster → Dosya adı uzantıları</b>\'nı işaretleyin (Windows 10\'da <b>Görünüm → Dosya adı uzantıları</b>). Dosyaların sonundaki .txt, .jpg, .pdf yazılarını okuyun.', 'Sahte dosya hilesini (belge.pdf.exe) bu ayar sayesinde görürsünüz.', '🏷'],
   ['Bellekten kopyalayın', 'Varsa bir <b>USB bellek</b> takın; içindeki bir dosyayı <b>Belgeler</b>\'e kopyalayın. Sonra belleği tepsideki <b>⏏ Güvenle kaldır</b> ile çıkarın.', 'Belleği çekmeden önce mutlaka güvenle kaldırın.', '💾'],
   ['Birkaç dosya seçin', 'Resimler klasöründe <b>Ctrl</b>\'yi basılı tutup üç fotoğrafa tek tek tıklayın; üçü birden seçilsin. Sağ tıklayıp <b>Kopyala</b>, sonra yeni bir klasöre <b>Yapıştır</b>.', 'Shift ile tıklarsanız aradaki hepsi seçilir. Yanlış seçerseniz boş bir yere tıklayıp yeniden başlayın.', '🖱'],
   ['Son kullanılanlar', 'Dosya Gezgini\'ni açın; soldaki <b>Giriş</b> sayfasında (<b>Hızlı erişim</b> ve <b>Son kullanılanlar</b> burada) <b>son açtığınız dosyalara</b> bakın. Birine sağ tıklayıp <b>Dosya konumunu aç</b>\'ı seçin.', 'Nereye kaydettiğinizi unuttuğunuz dosyayı en hızlı buradan bulursunuz.', '🕵️'],
@@ -168,7 +167,7 @@ export const odev11 = odev(11, 'hesap tablosu (Excel)', '📗', [
   ['Sıralayın', 'Excel\'de <b>A1:B8</b> aralığını seçin, ardından <b>Veri → Sırala</b>\'yı açın. <b>Verilerimde üst bilgi var</b> seçeneğini işaretleyip sütun olarak <b>Tutar</b>, düzen olarak <b>Büyükten Küçüğe</b> seçin. <b>Tamam</b>\'a basıp en pahalı kalemin en üstte olduğunu görün.', 'İki sütunu birlikte seçince kalem ve tutar aynı satırda kalır. B9 (toplam) ve B10 (ortalama) hücrelerini seçime katmayın.', '↓'],
   ['Başlığı donatın', 'Tablonun üstüne yeni bir satır ekleyin (1. satır numarasına sağ tık → Ekle). <b>A1</b>\'e <b>HAFTALIK HARCAMA</b> yazıp A1 ile B1\'i seçin ve <b>Birleştir ve Ortala</b> ile tek başlık yapın.', 'Başlığı kalın yapmak okunurluğu artırır. Satır eklenince alttaki her şey bir satır aşağı kayar: formüllerin aralıkları kendiliğinden güncellenir.', '🏷'],
   ['Metni sayıya çevirin', 'Tablonun dışındaki <b>F1</b>, <b>F2</b> ve <b>F3</b> hücrelerine sırasıyla <b>100</b>, <b>iki yüz</b> ve <b>300</b> yazın. <b>F4</b>\'e <b>=TOPLA(F1:F3)</b>, <b>F5</b>\'e <b>=F1+F2+F3</b> yazın. <b>TOPLA</b> metin hücresini atlar ve eksik toplam <b>400</b> çıkar. <b>+</b> ile toplama ise <b>#DEĞER!</b> hatası verir. F2\'ye rakamla <b>200</b> yazın. İki sonucun da <b>600</b> olduğunu görün.', '400 de bir sorun işaretidir: toplamda 200 eksiktir.', '⚠'],
-  ['Özet Tablo', 'Kategorileri <b>C</b> sütununa yazın: <b>C1</b>\'e <b>Kategori</b>, <b>C2:C8</b>\'e her harcamanın kategorisini (Kırtasiye, Çanta, Kitap…). <b>A1:C8</b> aralığını fareyle seçin; toplam ve ortalama satırlarını seçmeyin. Sonra <b>Ekle → Özet Tablo → Tamam</b>.', 'Sağdaki listeden <b>Kategori</b> ve <b>Tutar</b> kutularını işaretleyin: her kategorinin toplamı çıkar.', '🧮'],
+  ['Özet Tablo', 'Kategorileri <b>C</b> sütununa yazın: <b>C2</b>\'ye <b>Kategori</b>, <b>C3:C9</b>\'a her harcamanın kategorisini (Kırtasiye, Çanta, Kitap…). <b>A2:C9</b> aralığını fareyle seçin; toplam ve ortalama satırlarını seçmeyin. Sonra <b>Ekle → Özet Tablo → Tamam</b>.', 'Sağdaki listeden <b>Kategori</b> ve <b>Tutar</b> kutularını işaretleyin: her kategorinin toplamı çıkar.', '🧮'],
   ['Yaş hesabı', 'Alttaki <b>＋</b> ile yeni bir sayfa açın. 1. satıra <b>Ad</b>, <b>Doğum tarihi</b>, <b>Yaş</b> yazın; 2. satırdan başlayarak beş hayalî kişinin adını ve doğum tarihini girin (ör. <b>Kişi 1</b>, <b>12.04.1958</b>). <b>E1</b>\'e <b>=BUGÜN()</b>, <b>C2</b>\'ye <b>=ETARİHLİ(B2;$E$1;"Y")</b> yazıp aşağı doldurun.', 'Tarih sağa yaslanmalı; sola yaslandıysa Excel onu yazı sanmıştır. Excel ETARİHLİ\'yi yazarken önermez, harf harf yazın.', '🎂'],
   ['Sayın ve gün ekleyin', 'Aynı sayfada <b>D1</b>\'e <b>Telefon</b> yazıp altına <b>Örnek 1</b>, <b>Örnek 2</b> gibi yer tutucular yazın ve bir hücreyi boş bırakın. Altına <b>=BAĞ_DEĞ_DOLU_SAY(A2:A6)</b> ile kaç kişi olduğunu, <b>=BOŞLUKSAY(D2:D6)</b> ile kaç telefonun eksik olduğunu bulun. Boş bir hücreye <b>=E1+30</b> yazıp 30 gün sonrasının tarihini görün.', 'Kaç kişi yazdıysanız aralığı ona göre değiştirin (ör. 8 kişi için A2:A9).', '🔢'],
   ['Kaydedin', '<b>Dosya → Farklı Kaydet</b> ile <b>Belgeler</b> klasörüne <b>market harcamaları</b> adıyla kaydedin. Kapatıp yeniden açarak toplamın ve ortalamanın durduğunu görün.', 'Ad olarak tarih eklemek dosyayı bulmayı kolaylaştırır. Haftaya yeni bir sayfa sekmesiyle devam edin.', '💾'],

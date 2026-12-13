@@ -6,7 +6,7 @@ const docs = (c) => { const w = maxed(c, 'explorer', { folder: 'docs' }); if (w.
 const link = (c) => c.d.fs.children('desktop').find((n) => n.type === 'link' && n.target && /Faturalar/.test(n.name));
 
 export const windowsAraclar = {
-  id: 'windows-araclar', icon: '🧰', title: 'Kısayol, ekran ayarı ve geri yükleme', minutes: 30, stage: 'desktop',
+  id: 'windows-araclar', icon: '🧰', title: 'Kısayol, ekran ayarı ve geri yükleme', minutes: 15, stage: 'desktop',
   desc: 'Masaüstüne kısayol koymak; çözünürlük ve ölçek; Sistem Geri Yükleme ve Dosya Geçmişi ne işe yarar.',
   summary: [
     ['Sağ tık → Diğer seçenekleri göster → Gönder → Masaüstü (kısayol oluştur)', 'Sık açılan klasör ya da dosyanın masaüstünde bir “yol göstericisi” olur'],

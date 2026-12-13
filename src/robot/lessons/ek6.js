@@ -1,5 +1,5 @@
 // Ek bölümler (6): Bilgi Yarışması (soru-cevap + skor + koşul) ve Canlı Akvaryum (klonlar + animasyon)
-import { sp, blk, V, R, J, touch, cmp, has, visibleCount } from './sh.js';
+import { addPractice, withCode, sp, blk, V, R, J, touch, cmp, has, visibleCount } from './sh.js';
 
 const ANS = { r: 'answer' };
 const TIMER = { r: 'timer' };
@@ -80,8 +80,8 @@ export const b43 = {
       text: `<p>Bugün Robo bir <b>bilgi yarışması sunucusu</b> olacak. Neler yapacağız?</p><ol class="tips"><li>Robo sana <b>adını sorar</b> ve seni selamlar.</li><li>Her turda <b>rastgele iki sayı</b> seçer ve toplama sorusu sorar.</li><li>Cevabın <b>doğruysa</b> skor artar, yanlışsa doğru cevabı söyler.</li><li>Beş soru bitince <b>puanına göre</b> yorum yapar.</li></ol><p>Önemli bloklar: ${blk('sensing', 'Adın ne? diye sor ve bekle')} ${blk('sensing', 'cevap')} ${blk('operators', 'birleştir')} ${blk('control', 'eğer … ise')}</p>`,
       pics: ['🧠', '❓', '✅', '🎲', '🏆'] },
     { type: 'scratch', title: '1. adım: Tanışalım',
-      text: `<p>Robo kendini tanıtsın! 🏁 → ${blk('sensing', 'Adın ne? diye sor ve bekle')} → <b>“Merhaba …”</b> de 2 saniye. Söylenecek yazıda ▾ düğmesinden <b>birleştir</b>'i seç: ilk kutuya “Merhaba ”, ikinci kutuya ▾ ile <b>cevap</b> koy.</p><p class="mut">Soru sorulunca sahnenin altında bir yazı kutusu açılır. Adını yaz, ✔'e bas.</p>`,
-      setup: QZ_SETUP(), blocks: QZ_BLOCKS, reporters: ['answer', 'join'], edit: 'Robo',
+      text: `<p>29. bölümdeki selamlaşmayı hatırla. Sorunun altına konuşma bloğu ekle. ▾ ile <b>birleştir</b> seç. İlk kutuya Merhaba yaz, ikinci kutuda <b>cevap</b> seç. Bayrağa basıp adını yaz.</p>`,
+      setup: withCode(QZ_SETUP(),'Robo',[[['flag'],['ask','Adın ne?']]]), blocks: QZ_BLOCKS, reporters: ['answer', 'join'], edit: 'Robo',
       goals: [{ t: '“sor ve bekle” kullan', use: 'ask' }, { t: 'Robo adını söyleyerek selamlasın', f: (a) => a.w.log.answers.length > 0 && a.w.log.said.some((s) => s.text.toLocaleLowerCase('tr').includes(a.w.log.answers[0].toLocaleLowerCase('tr')) && s.text.length > a.w.log.answers[0].length) }],
       hint: '🏁 → “Adın ne?” diye sor ve bekle → (birleştir “Merhaba ” (cevap)) de 2 saniye.',
       answers: ['Ali'], sol: ROBO(...NAME) },
@@ -90,9 +90,9 @@ export const b43 = {
       opts: ['Ayşe Merhaba', 'Merhaba Ayşe', 'Merhaba'], a: 1,
       ok: 'Birleştir bloğu iki parçayı yan yana yapıştırır: önce birinci kutu, sonra ikinci kutu.' },
     { type: 'scratch', title: '2. adım: Rastgele soru 🎲',
-      text: `<p>Robo her seferinde farklı bir soru sorsun. <b>a</b> değişkenini (rastgele 1 ile 10) yap, <b>b</b> değişkenini de (rastgele 1 ile 10) yap. Sonra soru sor. Soru “7 + 3” gibi görünsün; yazısı üç parçalı: <b>a</b>, “ + ”, <b>b</b>.</p><p class="mut">İpucu: ${blk('operators', 'birleştir')} bloğunun ikinci kutusuna yeniden <b>birleştir</b> koyabilirsin: birleştir (a) (birleştir “ + ” (b)). Sayılar sahnenin sol üstünde görünür.</p>`,
+      text: `<p>Sayıların hazır. Sonuna <b>sor ve bekle</b> ekle. Soru yazısında ▾ ile <b>birleştir</b> seç. İlk kutuda <b>a</b> seç. İkinci kutuda yeniden <b>birleştir</b> seç.</p><p>Yeni kutulara sırayla <b> + </b> yaz ve <b>b</b> seç. Bayrağa bas. Robo sonucu söylemeden işlemi soruyor mu?</p>`,
       setup: QZ_SETUP({ a: 0, b: 0 }), blocks: QZ_BLOCKS, reporters: ['answer', 'join', 'var', 'rand', 'op', 'timer'], edit: 'Robo', keep: true,
-      goals: [{ t: '“rastgele” kullan', f: (a) => hasRep(a, 'Robo', (x) => x.r === 'rand') }, { t: 'Soru “a + b” gibi sorulsun, örneğin “7 + 3” (a ve b yerine sayılar)', f: (a) => { if (a.w.asking && a.w.vars.a > 0) a.mem.q = a.w.asking.text; return a.mem.q === `${a.w.vars.a} + ${a.w.vars.b}`; } }],
+      goals: [{ t: '“rastgele” kullan', f: (a) => hasRep(a, 'Robo', (x) => x.r === 'rand') }, { t: 'Soru “a + b” gibi sorulsun, örneğin “7 + 3” (a ve b yerine sayılar)', f: (a) => { if (a.w.asking && a.w.vars.a > 0) a.mem.q = a.w.asking.text; return a.mem.q?.replace(/\s/g, "") === `${a.w.vars.a}+${a.w.vars.b}`; } }],
       hint: '🏁 → Adın ne? → Merhaba … → a = (rastgele 1 ile 10) → b = (rastgele 1 ile 10) → (birleştir (a) (birleştir “ + ” (b))) diye sor ve bekle.',
       answers: ANSWERS, testTime: 10,
       sol: ROBO(...NAME, ...SAYI(1, 10), ['ask', SORU('+')]) },
@@ -125,14 +125,14 @@ export const b43 = {
       q: 'Skor <b>3</b> olursa “eğer skor &gt; 3 ise Süper! değilse Bir daha dene” ne söyler?',
       opts: ['Bir daha dene', 'Süper!', 'Hiçbir şey'], a: 0,
       ok: '3, 3\'ten büyük değildir; koşul doğru olmaz ve “değilse” yolu çalışır. Süper! için skorun en az 4 olması gerek.' },
-    { type: 'scratch', title: '6. adım: Çarpma turu ✖️',
-      text: `<p>Zorlaşalım! Soruları <b>çarpma</b> yap. Sayılar 2 ile 9 arasında olsun. Soru yazısında “ + ” yerine “ × ” yaz. Hem soruda hem kontrolde ${blk('operators', '( ) × ( )')} kullan: işlem bloğundaki işareti ▾ ile × yap.</p><p class="mut">Kimse 9 × 8'i hatırlamıyorsa kâğıda yazabilir!</p>`,
+    { type: 'scratch', bonus: true, title: '6. adım: Çarpma turu ✖️',
+      text: `<p>Zorlaşalım! Soruları <b>çarpma</b> yap. Sayılar 2 ile 9 arasında olsun. Soru yazısında “ + ” yerine “ × ” yaz. Hem soruda hem kontrolde ${blk('operators', '( ) × ( )')} kullan: işlem bloğundaki işareti ▾ ile × yap.</p><p class="mut">Bir soruya doğru, birine bilerek yanlış cevap ver. Yanlış cevapta gösterilen işlemi de çarpmaya çevirdin mi?</p>`,
       setup: QZ_SETUP({ a: 0, b: 0, skor: 0 }), blocks: QZ_BLOCKS, reporters: ['answer', 'join', 'var', 'rand', 'op', 'timer'], conds: ['cmp'], condDefault: cmp(ANS, '=', DOGRU('*')), edit: 'Robo', keep: true, testTime: 40,
       goals: [{ t: '× işlemini kullan', f: (a) => hasRep(a, 'Robo', (x) => x.r === 'op' && x.o === '*') }, { t: 'Sorular “a × b” gibi sorulsun', f: (a) => judge(a, (q) => q.a * q.b).mul }, { t: 'Doğru cevapta skor artsın, yanlışta artmasın', f: (a) => { const t = judge(a, (q) => q.a * q.b); return t.ok >= 1 && t.wrongOk >= 1 && t.bad === 0; } }],
       hint: 'a ve b\'yi (rastgele 2 ile 9) yap. Soru: (birleştir (a) (birleştir “ × ” (b))). Kontrol: eğer (cevap) = (a × b) ise …',
       answers: ANSWERS_MUL,
       sol: ROBO(['setv', 'skor', 0], ...NAME, TUR('*', 2, 9), PUAN, SONUC) },
-    { type: 'scratch', title: '7. adım: Hızlı cevap bonusu ⏱️',
+    { type: 'scratch', bonus: true, title: '7. adım: Hızlı cevap bonusu ⏱️',
       text: `<p>Hızlı olana bonus! Her sorudan <b>hemen önce</b> ${blk('sensing', 'zamanlayıcıyı sıfırla')}. Cevap doğruysa: <b>eğer zamanlayıcı &lt; 5</b> ise “Hızlısın! +1 bonus ⚡” de ve skoru bir tane daha artır.</p><p class="mut">Zamanlayıcı sıfırlanınca saymaya baştan başlar. 5 saniyeden kısa sürede cevap verirsen bonus kazanırsın.</p>`,
       setup: QZ_SETUP({ a: 0, b: 0, skor: 0 }), blocks: QZ_BLOCKS, reporters: ['answer', 'join', 'var', 'rand', 'op', 'timer'], conds: ['cmp'], condDefault: cmp(TIMER, '<', 5), edit: 'Robo', keep: true, testTime: 40,
       goals: [{ t: '“zamanlayıcıyı sıfırla” kullan', use: 'resetTimer' }, { t: 'Zamanlayıcıyı bir koşulda kontrol et', f: (a) => conds(a, 'Robo').some((c) => c.a?.r === 'timer') }, { t: 'Hızlı cevapta “Hızlısın!” desin ⚡', f: (a) => a.said('hızlısın', 'Robo') }],
@@ -210,8 +210,8 @@ export const b44 = {
       text: '<p>Bugün ekranda canlı bir akvaryum yapıyoruz. Tek balıktan <b>klonlarla</b> bir sürü balık çıkaracağız!</p><ol class="tips"><li><b>Balıklar</b> rastgele yerde doğar ve sürekli yüzer.</li><li>Yüzgeçleri <b>kostüm değiştirerek</b> çırpar.</li><li><b>Baloncuklar</b> aşağıdan yukarı süzülür.</li><li>Tıklayınca <b>yem</b> düşer, balıklar yeme koşar.</li><li>Bir tuşa basınca <b>gece</b> olur, balıklar yavaşlar. 🌙</li></ol><p class="mut">Bilgisayar yavaşlamasın diye ekranda en fazla 15 kadar klon olacak.</p>',
       pics: ['🐠', '🐟', '🫧', '🍤', '🌙'] },
     { type: 'scratch', title: '1. adım: Balık sürüsü',
-      text: `<p>Balık: 🏁 → <b>gizle</b> → 6 kez tekrarla [${blk('control', 'kendim klonunu oluştur')}].<br>${blk('control', 'klon olarak başladığımda', 1)} → <b>rastgele konuma git</b> → (rastgele -180 ile 180) yönüne dön → göster → sürekli tekrarla [3 adım git, ${blk('motion', 'kenara geldiyse sek')}].</p>`,
-      setup: AQ_SETUP(), blocks: AQ_BLOCKS, reporters: ['rand', 'var'], edit: 'Balık',
+      text: `<p>31. bölümdeki balıklar geri geldi. Altı kopya hazır. Boş döngüye <b>3 adım git</b> ve <b>kenara geldiyse sek</b> ekle. Bayrağa bas. Sonraki adımda yüzgeçlerini oynatacağız.</p>`,
+      setup: withCode(AQ_SETUP(),'Balık',[SURU,KLON([])]), focusBody:true, blocks: AQ_BLOCKS, reporters: ['rand', 'var'], edit: 'Balık',
       goals: [{ t: '“klon olarak başladığımda” kullan', f: (a) => a.hats('cloneStart') > 0 }, { t: '6 balık aynı anda ekranda olsun', f: (a) => visibleCount(a, 'Balık') >= 6 }, { t: 'Balıklar yüzsün ve kenara gelince seksin', f: (a) => a.uses('bounce') && swam(a) }],
       hint: 'Balık betik 1: 🏁 → gizle → 6 kez tekrarla [kendim klonunu oluştur]. Betik 2: klon olarak başladığımda → rastgele konuma git → (rastgele -180 ile 180) yönüne dön → göster → sürekli tekrarla [3 adım git, kenara geldiyse sek].',
       sol: { Balık: [SURU, KLON1] } },
@@ -226,8 +226,8 @@ export const b44 = {
       hint: 'Klon betiğinin “sürekli tekrarla” bloğunun içi: 6 kez tekrarla [3 adım git, kenara geldiyse sek] + sonraki kostüm.',
       sol: { Balık: [SURU, KLON2] } },
     { type: 'scratch', title: '3. adım: Baloncuklar 🫧',
-      text: `<p>Baloncuk (küçük top): 🏁 → gizle → sürekli tekrarla [kendim klonunu oluştur, 0.8 saniye bekle].<br>Klon olarak başladığımda → x: (rastgele -210 ile 210) y: -170'e git → göster → <b>y &gt; 170 olana kadar tekrarla</b> [y'yi 4 değiştir] → <b>bu klonu sil</b>.</p><p class="mut">Önce Baloncuk'u seç (kukla listesinden). Tepeye varan baloncuk silinmezse klonlar birikir!</p>`,
-      setup: AQ_SETUP([BALON]), blocks: AQ_BLOCKS, reporters: ['rand', 'var'], conds: ['cmp', 'touch'], condDefault: cmp(Y, '>', 170), edit: 'Baloncuk', keep: true, testTime: 12,
+      text: `<p>Baloncuk sekmesinde kopyalar hazır. <b>Y &gt; 170 olana kadar tekrarla</b> içine <b>y’yi 4 değiştir</b> koy. Şimdi döngünün alt kenarına tıkla. Dışına <b>bu klonu sil</b> ekle. Bayrağa bas. Tepede biriken var mı?</p>`,
+      setup: withCode(AQ_SETUP([BALON]), 'Baloncuk', [BALON_SCRIPT[0], [['cloneStart'], ['goto', R(-210, 210), -170], ['show'], ['until', cmp(Y, '>', 170), []]]]), focusBody: true, shortlist: ['chy', 'delClone'], blocks: AQ_BLOCKS, reporters: ['rand', 'var'], conds: ['cmp', 'touch'], condDefault: cmp(Y, '>', 170), edit: 'Baloncuk', keep: true, testTime: 12,
       goals: [{ t: 'Aynı anda en az 3 baloncuk yükselsin', f: (a) => visibleCount(a, 'Baloncuk') >= 3 }, { t: 'Tepeye varan baloncuk silinsin (bu klonu sil)', f: (a) => a.uses('delClone') && gone(a, 'Baloncuk') >= 1 }, { t: 'Balıklar yüzmeye devam etsin', f: (a) => visibleCount(a, 'Balık') >= 6 }],
       hint: 'Baloncuk betik 1: 🏁 → gizle → sürekli tekrarla [kendim klonunu oluştur, 0.8 saniye bekle]. Betik 2: klon olarak başladığımda → x: (rastgele -210 ile 210) y: -170\'e git → göster → (y konumu) > 170 olana kadar tekrarla [y\'yi 4 değiştir] → bu klonu sil.',
       sol: { Balık: [SURU, KLON2], Baloncuk: BALON_SCRIPT } },
@@ -236,8 +236,8 @@ export const b44 = {
       opts: ['Baloncuklar kendiliğinden geri iner', 'Hiçbir şey olmaz', 'Klonlar birikir, sahne kalabalıklaşır ve yavaşlar'], a: 2,
       ok: 'Silinmeyen klonlar sahnede kalır ve sayıları sürekli artar. Bilgisayar çok çalışmak zorunda kalır. İşi biten klonu mutlaka sil!' },
     { type: 'scratch', title: '4. adım: Yem düşsün 🍤',
-      text: `<p>Yem (sarı yıldız) kuklasına: 🏁 → gizle → sürekli tekrarla [<b>eğer ${blk('sensing', 'fare tıklandı mı?')} ise</b> → ${blk('motion', 'fare imlecine git')} → göster → <b>kenara dokunana kadar tekrarla</b> [y'yi -2 değiştir] → gizle].</p><p class="mut">Sahnede istediğin yere tıkla; yem oradan başlayıp yavaşça dibe batsın.</p>`,
-      setup: AQ_SETUP([BALON, YEM]), blocks: AQ_BLOCKS, reporters: ['rand', 'var'], conds: ['mouse', 'touch', 'cmp'], condDefault: touch('kenar'), edit: 'Yem', keep: true, testTime: 8,
+      text: `<p>Yem, tıkladığın yerde belirecek. <b>Göster</b> altına <b>kenara dokunana kadar tekrarla</b> ekle. İçine <b>y’yi -2 değiştir</b> koy. Döngünün alt kenarına tıklayıp dışına <b>gizle</b> ekle.</p><p>Bayrağa bas. Sahnenin üst tarafında kısa süre basılı tut. Yem hangi yöne gitti?</p>`,
+      setup: withCode(AQ_SETUP([BALON, YEM]), 'Yem', [yemScript()]), focusBody: true, shortlist: ['until', 'chy', 'hide'], blocks: AQ_BLOCKS, reporters: ['rand', 'var'], conds: ['mouse', 'touch', 'cmp'], condDefault: touch('kenar'), edit: 'Yem', keep: true, testTime: 8,
       goals: [{ t: '“fare tıklandı mı?” koşulunu kullan', f: (a) => has(a, 'Yem', '"k":"mouse"') }, { t: 'Yem tıkladığın yerden başlasın', f: (a) => a.uses('gotoMouse') && a.mem.y0 !== undefined }, { t: 'Yem aşağı batsın', f: yemFell }],
       hint: 'Yem: 🏁 → gizle → sürekli tekrarla [eğer (fare tıklandı mı?) ise [fare imlecine git, göster, (kenara dokunuyor mu?) olana kadar tekrarla [y\'yi -2 değiştir], gizle]].',
       sol: { Balık: [SURU, KLON2], Baloncuk: BALON_SCRIPT, Yem: YEM1 }, play: tikla(1, 50, 100) },
@@ -254,7 +254,7 @@ export const b44 = {
       hint: 'Yem: … yem haberini sal → (Balık dokunuyor mu?) olana kadar tekrarla [y\'yi -2 değiştir] → pop sesini başlat → gizle.',
       sol: { Balık: [SURU, KLON2, KOVALA], Baloncuk: BALON_SCRIPT, Yem: YEM3 }, play: tikla(1, 60, 110) },
     { type: 'scratch', title: '7. adım: Gece oldu 🌙',
-      text: `<p>Robo akvaryumun bekçisi. <b>Boşluk</b> tuşuna basılınca <b>gece haberini sal</b>, <b>a</b> tuşuna basılınca <b>gündüz haberini sal</b>. Robo gece haberini alınca ${blk('looks', 'dekoru gece yap')} ve <b>hız</b> değişkenini 1 yapsın; gündüz haberini alınca dekoru deniz yapsın ve hızı 3 yapsın.</p><p>Balıklar da <b>hız</b>'a göre yüzsün: klondaki “3 adım git” bloğunun sayısını ▾ ile <b>hız</b> değişkeniyle değiştir.</p>`,
+      text: `<p>Robo’da gece dekorunun altına <b>hızı 1 yap</b> ekle. A tuşuna basılınca <b>gündüz</b> haberi gönder. Gündüz haberini aldığında dekoru deniz, hızı 3 yap.</p><p>Balık sekmesinde <b>3 adım git</b> bloğunda ▾ ile <b>hız</b> seç. Başlat. Boşluk ve A ile iki hızı karşılaştır.</p>`,
       setup: AQ_SETUP([BALON, YEM, GOZCU], { hız: 3 }), blocks: AQ_BLOCKS, reporters: ['rand', 'var'], conds: ['mouse', 'touch', 'cmp'], condDefault: touch('Balık'), msgs: ['yem', 'gece', 'gündüz'], backdrops: ['deniz', 'gece'], edit: 'Robo', keep: true, testTime: 8,
       goals: [{ t: 'Boşluk tuşuyla “gece” haberi salınsın', f: (a) => a.bcast('gece') }, { t: 'Gece olunca dekor değişsin', f: (a) => a.backdrops.includes('gece') }, { t: 'Balıklar hız değişkenine göre yüzsün, gece yavaşlasın', f: (a) => hasRep(a, 'Balık', (x) => x.r === 'var' && x.v === 'hız') && a.vars.hız === 1 }, { t: '“a” tuşuyla gündüz olsun, hız geri gelsin', f: (a) => a.bcast('gündüz') && a.backdrops.includes('deniz') && a.vars.hız === 3 }],
       hint: 'Robo: boşluk tuşuna basılınca → gece haberini sal. gece haberini aldığımda → dekoru gece yap, hız = 1. a tuşuna basılınca → gündüz haberini sal. gündüz haberini aldığımda → dekoru deniz yap, hız = 3. Balık klonunda: hız adım git.',
@@ -271,3 +271,27 @@ export const b44 = {
       sol: { Balık: [SURU, KLON3, KOVALA], Baloncuk: BALON_SCRIPT, Yem: YEM3, ...GECE, Kuş: [[['flag'], ['forever', [['move', 2], ['bounce'], ['next'], ['wait', 0.2]]]]] }, play: tikla(1, 60, 110) },
   ],
 };
+
+addPractice(b43, {
+  3: [{ type: 'scratch', draftId: 'soru-sayilari', title: 'İki sayı seç', keep: true,
+    text: '<p>Selamın altına <b>a değişkenini 0 yap</b> ekle. 0’ın yanındaki ▾ ile <b>rastgele</b> seç. 1 ve 10 kalsın. Aynı işi <b>b</b> için de yap.</p><p>Bayrağa basıp adını yaz. Sol üstteki iki sayıyı oku. Sence toplamları kaç?</p>',
+    setup: QZ_SETUP({ a: 0, b: 0 }), edit: 'Robo', blocks: QZ_BLOCKS, shortlist: ['setv'], reporters: ['answer', 'join', 'var', 'rand'],
+    goals: ['a', 'b'].map(v => ({ t: v + ' için 1 ile 10 arasında sayı seç', f: a => a.vars[v] > 0 &&
+      a.sp('Robo').scripts.some(sc => sc.some(b => b.op === 'setv' && b.args.v === v &&
+        b.args.n?.r === 'rand' && +b.args.n.a === 1 && +b.args.n.b === 10)) })),
+    answers: ['Ali'], sol: ROBO(...NAME, ...SAYI(1, 10)) }],
+});
+
+addPractice(b44, {
+  9: [{ type: 'scratch', draftId: 'gece', title: 'Önce ışıkları kapat', keep: true,
+    text: '<p>Robo boşluk tuşuna basınca <b>gece</b> haberini gönderiyor. “Gece haberini aldığımda” altına <b>dekoru gece yap</b> ekle. Bayrağa ve sonra boşluğa bas. Balıkların hızı değişti mi?</p>',
+    setup: withCode(AQ_SETUP([BALON, YEM, GOZCU], { hız: 3 }), 'Robo',
+      [[['key', 'space'], ['bcast', 'gece']], [['recv', 'gece']]]),
+    edit: 'Robo', blocks: AQ_BLOCKS, shortlist: ['recv', 'backdrop'], reporters: ['rand', 'var'], conds: ['mouse', 'touch', 'cmp'],
+    msgs: ['yem', 'gece', 'gündüz'], backdrops: ['deniz', 'gece'],
+    goals: [{ t: 'Boşlukla gece haberini gönder ve dekoru değiştir', f: a => a.keys.includes('space') &&
+      a.bcast('gece') && a.w.backdrop === 'gece' && a.hats('recv', 'Robo') > 0 }],
+    sol: { ...DOGUM(KOVALA), Baloncuk: BALON_SCRIPT, Yem: YEM3,
+      Robo: [[['key', 'space'], ['bcast', 'gece']], [['recv', 'gece'], ['backdrop', 'gece']]] },
+    play: [['tap', 'space', 1]] }],
+});

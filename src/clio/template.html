@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CLIO V • 3D Stüdyo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 40%,#fff,transparent 65%),linear-gradient(#dfe4ec,#f9fafc 49%,#c5cbd3 61%,#f4f5f7 93%);height:100svh;display:flex;flex-direction:column;color:#15191e;font:14px Arial,sans-serif}
+body.night{background:radial-gradient(ellipse at 50% 42%,#485262,#161c25 72%);color:white}
+header,footer,nav,aside,button,strong{display:flex;align-items:center;gap:12px}
+header,footer{margin:0 4vw;justify-content:space-between;padding:22px 0}header{border-bottom:1px solid #9098a555}strong{font-size:19px;letter-spacing:3px}
+main{position:relative;flex:1;min-height:0;overflow:hidden}
+canvas{position:absolute;inset:0;cursor:grab}canvas:active{cursor:grabbing}
+h1{font-size:clamp(40px,6vw,95px);margin:0;letter-spacing:-.07em;line-height:1}
+article{position:absolute;left:4vw;top:5%;pointer-events:none}
+small{font-size:11px;letter-spacing:2px;font-weight:700;display:block;margin-top:9px}
+button{cursor:pointer;border-radius:30px;background:#ffffff50;color:inherit;border:1px solid #8993a255;padding:12px 18px;font:bold 13px Arial}
+button:hover,button[aria-pressed=true]{background:#171d25;color:white}
+#views{gap:4px;justify-content:center;flex-wrap:wrap}#views button{padding:10px 15px}
+footer{border-top:1px solid #9098a555}#colors{gap:9px}#colors button{width:30px;height:30px;padding:0;background:linear-gradient(155deg,#ffffff99,transparent 47%,#0005),var(--color)}
+#colors button[aria-pressed=true]{outline:1px solid currentColor;outline-offset:3px;color:inherit}#paint{min-width:100px;font-weight:bold}
+p{text-align:center;margin:0 0 16px;opacity:.65;font-size:12px}
+@media(max-width:850px){footer{flex-direction:column;padding:14px 0}#views button{padding:8px 11px;font-size:12px}strong{font-size:14px;letter-spacing:1px}header{padding:13px 0}header button{font-size:11px;padding:9px}nav{gap:5px}#paint{min-width:auto}small{font-size:9px}#colors button{width:25px;height:25px}}
+@media(max-height:530px){header,footer{padding:5px 0}footer{flex-direction:row}p,#paint,article small{display:none}h1{font-size:32px}}
+</style>
+<header><strong><svg width="25" height="34" viewBox="0 0 32 43"><path id="logo" d="M14 2L2 21.5 14 41 26 21.5 17 7" fill="none" stroke="currentColor" stroke-width="2.6"/><use href="#logo" transform="rotate(180 16 21.5)"/></svg>RENAULT</strong><nav><button id="lights" aria-pressed="false">Farlar</button><button id="spin" aria-pressed="false">360° Döndür</button></nav></header>
+<main><article><h1>CLIO V</h1><small>2023　 /　 1.0 TCe　 /　 90 BG</small></article></main>
+<p>Döndürmek için sürükle · Yakınlaştırmak için kaydır · Sağ tuşla görünümü taşı</p>
+<footer><aside><nav id="colors"></nav><span id="paint"></span></aside><nav id="views"><button>Perspektif</button><button>Ön</button><button>Yan</button><button>Çapraz</button><button>Arka</button><button>Üst</button></nav></footer>
+<script>/*APP*/</script></html>

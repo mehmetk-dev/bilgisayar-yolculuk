@@ -136,7 +136,7 @@ export const epostaHesap = {
         if (ev.type === 'acct-created') { c.L.mail = ev.mail; return true; }
         return false;
       },
-      done: 'Hesabınız açıldı. Sayfada yeni adresiniz büyük harflerle yazıyor.',
+      done: 'Hesabınız açıldı. Sayfada yeni adresiniz büyük puntolarla yazıyor.',
     },
     {
       title: 'Yeni adresle giriş',

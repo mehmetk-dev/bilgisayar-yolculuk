@@ -1,7 +1,9 @@
 import { student, get, put, school } from '../okul.js';
+import { examResult } from './lessons/uygulama.js';
 // Dersler sayfası: ders listesi, adım adım yönlendirme, ilerlemenin ve adım sürelerinin kaydı.
 // Üç tür sahne vardır: 'notepad' (tek Not Defteri + klavye), 'desktop' (benzetim Windows), 'scene' (etkinlik).
-import { emojiIcon, watchIcons } from './svgicons.js';
+import { weekIcons, lessonIcon } from './course-icons.js';
+import { watchIcons } from './svgicons.js';
 import { LESSONS, WEEKS } from './lessons/index.js';
 import { Keyboard, keyLabel } from './keyboard.js';
 import { setupTouch } from './dokunmatik.js';
@@ -103,12 +105,15 @@ function ozetTable() {
   if (Object.keys(guest.lessons || {}).length || guest.logs) rows.push(['Misafir', guest]);
   const weeks = WEEKS.filter((w) => w.no);
   const cell = (w, st) => {
-    const ls = w.lessons.filter((l) => !l.link);
-    const n = ls.filter((l) => st.lessons?.[l.id]?.done).length;
+    const ls = w.lessons.filter((l) => !l.link && !l.optional);
+    const n = ls.filter(l => isDone(l,st)).length;
+    const attempts = st.logs?.[ls.find(l=>l.exam)?.id] || [];
+    const last = attempts.at(-1);
+    const practice = last ? `<small>Uygulama ${last.score}/100</small><small>${last.completed}/${last.count} görev · ${last.hints} ipucu</small><small>${attempts.length} deneme · En iyi ${Math.max(...attempts.map(a=>a.score))}</small>` : '';
     const t = ls.find((l) => l.test);
     const sc = t && st.lessons?.[t.id]?.done ? testScore(t, st) : null;
     const cls = n === ls.length ? 'full' : n ? 'part' : '';
-    return `<td class="${cls}">${n ? `${n} / ${ls.length}` : '–'}${sc ? `<small>Test ${sc.right}/${sc.total}</small>` : ''}</td>`;
+    return `<td class="${cls}">${n ? `${n} / ${ls.length}` : '–'}${sc ? `<small>Test ${sc.right}/${sc.total}</small>` : ''}${practice}</td>`;
   };
   const hizCell = (st) => {
     const L = st.logs?.hiz;
@@ -131,7 +136,7 @@ function showOzet() {
   clearTimeout(hintTimer);
   const t = ozetTable();
   $('#ozet').innerHTML = `<div class="oz"><h1>📊 Eğitmen özeti</h1>
-    <p class="mut">Bu özet, öğrencilerin uygulamada bitirdiği dersleri ve ilk denemede doğru bildiği test sorularını gösterir. Gerçek bilgisayar yeterliliğini değerlendirmek için öğrencinin görevi ipucusuz yapmasını ve ortaya çıkan dosya veya sonucu ayrıca kontrol edin. Yeşil, haftanın tamamlandığını; sarı, kısmen tamamlandığını gösterir. Kayıtlar bu bilgisayarın tarayıcısında saklanır.</p>
+    <p class="mut">Bu özet, öğrencilerin uygulamada bitirdiği dersleri ve ilk denemede doğru bildiği test sorularını gösterir. Uygulamada son puan, görev ve ipucu sayısı ile en iyi puan gösterilir. İsteğe bağlı ev çalışmaları ilerlemeye katılmaz. Gerçek bilgisayar yeterliliğini değerlendirmek için öğrencinin görevi ipucusuz yapmasını ve ortaya çıkan dosya veya sonucu ayrıca kontrol edin. Yeşil, haftanın tamamlandığını; sarı, kısmen tamamlandığını gösterir. Kayıtlar bu bilgisayarın tarayıcısında saklanır.</p>
     ${t ? `<div class="oz-wrap">${t}</div><div class="oz-btns"><button type="button" class="btn" id="ozPrint">Yazdır</button><a class="btn" href="#">Ders listesi</a></div>` : '<p>Henüz kayıtlı öğrenci yok. Öğrenciler üstteki 👤 düğmesinden adlarını ekleyince burada görünür.</p><a class="btn" href="#">Ders listesi</a>'}</div>`;
   const pr = $('#ozPrint');
   if (pr) pr.onclick = () => {
@@ -153,18 +158,17 @@ function showHome(w = null) {
 
 // ---- Ana sayfa: Yolculuk haritası. Haftaya tıklanınca (#hafta/N) yalnızca o haftanın dersleri görünür ----
 let homeWeek = null;
-const WEEK_ICONS = ['🖱️', '⌨️', '📝', '🖥️', '🪟', '📁', '🎨', '🌐', '📧', '📄', '📊', '📽️', '📱', '🏛', '🔒'];
 const WEEK_HUES = [210, 265, 330, 25, 200, 45, 300, 175, 230, 220, 140, 15, 190, 0, 160];
-const weekIcon = (w) => emojiIcon(w.no ? WEEK_ICONS[w.no - 1] || '📘' : '🎓');
+const weekIcon = (w) => weekIcons[w.no];
 const weekHue = (w) => (w.no ? WEEK_HUES[(w.no - 1) % WEEK_HUES.length] : 50);
-const realLessons = (w) => w.lessons.filter((l) => !l.link);
-const isDone = (l) => !!store.lessons[l.id]?.done;
+const realLessons = (w) => w.lessons.filter((l) => !l.link && !l.optional);
+const isDone = (l, st=store) => l.exam ? !!st.logs?.[l.id]?.some(a=>a.score>=70) : !!st.lessons?.[l.id]?.done;
 const weekOf = (l) => WEEKS.findIndex((w) => w.lessons.includes(l));
 const weekName = (w) => (w.no ? `${w.no}. hafta` : 'Ek dersler');
 
 function siradaki() {
-  const all = LESSONS.filter((l) => !l.link);
-  const going = all.find((l) => !isDone(l) && store.lessons[l.id]?.step > 0);
+  const all = LESSONS.filter((l) => !l.link && !l.optional);
+  const going = all.find((l) => !isDone(l) && !store.lessons[l.id]?.reported && store.lessons[l.id]?.step > 0);
   if (going) return { l: going, going: true };
   return { l: all.find((l) => !isDone(l)), going: false };
 }
@@ -173,7 +177,7 @@ function siradaki() {
 function weekInfo() {
   return WEEKS.map((w, i) => {
     const ls = realLessons(w);
-    const n = ls.filter(isDone).length;
+    const n = ls.filter(l=>isDone(l)).length;
     return { w, i, n, total: ls.length, full: ls.length > 0 && n === ls.length, pct: ls.length ? (n / ls.length) * 100 : 0, hue: weekHue(w), icon: weekIcon(w), name: weekName(w), title: w.title, href: `#hafta/${i}` };
   });
 }
@@ -181,23 +185,23 @@ function weekInfo() {
 // "Kaldığınız yer" bilgisi
 function devamInfo() {
   const nx = siradaki();
-  const all = LESSONS.filter((l) => !l.link);
-  const nDone = all.filter(isDone).length;
+  const all = LESSONS.filter((l) => !l.link && !l.optional);
+  const nDone = all.filter(l=>isDone(l)).length;
   if (!nx.l) return { bitti: true, nDone, total: all.length };
   const w = WEEKS[weekOf(nx.l)];
   const p = store.lessons[nx.l.id];
   return {
-    nDone, total: all.length, href: `#ders/${nx.l.id}`, icon: emojiIcon(nx.l.icon), title: nx.l.title, hue: weekHue(w), wi: weekOf(nx.l),
+    nDone, total: all.length, href: `#ders/${nx.l.id}`, icon: lessonIcon(nx.l), title: nx.l.title, hue: weekHue(w), wi: weekOf(nx.l),
     label: nx.going ? 'Kaldığınız yer' : nDone ? 'Sıradaki ders' : 'İlk dersiniz',
     sub: `${weekName(w)} · ${nx.going ? `Adım ${p.step + 1} / ${nx.l.steps.length}` : `yaklaşık ${nx.l.minutes} dakika`}`,
-    go: nx.going ? 'Devam et' : 'Başla',
+    go: p?.reported ? 'Karne ve tekrar' : nx.going ? 'Devam et' : 'Başla',
   };
 }
 
 // Bir haftanın içindeki ders (bütün tasarımlarda aynı yapı, görünüşü CSS belirler)
 function lessonItem(l, no) {
   const desc = esc(l.desc);
-  const head = `<span class="li-no">${no}</span><span class="li-ic">${emojiIcon(l.icon)}</span><div class="li-tx"><h3>${l.title}</h3><p title="${desc}">${l.desc}</p></div>`;
+  const head = `<span class="li-no">${no}</span><span class="li-ic">${lessonIcon(l)}</span><div class="li-tx"><h3>${l.title}</h3><p title="${desc}">${l.desc}</p></div>`;
   if (l.link) return `<article class="li link">${head}<div class="li-alt"><span class="tag">3B gezinti</span><a class="btn" href="${l.link}">Aç</a></div></article>`;
   const p = store.lessons[l.id];
   const total = l.steps.length;
@@ -205,7 +209,13 @@ function lessonItem(l, no) {
   let status = `<span class="tag">~${l.minutes} dk</span>`;
   let btn = `<a class="btn primary" href="#ders/${l.id}">Başla</a>`;
   const last = store.logs?.[l.id]?.at(-1);
-  if (last?.wpm != null) {
+  if (l.optional) {
+    status = '<span class="tag">İsteğe bağlı</span>';
+    btn = `<a class="btn" href="#ders/${l.id}" data-restart="${l.id}">Çalışmayı aç</a>`;
+  } else if (l.exam && last && p?.reported) {
+    status = `<span class="tag ${last.score>=70?'ok':'yarim'}">Son puan ${last.score}/100</span>`;
+    btn = `<a class="btn" href="#ders/${l.id}">Karne</a><a class="btn primary" href="#ders/${l.id}" data-restart="${l.id}">Tekrar dene</a>`;
+  } else if (last?.wpm != null) {
     status = `<span class="tag ok">⌨ ${last.wpm} kelime/dk</span>`;
     btn = `<a class="btn" href="#ders/${l.id}" data-restart="${l.id}">↻ Yeniden ölç</a>`;
   } else if (p?.done) {
@@ -215,7 +225,7 @@ function lessonItem(l, no) {
     status = `<span class="tag yarim">Adım ${p.step + 1} / ${total}</span>`;
     btn = `<a class="btn primary" href="#ders/${l.id}">Devam</a>`;
   }
-  return `<article class="li${p?.done ? ' done' : ''}">${head}<div class="li-alt">${status}${btn}</div></article>`;
+  return `<article class="li${!l.optional && isDone(l) ? ' done' : ''}">${head}<div class="li-alt">${status}${btn}</div></article>`;
 }
 
 function weekPage(i) {
@@ -225,7 +235,8 @@ function weekPage(i) {
   return `<div class="wk" style="--h:${info.hue}">
     <div class="wk-bar"><span class="wk-ad">${info.icon} ${info.name}: ${w.title}</span><a class="geri" href="#">‹ Bütün haftalar</a></div>
     <div class="wk-body"><div class="wk-bas"><span class="wk-ic">${info.icon}</span><div><small>${info.name}</small><h2>${w.title}</h2><span class="wk-say">${info.total} dersten <b>${info.n}</b> tanesi bitti</span></div></div>
-    <div class="wk-ler">${w.lessons.map((l, k) => lessonItem(l, k + 1)).join('')}</div>
+    <div class="wk-ler">${w.lessons.filter(l=>!l.optional).map((l, k, list) => (l.section && l.section!==list[k-1]?.section ? `<h2 class="ofis-level">${l.section}</h2>` : "") + lessonItem(l, k + 1)).join('')}</div>
+    ${w.lessons.some(l=>l.optional)?`<details class="exam-home"><summary>🏠 Evde çalışma · İsteğe bağlı</summary><p>Gerçek bilgisayarda deneyebilirsiniz. Bu bölüm puanı ve ilerleme yüzdesini etkilemez.</p><div class="wk-ler">${w.lessons.filter(l=>l.optional).map(l=>lessonItem(l,'·')).join('')}</div></details>`:''}
     <div class="wnav">${prev ? `<a class="btn" href="#hafta/${i - 1}">‹ ${weekName(prev)}</a>` : ''}<span class="sp"></span>${next ? `<a class="btn primary" href="#hafta/${i + 1}">Sonraki: ${weekName(next)} ›</a>` : ''}</div></div>
   </div>`;
 }
@@ -243,7 +254,7 @@ function yolMap(W, D) {
   const avail = Math.min($('#home').clientWidth || innerWidth, 68 * fs) - (narrow ? 1.6 : 2.8) * fs;
   const per = Math.max(1, Math.min(4, Math.floor(avail / ((labelEm + 0.4) * fs))));
   // Dikey ölçüler em cinsinden (×100 SVG birimi); yatay ölçüler genişliğin binde biri
-  const rowEm = 10.5, topEm = 6, colW = 1000 / per;
+  const rowEm = 10.5, topEm = 7.5, colW = 1000 / per;
   const pts = W.map((x, k) => {
     const r = Math.floor(k / per), c = k % per;
     return { x: colW / 2 + colW * (r % 2 ? per - 1 - c : c), y: topEm + rowEm * r, r };
@@ -252,7 +263,10 @@ function yolMap(W, D) {
   const dir = last.r % 2 ? -1 : 1; // son satırda yol hangi yöne gidiyor
   const end = { x: Math.max(40, Math.min(960, last.x + dir * (per > 1 ? colW / 2 : 0))), y: last.y + (per > 1 ? 0 : rowEm * 0.6) };
   const u = (v) => (v * 100).toFixed(0);
-  let d = `M ${pts[0].x - colW / 2} ${u(pts[0].y)} L ${pts[0].x} ${u(pts[0].y)}`;
+  // Yolun ucu başlangıç bayrağının merkezinde, haritanın içinde kalır.
+  const start = { x: colW * (per === 1 ? 0.22 : 0.17), y: 1.65 };
+  const first = pts[0];
+  let d = `M ${start.x} ${u(start.y)} C ${start.x} ${u(first.y - 1)}, ${start.x} ${u(first.y)}, ${first.x} ${u(first.y)}`;
   for (let k = 1; k < pts.length; k++) {
     const a = pts[k - 1], b = pts[k];
     if (a.r === b.r) d += ` L ${b.x} ${u(b.y)}`;
@@ -262,8 +276,15 @@ function yolMap(W, D) {
   const H = last.y + 6;
   const cur = D.bitti ? -1 : D.wi;
   return `<div class="yh-map" style="height:${H}em"><svg viewBox="0 0 1000 ${u(H)}" preserveAspectRatio="none" aria-hidden="true"><path class="yh-yol" d="${d}"/><path class="yh-cizgi" d="${d}"/></svg>
+    <span class="yh-start" style="left:${start.x / 10}%;top:${start.y}em">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <path fill="#ffdf62" d="M12 8c8-5 10 5 21 0l-4 7 4 6c-10 5-14-5-21 0Z"/>
+        <path d="M12 7v26m-4 0h9" stroke="white" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <span>Başlangıç</span>
+    </span>
     ${W.map((x, k) => `<a class="yh-d${x.full ? ' full' : ''}${k === cur ? ' cur' : ''}" href="${x.href}" style="left:${pts[k].x / 10}%;top:${pts[k].y}em;--h:${x.hue}" title="${esc(x.title)}">
-      ${k === cur ? '<span class="yh-flag">Buradasınız</span>' : ''}<span class="yh-top">${x.full ? OK_SVG : x.icon}</span><span class="yh-lb"><small>${x.name}${x.full ? ' · bitti' : ''}</small><span class="t3">${x.title}</span></span><span class="yh-say">${x.n} / ${x.total} ders</span></a>`).join('')}
+      ${k === cur ? '<span class="yh-flag">Buradasınız</span>' : ''}<span class="yh-top">${x.icon}${x.full ? OK_SVG : ''}</span><span class="yh-lb"><small>${x.name}${x.full ? ' · bitti' : ''}</small><span class="t3">${x.title}</span></span><span class="yh-say">${x.n} / ${x.total} ders</span></a>`).join('')}
     <span class="yh-bit" style="left:${end.x / 10}%;top:${end.y}em" title="Kursun sonu"><span>🏁</span></span></div>`;
 }
 const yolDevam = (D) => (D.bitti ? `<div class="yh-dv"><b>🏁 Yolculuk bitti, tebrikler! Bütün ${D.total} dersi bitirdiniz.</b></div>`
@@ -352,7 +373,8 @@ $('#home').addEventListener('click', (e) => {
   if (!r) return;
   e.preventDefault();
   const id = r.dataset.restart;
-  delete store.lessons[id];
+  if (!LESSONS.find(l=>l.id===id)?.optional) delete store.lessons[id];
+  else if (store.lessons[id]) store.lessons[id].step=0;
   persist();
   if (lesson?.id === id) lesson = null;
   if (location.hash === '#ders/' + id) route(); else location.hash = '#ders/' + id;
@@ -366,6 +388,16 @@ function openLesson(l) {
   ctx = null;
   lesson = l;
   late = [];
+  if (l.exam) {
+    const p = store.lessons[l.id] ||= {};
+    if (p.variant == null) {
+      const prev = store.logs?.[l.id]?.at(-1)?.variant;
+      p.variant = Math.floor(Math.random()*12000);
+      if (prev != null && (p.variant%3 === prev%3 || p.variant%80 === prev%80)) p.variant=prev+1;
+    }
+    l.prepare(p.variant);
+    base = null;
+  }
   const stage = l.stage || 'notepad';
   document.body.dataset.view = 'lesson';
   document.body.dataset.stage = stage;
@@ -379,7 +411,7 @@ function openLesson(l) {
   $('#crumb').textContent = l.title;
   $('#dots').innerHTML = l.steps.map((s, i) => `<button type="button" data-i="${i}" title="${esc(s.title)}"></button>`).join('');
   const p = store.lessons[l.id] || {};
-  const restarting = l.restartOnResume && !p.done &&
+  const restarting = l.restartOnResume && !p.reported && !p.done &&
     (p.step > 0 || p.max > 0 || Object.keys(p.stats || {}).length > 0);
   if (restarting || l.progressVersion) {
     // Eski sürümdeki yarım ders kaydı yeni adım sırasına taşınamaz.
@@ -387,6 +419,7 @@ function openLesson(l) {
       p.step = 0;
       p.max = 0;
       p.stats = {};
+      delete p.hintAt;
     }
     if (l.progressVersion) p.version = l.progressVersion;
     store.lessons[l.id] = p;
@@ -415,6 +448,8 @@ function openLesson(l) {
 }
 
 function startAt(p) {
+  if(lesson.exam && p.reported) return showStep(lesson.steps.length-1,true);
+  if(lesson.exam && p.stats?.[p.step]) return showStep(p.step+1,true);
   showStep(Math.min(p.step || 0, lesson.steps.length - 1), (p.step || 0) > 0);
 }
 
@@ -468,12 +503,32 @@ function showStep(i, resumed = false) {
     bt.classList.toggle('seen', j <= p.max);
   });
 
-  const missing = step.final ? missingSteps(lesson, p) : [];
+  const missing = step.final && !lesson.exam ? missingSteps(lesson, p) : [];
   $('#stepTitle').textContent = missing.length ? 'Ders özeti' : step.title;
   let body = missing.length ? '' : typeof step.html === 'function' ? step.html(ctx) : step.html || '';
   if (step.target) body += `<div class="target">${esc(step.target)}</div>`;
-  if (step.final) body += finalHtml(missing);
+  if (lesson.exam && step.points) body += `<p class="mut">${step.points} puan · İpucuyla ${Math.round(step.points*.8)} puan</p>`;
+  if (step.final) body += lesson.exam ? examCard(p) : finalHtml(missing);
   $('#stepBody').innerHTML = body;
+  if(step.workshop) {
+    const current=step;
+    const button=document.createElement('button');
+    button.className='btn'; button.type='button'; button.textContent='Görev penceresini aç';
+    const open=()=>{
+      if(ctx!==stepCtx)return;
+      const win=desk.find('workshop');
+      if(win){desk.ensure('workshop');return;}
+      desk.open('workshop',{title:current.title,mount:el=>current.workshop(el,stepCtx)});
+    };
+    button.onclick=open;
+    $('#stepBody').append(button);
+    open();
+  }
+  if (step.activity) {
+    const panel=document.createElement('div');
+    $('#stepBody').append(panel);
+    step.activity(panel,ctx);
+  }
   const parts = [];
   if (step.mouse) parts.push(`<span class="mouse">${step.mouse}</span>`);
   if (step.combo) parts.push(`<span class="keys">${step.combo.map((c) => `<kbd class="cap" data-code="${c}">${keyLabel(c)}</kbd>`).join('<b>+</b>')}</span>`);
@@ -490,9 +545,13 @@ function showStep(i, resumed = false) {
   const info = !isRequiredStep(step);
   $('#next').hidden = !info || !!step.final;
   $('#next').textContent = i === 0 ? 'Başlayalım' : 'Devam';
+  if (lesson.exam && i === lesson.steps.length-2) $('#next').textContent='Karneyi gör';
   $('#manual').hidden = !step.manual;
   $('#manual').textContent = step.manual || '';
-  $('#prev').disabled = i === 0;
+  $('#prev').disabled = i === 0 || !!lesson.exam;
+  $('#dots').inert = !!lesson.exam;
+  $('#skip').textContent = lesson.exam ? 'Geç (0 puan)' : 'Adımı geç';
+  $('#skip').title = lesson.exam ? 'Bu görevden puan almadan ilerle' : 'Algılanmadıysa bir sonraki adıma geçer';
   $('#skip').hidden = info;
   document.body.classList.toggle('waiting', !info);
   if (info) { done = true; doneAt = now; }
@@ -513,16 +572,22 @@ function showStep(i, resumed = false) {
     try { ok = step.on(e.ev, ctx); } catch (err) { console.error(err); }
     if (ok) complete();
   }
-  if (step.final && !missing.length) finish();
-  if (step.hint) hintTimer = setTimeout(() => { if (!done) $('#hint').hidden = false; }, HINT_DELAY);
+  if (step.final && !missing.length && !lesson.exam && !lesson.optional) finish();
+  if (step.hint && !lesson.exam) hintTimer = setTimeout(() => { if (!done) $('#hint').hidden = false; }, HINT_DELAY);
   $('#guide').scrollTop = 0;
   saveProgress();
   if (!info && activeStage === 'notepad') np.focus();
-  if (lesson.stage === 'desktop' && desk) setTimeout(() => desk.refocus(), 80);
+  if (activeStage === 'desktop' && desk && !step.activity) setTimeout(() => { if(ctx===stepCtx && !document.activeElement?.closest('#guide .atolye')) desk.refocus(); }, 80);
   // Koşul zaten sağlanmışsa (ör. pencere zaten açık) adım hemen tamamlansın
   // Bu arada başka adıma geçildiyse (ör. hızlı çift tıklama) eski adımın koşuluna bakılmaz
   const s = step;
   if (s.check) setTimeout(() => { if (!done && s === step && s === lesson?.steps[idx] && s.check(ctx)) complete(); }, 60);
+}
+
+function stepRecord(p) {
+  const record = {t: Math.round((performance.now()-stepStart)/1000), w:stepWarns};
+  if (lesson.exam) record.h = p.hintAt === idx;
+  return record;
 }
 
 function complete() {
@@ -530,7 +595,11 @@ function complete() {
   doneAt = performance.now();
   clearTimeout(hintTimer);
   const p = store.lessons[lesson.id];
-  (p.stats ||= {})[idx] = { t: Math.round((performance.now() - stepStart) / 1000), w: stepWarns };
+  (p.stats ||= {})[idx] = stepRecord(p);
+  if(lesson.exam) {
+    $('#hintBtn').hidden = true;
+    persist();
+  }
   const d = typeof step.done === 'function' ? step.done(ctx) : step.done;
   msg('ok', '<b>✔ Aferin!</b> ' + (d || ''));
   $('#next').hidden = false;
@@ -556,6 +625,27 @@ function msg(kind, html) {
 }
 
 const fmtTime = (t) => (t >= 60 ? `${Math.floor(t / 60)} dk ${t % 60} sn` : `${t} sn`);
+
+function examCard(p) {
+  const r=examResult(lesson,p);
+  const w=WEEKS[weekOf(lesson)];
+  if (!p.reported) {
+    p.reported=true;
+    p.done=r.score>=70;
+    ctx.log({variant:p.variant,score:r.score,completed:r.completed,count:r.rows.length,hints:r.hints,warnings:r.warnings,seconds:r.seconds});
+    if(p.done)chime();
+  }
+  const review = new Set(r.rows.flatMap((x,i) => x.earned<x.max || x.w ? [lesson.steps[i+1].review] : []));
+  const links = [...review].map(id => w.lessons.find(l=>l.id===id)).filter(Boolean);
+  return `<p>${esc(who || 'Misafir')} · ${w.no}. hafta</p>
+    <div class="exam-score ${r.score>=70?'pass':''}"><strong>${r.score} / 100</strong><span>${r.level}</span></div>
+    <p>${r.completed}/${r.rows.length} görev · ${r.hints} ipucu · ${r.warnings} uyarı · ${fmtTime(r.seconds)}</p>
+    <table class="sum rep">${r.rows.map(x=>`<tr><th>${esc(x.title)}${x.h?' · ipucu':''}</th><td>${x.earned}/${x.max}</td></tr>`).join('')}</table>
+    ${links.length?`<h3>Eksik konuları çalışın</h3><div class="exam-review">${links.map(l=>`<a href="#ders/${l.id}">${esc(l.title)}</a>`).join('')}</div>`:''}
+    <div class="fbtns"><button type="button" class="btn primary" data-act="restart">Tekrar dene</button>
+    <a class="btn" href="#hafta/${weekOf(lesson)}">Ders listesi</a>
+    <a class="btn" href="#ders/${nextLesson().id}">Haftalık test</a></div>`;
+}
 
 function finalHtml(missing) {
   const stats = store.lessons[lesson.id]?.stats || {};
@@ -605,7 +695,8 @@ function testScore(l, st = store) {
 }
 
 function nextLesson() {
-  const list = LESSONS.filter((l) => !l.link);
+  if(lesson.optional)return null;
+  const list = LESSONS.filter((l) => !l.link && !l.optional);
   return list[list.indexOf(lesson) + 1];
 }
 
@@ -642,7 +733,7 @@ function restart() {
 }
 
 function printCard() {
-  $('#printCard').innerHTML = `<h1>${emojiIcon(lesson.icon)} ${lesson.title}</h1><p>Özet kartı: bilgisayarın yanında dursun.</p>
+  $('#printCard').innerHTML = `<h1>${lessonIcon(lesson)} ${lesson.title}</h1><p>Özet kartı: bilgisayarın yanında dursun.</p>
     <table>${lesson.summary.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</table>
     <p class="pfoot">Ctrl ile başlayan kısayollarda: önce Ctrl'yi basılı tutun, sonra harfe bir kez basın, sonra ikisini bırakın.</p>`;
   print();
@@ -655,7 +746,7 @@ function printCert() {
   if (!sc.total || sc.right / sc.total < 0.7) return;
   const d = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
   $('#printCard').innerHTML = `<div class="cert"><div class="cert-ic">🎓</div><h1>Kurs Bitirme Belgesi</h1><p class="cert-name">${esc(who || 'Kursiyer')}</p>
-    <p>15 haftalık <b>Temel Bilgisayar Kullanımı</b> kursunu tamamlamış ve kurs bitirme sınavında <b>${sc.right} / ${sc.total}</b> soruyu ilk denemede doğru cevaplamıştır.</p>
+    <p><b>Temel Bilgisayar Kullanımı</b> kursunun bitirme sınavında <b>${sc.right} / ${sc.total}</b> soruyu ilk denemede doğru cevaplamıştır.</p>
     <p class="cert-date">${d}</p><div class="cert-sign"><span>Eğitmen</span><span>İmza</span></div></div>`;
   print();
 }
@@ -742,13 +833,21 @@ function saveProgress() {
 }
 
 // ---- Düğmeler ----
-$('#next').onclick = () => { if (idx < lesson.steps.length - 1) showStep(idx + 1); };
-$('#prev').onclick = () => { if (idx > 0) showStep(idx - 1); };
+$('#next').onclick = () => { if (done && idx < lesson.steps.length - 1) showStep(idx + 1); };
+$('#prev').onclick = () => { if (!lesson.exam && idx > 0) showStep(idx - 1); };
 // Adımı Geç ve ileri nokta atlamaları: atlanan adım, sonraki adımların dayandığı sonucu üretiyor olabilir
 // (ör. sonraki adım B7'de =TOPLA formülü bekler). Atlanan adım onSkip tanımlıyorsa eksik sonuç sessizce
 // hazırlanır ki ders akışı kopmasın; atlanan adımlar tamamlanmış sayılmaz, finaldeki özette listelenir.
 // Art arda atlamada onSkip'ler sırayla çalışır: her adım bir öncekinin hazırladığı durumun üstüne kurar.
 function skipTo(j) {
+  if (lesson.exam) {
+    if (!done && step.points && j===idx+1) {
+      const p=store.lessons[lesson.id];
+      (p.stats ||= {})[idx]={...stepRecord(p),skipped:true};
+      showStep(j);
+    }
+    return;
+  }
   j = Math.min(Math.max(j, 0), lesson.steps.length - 1);
   if (j === idx) return;
   if (j < idx) { showStep(j); return; }
@@ -769,8 +868,14 @@ function skipTo(j) {
   }
 }
 $('#skip').onclick = () => skipTo(idx + 1);
-$('#manual').onclick = () => { if (!done) complete(); };
-$('#hintBtn').onclick = () => { $('#hint').hidden = !$('#hint').hidden; };
+$('#manual').onclick = () => { if (!done && step.manual) complete(); };
+$('#hintBtn').onclick = () => {
+  if(lesson.exam && !done && step.hint) {
+    store.lessons[lesson.id].hintAt=idx;
+    persist();
+  }
+  $('#hint').hidden = !$('#hint').hidden;
+};
 $('#dots').addEventListener('click', (e) => {
   const b = e.target.closest('[data-i]');
   if (b) skipTo(+b.dataset.i);

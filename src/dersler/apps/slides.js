@@ -63,6 +63,35 @@ const fsStyle = (s, k) => {
 };
 const plain = (html) => { const d = document.createElement('div'); d.innerHTML = html || ''; return d.innerText.trim(); };
 
+// Sıra değişince numaralı bağlantıları ve sesi aynı slayt nesnesine bağlı tut.
+export function updateSlideOrder(deck, change) {
+  const before = deck.slides.slice();
+  change(deck.slides);
+  const positions = new Map(deck.slides.map((slide,i)=>[slide,i]));
+  if (deck.music) {
+    const at = positions.get(before[deck.musicAt || 0]);
+    if (at === undefined) { deck.music = null; deck.musicAt = 0; deck.musicBg = false; }
+    else deck.musicAt = at;
+  }
+  const target = n => {
+    const i = positions.get(before[Number(n)-1]);
+    return i === undefined ? null : 'slayt:'+(i+1);
+  };
+  for (const slide of deck.slides) {
+    for (const shape of slide.shapes || []) {
+      const m = /^slayt:(\d+)$/.exec(shape.link);
+      if (m) shape.link = target(m[1]);
+    }
+    for (const field of ['title','sub','body','body2']) {
+      if (!slide[field]?.includes('slayt:')) continue;
+      slide[field] = slide[field].replace(/(<a\b[^>]*?)\s+href=(["'])slayt:(\d+)\2/gi, (_,tag,q,n)=>{
+        const href = target(n);
+        return href ? tag+' href="'+href+'"' : tag;
+      });
+    }
+  }
+}
+
 export function slides({ desk, body, args, emit, setTitle }) {
   body.classList.add('pp');
   body.innerHTML = `
@@ -327,6 +356,20 @@ export function slides({ desk, body, args, emit, setTitle }) {
   }
   function setTable(sl, c, r) {
     sl.table = Array.from({ length: r }, () => Array(c).fill(''));
+  }
+  function changeOrder(change) {
+    updateSlideOrder(deck, change);
+    selShape = selAnim = -1;
+    lastK = selObj = null;
+    selImg = cropOn = false;
+  }
+  function insertSlide(layout, how) {
+    pull();
+    changeOrder(list=>list.splice(cur+1,0,blank(layout)));
+    cur++;
+    changed(); render();
+    emit('ppt-new-slide', { layout, index:cur, how });
+    if (view==='normal') setTimeout(() => $('.pp-slide [data-k="title"]')?.focus(), 0);
   }
   function go(i) { pull(); cur = Math.max(0, Math.min(deck.slides.length - 1, i)); selShape = -1; selObj = null; selAnim = -1; selImg = false; cropOn = false; render(); emit('ppt-select', { index: cur }); }
   // Seçili şeklin çerçevesi ve bağlamsal “Şekil Biçimi” sekmesi
@@ -1190,12 +1233,7 @@ export function slides({ desk, body, args, emit, setTitle }) {
     if (t.classList.contains('pp-new')) { $('.pp-lay').hidden = !$('.pp-lay').hidden; return; }
     if (t.dataset.layout) {
       $('.pp-lay').hidden = true;
-      pull();
-      deck.slides.splice(cur + 1, 0, blank(t.dataset.layout));
-      cur++;
-      changed(); render();
-      emit('ppt-new-slide', { layout: t.dataset.layout, index: cur });
-      setTimeout(() => $('.pp-slide [data-k="title"]')?.focus(), 0);
+      insertSlide(t.dataset.layout,'ribbon');
       return;
     }
     if (t.dataset.cmd) { document.execCommand(t.dataset.cmd); pull(); changed(); emit('ppt-format', { cmd: t.dataset.cmd }); return; }
@@ -1240,7 +1278,7 @@ export function slides({ desk, body, args, emit, setTitle }) {
       if (a !== 'yes') return;
       pull();
       const add = pics.map((n) => ({ ...blank('photo'), title: n.name.replace(/\.[^.]+$/, ''), img: n.content }));
-      deck.slides.splice(cur + 1, 0, ...add);
+      changeOrder(list=>list.splice(cur + 1, 0, ...add));
       cur++;
       changed(); render();
       emit('ppt-album', { count: add.length });
@@ -1464,9 +1502,10 @@ export function slides({ desk, body, args, emit, setTitle }) {
     $('.pp-sorter').querySelectorAll('.pp-sth').forEach((el) => el.classList.remove('pp-drop', 'pp-thdrag'));
     if (!over || +over.dataset.i === d.from) return;
     const to = +over.dataset.i;
-    const [m] = deck.slides.splice(d.from, 1);
-    deck.slides.splice(to, 0, m);
-    if (deck.musicAt === d.from) deck.musicAt = to;
+    changeOrder(list=>{
+      const [moved] = list.splice(d.from,1);
+      list.splice(to,0,moved);
+    });
     cur = to;
     changed(); render();
     emit('ppt-move', { index: cur, from: d.from, sorter: true });
@@ -1527,7 +1566,7 @@ export function slides({ desk, body, args, emit, setTitle }) {
   // Slaytı Çoğalt: seçili slaydın kopyası hemen altına gelir
   function dupSlide(how) {
     pull();
-    deck.slides.splice(cur + 1, 0, structuredClone(deck.slides[cur]));
+    changeOrder(list=>list.splice(cur + 1, 0, structuredClone(list[cur])));
     cur++;
     changed(); render();
     emit('ppt-dup', { index: cur, count: deck.slides.length, how });
@@ -1535,7 +1574,7 @@ export function slides({ desk, body, args, emit, setTitle }) {
   // Küçük resimlerde sağ tık menüsü: Yeni Slayt, Slaytı Çoğalt, Slaytı Sil, Slaytı Gizle
   function closeThMenu() { body.querySelector('.pp-thmenu')?.remove(); }
   function thCommand(v) {
-    if (v === 'new') { pull(); deck.slides.splice(cur + 1, 0, blank('content')); cur++; changed(); render(); emit('ppt-new-slide', { layout: 'content', index: cur, how: 'menu' }); return; }
+    if (v === 'new') return insertSlide('content','menu');
     if (v === 'dup') return dupSlide('menu');
     if (v === 'del') return deleteSlide('menu');
     if (v === 'hide') { pull(); const s = deck.slides[cur]; s.hidden = !s.hidden; changed(); render(); emit('ppt-hide', { index: cur, hidden: s.hidden }); }
@@ -1582,9 +1621,10 @@ export function slides({ desk, body, args, emit, setTitle }) {
     if (!over || +over.dataset.i === d.from) return;
     pull();
     const to = +over.dataset.i;
-    const [m] = deck.slides.splice(d.from, 1);
-    deck.slides.splice(to, 0, m);
-    if (deck.musicAt === d.from) deck.musicAt = to;
+    changeOrder(list=>{
+      const [moved] = list.splice(d.from,1);
+      list.splice(to,0,moved);
+    });
     cur = to;
     changed(); render();
     emit('ppt-move', { index: cur, from: d.from, thumbs: true });
@@ -1679,9 +1719,7 @@ export function slides({ desk, body, args, emit, setTitle }) {
   async function deleteSlide(how) {
     if (deck.slides.length === 1) { desk.toast('Sunu', 'Sunuda en az bir slayt olmalı.', 'ℹ'); return; }
     pull();
-    deck.slides.splice(cur, 1);
-    if (deck.music && (deck.musicAt || 0) === cur) deck.music = null;
-    else if ((deck.musicAt || 0) > cur) deck.musicAt--;
+    changeOrder(list=>list.splice(cur,1));
     cur = Math.min(cur, deck.slides.length - 1);
     changed(); render();
     emit('ppt-delete', { index: cur, how: how || 'key' });
@@ -1720,7 +1758,12 @@ export function slides({ desk, body, args, emit, setTitle }) {
     if (e.key === 'ArrowUp') { e.preventDefault(); go(cur - 1); }
   });
   body.addEventListener('keydown', (e) => {
-    if (!$('.pp-show').hidden) return;
+    if (!$('.pp-show').hidden || e.defaultPrevented || desk.dialogs.busy) return;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.code==='KeyM' && view!=='master') {
+      e.preventDefault();
+      insertSlide('content','key');
+      return;
+    }
     if (e.key === 'F5') { e.preventDefault(); startShow(e.shiftKey ? cur : 0); return; }
     if (!(e.ctrlKey || e.metaKey)) return;
     if (e.code === 'KeyS') { e.preventDefault(); save(e.shiftKey); }

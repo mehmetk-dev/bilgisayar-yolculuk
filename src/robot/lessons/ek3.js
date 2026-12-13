@@ -1,5 +1,5 @@
 // Ek bölümler (3): Top Sektir (pinpon) ve Yarış Pisti (iki oyunculu oyun)
-import { sp, blk, V, R, J, touch, cmp, has } from './sh.js';
+import { addPractice, withCode, sp, blk, V, R, J, touch, cmp, has } from './sh.js';
 
 const Y = { r: 'y' };
 const X = { r: 'x' };
@@ -31,8 +31,8 @@ export const b37 = {
       text: '<p>Efsane oyunlardan birini yapıyoruz: top ekranda sekiyor, sen raketle onu kaçırmadan geri yolluyorsun!</p><ol class="tips"><li><b>Top</b> hep hareket eder, duvarlardan sekmesini sağlayacağız.</li><li><b>Raket</b> fareyi takip eder.</li><li>Raketten sekince <b>skor</b> artar.</li><li>Topu <b>kaçırırsan</b> oyun biter.</li><li>Top her sekişte <b>hızlanır</b>!</li></ol>',
       pics: ['⚽', '🧱', '🧺', '⭐', '⚡'] },
     { type: 'scratch', title: '1. adım: Top sekiyor',
-      text: `<p>Top: 🏁 → x: 0 y: 0'a git → <b>160 yönüne dön</b> → sürekli tekrarla [6 adım git, ${blk('motion', 'kenara geldiyse sek')}]. Top duvarlardan sekip ekranda kalmalı!</p>`,
-      setup: PONG_SETUP(), blocks: PONG_BLOCKS, reporters: PONG_REP, conds: ['touch', 'cmp'], condDefault: touch('Raket'), edit: 'Top',
+      text: `<p>17. bölümdeki balığı hatırla. Topun yönü hazır. Boş döngüye <b>6 adım git</b> ve <b>kenara geldiyse sek</b> ekle. Üç kez sekmesini izle.</p>`,
+      setup: withCode(PONG_SETUP(),'Top',[[['flag'],['goto',0,0],['point',160],['forever',[]]]]), focusBody:true, blocks: PONG_BLOCKS, reporters: PONG_REP, conds: ['touch', 'cmp'], condDefault: touch('Raket'), edit: 'Top',
       goals: [{ t: '“kenara geldiyse sek” kullan', use: 'bounce' }, { t: 'Top en az 3 kez duvardan sekip yön değiştirsin', f: (a) => { const d = a.sp('Top').dir; if (a.mem.d !== undefined && Math.abs(d - a.mem.d) > 20) a.mem.n = (a.mem.n || 0) + 1; a.mem.d = d; return a.mem.n >= 3; } }],
       hint: '🏁 → x: 0 y: 0 konumuna git → 160 yönüne dön → sürekli tekrarla [6 adım git, kenara geldiyse sek].',
       sol: { Top: BALL1 } },
@@ -53,7 +53,7 @@ export const b37 = {
       hint: 'sürekli tekrarla [6 adım git, kenara geldiyse sek, eğer Raket\'e dokunuyorsa [(rastgele -40 ile 40) yönüne dön, y\'yi 10 değiştir, pop sesi]].',
       sol: { Top: topScript(6), Raket: RAKET }, play: chase(1e9, false) },
     { type: 'scratch', title: '4. adım: Skor ve “Oyun bitti”',
-      text: `<p>Her sekişte <b>skoru 1 değiştir</b> (🏁'ta skoru 0 yap). Raketi kaçırınca top aşağı iner: <b>eğer y &lt; -140 ise</b> → boing sesi → “Oyun bitti!” de → tümünü durdur.</p>`,
+      text: `<p>Puan kodun hazır. Topun <b>sürekli tekrarla</b> başlığına tıkla. Yeni <b>eğer</b> içinde Y &lt; -140 koşulu hazır gelir. İçine boing sesi, “Oyun bitti!” de ve tümünü durdur koy.</p><p>Önce üç puan al, sonra topu bilerek kaçır.</p>`,
       setup: PONG_SETUP(), blocks: PONG_BLOCKS, reporters: PONG_REP, conds: ['touch', 'cmp'], condDefault: cmp(Y, '<', -140), edit: 'Top', keep: true, testTime: 40,
       goals: [{ t: 'Her sekişte skor artsın', f: (a) => a.vars.skor >= 3 }, { t: 'Top kaçınca “Oyun bitti!” desin', f: (a) => a.said('oyun bitti', 'Top') }],
       hint: 'Rakete dokununca ayrıca “skoru 1 değiştir”. Döngüye bir kural daha: eğer (y konumu) < -140 ise [boing sesi, Oyun bitti! de, tümünü durdur].',
@@ -80,7 +80,7 @@ const kedi = (go, extra = []) => [[['flag'], ['goto', -200, 50], ['forever', [FI
 const kopek = (go, extra = []) => [[['flag'], ['goto', -200, -50], ['forever', [FINISH('Köpek'), ...extra]]], [['key', 'right'], ...go]];
 const D8 = [['chx', 8]];
 const GATE = [['if', cmp(V('başla'), '=', 1), [['chx', 8]]]];
-const COUNT = [[['flag'], ['setv', 'başla', 0], ['sayFor', '3', 1], ['sayFor', '2', 1], ['sayFor', '1', 1], ['sayFor', 'Başla!', 1], ['setv', 'başla', 1]]];
+const COUNT = [[['flag'], ['setv', 'başla', 0], ['sayFor', '3', 1], ['sayFor', '2', 1], ['sayFor', '1', 1], ['setv', 'başla', 1], ['sayFor', 'Başla!', 1]]];
 
 export const b38 = {
   icon: '🏁', color: '#f59e0b', title: 'Oyun 7: Yarış Pisti', concept: 'İki oyunculu oyun',
@@ -92,8 +92,8 @@ export const b38 = {
       text: '<p>İki kişilik bir yarış oyunu yapıyoruz! Kedi ile Köpek yarışacak:</p><ol class="tips"><li><b>Kedi</b> için <b>d</b> tuşu: her basışta ilerler.</li><li><b>Köpek</b> için <b>sağ ok</b>: her basışta ilerler.</li><li>İlk bitiş çizgisine varan <b>kazanır</b>.</li><li>Yarış <b>3-2-1</b> geri sayımıyla başlar!</li></ol><p class="mut">İki arkadaş aynı klavyede oynasın: biri d tuşuna, biri sağ ok tuşuna hızlı hızlı bassın.</p>',
       pics: ['🐱', '🐶', '🏁', '⏱️', '🏆'] },
     { type: 'scratch', title: '1. adım: Kedi koşsun',
-      text: `<p>Kedi: ${blk('events', 'd tuşuna basılınca', 1)} → <b>x'i 8 değiştir</b>. Ayrıca 🏁 → x: -200 y: 50'ye git, böylece her seferinde başlangıçta olur.</p><p class="mut">Sahneye tıkla ve d tuşuna hızlı hızlı bas!</p>`,
-      setup: RACE_SETUP(), blocks: RACE_BLOCKS, reporters: ['var'], conds: ['cmp', 'key'], condDefault: cmp(X, '>', 150), edit: 'Kedi',
+      text: `<p>Başlangıç çizgisi hazır. Yeni sarı blokta <b>D</b> tuşunu seç. Altına <b>x’i 8 değiştir</b> ekle. Bayrağa bas. Sonra D ile sağa koş.</p>`,
+      setup: withCode(RACE_SETUP(),'Kedi',[[['flag'],['goto',-200,50]]]), blocks: RACE_BLOCKS, reporters: ['var'], conds: ['cmp', 'key'], condDefault: cmp(X, '>', 150), edit: 'Kedi',
       goals: [{ t: '“d tuşuna basılınca” betiği yaz', f: (a) => a.hats('key', 'Kedi') >= 1 }, { t: 'Kedi sağa doğru koşsun', f: (a) => a.sp('Kedi').x > 100 }],
       hint: 'Betik 1: 🏁 → x: -200 y: 50 konumuna git. Betik 2: d tuşuna basılınca → x\'i 8 değiştir.',
       sol: { Kedi: [[['flag'], ['goto', -200, 50]], [['key', 'd'], ...D8]] }, play: [['hold', 'd', 0.5, 7]] },
@@ -114,10 +114,10 @@ export const b38 = {
       hint: 'Kedi: 🏁 → x: -200 y: 50\'ye git → sürekli tekrarla [eğer (x konumu) > 150 ise [kazandın sesi, Kedi kazandı! de, tümünü durdur]]. Köpek için aynısı.',
       sol: { Kedi: kedi(D8), Köpek: kopek(D8) }, play: [['hold', 'd', 0.5, 7], ['hold', 'right', 0.5, 4]] },
     { type: 'scratch', title: '4. adım: 3-2-1 başla! ⏱️',
-      text: `<p>Robo sunucu olsun: 🏁 → <b>başla değişkenini 0 yap</b> → “3”, “2”, “1”, “Başla!” de (her biri 1 saniye) → <b>başla değişkenini 1 yap</b>.</p><p>Yarışçılar yalnızca <b>eğer başla = 1 ise</b> ilerlesin: tuş betiğindeki <b>x'i 8 değiştir</b> bloğunu bir “eğer” içine koy.</p>`,
+      text: `<p>Robo hazır. Kedi sekmesinde D tuşu bloğuna tıkla. Altına <b>eğer başla = 1 ise</b> koy. Mavi hareket bloğunu bu koşulun içine sürükle. Aynısını Köpeğin sağ ok kodunda yap.</p><p>Bayrağa bas. Sayım sırasında ilerleyebiliyor musun? “Başla!” yazısından sonra yarışı bitir.</p>`,
       setup: RACE_SETUP([sp('Robo', 'robo', 0, 110, { size: 70 })], { başla: 0 }), blocks: RACE_BLOCKS, reporters: ['var'], conds: ['cmp', 'key'], condDefault: cmp(V('başla'), '=', 1), edit: 'Robo', keep: true, testTime: 18,
       goals: [{ t: 'Robo 3, 2, 1 ve Başla desin', f: (a) => ['3', '2', '1', 'başla'].every((t) => a.said(t, 'Robo')) }, { t: 'Yarışçılar “başla” değişkenine bakıp koşsun', f: (a) => has(a, 'Kedi', '"v":"başla"') && has(a, 'Köpek', '"v":"başla"') }, { t: 'Yarış bitince kazanan söylensin', f: (a) => a.said('kazandı') }],
-      hint: 'Robo: 🏁 → başla = 0 → (3) de 1 saniye … → (Başla!) de 1 saniye → başla = 1. Kedi ve Köpek: d (ya da sağ ok) tuşuna basılınca → eğer (başla) = 1 ise [x\'i 8 değiştir].',
+      hint: `“Başla” bir anahtar gibi çalışır. 0 iken yarışçı bekler. 1 olunca her tuş basışında X değeri 8 artar. Mavi bloğu sürükleyemezsen silip koşulun içine tekrar ekle.`,
       sol: { Robo: COUNT, Kedi: kedi(GATE), Köpek: kopek(GATE) }, play: [['hold', 'd', 0.5, 14], ['hold', 'right', 0.5, 9]] },
     { type: 'scratch', title: '⭐ Kendi yarışın',
       text: '<p>Yarışı değiştir! Yeni bir yarışçı ekle (➕ ile balık, kuş, arı…) ve ona bir tuş ver. Ya da yarışçılara rastgele hız ver: <b>x\'i (rastgele 4 ile 12) değiştir</b>. Şansın payı olsun! Hazır olunca ✔ Bitirdim.</p>',
@@ -126,3 +126,25 @@ export const b38 = {
       sol: { Robo: COUNT, Kedi: kedi(GATE), Köpek: kopek(GATE) }, play: [['hold', 'd', 0.5, 14], ['hold', 'right', 0.5, 9]] },
   ],
 };
+
+addPractice(b37, {
+  5: [{ type: 'scratch', draftId: 'sekmepuan', title: 'Her sekişe bir puan', keep: true,
+    text: '<p>Topun bayrağına tıkla. Altına <b>skoru 0 yap</b> koy. Raketle buluştuğunda çıkan pop sesine tıkla. Altına <b>skoru 1 değiştir</b> ekle. Topu iki kez sektir.</p>',
+    hint: 'Skor sürekli artıyorsa puan bloğu büyük döngüde kalmıştır. Rakete dokunma koşulunun içine taşı.',
+    setup: PONG_SETUP(), edit: 'Top', blocks: PONG_BLOCKS, shortlist: ['setv', 'chv'], reporters: PONG_REP, conds: ['touch', 'cmp'],
+    goals: [{ t: 'İki sekişte iki puan', f: a => a.vars.skor === 2 && a.sounds('pop', 'Top') === 2 && a.uses('setv') }],
+    sol: { Top: topScript(6, [...HIT, ['chv', 'skor', 1]], [], [['setv', 'skor', 0]]), Raket: RAKET }, play: chase(1e9, false) }],
+});
+
+addPractice(b38, {
+  5: [{ type: 'scratch', draftId: 'basla', title: 'Yarışın başlama işareti', keep: true,
+    text: '<p>Robo sayarken <b>başla</b> kutusunda 0 yazıyor. Geri sayım bitince kutu 1 olsun. “Başla!” sözünden hemen önceki <b>1 de</b> bloğuna tıkla. Altına <b>başla değişkenini 1 yap</b> ekle.</p><p>Bayrağa bas. Henüz yarışçıları yönetme. Sayı ne zaman değişti?</p>',
+    setup: withCode(RACE_SETUP([sp('Robo', 'robo', 0, 110, { size: 70 })], { başla: 0 }), 'Robo',
+      [[['flag'], ['setv', 'başla', 0], ['sayFor', '3', 1], ['sayFor', '2', 1], ['sayFor', '1', 1], ['sayFor', 'Başla!', 1]]]),
+    edit: 'Robo', blocks: RACE_BLOCKS, shortlist: ['setv'], reporters: ['var'], conds: ['cmp', 'key'],
+    goals: [{ t: 'Geri sayım bitene kadar 0, “Başla!” deyince 1', f: a => {
+      if (a.vars.başla === 1 && !a.said('başla', 'Robo')) a.mem.early = true;
+      return !a.mem.early && a.vars.başla === 1 && a.sp('Robo').say?.text === 'Başla!';
+    } }],
+    sol: { Robo: COUNT, Kedi: kedi(D8), Köpek: kopek(D8) } }],
+});

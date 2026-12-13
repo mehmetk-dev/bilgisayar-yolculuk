@@ -45,7 +45,7 @@ export function test({ id, no, title, desc, qs, intro, scene, icon = '✅', not 
 
 export const test1 = test({
   id: 'test1', no: 1, title: '1. hafta testi',
-  desc: 'Açma-kapama, fare, sürükle-bırak ve pencereler üzerine 10 soru.',
+  desc: 'Açma-kapama, fare, tekerlek, touchpad ve pencereler üzerine 12 soru.',
   qs: [
     {
       t: 'Bilgisayarı açmak', pic: '⏻',
@@ -69,12 +69,12 @@ export const test1 = test({
       t: 'Yeniden başlat', pic: '🐢',
       q: 'Bilgisayar çok yavaşladı, takılıyor. İlk ne denenir?',
       opts: ['Fişi çekip takmak', 'Yeniden başlatmak', 'Uykuya almak'], ok: 1,
-      why: 'Yeniden başlat, bilgisayarı düzgünce kapatıp açar ve takılan programları temizler. Fişi çekmek son çaredir.',
+      why: 'Yeniden başlat, bilgisayarı düzgünce kapatıp açar ve takılan programları temizler. Hiçbir şey tepki vermiyorsa güç düğmesine 5–10 saniye basılı tutun; fişten çekmeyin.',
     },
     {
       t: 'Şifre neden görünmez?', pic: '🔒 ●●●●',
       q: 'Şifreyi yazarken harfler yerine ●●●● görünüyor. Neden?',
-      opts: ['Klavye bozuk', 'Yanımızdakiler şifreyi görmesin diye', 'Caps Lock açık'], ok: 1,
+      opts: ['Yazdıklarınız bilgisayara ulaşmıyor', 'Yanımızdakiler şifreyi görmesin diye', 'Caps Lock açık'], ok: 1,
       why: 'Şifre her zaman gizli gösterilir. Yazdığınız harfler bilgisayara yine de ulaşır.',
     },
     {
@@ -107,6 +107,18 @@ export const test1 = test({
       opts: ['Tamamen yok olur', 'Masaüstüne', 'Geri Dönüşüm Kutusu\'na'], ok: 2,
       why: 'Silinen dosya Geri Dönüşüm Kutusu\'nda bekler; oradan geri yüklenebilir. Kutu boşaltılınca tamamen silinir.',
     },
+    {
+      t: 'Tekerlek', pic: '🖱',
+      q: 'Uzun bir sayfada aşağıya doğru inmek için fare tekerleği nasıl çevrilir?',
+      opts: ['Kendimize doğru', 'İleri doğru', 'Tekerleğe basılı tutarak'], ok: 0,
+      why: 'Tekerleği kendinize doğru çekince sayfa aşağı iner, ileri itince yukarı çıkar.',
+    },
+    {
+      t: 'Dizüstü touchpad', pic: '💻',
+      q: 'Dizüstü bilgisayarda fare takılı değilken ekrandaki oku nasıl hareket ettirirsiniz?',
+      opts: ['Klavyenin altındaki dokunmatik yüzeyde (touchpad) parmağımı kaydırarak', 'Ekrana klavyeyle vurarak', 'Yalnızca ok tuşlarıyla'], ok: 0,
+      why: 'Touchpad, dizüstü bilgisayarların yerleşik faresidir; parmakla kaydırınca ok hareket eder, dokununca tıklar.',
+    },
   ],
 });
 
@@ -133,15 +145,15 @@ export const test2 = test({
       why: 'Shift, basılı tuttuğunuz sürece büyük harf yazar. Caps Lock ise kapatana kadar her şeyi büyük yazar.',
     },
     {
-      t: 'Hep büyük harf', pic: 'MERHABA NASILSIN',
-      q: 'Yazdığınız her şey BÜYÜK HARFLE çıkıyor. Neden olabilir?',
-      opts: ['Caps Lock açık kalmış', 'Ekran bozulmuş', 'Fare takılı değil'], ok: 0,
-      why: 'Caps Lock\'a bir kez basınca açılır, bir daha basınca kapanır. Çoğu klavyede açıkken küçük bir ışık yanar.',
+      t: 'Harfler siliniyor', pic: '<kbd>Insert</kbd>',
+      q: 'Yazının ortasına yeni harf eklerken sağdaki harfler siliniyor (üzerine yazıyor). Hangi tuşa yanlışlıkla basılmıştır?',
+      opts: ['Insert', 'Caps Lock', 'Tab'], ok: 0,
+      why: 'Insert tuşu üzerine yazma modunu açıp kapatır; bir kez daha basınca normale döner.',
     },
     {
       t: 'Şifre kabul edilmiyor', pic: '🔒 “Şifre yanlış”',
       q: 'Şifrenizi doğru bildiğiniz halde “şifre yanlış” diyor. İlk neye bakarsınız?',
-      opts: ['Ekranın parlaklığına', 'Caps Lock ışığı yanıyor mu?', 'Farenin pili bitmiş mi?'], ok: 1,
+      opts: ['İnternet bağlantısı açık mı?', 'Caps Lock ışığı yanıyor mu?', 'Ekran yakınlaştırması %100 mü?'], ok: 1,
       why: 'Şifrelerde büyük-küçük harf farklıdır. Caps Lock açıksa şifre yanlış yazılır.',
     },
     {
@@ -175,13 +187,13 @@ export const test2 = test({
       why: 'İmleç, bir sonraki harfin nereye yazılacağını gösterir. Fareyle tıklayarak ya da ok tuşlarıyla yerini değiştirebilirsiniz.',
     },
     { t: 'F ve Q klavye', pic: '⌨ Q · F', q: 'Klavyenizde üst harf sırası “Q W E R T Y” diye gidiyor. Bu hangi klavyedir?', opts: ['Q klavye', 'F klavye', 'Dokunmatik klavye'], ok: 0, why: 'Q klavye. F klavyenin üst sırası “F G Ğ I O D” ile başlar.' },
-    { t: 'ENG yazısı', pic: 'TUR · ENG', q: 'Yazarken ş, ğ, ü harfleri yerine işaretler çıkıyor. Sağ alttaki yazıya bakınca ENG görüyorsunuz. Ne yaparsınız?', opts: ['Alt + Shift ile TUR yaparım', 'Bilgisayarı sıfırlarım', 'Klavyeyi servise götürürüm'], ok: 0, why: 'Klavye dili İngilizce olmuş. Alt + Shift ya da sağ alttaki yazıya tıklayıp TUR seçmek yeter.' },
+    { t: 'ENG yazısı', pic: 'TUR · ENG', q: 'Yazarken ş, ğ, ü harfleri yerine işaretler çıkıyor. Sağ alttaki yazıya bakınca ENG görüyorsunuz. Ne yaparsınız?', opts: ['Alt + Shift ile TUR yaparım', 'Caps Lock tuşuna basarım', 'Num Lock tuşunu kapatırım'], ok: 0, why: 'Klavye dili İngilizce olmuş. Alt + Shift ya da sağ alttaki yazıya tıklayıp TUR seçmek yeter.' },
   ],
 });
 
 export const test3 = test({
   id: 'test3', no: 3, title: '3. hafta testi',
-  desc: 'Seçme, kopyalama, kesme, geri alma, kaydetme ve açma üzerine 11 soru.',
+  desc: 'Seçme, kopyalama, kesme, geri alma, bul-değiştir ve kaydetme üzerine 14 soru.',
   qs: [
     {
       t: 'Önce seçmek', pic: '<span style="background:#b3d4fc">bilgisayar</span>',
@@ -204,13 +216,13 @@ export const test3 = test({
     {
       t: 'Pano', pic: '📋',
       q: 'Pano nedir?',
-      opts: ['Kopyaladığımız ya da kestiğimiz yazının geçici olarak durduğu yer', 'Masaüstündeki bir klasör', 'Yazıcının bir parçası'], ok: 0,
+      opts: ['Kopyaladığımız ya da kestiğimiz yazının geçici olarak durduğu yer', 'Masaüstündeki bir klasör', 'Silinen dosyaların gittiği yer'], ok: 0,
       why: 'Pano\'daki yazı, siz yeni bir şey kopyalayana kadar orada kalır; istediğiniz kadar yapıştırabilirsiniz.',
     },
     {
       t: 'Can simidi', pic: '😱',
       q: 'Bütün yazı seçiliyken yanlışlıkla bir harfe bastınız ve yazının hepsi gitti! Ne yaparsınız?',
-      opts: ['Bilgisayarı kapatırım', 'Baştan yazarım', `${K('Ctrl', 'Z')} ile geri alırım`], ok: 2,
+      opts: [`${K('Ctrl', 'X')} ile keserim`, 'Baştan yazarım', `${K('Ctrl', 'Z')} ile geri alırım`], ok: 2,
       why: 'Ctrl + Z son yaptığınızı geri alır; yazı geri gelir. Birkaç kez basarak daha da geriye gidebilirsiniz.',
     },
     {
@@ -222,7 +234,7 @@ export const test3 = test({
     {
       t: 'Fareyle kopyalamak', pic: '🖱 Sağ tık',
       q: 'Kısayolu unuttunuz. Seçili yazıyı fareyle nasıl kopyalarsınız?',
-      opts: ['Yazıya üç kez tıklarım', 'Seçili yazıya sağ tıklayıp “Kopyala”yı seçerim', 'Tekerleği çeviririm'], ok: 1,
+      opts: ['Yazıya üç kez tıklarım', 'Seçili yazıya sağ tıklayıp “Kopyala”yı seçerim', 'Boş bir yere çift tıklarım'], ok: 1,
       why: 'Sağ tık menüsünde Kes, Kopyala ve Yapıştır hep vardır.',
     },
     {
@@ -249,12 +261,30 @@ export const test3 = test({
       opts: [K('Ctrl', 'Z'), K('Ctrl', 'O'), K('Ctrl', 'A')], ok: 1,
       why: 'Ctrl + O (Dosya → Aç) kaydettiğiniz dosyaların listesini gösterir. O, İngilizce “Open” (aç) kelimesinden gelir.',
     },
+    {
+      t: 'Üç kez tıklama', pic: '🖱 ×3',
+      q: 'Bir satırın ya da paragrafın tamamını fareyle en hızlı nasıl seçersiniz?',
+      opts: ['Tek tıkla', 'Çift tıkla', 'Hızlıca üç kez tıklayarak'], ok: 2,
+      why: 'Tek tık imleci koyar, çift tık kelimeyi seçer, üç tık satırın/paragrafın tamamını seçer.',
+    },
+    {
+      t: 'Kaydet ve Farklı kaydet', pic: '💾',
+      q: 'Asıl dosyayı bozmadan aynı yazıyı başka bir adla ya da başka bir klasöre kaydetmek için hangisi kullanılır?',
+      opts: ['Farklı kaydet', 'Yeni sekme', 'Geri al'], ok: 0,
+      why: 'Farklı kaydet yeni bir kopya oluşturur; asıl dosya olduğu gibi kalır.',
+    },
+    {
+      t: 'Bul ve Değiştir', pic: '🔎',
+      q: 'Uzun bir yazıda bir kelimeyi bulmak ve yenisiyle değiştirmek için hangi kısayollar kullanılır?',
+      opts: [K('Ctrl', 'F') + ' ve ' + K('Ctrl', 'H'), K('Ctrl', 'C') + ' ve ' + K('Ctrl', 'V'), K('Ctrl', 'A') + ' ve ' + K('Ctrl', 'S')], ok: 0,
+      why: 'Ctrl + F (Find) kelimeyi bulur, Ctrl + H kelimeyi yenisiyle değiştirir.',
+    },
   ],
 });
 
 export const test4 = test({
   id: 'test4', no: 4, title: '4. hafta testi',
-  desc: 'Donanım-yazılım, giriş-çıkış birimleri, RAM, disk ve işletim sistemi üzerine 10 soru.',
+  desc: 'Donanım-yazılım, yazılım türleri, giriş-çıkış, RAM, disk ve ilk kontroller üzerine 12 soru.',
   qs: [
     {
       t: 'Donanım', pic: '⌨ 🎨 🪟',
@@ -316,17 +346,29 @@ export const test4 = test({
       opts: ['HDMI', 'Kulaklık girişi', 'İnternet (Ethernet) girişi'], ok: 0,
       why: 'HDMI görüntüyü (ve sesi) ekrana taşır. Eski bilgisayarlarda mavi VGA girişi de görülür. Portları 3B uygulamada inceleyebilirsiniz.',
     },
+    {
+      t: 'Sistem ve uygulama yazılımı', pic: '⚙ 📦',
+      q: 'Hangisi işletim sistemi (sistem yazılımı) değil, bir uygulama yazılımıdır?',
+      opts: ['Windows', 'Kelime İşlemci (Word)', 'Linux / Pardus'], ok: 1,
+      why: 'Windows ve Linux/Pardus bilgisayarı yöneten işletim sistemleridir. Word ise belge yazma işini gören bir uygulama yazılımıdır.',
+    },
+    {
+      t: 'İlk kontrol', pic: '🖱❓',
+      q: 'Kablosuz fare ekranda hiç hareket etmiyorsa ilk neye bakılır?',
+      opts: ['Pil, altındaki açma düğmesi ve USB alıcısına', 'Ekran kablosuna', 'İnternet modemine'], ok: 0,
+      why: 'Kablosuz farelerde pil bitmiş, alttaki düğme kapalı ya da USB alıcısı gevşemiş olabilir.',
+    },
   ],
 });
 
 export const test5 = test({
   id: 'test5', no: 5, title: '5. hafta testi',
-  desc: 'Başlat menüsü, arama, görev çubuğu, pencereler, Alt+Tab ve sağ alttaki simgeler üzerine 11 soru.',
+  desc: 'Başlat menüsü, görev çubuğu, pencereler, yan yana yerleştirme ve Görev Yöneticisi üzerine 12 soru.',
   qs: [
     {
       t: 'Başlat menüsü', pic: '⊞',
       q: 'Bilgisayardaki bütün programları nerede bulursunuz?',
-      opts: ['Geri Dönüşüm Kutusu\'nda', '⊞ Başlat menüsünde', 'Saatin içinde'], ok: 1,
+      opts: ['Geri Dönüşüm Kutusu\'nda', '⊞ Başlat menüsünde', 'Masaüstü arka plan ayarlarında'], ok: 1,
       why: 'Başlat menüsü görev çubuğundadır. Masaüstünde simgesi olmayan programlar da oradadır.',
     },
     {
@@ -344,7 +386,7 @@ export const test5 = test({
     {
       t: 'Simgenin altındaki çizgi', pic: '🎨<br><span style="font-size:.4em">▬</span>',
       q: 'Görev çubuğundaki bir simgenin altında küçük bir çizgi var. Bu ne demek?',
-      opts: ['Program açık', 'Program bozuk', 'Program silinecek'], ok: 0,
+      opts: ['Program açık', 'Program sabitlenmiş ama kapalı', 'Program güncelleme bekliyor'], ok: 0,
       why: 'Çizgi, programın açık olduğunu gösterir. Simgeye tıklayınca pencere öne gelir.',
     },
     {
@@ -380,16 +422,22 @@ export const test5 = test({
     {
       t: 'Masaüstü simgeleri', pic: '📝 🧮 🎨',
       q: 'Masaüstündeki simgeler ne işe yarar?',
-      opts: ['Bilgisayarı soğutur', 'Saati gösterir', 'Sık kullanılan programlara ve dosyalara hızlı ulaşmayı sağlar'], ok: 2,
+      opts: ['Bilgisayarı hızlandırır', 'Yalnızca internet bağlantısını açar', 'Sık kullanılan programlara ve dosyalara hızlı ulaşmayı sağlar'], ok: 2,
       why: 'Simgeye çift tıklayınca program ya da dosya açılır.',
     },
     { t: 'Yan yana pencere', pic: '🪟🪟', q: 'Bir pencereyi ekranın sağ yarısına yerleştirmenin kısayolu hangisi?', opts: ['⊞ Windows tuşu + → (sağ ok)', 'Ctrl + →', 'Alt + F4'], ok: 0, why: 'Windows tuşu + sağ ok pencereyi sağ yarıya yerleştirir; sol ok sol yarıya. Pencereyi ekranın kenarına sürüklemek de aynı işi yapar.' },
+    {
+      t: 'Görev Yöneticisi', pic: K('Ctrl', 'Shift', 'Esc'),
+      q: 'Donup kapanmayan bir programı sonlandırmak için Görev Yöneticisi hangi kısayolla açılır?',
+      opts: [K('Ctrl', 'Shift', 'Esc'), K('Ctrl', 'C'), K('Alt', 'Shift')], ok: 0,
+      why: 'Ctrl + Shift + Esc doğrudan Görev Yöneticisi’ni açar; donan programı seçip Görevi sonlandır diyebilirsiniz.',
+    },
   ],
 });
 
 export const test6 = test({
   id: 'test6', no: 6, title: '6. hafta testi',
-  desc: 'Dosya ve klasör, taşıma-kopyalama, silme ve USB bellek üzerine 12 soru.',
+  desc: 'Klasör, taşıma, kopyalama, uzantılar, ZIP ve Geri Dönüşüm Kutusu üzerine 13 soru.',
   qs: [
     {
       t: 'Dosya ve klasör', pic: '📄 📁',
@@ -440,10 +488,10 @@ export const test6 = test({
       why: 'Adres çubuğu, hangi klasörün içinde olduğunuzu soldan sağa gösterir. ← Geri ile bir önceki klasöre dönersiniz.',
     },
     {
-      t: 'Kaybolan dosya', pic: '🔍',
-      q: 'Bir dosyayı nereye kaydettiğinizi unuttunuz. Ne yaparsınız?',
-      opts: ['Dosya Gezgini\'nde Ara kutusuna adını yazarım', 'Yeniden yazarım', 'Bilgisayarı kapatıp açarım'], ok: 0,
-      why: 'Arama, açık klasörün içindeki bütün alt klasörlere de bakar.',
+      t: 'Dosya uzantısı', pic: '📄 fatura.pdf.exe',
+      q: 'İndirdiğiniz dosyanın adı “fatura.pdf.exe” görünüyor. Bu dosya aslında nedir?',
+      opts: ['Çalıştırılabilir bir programdır; güvenmiyorsanız açılmamalıdır', 'Sıradan bir PDF faturasıdır', 'Sıkıştırılmış bir fotoğraf paketidir'], ok: 0,
+      why: 'Dosyanın gerçek türünü her zaman en sondaki uzantı belirler. .exe bir programdır; uzantıları açık tutarak bu tuzağı fark edersiniz.',
     },
     {
       t: 'Dosyada kısayollar', pic: K('Ctrl', 'C') + ' ➜ ' + K('Ctrl', 'V'),
@@ -452,7 +500,13 @@ export const test6 = test({
       why: 'Ctrl + X ile kesip Ctrl + V ile yapıştırmak da dosyayı taşır.',
     },
     { t: 'Tek tek seçmek', pic: 'Ctrl + 🖱', q: 'Klasördeki 50 fotoğraftan yalnızca 3\'ünü seçmek için ne yaparsınız?', opts: ['Ctrl\'yi basılı tutup istediklerime tek tek tıklarım', 'Shift\'i basılı tutup ilkine ve sonuncusuna tıklarım', 'Ctrl + A\'ya basarım'], ok: 0, why: 'Ctrl ile aradan istediklerinizi seçersiniz. Shift baştan sona aralık seçer, Ctrl + A hepsini seçer.' },
-    { t: 'Kayıp dosya', pic: '🕵️', q: 'Az önce kaydettiğiniz belgeyi bulamıyorsunuz. En hızlı yol?', opts: ['Dosya Gezgini → Giriş → Son kullanılanlar', 'Bilgisayarı yeniden başlatmak', 'Belgeyi baştan yazmak'], ok: 0, why: 'Giriş sayfası son açılan ve kaydedilen dosyaları gösterir; sağ tık → Dosya konumunu aç ile klasörü de bulursunuz.' },
+    { t: 'Kayıp dosya', pic: '🕵️', q: 'Az önce kaydettiğiniz belgeyi bulamıyorsunuz. En hızlı yol?', opts: ['Dosya Gezgini → Giriş → Son kullanılanlar', 'Bilgisayarı yeniden başlatmak', 'Geri Dönüşüm Kutusu\'nu boşaltmak'], ok: 0, why: 'Giriş sayfası son açılan ve kaydedilen dosyaları gösterir; sağ tık → Dosya konumunu aç ile klasörü de bulursunuz.' },
+    {
+      t: 'ZIP dosyası', pic: '🗜 .zip',
+      q: 'İnternetten indirdiğiniz bir .zip dosyasının içindeki belgelere güvenli şekilde nasıl ulaşırsınız?',
+      opts: ['Önce “Tümünü ayıkla” ile normal bir klasöre çıkarırım', 'Adının sonundaki .zip yazısını silerim', 'Dosyayı Paint ile açarım'], ok: 0,
+      why: 'ZIP dosyası sıkıştırılmış bir pakettir; önce ayıklayıp normal klasörden çalışmak gerekir.',
+    },
   ],
 });
 
@@ -469,7 +523,7 @@ export const test7 = test({
     {
       t: 'Renk seçmek', pic: '🔴🟢🔵',
       q: 'Paint\'te kırmızı bir çizgi çizmek istiyorsunuz. Sıra nasıl olmalı?',
-      opts: ['Önce çizerim, sonra rengi seçerim', 'Önce kırmızıya tıklarım, sonra çizerim', 'Renk değiştirilemez'], ok: 1,
+      opts: ['Önce çizerim, sonra rengi seçerim', 'Önce kırmızıya tıklarım, sonra çizerim', 'Rengi dosyayı kaydettikten sonra seçerim'], ok: 1,
       why: 'Seçtiğiniz renk, bundan sonra çizeceklerinize uygulanır.',
     },
     {
@@ -487,7 +541,7 @@ export const test7 = test({
     {
       t: 'Ekran Alıntısı', pic: '✂',
       q: 'Ekran Alıntısı ne işe yarar?',
-      opts: ['Ekranın bir bölümünün resmini almaya', 'Ekranı kapatmaya', 'Yazıları büyütmeye'], ok: 0,
+      opts: ['Ekranın bir bölümünün resmini almaya', 'Pencereleri yan yana dizmeye', 'Yazıları büyütmeye'], ok: 0,
       why: 'Örneğin bir hata mesajının resmini alıp yardım isteyeceğiniz kişiye gönderebilirsiniz.',
     },
     {
@@ -499,7 +553,7 @@ export const test7 = test({
     {
       t: 'Arka plan', pic: '🖼',
       q: 'Masaüstünün arka plan resmini nereden değiştirirsiniz?',
-      opts: ['Ayarlar → Kişiselleştirme', 'Ayarlar → Saat ve dil', 'Hesap Makinesi'], ok: 0,
+      opts: ['Ayarlar → Kişiselleştirme', 'Ayarlar → Saat ve dil', 'Görev Yöneticisi'], ok: 0,
       why: 'Kişiselleştirme\'den hazır resimlerden birini ya da kendi fotoğrafınızı seçebilirsiniz.',
     },
     {
@@ -517,11 +571,11 @@ export const test7 = test({
     {
       t: 'Küçük yazılar', pic: '<span style="font-size:.35em">küçük yazı</span> ➜ büyük',
       q: 'Ekrandaki yazılar okunamayacak kadar küçük. Ne yaparsınız?',
-      opts: ['Ayarlar → Erişilebilirlik → Metin boyutu ile büyütürüm', 'Ekranı değiştiririm', 'Ekran parlaklığını artırırım'], ok: 0,
+      opts: ['Ayarlar → Erişilebilirlik → Metin boyutu ile büyütürüm', 'Ekran çözünürlüğünü en düşüğe çekerim', 'Ekran parlaklığını artırırım'], ok: 0,
       why: 'Metin boyutu bütün programlardaki yazıları büyütür. Tarayıcıda ise Ctrl + tekerlek de sayfayı büyütür.',
     },
-    { t: 'Saat yanlış', pic: '🕒 ❌', q: 'Bilgisayarın saati yıllarca geride ve güvenli siteler “Bağlantınız gizli değil” diyor. İlk neye bakarsınız?', opts: ['Tarih ve saatin doğru olup olmadığına: Ayarlar → Saat ve dil → Saati otomatik ayarla', 'Sitelerin hepsinin bozuk olduğuna', 'Farenin pilinin bitip bitmediğine'], ok: 0, why: 'Yanlış tarih, sitelerin sertifikasını geçersiz gösterir. Saati otomatik ayarlamak çoğu zaman sorunu çözer.' },
-    { t: 'Denetim Masası', pic: '🎛', q: 'Windows 7’de bir programı kaldırmak için hangi yol izlenir?', opts: ['Denetim Masası → Programlar ve Özellikler → programı seç → Kaldır', 'Masaüstündeki simgeyi Geri Dönüşüm Kutusu’na atmak', 'Bilgisayarı kapatmak'], ok: 0, why: 'Programlar ve Özellikler, yüklü programların listesini gösterir ve kaldırır. Yeni Windows’ta aynı iş Ayarlar → Uygulamalar’dan da yapılır.' },
+    { t: 'Saat yanlış', pic: '🕒 ❌', q: 'Bilgisayarın saati yıllarca geride ve güvenli siteler “Bağlantınız gizli değil” diyor. İlk neye bakarsınız?', opts: ['Tarih ve saatin doğru olup olmadığına: Ayarlar → Saat ve dil → Saati otomatik ayarla', 'Sitelerin hepsinin bozuk olduğuna', 'Masaüstü arka plan resmine'], ok: 0, why: 'Yanlış tarih, sitelerin sertifikasını geçersiz gösterir. Saati otomatik ayarlamak çoğu zaman sorunu çözer.' },
+    { t: 'Denetim Masası', pic: '🎛', q: 'Windows 7’de bir programı kaldırmak için hangi yol izlenir?', opts: ['Denetim Masası → Programlar ve Özellikler → programı seç → Kaldır', 'Masaüstündeki simgeyi Geri Dönüşüm Kutusu’na atmak', 'Programı Başlat menüsüne sabitlemek'], ok: 0, why: 'Programlar ve Özellikler, yüklü programların listesini gösterir ve kaldırır. Yeni Windows’ta aynı iş Ayarlar → Uygulamalar’dan da yapılır.' },
   ],
 });
 
@@ -532,7 +586,7 @@ export const test8 = test({
     {
       t: 'Adresi bilmiyorsanız', pic: '🔍',
       q: 'Bir sitenin adresini bilmiyorsunuz. Ne yaparsınız?',
-      opts: ['Aradığımı kelimelerle yazıp ararım', 'Rastgele bir adres uydururum', 'İnterneti kapatırım'], ok: 0,
+      opts: ['Aradığımı kelimelerle yazıp ararım', 'Adresi ezberleyene kadar beklerim', 'Dosya Gezgini\'nde ararım'], ok: 0,
       why: 'Adresi biliyorsanız adres çubuğuna yazın; bilmiyorsanız aradığınızı kelimelerle yazın, sonuçlardan seçin.',
     },
     {
@@ -544,7 +598,7 @@ export const test8 = test({
     {
       t: 'Hangi İNDİR düğmesi?', pic: '🟩 İNDİR 🟩 İNDİR',
       q: 'Bir program sayfasında birçok büyük yeşil “İNDİR” düğmesi var. Hangisine tıklarsınız?',
-      opts: ['En büyüğüne', 'Hepsine sırayla', 'Hiçbirine; programın adının yazdığı sade indirme bağlantısına'], ok: 2,
+      opts: ['Sayfanın en üstündeki ilk yeşil düğmeye', 'Yanıp sönen reklam kutusuna', 'Hiçbirine; programın adının yazdığı sade indirme bağlantısına'], ok: 2,
       why: 'Büyük, parlak İNDİR düğmeleri çoğunlukla reklamdır. Mümkünse programın kendi resmî sitesinden indirin.',
     },
     {
@@ -574,7 +628,7 @@ export const test8 = test({
     {
       t: 'Sürücü', pic: '🖨 ↔ 🗄',
       q: 'Sürücü (driver) nedir?',
-      opts: ['Bilgisayarı taşıyan kişi', 'Bir parçanın (yazıcı gibi) bilgisayarla anlaşmasını sağlayan küçük program', 'Bir çeşit USB bellek'], ok: 1,
+      opts: ['İnternet tarayıcısının bir eklentisi', 'Bir parçanın (yazıcı gibi) bilgisayarla anlaşmasını sağlayan küçük program', 'Bir çeşit USB bellek'], ok: 1,
       why: 'Sürücüsü olmayan yazıcı takılı olsa bile çalışmaz.',
     },
     {
@@ -586,12 +640,12 @@ export const test8 = test({
     {
       t: 'Kurulumdan önce', pic: '💽 ➜ 🗄',
       q: 'İşletim sistemini yeniden kurmadan önce ilk ne yapılmalı?',
-      opts: ['Önemli dosyaların yedeği alınmalı', 'Ekran temizlenmeli', 'Fare değiştirilmeli'], ok: 0,
+      opts: ['Önemli dosyaların yedeği alınmalı', 'Masaüstü arka planı değiştirilmeli', 'Yazıcı kâğıdı eklenmeli'], ok: 0,
       why: 'Kurulum seçilen diski biçimlendirebilir; diskteki her şey silinir.',
     },
     { t: 'İşletim sistemi', pic: '🪟 🐧 🐆', q: 'Okullardaki akıllı tahtalarda çalışan yerli işletim sistemi hangisidir?', opts: ['Pardus (ETAP)', 'Windows 7', 'macOS'], ok: 0, why: 'Pardus, TÜBİTAK ULAKBİM’in geliştirdiği Linux tabanlı yerli işletim sistemidir; akıllı tahtalarda Pardus ETAP kullanılır.' },
     { t: 'Tarayıcı mı, arama motoru mu?', pic: '🌐 🔎', q: 'Hangisi bir arama motorudur?', opts: ['Microsoft Edge', 'Google Chrome', 'Bing'], ok: 2, why: 'Edge ve Chrome tarayıcıdır (program); Bing, Google, Yandex arama motorudur (tarayıcının içinde açılan site).' },
-    { t: 'Antivirüs', pic: '🛡', q: 'Windows 10 ve 11’de ek antivirüs programı almak zorunlu mudur?', opts: ['Hayır; Windows Güvenliği hazır gelir ve kendiliğinden güncellenir', 'Evet, yoksa bilgisayar açılmaz', 'Evet, ama yalnızca ücretli olanlar işe yarar'], ok: 0, why: 'Windows Güvenliği çoğu ev kullanıcısı için yeterlidir. Birden çok antivirüs birbirini bozar.' },
+    { t: 'Antivirüs', pic: '🛡', q: 'Windows 10 ve 11’de ek antivirüs programı almak zorunlu mudur?', opts: ['Hayır; Windows Güvenliği hazır gelir ve kendiliğinden güncellenir', 'Evet, aksi hâlde internete hiç girilemez', 'Evet, ama yalnızca ücretli olanlar işe yarar'], ok: 0, why: 'Windows Güvenliği çoğu ev kullanıcısı için yeterlidir. Birden çok antivirüs birbirini bozar.' },
     { t: 'Video kalitesi', pic: '🎞 1080p', q: 'Telefonda kotanız kısıtlı. Video izlerken hangi kalite kotanızı en az harcar?', opts: ['4K', '360p', '1080p'], ok: 1, why: 'Sayı küçüldükçe video daha az veri harcar. Küçük ekranda 360p–480p yeterlidir.' },
     { t: 'Allow / Block', pic: 'Allow · Block', q: 'Ekrana “Allow” ve “Block” düğmeleri çıktı. “Block” ne demek?', opts: ['Engelle', 'İzin ver', 'İleri'], ok: 0, why: 'Allow izin ver, Block engelle, Next ileri, Cancel vazgeç demektir.' },
     { t: 'Modem', pic: '📶❌', q: 'Wi-Fi bağlı görünüyor ama internet yok. Modemi nasıl yeniden başlatırsınız?', opts: ['Kapatır, yaklaşık 10 saniye bekler, yeniden açarım', 'Kapatıp hemen açarım', 'Kablolarını sökerim'], ok: 0, why: 'Modem tam kapansın diye 10 saniye beklenir; açılınca ışıklar yerine oturana kadar 1–2 dakika bekleyin.' },
@@ -623,20 +677,22 @@ export const testDonanim = test({
 
 export const test9 = test({
   id: 'test9', no: 9, title: '9. hafta testi',
-  desc: 'E-posta okuma, yanıtlama, ek, bulut paylaşımı üzerine 12 soru.',
+  desc: 'E-posta okuma, yanıtlama, ek, bulut paylaşımı, imza ve kutu temizliği üzerine 14 soru.',
   qs: [
     { t: 'E-posta adresi', pic: '✉', q: 'Hangi e-posta adresi doğru yazılmıştır?', opts: ['ayse yilmaz@ornek.com', 'ayse@örnek.com', 'ayse.yilmaz@ornek.com'], ok: 2, why: 'Adreste boşluk ve Türkçe harf (ç, ğ, ı, ö, ş, ü) olmaz; bir tane @ ve sonra noktalı bir alan adı olur.' },
     { t: 'Yanıtla', pic: '↩', q: 'Torununuz size fotoğraf gönderdi, teşekkür etmek istiyorsunuz. Hangi düğmeye basarsınız?', opts: ['↩ Yanıtla', '↪ İlet', '🗑 Sil'], ok: 0, why: 'Yanıtla: size yazana cevap verir; Kime kutusu kendiliğinden dolar.' },
     { t: 'İlet', pic: '↪', q: 'Gelen faturayı oğlunuza da göstermek istiyorsunuz. Ne yaparsınız?', opts: ['Yanıtla\'ya basarım', 'İlet\'e basıp Kime\'ye oğlumun adresini yazarım', 'Faturayı silerim'], ok: 1, why: 'İlet, postayı ve eklerini başkasına gönderir. Yanıtla yalnızca gönderene cevap verir.' },
     { t: 'Bilgi (Cc)', pic: 'Cc', q: 'Bilgi (Cc) alanındaki kişiler için hangisi doğrudur?', opts: ['Posta onlara gizlice gider; kimse görmez', 'Postayı alır ve herkes onların adresini de görür', 'Postayı alamazlar'], ok: 1, why: 'Cc “bilgisi olsun” demektir. Kime, Cc\'deki herkes birbirini görür. Gizlilik için Bcc kullanılır.' },
-    { t: 'Gizli (Bcc)', pic: 'Bcc', q: '30 kişilik gruba bayram mesajı atarken adreslerin birbirine görünmemesi için ne yaparsınız?', opts: ['Hepsini Kime\'ye yazarım', 'Hepsini Gizli (Bcc) alanına yazarım', 'Her birine ayrı ayrı telefon ederim'], ok: 1, why: 'Bcc\'deki alıcılar birbirinin adresini göremez. Kime ya da Cc\'ye yazarsanız adresler herkese görünür.' },
+    { t: 'Gizli (Bcc)', pic: 'Bcc', q: '30 kişilik gruba bayram mesajı atarken adreslerin birbirine görünmemesi için ne yaparsınız?', opts: ['Hepsini Kime\'ye yazarım', 'Hepsini Gizli (Bcc) alanına yazarım', 'Hepsini Bilgi (Cc) alanına yazarım'], ok: 1, why: 'Bcc\'deki alıcılar birbirinin adresini göremez. Kime ya da Cc\'ye yazarsanız adresler herkese görünür.' },
     { t: 'Taslak', pic: '📝', q: 'Posta yazarken yarıda kaldınız ve başka bir klasöre geçtiniz. Posta ne oldu?', opts: ['Silindi', 'Taslaklar klasöründe bekliyor', 'Kendiliğinden gönderildi'], ok: 1, why: 'Yarım postalar Taslaklar\'a kaydedilir; oradan açıp yazmaya devam edebilir ve gönderebilirsiniz.' },
-    { t: 'Ek indirme', pic: '📎 ⬇', q: 'Tahlil sonucunu e-postadan indirdiniz. Dosya nereye kaydedildi?', opts: ['Masaüstüne', 'İndirilenler klasörüne', 'Bilgisayarın dışına'], ok: 1, why: 'İndirilen her dosya önce İndirilenler klasörüne düşer. Önemli belgeleri oradan kendi klasörünüze taşıyın.' },
-    { t: 'Sahte posta', pic: '🎣', q: '“Hesabınız askıya alındı, hemen şifrenizi girin” diyen bir posta geldi. Ne yaparsınız?', opts: ['Bağlantıya tıklayıp şifremi girerim', 'Bağlantıya tıklamam, İstenmeyen\'e atar ve gerekirse bankamı kendim ararım', 'Postayı arkadaşlarıma iletirim'], ok: 1, why: 'Bankalar e-postayla şifre istemez. Bağlantıya tıklamayın; şüphede bankayı kartın arkasındaki numaradan arayın.' },
-    { t: 'Büyük dosya', pic: '🎬 ☁', q: 'Torunun düğün videosu 850 MB. E-postaya sığmıyor. Ne yaparsınız?', opts: ['Videoyu parçalayıp 50 postayla gönderirim', 'Buluta yükleyip paylaşım bağlantısını postayla gönderirim', 'Videoyu silerim'], ok: 1, why: 'E-postayla en fazla 25 MB gönderilir. Büyük dosyalar buluta yüklenir, bağlantı gönderilir.' },
-    { t: 'Şifre sıfırlama', pic: '🔑', q: 'Biri sizi arayıp “size gelen SMS kodunu söyleyin” diyor. Ne yaparsınız?', opts: ['Kodu söylerim', 'Kapatırım; doğrulama kodu yalnızca ilgili sayfaya yazılır', 'Kodun yarısını söylerim'], ok: 1, why: 'Hiçbir görevli kodu telefonda istemez. İsteyen dolandırıcıdır. Kod yalnızca kendi ekranınızdaki sayfaya yazılır.' },
+    { t: 'Ek indirme', pic: '📎 ⬇', q: 'Tahlil sonucunu e-postadan indirdiniz. Dosya nereye kaydedildi?', opts: ['Masaüstüne', 'İndirilenler klasörüne', 'Geri Dönüşüm Kutusu\'na'], ok: 1, why: 'İndirilen her dosya önce İndirilenler klasörüne düşer. Önemli belgeleri oradan kendi klasörünüze taşıyın.' },
+    { t: 'Sahte posta', pic: '🎣', q: '“Hesabınız askıya alındı, hemen şifrenizi girin” diyen bir posta geldi. Ne yaparsınız?', opts: ['Bağlantıya tıklayıp şifremi girerim', 'Bağlantıya tıklamam, İstenmeyen\'e atar ve gerekirse bankamı kendim ararım', 'Gönderene yanıt verip doğrularım'], ok: 1, why: 'Bankalar e-postayla şifre istemez. Bağlantıya tıklamayın; şüphede bankayı kartın arkasındaki numaradan arayın.' },
+    { t: 'Büyük dosya', pic: '🎬 ☁', q: 'Torunun düğün videosu 850 MB. E-postaya sığmıyor. Ne yaparsınız?', opts: ['Dosyanın adını kısaltıp tekrar denerim', 'Buluta yükleyip paylaşım bağlantısını postayla gönderirim', 'Konu satırını boş bırakıp gönderirim'], ok: 1, why: 'E-postayla en fazla 25 MB gönderilir. Büyük dosyalar buluta yüklenir, bağlantı gönderilir.' },
+    { t: 'Şifre sıfırlama', pic: '🔑', q: 'Biri sizi arayıp “size gelen SMS kodunu söyleyin” diyor. Ne yaparsınız?', opts: ['Kodu söylerim', 'Kapatırım; doğrulama kodu yalnızca ilgili sayfaya yazılır', 'Kodu e-postayla gönderirim'], ok: 1, why: 'Hiçbir görevli kodu telefonda istemez. İsteyen dolandırıcıdır. Kod yalnızca kendi ekranınızdaki sayfaya yazılır.' },
     { t: 'Gmail ve Hotmail', pic: '@gmail · @hotmail', q: 'Adresi @hotmail.com olan biri ile @gmail.com olan biri birbirine e-posta gönderebilir mi?', opts: ['Evet, e-posta hizmetleri birbirine posta gönderir', 'Hayır, aynı hizmette olmaları gerekir', 'Yalnızca ek yoksa'], ok: 0, why: 'E-posta ortak bir sistemdir: hangi hizmette olursanız olun adres doğruysa posta ulaşır.' },
-    { t: 'Abonelikten çık', pic: '📰', q: 'Her gün gelen reklam bülteninden kurtulmak için ne yaparsınız?', opts: ['Postadaki “Abonelikten çık” bağlantısını kullanırım', 'Her gün tek tek silerim', 'E-posta adresimi kapatırım'], ok: 0, why: 'Abonelikten çıkınca bülten bir daha gelmez. (Tanımadığınız, şüpheli postalardaki bağlantılara ise tıklamayın.)' },
+    { t: 'Abonelikten çık', pic: '📰', q: 'Her gün gelen reklam bülteninden kurtulmak için ne yaparsınız?', opts: ['Postadaki “Abonelikten çık” bağlantısını kullanırım', 'Her gün tek tek silerim', 'Postayı Taslaklar\'a taşırım'], ok: 0, why: 'Abonelikten çıkınca bülten bir daha gelmez. (Tanımadığınız, şüpheli postalardaki bağlantılara ise tıklamayın.)' },
+    { t: 'İmza', pic: '✍', q: 'Yazdığınız her e-postanın altına adınızın ve telefonunuzun kendiliğinden eklenmesi için ne ayarlanır?', opts: ['Ayarlar → İmza', 'Taslaklar', 'Bilgi (Cc)'], ok: 0, why: 'E-posta ayarlarında tanımlanan imza, her yeni postanın altına otomatik olarak eklenir.' },
+    { t: 'Kutu doldu', pic: '🧹', q: 'Büyük ekli postaları sildiniz ama e-posta kotanız hâlâ dolu görünüyor. Ne yapmalısınız?', opts: ['Silinmiş Öğeler klasörünü boşaltmalıyım', 'Yeni bir e-posta daha göndermeliyim', 'Gelen Kutusu\'ndaki tüm postaları okundu yapmalıyım'], ok: 0, why: 'Silinen postalar Silinmiş Öğeler klasöründe yer kaplamaya devam eder; klasörü boşaltınca yer açılır.' },
   ],
 });
 
@@ -647,15 +703,15 @@ export const test10 = test({
     { t: 'Başlık', pic: '📢', q: 'Merdivene asılacak duyurunun başlığını uzaktan okunur yapmak için ne yapılır?', opts: ['Küçük ve sola dayalı yazılır', 'Büyük, kalın ve ortalı yazılır', 'Altı çizgili yazılır'], ok: 1, why: 'Büyük, kalın ve ortalı başlık uzaktan okunur. Boyut “punto” ile ayarlanır (24–28).' },
     { t: 'İki yana yasla', pic: '≣', q: 'Resmî yazıların (dilekçe) paragrafları genellikle nasıl hizalanır?', opts: ['Ortalı', 'İki yana yaslı', 'Sağa dayalı'], ok: 1, why: 'İki yana yaslama (Ctrl + J) paragrafın iki kenarını da düz yapar. Tarih ve imza ise sağa hizalanır.' },
     { t: 'Kâğıda sığdırmak', pic: '📄 📄', q: 'Belgenin son iki satırı ikinci sayfaya taştı. En iyi çözüm hangisi?', opts: ['Enter\'a basarak sayfayı doldurmak', 'Kenar boşluklarını daraltmak ya da yazıyı bir punto küçültmek', 'İkinci sayfayı hiç yazdırmamak'], ok: 1, why: 'Kenar boşluğunu daraltmak ve yazıyı biraz küçültmek sayfa sayısını azaltır.' },
-    { t: 'Yazdırma önizlemesi', pic: '🖨 👁', q: 'Yazdırmadan önce Ctrl + P ile neye bakarsınız?', opts: ['Yazıcının rengine', 'Kâğıtta nasıl çıkacağına ve kaç sayfa olduğuna', 'Bilgisayarın hızına'], ok: 1, why: 'Önizleme kâğıt israf etmeden hatayı yakalatır: taşan satır, yatay-dikey, kaç sayfa…' },
-    { t: 'Yatay kâğıt', pic: 'Dikey kâğıt · Yatay kâğıt', q: 'Çok sütunlu geniş bir çizelge dikey kâğıda sığmıyor. Ne yaparsınız?', opts: ['Yazıyı iki kat büyütmek', 'Düzen → Yönlendirme → Yatay', 'Yazıcıyı değiştirmek'], ok: 1, why: 'Yatay kâğıt geniş çizelgeler içindir. Mektup ve dilekçe dikeydir.' },
+    { t: 'Yazdırma önizlemesi', pic: '🖨 👁', q: 'Yazdırmadan önce Ctrl + P ile neye bakarsınız?', opts: ['İnternet bağlantısının hızına', 'Kâğıtta nasıl çıkacağına ve kaç sayfa olduğuna', 'Yazı tipinin lisansına'], ok: 1, why: 'Önizleme kâğıt israf etmeden hatayı yakalatır: taşan satır, yatay-dikey, kaç sayfa…' },
+    { t: 'Yatay kâğıt', pic: 'Dikey kâğıt · Yatay kâğıt', q: 'Çok sütunlu geniş bir çizelge dikey kâğıda sığmıyor. Ne yaparsınız?', opts: ['Yazıyı iki kat büyütmek', 'Düzen → Yönlendirme → Yatay', 'Belgeyi PDF olarak kaydetmek'], ok: 1, why: 'Yatay kâğıt geniş çizelgeler içindir. Mektup ve dilekçe dikeydir.' },
     { t: 'Filigran', pic: '🔖', q: 'Taslak bir belgenin sayfa arkasında silik “TASLAK” yazısı çıksın istiyorsunuz. Neyi kullanırsınız?', opts: ['Filigran', 'Sayfa sonu', 'Üst bilgi'], ok: 0, why: 'Filigran, arka plana silik yazı koyar; yazıyı etkilemez.' },
-    { t: 'Sayfa sonu', pic: '⤓', q: 'Bir sonraki bölümün yeni sayfadan başlamasını nasıl sağlarsınız?', opts: ['Enter\'a otuz kez basarım', 'Ctrl + Enter (sayfa sonu)', 'Bilgisayarı yeniden başlatırım'], ok: 1, why: 'Ctrl + Enter yeni sayfa açar. Enter ile boşluk bırakılırsa metin değişince düzen bozulur.' },
+    { t: 'Sayfa sonu', pic: '⤓', q: 'Bir sonraki bölümün yeni sayfadan başlamasını nasıl sağlarsınız?', opts: ['Enter\'a otuz kez basarım', 'Ctrl + Enter (sayfa sonu)', 'Belgeyi kapatıp yeniden açarım'], ok: 1, why: 'Ctrl + Enter yeni sayfa açar. Enter ile boşluk bırakılırsa metin değişince düzen bozulur.' },
     { t: 'Tabloya satır ekleme', pic: '▦ +', q: 'Hazır tabloya yeni bir komşu eklemek istiyorsunuz. Ne yaparsınız?', opts: ['Yeni tablo çizerim', 'Tabloya tıklayıp Tablo Düzeni → Alta ekle', 'Tabloyu silip baştan yazarım'], ok: 1, why: 'Tabloya tıklayınca Tablo Düzeni çıkar; oradan satır ya da sütun eklenip silinir.' },
     { t: 'Hücreleri birleştirme', pic: '⊞', q: 'Tablonun üstüne tek parça bir başlık koymak için ne yapılır?', opts: ['Hücreler seçilip birleştirilir', 'Sütunlar silinir', 'Yazı küçültülür'], ok: 0, why: 'Yan yana hücreleri seçip “Hücreleri birleştir” dersiniz; tek büyük hücre olur.' },
-    { t: 'Kaydetmek', pic: '💾', q: 'Dilekçeyi yazdınız ve bilgisayarı kapatmadan önce yazdıklarınızın kaybolmamasını istiyorsunuz. Ne yaparsınız?', opts: ['Ctrl + S ile kaydeder, ad verip Belgeler klasörüne koyarım', 'Yalnızca Enter\'a basarım', 'Pencereyi kapatıp \"Kaydetme\" derim'], ok: 0, why: 'Ctrl + S dosyayı kaydeder. İlk kayıtta ad verilir ve klasör seçilir; sonra aynı tuşla güncellenir. Kaydetmeden kapatırsanız yazı kaybolur.' },
+    { t: 'Kaydetmek', pic: '💾', q: 'Dilekçeyi yazdınız ve bilgisayarı kapatmadan önce yazdıklarınızın kaybolmamasını istiyorsunuz. Ne yaparsınız?', opts: ['Ctrl + S ile kaydeder, ad verip Belgeler klasörüne koyarım', 'Yazıyı yalnızca kopyalarım (Ctrl + C)', 'Pencereyi kapatıp \"Kaydetme\" derim'], ok: 0, why: 'Ctrl + S dosyayı kaydeder. İlk kayıtta ad verilir ve klasör seçilir; sonra aynı tuşla güncellenir. Kaydetmeden kapatırsanız yazı kaybolur.' },
     { t: 'Bul ve değiştir', pic: 'Ctrl + H', q: 'Dilekçede “Ahmet” adını on iki yerde “Mehmet” yapacaksınız. En hızlı yol hangisi?', opts: ['Ctrl + H ile Bul ve Değiştir\'i açıp Tümünü değiştir demek', 'Her ismi tek tek bulup elle yazmak', 'Belgeyi baştan yazmak'], ok: 0, why: 'Bul ve Değiştir (Ctrl + H) aranan kelimeyi bütün belgede bulur ve istediğiniz kelimeyle değiştirir.' },
-    { t: 'Simge', pic: '₺ ½ ©', q: 'Klavyenizde ₺ ya da ½ işareti bulamıyorsunuz. Ne yaparsınız?', opts: ['İnternetten kopyalarım', 'Ekle → Simge menüsünden seçerim', 'O işareti hiç yazamam'], ok: 1, why: 'Simge menüsünde klavyede olmayan işaretler hazır durur.' },
+    { t: 'Simge', pic: '₺ ½ ©', q: 'Klavyenizde ₺ ya da ½ işareti bulamıyorsunuz. Ne yaparsınız?', opts: ['İnternetten kopyalarım', 'Ekle → Simge menüsünden seçerim', 'Dosya → Yazdır menüsünden eklerim'], ok: 1, why: 'Simge menüsünde klavyede olmayan işaretler hazır durur.' },
     { t: 'Kaçan resim', pic: '🖼', q: 'Word\'e eklediğiniz resim yazının arasında sıkışıyor, istediğiniz yere taşınmıyor. Ne yaparsınız?', opts: ['Resmin yanındaki Düzen Seçenekleri\'nden Kare ya da Sıkı\'yı seçerim', 'Resmi silip yeniden eklerim', 'Yazı tipini büyütürüm'], ok: 0, why: 'Kare/Sıkı seçilince yazı resmin çevresinden akar, resim serbestçe sürüklenir.' },
     { t: 'Biçim Boyacısı', pic: '🖌', q: 'Beğendiğiniz bir başlığın rengini ve boyutunu öbür başlıklara kopyalamak için?', opts: ['Biçim Boyacısı (fırça)', 'Kopyala - Yapıştır', 'Satır aralığı'], ok: 0, why: 'Biçim Boyacısı yalnızca biçimi kopyalar, yazıyı değil. Çift tıklarsanız birden çok başlığa sürebilirsiniz.' },
     { t: 'Dipnot', pic: 'ab¹', q: 'Bir sözcüğe sayfanın altında küçük yazıyla açıklama eklemek için ne kullanılır?', opts: ['Başvurular → Dipnot Ekle', 'Ekle → Üst bilgi', 'Düzen → Sütunlar'], ok: 0, why: 'Dipnot sözcüğün yanına küçük bir sayı koyar; açıklama sayfanın altına yazılır. Kısayolu Alt + Ctrl + F.' },
@@ -665,15 +721,15 @@ export const test10 = test({
     { t: 'Noktalı satır', pic: 'Adı Soyadı: ........', q: 'Formdaki “Adı Soyadı: ......” satırlarının noktaları hep aynı yerde bitsin istiyorsunuz. Ne kullanırsınız?', opts: ['Nokta tuşuna basıp durmak', 'Boşluk tuşuyla hizalamak', 'Sekme durağı ve noktalı öncü, sonra Tab'], ok: 2, why: 'Sekmeler… penceresinde konum (ör. 15 cm) ve öncü 2 (.....) seçilir; Tab\'a basınca noktalar o konuma kadar uzar. Elle yazılan noktalar aynı hizada bitmez.' },
     { t: 'İlk satır girintisi', pic: '↘ ¶', q: 'Sınavda “paragrafların ilk satırı 1,25 cm içeriden başlasın” isteniyor. Ölçüyü nereden verirsiniz?', opts: ['Boşluk tuşuna beş kez basarak', 'Giriş → Paragraf bölümünün sağ altındaki küçük ok → Özel: İlk satır, Ölçü: 1,25 cm', 'Yazı boyutunu büyüterek'], ok: 1, why: 'Paragraf penceresinde Özel kutusundan İlk satır seçilir, Ölçü yazılır. Aynı pencerede satır aralığı (1,5 satır) ve paragraftan önce/sonra boşluk da verilir.' },
     { t: 'Özel kenar boşluğu', pic: '▤', q: '“Üst kenar boşluğu 2,5 cm, sol 3 cm olsun” deniyor. Hangi yolu izlersiniz?', opts: ['Düzen → Kenar Boşlukları → Özel Kenar Boşlukları…', 'Giriş → Ortala', 'Ekle → Tablo'], ok: 0, why: 'Hazır listede (Normal, Dar, Geniş) istenen ölçü yoksa en alttaki Özel Kenar Boşlukları… penceresinde Üst, Alt, Sol, Sağ kutularına ölçü yazılır.' },
-    { t: 'Yazdır ekranından çıkmak', pic: '← 🖨', q: 'Ctrl + P ile Word\'ün Yazdır ekranına baktınız, yazdırmadan belgeye dönmek istiyorsunuz. Ne yaparsınız?', opts: ['Sağ üstteki ✕\'e basarım', 'Sol üstteki ← (geri ok) düğmesine ya da Esc\'ye basarım', 'Bilgisayarı kapatırım'], ok: 1, why: 'Yazdır ekranı belgenin yerine açılır. ← ya da Esc belgeye döndürür. Sağ üstteki ✕ ise Word\'ü kapatır.' },
-    { t: 'Değişiklikler görünmüyor', pic: '📝', q: 'Değişiklikleri İzle açık ama silinen ve eklenen yazılar görünmüyor; yalnızca satırın solunda kırmızı çizgi var. Ne yaparsınız?', opts: ['Gözden Geçir\'deki Basit İşaretleme kutusunu Tüm İşaretlemeler yaparım', 'Belgeyi silip yeniden yazarım', 'Yazı rengini kırmızı yaparım'], ok: 0, why: 'Word değişiklikleri önce Basit İşaretleme ile gösterir. Tüm İşaretlemeler seçilince silinen yazı üstü çizili, eklenen yazı altı çizili renkli görünür.' },
+    { t: 'Yazdır ekranından çıkmak', pic: '← 🖨', q: 'Ctrl + P ile Word\'ün Yazdır ekranına baktınız, yazdırmadan belgeye dönmek istiyorsunuz. Ne yaparsınız?', opts: ['Sağ üstteki ✕\'e basarım', 'Sol üstteki ← (geri ok) düğmesine ya da Esc\'ye basarım', 'Ctrl + S\'ye basıp beklerim'], ok: 1, why: 'Yazdır ekranı belgenin yerine açılır. ← ya da Esc belgeye döndürür. Sağ üstteki ✕ ise Word\'ü kapatır.' },
+    { t: 'Değişiklikler görünmüyor', pic: '📝', q: 'Değişiklikleri İzle açık ama silinen ve eklenen yazılar görünmüyor; yalnızca satırın solunda kırmızı çizgi var. Ne yaparsınız?', opts: ['Gözden Geçir\'deki Basit İşaretleme kutusunu Tüm İşaretlemeler yaparım', 'Görünüm → Yakınlaştır\'ı açarım', 'Yazı rengini kırmızı yaparım'], ok: 0, why: 'Word değişiklikleri önce Basit İşaretleme ile gösterir. Tüm İşaretlemeler seçilince silinen yazı üstü çizili, eklenen yazı altı çizili renkli görünür.' },
     { t: 'Öneriyi onaylamak', pic: '✔', q: 'Bir arkadaşınızın belgede Değişiklikleri İzle ile yaptığı düzeltmeyi doğru buldunuz. Ne yaparsınız?', opts: ['Gözden Geçir → Kabul Et', 'Gözden Geçir → Reddet', 'Değişiklikleri İzle\'yi kapatırım'], ok: 0, why: 'Kabul Et değişikliği belgeye işler, Reddet geri alır. Belgeyi göndermeden önce bekleyen değişiklik bırakmayın.' },
   ],
 });
 
 export const test11 = test({
   id: 'test11', no: 11, title: '11. hafta testi',
-  desc: 'Hesap tablosu: formüller, mutlak başvuru, EĞER, ETOPLA, sıralama, koşullu biçimlendirme, doldurma, yazı işlevleri, YUVARLA, yazdırma, tarihler ve sayma işlevleri üzerine 22 soru.',
+  desc: 'Hesap tablosu: formüller, mutlak başvuru, EĞER, ETOPLA, sıralama, koşullu biçimlendirme, Özet Tablo, Veri Doğrulama, tarihler ve sayma işlevleri üzerine 24 soru.',
   qs: [
     { t: 'Formül', pic: '=', q: 'B2 ile B5 arasındaki sayıların toplamını bulan formül hangisidir?', opts: ['=TOPLA(B2:B5)', '=B2+B5', 'TOPLA B2 B5'], ok: 0, why: 'Formüller = ile başlar. TOPLA(B2:B5) iki nokta ile aralığı verir: B2, B3, B4 ve B5.' },
     { t: 'Mutlak başvuru', pic: '$B$1', q: 'D2\'de =C2*(1+$B$1) formülü var. Bu formül D3\'e kopyalanınca ne olur?', opts: ['=C3*(1+$B$2)', '=C3*(1+$B$1)', '=C2*(1+$B$1)'], ok: 1, why: 'C2 göreli başvurudur, bir satır aşağıda C3 olur. $B$1 mutlak başvurudur, hiç kaymaz. Formül yazarken F4\'e basmak $ işaretlerini koyar.' },
@@ -681,50 +737,53 @@ export const test11 = test({
     { t: 'ETOPLA', pic: '=ETOPLA(…)', q: 'B2:B9\'da kategori (Market, Fatura…), C2:C9\'da tutar var. =ETOPLA(B2:B9;"Market";C2:C9) ne verir?', opts: ['B sütununda “Market” yazan hücrelerin kaç tane olduğunu', 'Market satırlarındaki tutarların toplamını', 'C2:C9 aralığındaki bütün tutarların toplamını, kategoriye bakmadan'], ok: 1, why: 'ETOPLA koşula uyan satırların tutarlarını toplar. Kaç tane olduğunu saymak için EĞERSAY kullanılır.' },
     { t: 'Sıralama', pic: '↓ Z→A', q: 'Gerçek Excel’de altına Toplam satırı yazılmış bir gider tablosunu tutara göre nasıl sıralarsınız?', opts: ['Yalnız Tutar sütununu sıralarım', 'Gider ve Tutar sütunlarını birlikte seçer, Toplam satırını dışarıda bırakır ve Veri → Sırala’da Tutarı seçerim', 'Toplam satırını da seçip bütün alanı sıralarım'], ok: 1, why: 'İki sütun birlikte seçildiğinde gider ve tutar aynı satırda kalır. Toplam satırı seçime girerse o da sıralanır. Başlığı seçtiyseniz Veri → Sırala’da Verilerimde üst bilgi var seçeneğini işaretleyin.' },
     { t: 'Koşullu biçimlendirme', pic: '🎨', q: 'Durum sütununda “Kaldı” yazan hücreler kendiliğinden kırmızı olsun; bir not değişince renk de değişsin. Hangisini kullanırsınız?', opts: ['Hücreleri tek tek Dolgu Rengi ile boyamak', 'Metni Kaydır', 'Giriş → Koşullu Biçimlendirme → Hücre Vurgulama Kuralları → Eşittir'], ok: 2, why: 'Koşullu biçimlendirme değere bakar: değer değişince renk de kendiliğinden değişir. Dolgu Rengi ise sabittir.' },
-    { t: 'Otomatik doldurma', pic: '■ ↓', q: 'A2 hücresine Ocak yazdınız. Aralık\'a kadar devam ettirmenin en hızlı yolu hangisi?', opts: ['Her ayı tek tek yazmak', 'Hücrenin sağ alt köşesindeki kareyi aşağı çekmek', 'Hücreyi silmek'], ok: 1, why: 'Doldurma tutamacı ay, gün ve sayı listelerini kendiliğinden devam ettirir.' },
-    { t: '#####', pic: '#####', q: 'Bir hücrede ##### görünüyor. Bu ne demektir?', opts: ['Sayı silindi', 'Sütun dar, sayı sığmıyor', 'Bilgisayar virüslü'], ok: 1, why: '##### yalnızca “sütun dar” demektir. Sütun çizgisine çift tıklayınca genişler.' },
-    { t: 'Sütunu genişletmek', pic: '↔', q: 'Bir sütunu içeriğine göre otomatik genişletmenin en kolay yolu?', opts: ['Sütun harflerinin arasındaki çizgiye çift tıklamak', 'Sütunu silip yeniden yazmak', 'Yazıyı küçültmek'], ok: 0, why: 'Başlıktaki çizgiye çift tıklamak, sütunu en uzun yazıya göre genişletir.' },
-    { t: 'Birleştir ve Ortala', pic: '⊞', q: 'Tablonun üstündeki başlığı birkaç hücreye yaymak için ne yapılır?', opts: ['Hücreler seçilip Birleştir ve Ortala\'ya tıklanır', 'Başlık her hücreye ayrı yazılır', 'Sütunlar silinir'], ok: 0, why: 'Yan yana hücreleri seçip Birleştir ve Ortala dersiniz; başlık tek hücre olur ve ortalanır.' },
+    { t: 'Otomatik doldurma', pic: '■ ↓', q: 'A2 hücresine Ocak yazdınız. Aralık\'a kadar devam ettirmenin en hızlı yolu hangisi?', opts: ['Her ayı tek tek yazmak', 'Hücrenin sağ alt köşesindeki kareyi aşağı çekmek', 'Hücreye çift tıklayıp beklemek'], ok: 1, why: 'Doldurma tutamacı ay, gün ve sayı listelerini kendiliğinden devam ettirir.' },
+    { t: '#####', pic: '#####', q: 'Bir hücrede ##### görünüyor. Bu ne demektir?', opts: ['Sayı silindi', 'Sütun dar, sayı sığmıyor', 'Formülde yazım hatası var'], ok: 1, why: '##### yalnızca “sütun dar” demektir. Sütun çizgisine çift tıklayınca genişler.' },
+    { t: 'Sütunu genişletmek', pic: '↔', q: 'Bir sütunu içeriğine göre otomatik genişletmenin en kolay yolu?', opts: ['Sütun harflerinin arasındaki çizgiye çift tıklamak', 'Hücreleri birleştirmek', 'Yazıyı küçültmek'], ok: 0, why: 'Başlıktaki çizgiye çift tıklamak, sütunu en uzun yazıya göre genişletir.' },
+    { t: 'Birleştir ve Ortala', pic: '⊞', q: 'Tablonun üstündeki başlığı birkaç hücreye yaymak için ne yapılır?', opts: ['Hücreler seçilip Birleştir ve Ortala\'ya tıklanır', 'Başlık her hücreye ayrı yazılır', 'Üst Satırı Dondur seçilir'], ok: 0, why: 'Yan yana hücreleri seçip Birleştir ve Ortala dersiniz; başlık tek hücre olur ve ortalanır.' },
     { t: 'Metni Kaydır', pic: '↲', q: 'Hücrenin içindeki uzun yazı kesiliyor. Sütunu genişletmeden alt satıra indirmek için hangi düğme kullanılır?', opts: ['Metni Kaydır', 'Filtre', 'Üst Satırı Dondur'], ok: 0, why: 'Metni Kaydır uzun yazıyı hücre içinde alt satıra indirir ve satırı yükseltir.' },
-    { t: 'Üst satırı dondur', pic: '❄', q: '300 satırlık listede aşağı inince başlıkların kaybolmaması için ne yapılır?', opts: ['Üst Satırı Dondur', 'Sütunları silmek', 'Yazı rengini değiştirmek'], ok: 0, why: 'Üst Satırı Dondur, başlık satırının hep ekranda kalmasını sağlar.' },
-    { t: 'Çalışma sayfası', pic: '📑', q: 'Ocak ayı tablosunu bozmadan Şubat için aynısını hazırlamanın en kolay yolu?', opts: ['Ocak sekmesine sağ tık → Taşı veya Kopyala → Kopya oluştur', 'Her şeyi sıfırdan yazmak', 'Ocak\'u silip Şubat yazmak'], ok: 0, why: 'Kopya hazır tabloyu korur; yalnızca değişen rakamları güncellersiniz. Ocak aynen kalır.' },
+    { t: 'Üst satırı dondur', pic: '❄', q: '300 satırlık listede aşağı inince başlıkların kaybolmaması için ne yapılır?', opts: ['Üst Satırı Dondur', 'Metni Kaydır seçmek', 'Yazı rengini değiştirmek'], ok: 0, why: 'Üst Satırı Dondur, başlık satırının hep ekranda kalmasını sağlar.' },
+    { t: 'Çalışma sayfası', pic: '📑', q: 'Ocak ayı tablosunu bozmadan Şubat için aynısını hazırlamanın en kolay yolu?', opts: ['Ocak sekmesine sağ tık → Taşı veya Kopyala → Kopya oluştur', 'Her şeyi sıfırdan yazmak', 'Ocak\'ı silip Şubat yazmak'], ok: 0, why: 'Kopya hazır tabloyu korur; yalnızca değişen rakamları güncellersiniz. Ocak aynen kalır.' },
     { t: 'Sayfa sekmeleri', pic: '＋', q: 'Çalışma kitabına yeni bir sayfa eklemek için nereye tıklanır?', opts: ['Alttaki sekmelerin yanındaki ＋', 'Formül çubuğuna', 'Sütun harflerine'], ok: 0, why: 'Alt kısımdaki ＋ düğmesi yeni çalışma sayfası ekler. Sekmeye çift tıklayarak adı değiştirilir.' },
-    { t: 'Yazdırma', pic: '🖨', q: 'Tablonun son sütunu ikinci kâğıda taşıyor. Hangisi sorunu çözer?', opts: ['Yazdırma ayarında “Tüm sütunları bir sayfaya sığdır”ı seçmek', 'Yazıcının kablosunu değiştirmek', 'Yazıcıyı kapatıp açmak'], ok: 0, why: 'Çözüm yazdırma ayarlarındadır: sütunları bir sayfaya sığdırmak ya da kâğıdı yatay yapmak. Kablonun ya da yazıcıyı kapatıp açmanın alakası yok.' },
+    { t: 'Yazdırma', pic: '🖨', q: 'Tablonun son sütunu ikinci kâğıda taşıyor. Hangisi sorunu çözer?', opts: ['Yazdırma ayarında “Tüm sütunları bir sayfaya sığdır”ı seçmek', 'Yazı tipini kalın yapmak', 'Sayfa sekmesini yeniden adlandırmak'], ok: 0, why: 'Çözüm yazdırma ayarlarındadır: sütunları bir sayfaya sığdırmak ya da kâğıdı yatay yapmak.' },
     { t: 'DÜŞEYARA', pic: '🔎 =DÜŞEYARA(…)', q: 'Ürün adını yazınca fiyatını fiyat listesinden getiren işlev hangisidir?', opts: ['TOPLA', 'DÜŞEYARA', 'ORTALAMA'], ok: 1, why: 'DÜŞEYARA, bir listede aranan değeri bulup yanındaki bilgiyi getirir. Bulamazsa #YOK çıkar.' },
     { t: 'TOPLA ve artı işareti', pic: '#DEĞER!', q: 'A1’de 100, A2’de “iki yüz” metni, A3’te 300 var. =TOPLA(A1:A3) ve =A1+A2+A3 sırasıyla ne verir?', opts: ['400 ve #DEĞER!', 'İkisi de 600', 'İkisi de #DEĞER!'], ok: 0, why: 'TOPLA, A1:A3 aralığındaki metni atlar. Artı işareti A2’deki metni sayı olarak kullanamadığı için #DEĞER! verir. A2’ye 200 yazınca iki sonuç da 600 olur.' },
     { t: 'Ad ve soyadı birleştirmek', pic: '=BİRLEŞTİR(…)', q: 'A2\'de ad, B2\'de soyad var. İkisini araya boşluk koyarak tek hücrede göstermek için hangisi yazılır?', opts: ['=BİRLEŞTİR(A2;" ";B2)', '=TOPLA(A2;B2)', '=A2+B2'], ok: 0, why: 'BİRLEŞTİR yazıları yan yana ekler; " " araya boşluk koyar. =A2&" "&B2 de aynı sonucu verir.' },
-    { t: 'YUVARLA', pic: '1785,714… → 1785,71', q: 'Bir bölmenin sonucunu kuruşa (virgülden sonra 2 basamak) yuvarlamak için?', opts: ['=YUVARLA(B8/B9;2)', '=TOPLA(B8/B9)', 'Sütunu daraltmak'], ok: 0, why: 'YUVARLA sayının kendisini yuvarlar; ikinci sayı virgülden sonra kaç basamak kalacağıdır (0 yazılırsa tam sayı).' },
+    { t: 'YUVARLA', pic: '1785,714… → 1785,71', q: 'Bir bölmenin sonucunu kuruşa (virgülden sonra 2 basamak) yuvarlamak için?', opts: ['=YUVARLA(B8/B9;2)', '=TOPLA(B8/B9)', 'Ondalık Azalt düğmesine basmak'], ok: 0, why: 'YUVARLA sayının kendisini yuvarlar; ikinci sayı virgülden sonra kaç basamak kalacağıdır (0 yazılırsa tam sayı).' },
     { t: 'Yaş hesabı', pic: '🎂 =ETARİHLİ(…)', q: 'B2\'de doğum tarihi, H2\'de =BUGÜN() var. Yaşı, doğum gününün geçip geçmediğine de bakarak bulan formül hangisi?', opts: ['=H2+B2', '=ETARİHLİ(B2;H2;"Y")', '=TOPLA(B2;H2)'], ok: 1, why: 'ETARİHLİ iki tarih arasındaki tam yılı verir; "Y" yıl demektir. Doğum günü bu yıl henüz gelmediyse onu da hesaba katar.' },
     { t: 'Tarihe gün eklemek', pic: '📅 + 30', q: 'D2\'de kayıt tarihi var. Ödeme günü kayıttan 30 gün sonra. E2\'ye ne yazarsınız?', opts: ['=D2+30', '=D2*30', '30 gün sonra'], ok: 0, why: 'Excel tarihleri gün sayısı olarak saklar; tarihe 30 eklemek 30 gün sonrasını verir. Ay sonunu Excel kendisi hesaplar.' },
     { t: 'Sayma işlevleri', pic: '85 · 70 · girmedi · boş', q: 'Not sütununda kimi hücrede not, kimi “girmedi” yazısı var, kimi boş. Notu olanları (sınava girenleri) saymak için hangisi?', opts: ['=BAĞ_DEĞ_DOLU_SAY(F2:F7)', '=BOŞLUKSAY(F2:F7)', '=BAĞ_DEĞ_SAY(F2:F7)'], ok: 2, why: 'BAĞ_DEĞ_SAY yalnızca sayıları sayar. BAĞ_DEĞ_DOLU_SAY “girmedi” yazısını da sayardı; BOŞLUKSAY ise boş hücreleri sayar.' },
+    { t: 'Özet Tablo', pic: '🧮', q: 'Yüzlerce satırlık harcama tablosunda her kategorinin toplamını formül yazmadan tek seferde özetlemek için ne kullanılır?', opts: ['Ekle → Özet Tablo', 'Metni Kaydır', 'Üst Satırı Dondur'], ok: 0, why: 'Özet Tablo, kategorilere göre toplam ve sayım özetini formül yazmadan otomatik çıkarır.' },
+    { t: 'Açılır liste', pic: '▾', q: 'Bir sütuna yalnızca “Ödendi” veya “Ödenmedi” yazılabilsin, yanlış yazım engellensin istiyorsunuz. Ne kullanırsınız?', opts: ['Veri → Veri Doğrulama (Liste)', 'Koşullu Biçimlendirme', 'Birleştir ve Ortala'], ok: 0, why: 'Veri Doğrulama ile hücreye açılır liste konur; liste dışındaki girişler engellenir.' },
   ],
 });
 
 export const test12 = test({
   id: 'test12', no: 12, title: '12. hafta testi',
-  desc: 'Sunu: slayt düzenleri, SmartArt, Asıl Slayt, tablo, geçiş, animasyon, kaydetme biçimleri, prova ve gösteride kalem üzerine 21 soru.',
+  desc: 'Sunu: slayt düzenleri, SmartArt, Asıl Slayt, köprü, geçiş, animasyon, kaydetme biçimleri ve prova üzerine 22 soru.',
   qs: [
     { t: 'Slayt nedir?', pic: '📙', q: 'Bir sunudaki her bir sayfaya ne denir?', opts: ['Slayt', 'Hücre', 'Paragraf'], ok: 0, why: 'Sununun her sayfasına slayt denir. Kısa başlık, birkaç madde ve resim koyulur.' },
     { t: 'Az yazı', pic: '✍', q: 'Slaytlara yazı nasıl yazılmalıdır?', opts: ['Kısa maddelerle, az yazıyla', 'Uzun paragraflarla, bütün bilgiyi sığdırarak', 'En küçük punto ile'], ok: 0, why: 'Dinleyiciler okumaya değil sizi dinlemeye bakmalı. Slayta kısa maddeler ve resim koyulur.' },
-    { t: 'Slaytı çoğalt', pic: '⧉', q: 'Çok benzer ikinci bir slayt yapacaksınız. En hızlı yol hangisi?', opts: ['Küçük resme sağ tıklayıp Slaytı Çoğalt, sonra yazıyı değiştirmek', 'İkincisini sıfırdan çizmek', 'Eski slaytı silmek'], ok: 0, why: 'Soldaki küçük resme sağ tık → Slaytı Çoğalt (ya da Ctrl + D). Düzen ve renkler aynı kalır; siz yalnızca yazıyı değiştirirsiniz.' },
+    { t: 'Slaytı çoğalt', pic: '⧉', q: 'Çok benzer ikinci bir slayt yapacaksınız. En hızlı yol hangisi?', opts: ['Küçük resme sağ tıklayıp Slaytı Çoğalt, sonra yazıyı değiştirmek', 'İkincisini sıfırdan çizmek', 'Sunuyu kapatıp yeni dosya açmak'], ok: 0, why: 'Soldaki küçük resme sağ tık → Slaytı Çoğalt (ya da Ctrl + D). Düzen ve renkler aynı kalır; siz yalnızca yazıyı değiştirirsiniz.' },
     { t: 'Slayt Sıralayıcı', pic: '▦', q: 'Bütün slaytları kuşbakışı görüp sürükleyerek yerlerini değiştirmek için hangi görünüm kullanılır?', opts: ['Slayt Sıralayıcı', 'Yazdırma önizlemesi', 'Slayt gösterisi'], ok: 0, why: 'Slayt Sıralayıcı: küçük resimler tek ekranda; sürükleyip bırakınca sıra değişir.' },
-    { t: 'SmartArt', pic: '🌳', q: 'Aile soy ağacı çizmek için en kolay yol hangisi?', opts: ['Maddeleri Giriş → SmartArt\'a Dönüştür ile şemaya çevirmek', 'Her kutuyu elle çizmek', 'Fotoğrafını çekmek'], ok: 0, why: 'Giriş → SmartArt\'a Dönüştür maddeleri tek tıkla kutulara, oklara ya da soy ağacına çevirir. Kişi eklemek için şemanın Metin Bölmesi\'ne yazılır.' },
+    { t: 'SmartArt', pic: '🌳', q: 'Aile soy ağacı çizmek için en kolay yol hangisi?', opts: ['Maddeleri Giriş → SmartArt\'a Dönüştür ile şemaya çevirmek', 'Her kutuyu elle çizmek', 'Tablo ekleyip birleştirmek'], ok: 0, why: 'Giriş → SmartArt\'a Dönüştür maddeleri tek tıkla kutulara, oklara ya da soy ağacına çevirir. Kişi eklemek için şemanın Metin Bölmesi\'ne yazılır.' },
     { t: 'Sıra göstermek', pic: '1 ➜ 2 ➜ 3', q: 'Bir tarifin adımlarını okla bağlı göstermek istiyorsunuz. Hangi SmartArt?', opts: ['Süreç', 'Liste', 'Soy ağacı'], ok: 0, why: 'Süreç, kutuları oklarla bağlar ve sıra olduğunu belirtir.' },
     { t: 'Geçiş mi, animasyon mu?', pic: '✨ ⟷ 🎞', q: 'Slayttaki maddelerin ekrana tek tek gelmesi nedir?', opts: ['Geçiş', 'Animasyon', 'Tasarım'], ok: 1, why: 'Animasyon aynı slayt içindeki yazı ve resimlerin hareketidir. Geçiş, slayttan slayda geçerken olur.' },
     { t: 'Otomatik ilerleme', pic: '⏱', q: 'Sununun kimse tıklamadan kendi kendine akmasını istiyorsunuz. Ne yaparsınız?', opts: ['Geçişler → Sonra: kutusuna süre yazıp Tümüne Uygula', 'Her slayta animasyon eklemek', 'Sunuyu PDF yapmak'], ok: 0, why: 'Geçişler sekmesindeki Sonra: kutusu slaydın kaç saniye sonra ilerleyeceğini belirler; Tümüne Uygula bunu bütün slaytlara verir.' },
-    { t: 'PDF mi, pptx mi?', pic: '📕', q: 'Albümü bilgisayarı olmayan akrabaya göndermek için hangisi daha uygun?', opts: ['PDF ya da video', 'Yalnızca .pptx', 'Yazıcıdan çıkarıp postalamak'], ok: 0, why: 'PDF ve video telefon dahil her cihazda açılır. .pptx için PowerPoint gerekir.' },
-    { t: 'Kâğıt tasarrufu', pic: '🖨 4', q: '30 slaytlık sunuyu az kâğıtla yazdırmak için ne yaparsınız?', opts: ['Yazdır → Tam Sayfa Slaytlar → Dinleyici Notları: 4 Slayt', 'Her slaytı ayrı kâğıda yazdırırım', 'Hiç yazdırmam'], ok: 0, why: 'Dinleyici Notları\'nda 4 slayt seçilirse 30 slayt yalnızca 8 kâğıda çıkar.' },
+    { t: 'PDF mi, pptx mi?', pic: '📕', q: 'Albümü bilgisayarı olmayan akrabaya göndermek için hangisi daha uygun?', opts: ['PDF ya da video', 'Yalnızca .pptx', 'Dosya adını kısaltmak'], ok: 0, why: 'PDF ve video telefon dahil her cihazda açılır. .pptx için PowerPoint gerekir.' },
+    { t: 'Kâğıt tasarrufu', pic: '🖨 4', q: '30 slaytlık sunuyu az kâğıtla yazdırmak için ne yaparsınız?', opts: ['Yazdır → Tam Sayfa Slaytlar → Dinleyici Notları: 4 Slayt', 'Her slaytı ayrı kâğıda yazdırırım', 'Slaytların yarısını silerim'], ok: 0, why: 'Dinleyici Notları\'nda 4 slayt seçilirse 30 slayt yalnızca 8 kâğıda çıkar.' },
     { t: 'Kara ekran', pic: '▶ B', q: 'Slayt gösterisi sırasında ekranı geçici olarak karartmak için hangi tuşa basılır?', opts: ['B', 'Z', 'Esc'], ok: 0, why: 'B kara ekran, W beyaz ekran yapar. Aynı tuşla ya da başka bir tuşla sunuya dönülür. Esc gösteriyi bitirir.' },
-    { t: 'Yazı miktarı', pic: '📄', q: 'İyi bir slaytta yazı nasıl olmalıdır?', opts: ['Bütün cümleler küçük puntoyla yazılı', 'Az, kısa maddeler ve büyük punto', 'Sadece resim, hiç yazı yok'], ok: 1, why: 'Slayt dinleyiciye yardım eder, sizin yerinize konuşmaz: 3–5 kısa madde, büyük yazı.' },
+    { t: 'Köprü (Bağlantı)', pic: '🔗 Ctrl + K', q: 'Slayttaki bir yazıya ya da şekle tıklanınca başka bir slayda ya da web sitesine gitmek için ne eklenir?', opts: ['Ekle → Bağlantı (Ctrl + K)', 'Geçişler → Dönüşüm', 'Tasarım → Tema'], ok: 0, why: 'Ctrl + K ile bir yazıya veya şekle web adresi ya da aynı sunudaki başka bir slayt bağlanabilir.' },
     { t: 'Asıl Slayt', pic: '🎨', q: 'Sununun bütün slaytlarına aynı logoyu ve alt bilgiyi tek seferde eklemek için?', opts: ['Görünüm → Asıl Slayt', 'Her slayda tek tek eklemek', 'Slayt Sıralayıcı'], ok: 0, why: 'Asıl Slayt bütün slaytların ortak kalıbıdır; burada yapılan her değişiklik bütün slaytlara geçer.' },
-    { t: 'Tabloda Tab', pic: '▦ Tab', q: 'Slayttaki tablonun son hücresindeyken Tab tuşuna basarsanız ne olur?', opts: ['Tabloya yeni bir satır eklenir', 'Tablo silinir', 'Slayt gösterisi başlar'], ok: 0, why: 'Tab sonraki hücreye geçer; son hücrede yeni satır açar.' },
+    { t: 'Tabloda Tab', pic: '▦ Tab', q: 'Slayttaki tablonun son hücresindeyken Tab tuşuna basarsanız ne olur?', opts: ['Tabloya yeni bir satır eklenir', 'Önceki sütun gizlenir', 'Yazı boyutu büyür'], ok: 0, why: 'Tab sonraki hücreye geçer; son hücrede yeni satır açar.' },
     { t: 'Gösteride kalem', pic: '▶ 🖊', q: 'Slayt gösterisi sırasında bir yazının çevresine daire çizmek istiyorsunuz. Hangi tuşlara basarsınız?', opts: ['F5', 'Ctrl + P', 'Ctrl + S'], ok: 1, why: 'Gösteride Ctrl + P fareyi kalem yapar. E harfi o slayttaki çizimleri siler, Ctrl + A fareyi yeniden ok yapar.' },
     { t: 'Sunum süresi', pic: '⏱', q: 'Konuşmanızın kaç dakika süreceğini ölçmek için ne kullanırsınız?', opts: ['Slayt Gösterisi → Zamanlamaları Prova Et', 'Görünüm → Okuma Görünümü', 'Görünüm → Not Sayfası'], ok: 0, why: 'Zamanlamaları Prova Et gösteriyi başlatır ve her slaytta geçen süreyi sayar. Süreler Slayt Sıralayıcı\'da görünür.' },
-    { t: 'Slayt numarası', pic: '1 · 2 · 3', q: 'Bütün slaytlarda slayt numarası olsun ama kapak slaydında görünmesin istiyorsunuz. Ne yaparsınız?', opts: ['Numaraları her slayda elle yazarım', 'Kapak slaydını silerim', 'Ekle → Üst Bilgi ve Alt Bilgi\'de “Başlık slaydında gösterme”yi işaretlerim'], ok: 2, why: 'Üst Bilgi ve Alt Bilgi penceresinde Slayt numarası ve Başlık slaydında gösterme işaretlenip Tümüne Uygula denir.' },
+    { t: 'Slayt numarası', pic: '1 · 2 · 3', q: 'Bütün slaytlarda slayt numarası olsun ama kapak slaydında görünmesin istiyorsunuz. Ne yaparsınız?', opts: ['Numaraları her slayda elle yazarım', 'Slayt Sıralayıcı\'yı kapatırım', 'Ekle → Üst Bilgi ve Alt Bilgi\'de “Başlık slaydında gösterme”yi işaretlerim'], ok: 2, why: 'Üst Bilgi ve Alt Bilgi penceresinde Slayt numarası ve Başlık slaydında gösterme işaretlenip Tümüne Uygula denir.' },
     { t: 'Bütün slaytlara geçiş', pic: '✨ ⧉', q: 'Sınavda “bütün slaytlara aynı geçişi verin” deniyor. En kısa yol hangisi?', opts: ['Her slayda tek tek tıklayıp geçişi seçmek', 'Geçişler sekmesinde geçişi seçip Tümüne Uygula\'ya basmak', 'Tasarım sekmesinden tema seçmek'], ok: 1, why: 'Geçiş seçilir, sonra Geçişler sekmesindeki <b>Tümüne Uygula</b>\'ya basılır. Sonra: kutusuna verilen süre de bununla bütün slaytlara geçer.' },
     { t: 'PDF olarak kaydetmek', pic: '📕', q: 'Gerçek PowerPoint\'te sunuyu PDF yapmanın yolu hangisi?', opts: ['Dosya → Dışarı Aktar → PDF/XPS Belgesi Oluştur', 'Ekle → PDF', 'Giriş → PDF olarak kaydet'], ok: 0, why: 'Dosya → <b>Dışarı Aktar</b> → PDF/XPS Belgesi Oluştur. Başka yol: Dosya → Farklı Kaydet → Kayıt türü: PDF.' },
-    { t: 'Animasyon gri', pic: '✦ ?', q: 'Animasyonlar sekmesindeki efektlerin hepsi gri, tıklanmıyor. Neden?', opts: ['Bilgisayar bozuk', 'Slayttaki bir nesne (yazı, resim) seçili değil', 'Sunu kaydedilmemiş'], ok: 1, why: 'Animasyon bir nesneye verilir. Önce slayttaki yazı kutusuna ya da resme tıklayın; efektler o zaman seçilebilir.' },
+    { t: 'Animasyon gri', pic: '✦ ?', q: 'Animasyonlar sekmesindeki efektlerin hepsi gri, tıklanmıyor. Neden?', opts: ['Tema seçilmemiş', 'Slayttaki bir nesne (yazı, resim) seçili değil', 'Sunu kaydedilmemiş'], ok: 1, why: 'Animasyon bir nesneye verilir. Önce slayttaki yazı kutusuna ya da resme tıklayın; efektler o zaman seçilebilir.' },
     { t: 'Gösteri dosyası', pic: '.ppsx', q: 'Çift tıklanınca düzenleme ekranı değil, doğrudan slayt gösterisi açılan dosya nasıl kaydedilir?', opts: ['Farklı Kaydet → Kayıt türü: PowerPoint Gösterisi (.ppsx)', 'Ctrl + S ile', 'Dosyanın adını “gösteri” yaparak'], ok: 0, why: '<b>PowerPoint Gösterisi (.ppsx)</b> açılır açılmaz gösteri olarak başlar. Düzenlemek için asıl .pptx dosyanızı da saklayın.' },
+    { t: 'Animasyon başlangıcı', pic: '✦ ⏱', q: 'Bir slaytta fotoğraf gelirken altındaki açıklamanın da tam aynı anda görünmesi için hangi başlangıç ayarı seçilir?', opts: ['Öncekiyle', 'Tıklatıldığında', 'Geçişler → Sonra'], ok: 0, why: 'Öncekiyle seçilirse iki animasyon aynı anda oynar; Öncekinden Sonra biri bitince öbürünü başlatır.' },
   ],
 });
 
@@ -733,17 +792,17 @@ export const test13 = test({
   desc: 'Günlük işler: ekran görüntüsü, tarayıcı, PDF, fotoğraf küçültme ve harita üzerine 14 soru.',
   qs: [
     { t: 'Ekran görüntüsü', pic: '📸', q: 'Bütün ekranın resmini almak için hangi tuşa basılır?', opts: ['Print Screen (PrtSc)', 'Caps Lock', 'Insert'], ok: 0, why: 'PrtSc bütün ekranı panoya alır; Paint\'e Ctrl + V ile yapıştırılır.' },
-    { t: 'Kopyala ve taşı', pic: '⧉ ✂', q: 'Bir dosyayı USB belleğe kopyalarsanız asıl dosya ne olur?', opts: ['Yerinde kalır', 'Silinir', 'Bozulur'], ok: 0, why: 'Kopyalamada dosya iki yerde olur; taşımada asıl yerinden alınır.' },
+    { t: 'Telefonla belge tarama', pic: '📱 📄', q: 'Kâğıttaki bir belgeyi telefonla PDF olarak tararken en iyi sonucu almak için neye dikkat edilir?', opts: ['Düz ve iyi aydınlatılmış yüzeyde, gölge düşürmeden düz çekmek', 'Karanlık odada uzaktan çekmek', 'Belgeyi katlayıp parça parça çekmek'], ok: 0, why: 'İyi ışık ve düz zemin yazının net okunmasını sağlar; kenarlar düzgünce kırpılır.' },
     { t: 'Sayfada yazı arama', pic: 'Ctrl + F', q: 'Uzun bir internet sayfasında bir kelimeyi bulmak için hangi kısayol kullanılır?', opts: ['Ctrl + F', 'Ctrl + P', 'Ctrl + Z'], ok: 0, why: 'Ctrl + F “sayfada bul” kutusunu açar; PDF Okuyucu\'da da aynı kısayol çalışır.' },
-    { t: 'Yakınlaştırma', pic: '🔍', q: 'İnternet sayfasındaki yazılar küçük. En hızlı çözüm hangisi?', opts: ['Ctrl basılıyken fare tekerleği', 'Bilgisayarı yeniden başlatmak', 'Ekranı değiştirmek'], ok: 0, why: 'Ctrl + tekerlek (ya da Ctrl ve +) sayfayı yakınlaştırır; Ctrl + 0 eski boyuna döndürür.' },
+    { t: 'Yakınlaştırma', pic: '🔍', q: 'İnternet sayfasındaki yazılar küçük. En hızlı çözüm hangisi?', opts: ['Ctrl basılıyken fare tekerleği', 'Bilgisayarı yeniden başlatmak', 'Ekran parlaklığını artırmak'], ok: 0, why: 'Ctrl + tekerlek (ya da Ctrl ve +) sayfayı yakınlaştırır; Ctrl + 0 eski boyuna döndürür.' },
     { t: 'PDF', pic: '📕', q: 'PDF belgesi için hangisi doğrudur?', opts: ['Her cihazda aynı görünür, yazısı değiştirilemez', 'Yalnızca Word ile açılır', 'Yalnızca yazıcıdan çıkar'], ok: 0, why: 'PDF fatura ve resmî belgeler için idealdir: görünüşü bozulmaz, yazısı değişmez.' },
     { t: 'PDF simgeleri', pic: '⬇ 🖨', q: 'PDF faturayı bilgisayara kaydetmek için hangi simge kullanılır?', opts: ['⬇ İndir', '🖨 Yazdır', '⟳ Döndür'], ok: 0, why: '⬇ bilgisayara kaydeder; 🖨 kâğıda çıkarır; ⟳ yalnızca sayfayı çevirir.' },
-    { t: 'Karekod', pic: '▦', q: 'Mesajlaşma uygulamasını bilgisayarda açmak için ne yapılır?', opts: ['Telefonla ekrandaki karekodu okutmak', 'Şifreyi yabancılara söylemek', 'Telefonu bilgisayara yapıştırmak'], ok: 0, why: 'Telefonla karekodu okutursunuz; telefon ve bilgisayar eşleşir. Şifre ya da kod kimseye söylenmez.' },
+    { t: 'Karekod', pic: '▦', q: 'Mesajlaşma uygulamasını bilgisayarda açmak için ne yapılır?', opts: ['Telefonla ekrandaki karekodu okutmak', 'Telefon numarasını herkese açık yazmak', 'Tarayıcı geçmişini silmek'], ok: 0, why: 'Telefonla karekodu okutursunuz; telefon ve bilgisayar eşleşir. Şifre ya da kod kimseye söylenmez.' },
     { t: 'Belge gönderme', pic: '📎 📕', q: 'Bilgisayarınızdaki PDF belgesini sohbette göndermek için hangi simgeye tıklanır?', opts: ['📎 Ataş', '➤ Gönder düğmesine', '⋮ Menüsüne'], ok: 0, why: 'Ataş, bilgisayardan belge ya da fotoğraf seçip sohbete ekler.' },
-    { t: 'Oturumu kapat', pic: '⏻', q: 'Ortak bilgisayarda mesajlarınıza baktınız. Ne yapmalısınız?', opts: ['Oturumu kapatmalı', 'Sekmeyi açık bırakmalı', 'Hiçbir şey yapmamalı'], ok: 0, why: 'Açık kalan oturumu sonraki kişi görür. İş bitince mutlaka oturumu kapatın.' },
+    { t: 'Oturumu kapat', pic: '⏻', q: 'Ortak bilgisayarda mesajlarınıza baktınız. Ne yapmalısınız?', opts: ['Oturumu kapatmalı', 'Yalnızca ekranı kapatmalı', 'Pencereyi küçültmeli'], ok: 0, why: 'Açık kalan oturumu sonraki kişi görür. İş bitince mutlaka oturumu kapatın.' },
     { t: 'Sahte mesaj', pic: '🎣', q: 'Tanımadığınız numaradan “hesabınız kapanacak, bağlantıya tıklayın” mesajı geldi. Ne yaparsınız?', opts: ['Tıklamam, numarayı engellerim', 'Bağlantıya tıklayıp bilgilerimi doğrularım', 'Şifremi gönderirim'], ok: 0, why: 'Hiçbir uygulama hesabınızı bağlantıyla doğrulatmaz. Tıklarsanız sahte sayfaya düşersiniz.' },
     { t: 'Çerez', pic: '🍪', q: 'Alışveriş sitesinde baktığınız ürünün reklamı başka sitelerde de karşınıza çıkıyorsa bunun nedeni nedir?', opts: ['Bilgisayarınız dinleniyor', 'Üçüncü taraf (reklam) çerezleri', 'Tesadüf'], ok: 1, why: 'Reklam şirketleri birçok sitede çerez bırakıp sizi tanır. Üçüncü taraf çerezleri engellemek bunu azaltır.' },
-    { t: 'PDF yazdırma', pic: '🖨 PDF', q: 'Beş sayfalık bir PDF’den yalnızca ikinci sayfayı yazdıracaksınız. Ne yaparsınız?', opts: ['Hepsini yazdırıp gerisini atarım', 'Yazdırma penceresinde Sayfalar’dan yalnızca 2. sayfayı seçerim', 'PDF’i silerim'], ok: 1, why: 'Sayfalar bölümünden “Aralık: 2” yazılarak yalnızca istenen sayfa yazdırılır; kâğıt ve mürekkep tasarrufu olur.' },
+    { t: 'PDF yazdırma', pic: '🖨 PDF', q: 'Beş sayfalık bir PDF’den yalnızca ikinci sayfayı yazdıracaksınız. Ne yaparsınız?', opts: ['Hepsini yazdırıp gerisini atarım', 'Yazdırma penceresinde Sayfalar’dan yalnızca 2. sayfayı seçerim', 'Sayfayı döndürürüm'], ok: 1, why: 'Sayfalar bölümünden “Aralık: 2” yazılarak yalnızca istenen sayfa yazdırılır; kâğıt ve mürekkep tasarrufu olur.' },
     { t: '2 MB sınırı', pic: '📐', q: 'Bir site “Dosya boyutu 2 MB\'den büyük olamaz” diyor; fotoğrafınız 4,8 MB. Ne yaparsınız?', opts: ['Paint\'te Yeniden boyutlandır ile küçültüp yeni adla kaydederim', 'Dosyanın adını kısaltırım', 'Fotoğrafı başka klasöre taşırım'], ok: 0, why: 'Dosyanın boyutunu fotoğraftaki nokta (piksel) sayısı belirler. En ve boy yarıya inince dosya dörtte birine iner.' },
     { t: 'Sokak Görünümü', pic: '🧍', q: 'Haritada gideceğiniz binanın kapısını önceden görmek için ne yaparsınız?', opts: ['Sarı insanı o sokağın üzerine sürükleyip bırakırım', 'Uydu düğmesine basarım', 'Haritayı yazdırırım'], ok: 0, why: 'Sarı insan Sokak Görünümü\'nü açar; ⬆ ile ilerler, ↶ ↷ ile binalara bakarsınız.' },
   ],
@@ -757,34 +816,36 @@ export const test14 = test({
     { t: 'Barkodlu belge', pic: '📄 ||||', q: 'e-Devlet\'ten aldığınız belgenin doğruluğunu karşı taraf nasıl kontrol eder?', opts: ['Belgedeki barkod numarasıyla e-Devlet\'te doğrulayarak', 'Yazıcıdan bakarak', 'Telefonla arayarak şifre sorarak'], ok: 0, why: 'Barkodlu belge, e-Devlet\'te barkod numarası yazılarak doğrulanır.' },
     { t: 'Zorunlu alan', pic: '* ⚠', q: 'Formu gönderdiniz, bir alanın altında kırmızı yazı çıktı. Ne yaparsınız?', opts: ['Kırmızı yazıyı okuyup o alanı düzeltirim', 'Sayfayı kapatırım', 'Aynı bilgiyi tekrar tekrar gönderirim'], ok: 0, why: 'Kırmızı yazı neyin eksik ya da hatalı olduğunu söyler. Düzeltince form gider.' },
     { t: 'SMS kodu', pic: '💬 123456', q: 'Alışverişte telefonunuza doğrulama kodu geldi. Kodu nereye yazarsınız?', opts: ['Yalnızca açık olan ödeme sayfasına', 'Telefonla arayan kişiye', 'Arkadaşlarıma iletirim'], ok: 0, why: 'Doğrulama kodu sadece sizin ekranınızdaki ilgili sayfaya yazılır. Telefonda kimse kodu sormaz.' },
-    { t: 'Görüntülü görüşme', pic: '🎤 📷', q: 'Görüntülü görüşmede karşıdakiler sizi duyamıyor. İlk neye bakarsınız?', opts: ['Mikrofonun açık olup olmadığına', 'Klavyeye', 'Yazıcıya'], ok: 0, why: 'Çoğu zaman mikrofon sessize alınmıştır ya da tarayıcıda izin verilmemiştir.' },
-    { t: 'e-Nabız', pic: '🩺', q: 'e-Nabız\'da bir tahlil değerinin yanında ⚠ işareti var. Ne yaparsınız?', opts: ['Doktora gösterip yorum alırım', 'Hemen çok korkarım', 'Sonucu silerim'], ok: 0, why: 'Referans dışı değer tek başına hastalık demek değildir; doktor yorumlar.' },
-    { t: 'Randevu belgesi', pic: '⬇ 📕', q: 'Randevu belgesini bilgisayarınıza saklamak için hangi düğmeye basarsınız?', opts: ['İndir (PDF)', 'Sil', 'Yenile'], ok: 0, why: 'İndir düğmesi belgeyi İndirilenler klasörüne kaydeder; oradan açılır ve yazdırılır.' },
-    { t: 'Sahte ilan', pic: '🏚 💸', q: '“Ev sahibi yurtdışında, anahtar kargoyla, hemen kapora yatırın” diyen ilan hakkında ne düşünürsünüz?', opts: ['Dolandırıcılık olabilir; kapora göndermem', 'Çok iyi fırsat, hemen yatırırım', 'Ev sahibi çok güvenilir'], ok: 0, why: 'Evi göstermeden ve acele ettirerek para isteyen ilan genellikle sahtedir.' },
-    { t: 'Kapora zamanı', pic: '💰', q: 'Kaporayı ne zaman verirsiniz?', opts: ['Evi görüp sözleşmeyi imzaladıktan sonra, makbuzla', 'Hemen, ilanı gördüğüm gün', 'Fotoğrafı beğenince'], ok: 0, why: 'Evi görmeden ve sözleşmesiz hiçbir ödeme yapılmaz.' },
-    { t: 'Çıkış', pic: '⏻', q: 'Kütüphanede e-Devlet\'ten belge aldınız. Çıkarken ne yapmalısınız?', opts: ['Çıkış yapmalı', 'Sekmeyi açık bırakmalı', 'Hiçbir şey yapmamalı'], ok: 0, why: 'Ortak bilgisayarda mutlaka çıkış yapılır; açık oturumu sonraki kişi kullanabilir.' },
+    { t: 'Görüntülü görüşme', pic: '🎤 📷', q: 'Görüntülü görüşmede karşıdakiler sizi duyamıyor. İlk neye bakarsınız?', opts: ['Mikrofonun açık olup olmadığına', 'Ekran parlaklığına', 'Masaüstü arka planına'], ok: 0, why: 'Çoğu zaman mikrofon sessize alınmıştır ya da tarayıcıda izin verilmemiştir.' },
+    { t: 'e-Nabız', pic: '🩺', q: 'e-Nabız\'da bir tahlil değerinin yanında ⚠ işareti var. Ne yaparsınız?', opts: ['Doktora gösterip yorum alırım', 'İnternetten ilaç alıp kullanırım', 'Tahlili hiç dikkate almam'], ok: 0, why: 'Referans dışı değer tek başına hastalık demek değildir; doktor yorumlar.' },
+    { t: 'Randevu belgesi', pic: '⬇ 📕', q: 'Randevu belgesini bilgisayarınıza saklamak için hangi düğmeye basarsınız?', opts: ['İndir (PDF)', 'Yazdır önizleme', 'Yer işareti ekle'], ok: 0, why: 'İndir düğmesi belgeyi İndirilenler klasörüne kaydeder; oradan açılır ve yazdırılır.' },
+    { t: 'Sahte ilan', pic: '🏚 💸', q: '“Ev sahibi yurtdışında, anahtar kargoyla, hemen kapora yatırın” diyen ilan hakkında ne düşünürsünüz?', opts: ['Dolandırıcılık olabilir; kapora göndermem', 'Hemen telefonla kart bilgimi veririm', 'Yarısını önden gönderip beklerim'], ok: 0, why: 'Evi göstermeden ve acele ettirerek para isteyen ilan genellikle sahtedir.' },
+    { t: 'Fatura ödeme', pic: '🧾 ✔', q: 'İnternet bankacılığında abone numarasını girip fatura sorguladınız. “Öde” demeden önce mutlaka neyi kontrol edersiniz?', opts: ['Ekranda çıkan abone adının ve fatura tutarının size ait olduğunu', 'Ekranın parlaklık düzeyini', 'Bilgisayarın saat dilimini'], ok: 0, why: 'Tek rakam hatası başkasının faturasını ödemenize yol açabilir; ad ve tutarı mutlaka doğrulayın.' },
+    { t: 'Çıkış', pic: '⏻', q: 'Kütüphanede e-Devlet\'ten belge aldınız. Çıkarken ne yapmalısınız?', opts: ['Çıkış yapmalı', 'Pencereyi simge durumuna küçültmeli', 'Yalnızca tarayıcıyı yenilemeli'], ok: 0, why: 'Ortak bilgisayarda mutlaka çıkış yapılır; açık oturumu sonraki kişi kullanabilir.' },
     { t: 'IBAN', pic: 'TR…', q: 'Apartman yöneticisi IBAN\'ını mesajla gönderdi. Bankada nasıl yazarsınız?', opts: ['Mesajdan seçip kopyalar, bankadaki kutuya yapıştırırım', 'Bakarak elle yazarım', 'Yalnızca son 4 hanesini yazarım'], ok: 0, why: 'IBAN 26 karakterdir; tek rakam hatası paranın gitmemesine ya da yanlış kişiye gitmesine yol açar. Kopyala-yapıştır en güvenlisidir.' },
-    { t: 'Sanal kart', pic: '💳', q: 'İnternet alışverişi için limitli sanal kart kullanmanın faydası nedir?', opts: ['Bilgileri çalınsa bile en fazla limiti kadar harcanabilir', 'Kargo ücretsiz olur', 'Şifre gerekmez'], ok: 0, why: 'Sanal kart asıl kartınızdan ayrı bir numaradır; iş bitince silinebilir.' },
-    { t: 'Adıma kayıtlı hat', pic: '📱', q: 'e-Devlet\'te adınıza açılmış, bilmediğiniz bir telefon hattı gördünüz. Ne yaparsınız?', opts: ['Hattı açan operatöre başvurup kapattırırım; gerekirse savcılığa şikâyet ederim', 'Önemsemem', 'Hattı ben de kullanırım'], ok: 0, why: 'Dolandırıcılar kopyalanan kimlikle hat açabilir; hemen kapattırın.' },
+    { t: 'Sanal kart', pic: '💳', q: 'İnternet alışverişi için limitli sanal kart kullanmanın faydası nedir?', opts: ['Bilgileri çalınsa bile en fazla limiti kadar harcanabilir', 'Banka şifresi gerekmez', 'Harcamalara fatura kesilmez'], ok: 0, why: 'Sanal kart asıl kartınızdan ayrı bir numaradır; iş bitince silinebilir.' },
+    { t: 'Adıma kayıtlı hat', pic: '📱', q: 'e-Devlet\'te adınıza açılmış, bilmediğiniz bir telefon hattı gördünüz. Ne yaparsınız?', opts: ['Hattı açan operatöre başvurup kapattırırım; gerekirse savcılığa şikâyet ederim', 'Önemsemem', 'Sadece e-Devlet şifremi değiştirip bırakırım'], ok: 0, why: 'Dolandırıcılar kopyalanan kimlikle hat açabilir; hemen kapattırın.' },
   ],
 });
 
 export const test15 = test({
   id: 'test15', no: 15, title: '15. hafta testi',
-  desc: 'Bilgi güvenliği: yedekleme, iki adımlı doğrulama, sosyal medya, kişisel veriler, ortak Wi-Fi ve dolandırılınca yapılacaklar üzerine 13 soru.',
+  desc: 'Bilgi güvenliği: antivirüs, yedekleme, iki adımlı doğrulama, kayıp telefon, sosyal medya, kişisel veriler, ortak Wi-Fi ve dolandırılınca yapılacaklar üzerine 15 soru.',
   qs: [
     { t: 'Yedek', pic: '💾', q: 'Yedek nedir?', opts: ['Önemli dosyaların başka bir yerde (USB bellek, harici disk, bulut) duran kopyası', 'Dosyanın adını değiştirmek', 'Dosyayı masaüstüne taşımak'], ok: 0, why: 'Yedek, asıl dosya kaybolunca işe yarayan kopyadır. Aynı bilgisayardaki ikinci klasör yedek sayılmaz.' },
     { t: 'Yedeği denemek', pic: '💾 👁', q: 'Yedek aldıktan sonra ne yapmak iyi olur?', opts: ['Yedekteki bir iki dosyayı açıp çalıştığına bakmak', 'Asıl dosyaları hemen silmek', 'Belleği hep takılı bırakmak'], ok: 0, why: 'Açılmayan yedek, yedek değildir. Bakıp kontrol edin, sonra belleği güvenle çıkarıp saklayın.' },
     { t: 'Üç kopya', pic: '💻 💾 ☁', q: '“Üç kopya” kuralına hangisi uyar?', opts: ['Bilgisayarda + USB bellekte + bulutta', 'Bilgisayarda üç ayrı klasörde', 'Yalnızca telefonda'], ok: 0, why: 'Kopyalardan biri başka bir cihazda, biri de evin dışında (bulutta) olsun; yangın ve hırsızlıkta da kurtulur.' },
-    { t: 'Fidye yazılımı', pic: '🔒💸', q: 'Bilgisayarda “Dosyalarınız şifrelendi, açmak için para gönderin” yazısı çıktı. Ne yaparsınız?', opts: ['Ödemem; bilgisayarı internetten ayırıp temizletir, yedekten geri yüklerim', 'Hemen öderim', 'Bilgisayarı satarım'], ok: 0, why: 'Ödemek dosyaların açılacağını garanti etmez. Asıl çare önceden alınmış yedektir.' },
-    { t: 'İki adımlı doğrulama', pic: '🔑 + 📱', q: 'İki adımlı doğrulama açıkken şifrenizi öğrenen biri hesabınıza girebilir mi?', opts: ['Telefonunuza gelen kod olmadan giremez', 'Hemen girer', 'Yalnızca gece girebilir'], ok: 0, why: 'Şifreden sonra telefonunuza gelen kod da istenir. Bu yüzden kodu kimseye söylemeyin.' },
+    { t: 'Fidye yazılımı', pic: '🔒💸', q: 'Bilgisayarda “Dosyalarınız şifrelendi, açmak için para gönderin” yazısı çıktı. Ne yaparsınız?', opts: ['Ödemem; bilgisayarı internetten ayırıp temizletir, yedekten geri yüklerim', 'Hemen öderim', 'Bilgisayarı uyku moduna alırım'], ok: 0, why: 'Ödemek dosyaların açılacağını garanti etmez. Asıl çare önceden alınmış yedektir.' },
+    { t: 'İki adımlı doğrulama', pic: '🔑 + 📱', q: 'İki adımlı doğrulama açıkken şifrenizi öğrenen biri hesabınıza girebilir mi?', opts: ['Telefonunuza gelen kod olmadan giremez', 'Hemen girer', 'Yalnızca başka tarayıcıdan girebilir'], ok: 0, why: 'Şifreden sonra telefonunuza gelen kod da istenir. Bu yüzden kodu kimseye söylemeyin.' },
     { t: 'Yedek kodlar', pic: '🗝', q: 'İki adımlı doğrulamanın yedek kodları ne işe yarar?', opts: ['Telefonunuz kaybolunca ya da bozulunca hesaba girmeye', 'Şifreyi daha kısa yapmaya', 'Arkadaşlarla paylaşmaya'], ok: 0, why: 'Her yedek kod bir kez kullanılır. Kâğıda yazıp evde güvenli bir yerde saklayın.' },
-    { t: 'Kod isteyen arama', pic: '📞', q: '“Güvenlik ekibinden arıyoruz, telefonunuza gelen kodu söyleyin” diyen biri için ne düşünürsünüz?', opts: ['Dolandırıcıdır; kodu söylemem, kapatırım', 'Gerçekten güvenlik ekibidir', 'Kodun yarısını söylerim'], ok: 0, why: 'Hiçbir banka ya da site kodu telefonla istemez.' },
+    { t: 'Kod isteyen arama', pic: '📞', q: '“Güvenlik ekibinden arıyoruz, telefonunuza gelen kodu söyleyin” diyen biri için ne düşünürsünüz?', opts: ['Dolandırıcıdır; kodu söylemem, kapatırım', 'Gerçekten güvenlik ekibidir', 'Kodu SMS ile geri yollarım'], ok: 0, why: 'Hiçbir banka ya da site kodu telefonla istemez.' },
     { t: 'Tatil paylaşımı', pic: '🏖', q: 'Tatile giderken sosyal medyada hangisi güvenlidir?', opts: ['Döndükten sonra, yalnızca arkadaşlara paylaşmak', 'Giderken “2 hafta ev boş” yazmak', 'Evin konumunu ekleyip herkese açık paylaşmak'], ok: 0, why: 'Evden uzakta olduğunuzu ve evinizin yerini aynı anda söylemek hırsıza davetiyedir.' },
-    { t: 'Taklit hesap', pic: '👥 👥', q: 'Zaten arkadaşınız olan birinin adıyla yeni bir arkadaşlık isteği geldi; ortak arkadaş yok, hesap yeni açılmış. Ne yaparsınız?', opts: ['Onaylamam; sahte hesap olarak bildiririm, gerekirse kişiye telefonla sorarım', 'Onaylarım', 'Ona şifremi gönderirim'], ok: 0, why: 'Dolandırıcılar tanıdığınızın adını ve fotoğrafını kopyalayıp sizden para ister.' },
+    { t: 'Taklit hesap', pic: '👥 👥', q: 'Zaten arkadaşınız olan birinin adıyla yeni bir arkadaşlık isteği geldi; ortak arkadaş yok, hesap yeni açılmış. Ne yaparsınız?', opts: ['Onaylamam; sahte hesap olarak bildiririm, gerekirse kişiye telefonla sorarım', 'Onaylarım', 'Hesabımı herkese açık yaparım'], ok: 0, why: 'Dolandırıcılar tanıdığınızın adını ve fotoğrafını kopyalayıp sizden para ister.' },
     { t: 'Acil para mesajı', pic: '💬 💸', q: 'Bir arkadaşınızın hesabından “Çok acil para lazım, kimseye söyleme” mesajı geldi. Ne yaparsınız?', opts: ['Para göndermem; arkadaşımı bildiğim numarasından ararım', 'Hemen gönderirim', 'Mesajdaki IBAN\'a yarısını gönderirim'], ok: 0, why: 'Hesaplar ele geçirilebilir. Acele ve gizlilik isteği dolandırıcılığın işaretidir.' },
-    { t: 'Anne kızlık soyadı', pic: '☎', q: 'Telefonda bir “kargo görevlisi” anne kızlık soyadınızı soruyor. Ne yaparsınız?', opts: ['Söylemem; kurumu kendi numarasından ben ararım', 'Söylerim', 'Yalnızca ilk harfini söylerim'], ok: 0, why: 'Anne kızlık soyadı bankalarda güvenlik sorusudur; kargo için gerekmez.' },
+    { t: 'Anne kızlık soyadı', pic: '☎', q: 'Telefonda bir “kargo görevlisi” anne kızlık soyadınızı soruyor. Ne yaparsınız?', opts: ['Söylemem; kurumu kendi numarasından ben ararım', 'Söylerim', 'Adresimle birlikte mesaj atarım'], ok: 0, why: 'Anne kızlık soyadı bankalarda güvenlik sorusudur; kargo için gerekmez.' },
     { t: 'Ortak Wi-Fi', pic: '📶 ☕', q: 'Kafedeki şifresiz Wi-Fi\'ye bağlısınız. Hangisini yapmazsınız?', opts: ['İnternet bankacılığı ve e-Devlet işlemi', 'Hava durumuna bakmak', 'Haber okumak'], ok: 0, why: 'Şifresiz ağda gönderdikleriniz başkalarınca görülebilir. Banka işi için ev ağınızı ya da mobil interneti kullanın; Windows sorarsa “Ortak ağ” seçin.' },
     { t: 'Dolandırıldım', pic: '🆘', q: 'Kartınızdan tanımadığınız harcama yapıldı. İlk ne yaparsınız?', opts: ['Kartı hemen kapatırım (internet şubesi ya da kartın arkasındaki numara), sonra harcamaya itiraz ederim', 'Birkaç gün beklerim', 'Sosyal medyada herkese yazarım'], ok: 0, why: 'Sonra şifreleri değiştirin, ekran görüntüleriyle delil saklayın ve karakola ya da savcılığa şikâyette bulunun.' },
+    { t: 'Windows Güvenliği', pic: '🛡', q: 'Şüpheli bir USB bellek ya da dosya indirdiğinizde Windows’ta tarama yapmak için hangi yerleşik araç kullanılır?', opts: ['Windows Güvenliği → Virüs ve tehdit koruması', 'Not Defteri', 'Görev Görünümü'], ok: 0, why: 'Windows Güvenliği yerleşik antivirüstür; hızlı tarama ve özel klasör/USB taraması yapar.' },
+    { t: 'Kayıp telefon', pic: '📱 🔎', q: 'Telefonunuzu kaybettiğinizde ya da çaldırdığınızda Cihazımı Bul ile ilk olarak hangi adımları atarsınız?', opts: ['Haritada yerini kontrol edip cihazı kilitlemek, operatörden hattı kapattırmak', 'Sadece yeni telefon alıp beklemek', 'Şifreleri değiştirmeden birkaç hafta beklemek'], ok: 0, why: 'Cihazı kilitleyip hattı ve banka erişimini güvenceye almak hesaplarınızı korur.' },
   ],
 });

@@ -60,7 +60,7 @@ export const kelimeDipnot = {
     {
       title: 'İmleci yerleştirin',
       html: '<p>Üçüncü satırdaki <b>“ücretsizdir.”</b> sözcüğünün <b>sonuna</b>, noktanın hemen arkasına tıklayın. Dipnot imlecin olduğu yere eklenecek.</p>',
-      manual: 'Tıkladım ✔',
+      on:e=>e.type==='doc-selection' && e.collapsed && e.before.endsWith('ücretsizdir.'),
       hint: 'Satırın sonundaki boşluğa tıklamak da imleci satırın sonuna götürür. Ya da satıra tıklayıp End tuşuna basın.',
     },
     {
@@ -85,7 +85,7 @@ export const kelimeDipnot = {
     {
       title: 'Köprü için seçin',
       html: '<p>Dördüncü satırdaki <b>Çınar Belediyesi</b> sözcüklerini fareyle sürükleyerek seçin (mavi boyansın).</p>',
-      manual: 'Seçtim ✔',
+      on:e=>e.type==='doc-selection' && e.selected==='Çınar Belediyesi',
       hint: 'Ç harfinin hemen soluna basılı tutun, “Belediyesi”nin sonuna kadar sürükleyip bırakın.',
     },
     {

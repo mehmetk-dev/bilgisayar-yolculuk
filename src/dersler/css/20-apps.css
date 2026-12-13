@@ -546,7 +546,7 @@ mark.br-hit.on { background: #ff9632; }
 .xl-grid td.sel { background: #e3f1e8; }
 .xl-grid td.act { outline: 2px solid #1e7145; outline-offset: -2px; background: #fff; z-index: 1; }
 .xl-in { position: absolute; inset: 0; width: 100%; border: 0; outline: 2px solid #1e7145; outline-offset: -2px; font: inherit; padding: 0 0.3em; background: #fff; }
-.xl-chart { position: absolute; top: 2.5em; left: 32em; width: 24em; background: #fff; border: 1px solid #bbb; border-radius: 6px; box-shadow: 0 4px 14px #0002; padding: 0.4em 0.6em; z-index: 4; }
+.xl-chart { position: absolute; top: 2.5em; left: clamp(.5em, 100% - 26em, 32em); width: min(24em, 100% - 1em); box-sizing: border-box; background: #fff; border: 1px solid #bbb; border-radius: 6px; box-shadow: 0 4px 14px #0002; padding: 0.4em 0.6em; z-index: 4; }
 .xl-ch-h { display: flex; justify-content: space-between; align-items: center; font-size: 0.9em; }
 .xl-ch-x { border: 0 !important; background: none; padding: 0 0.3em !important; }
 .xl-chart svg { width: 100%; display: block; }

@@ -45,8 +45,8 @@ export const duseyara = {
       title: 'Formülün parçaları',
       html: `<p>Yazacağımız formül:</p><div class="target" style="font-size:1.05em;overflow-wrap:break-word">=DÜŞEYARA(A2;<wbr>$F$2:$G$7;<wbr>2;<wbr>YANLIŞ)</div>
         <ol class="steps"><li><b>A2</b>: aranan (ürünün adı)</li><li><b>$F$2:$G$7</b>: aranacak tablo (fiyat listesi)</li><li><b>2</b>: tablonun <b>2. sütunundaki</b> değer getirilsin (Fiyat)</li><li><b>YANLIŞ</b>: tam eşleşme (yaklaşık değil)</li></ol>
-        <p class="mut">Parçaları noktalı virgülle ayırın. Tablo adresini yazmak yerine fareyle de seçebilirsiniz: <b>F2</b>'den <b>G7</b>'ye sürükleyin. Ama fareyle seçince <b>$</b> işaretleri gelmez; seçtikten hemen sonra <b>F4</b>'e basın: F2:G7 → $F$2:$G$7 olur.</p>`,
-      manual: 'Anladım ✔',
+        <p class="mut">Parçaları noktalı virgülle ayırın. Tablo adresini yazmak yerine fareyle de seçebilirsiniz: <b>F2</b>'den <b>G7</b>'ye sürükleyin. Ama fareyle seçince <b>$</b> işaretleri gelmez; seçtikten hemen sonra <b>F4</b>'e basın: F2:G7 → $F$2:$G$7 olur.</p><p>Şimdi fiyat listesinin başlangıcı olan <b>F2 hücresine tıklayın.</b></p>`,
+      on:e=>e.type==='xl-select' && e.addr==='F2',
     },
     {
       title: 'İlk formülü yazın',

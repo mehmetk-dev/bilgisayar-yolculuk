@@ -1,3 +1,4 @@
+import { officeFunctions } from './office-functions.js';
 // Hesap Tablosu: Excel benzeri çalışma sayfası. Hücre seçme ve yazma; formüller (+ − * / ^ & ve karşılaştırma,
 // TOPLA, ORTALAMA, MAK, MİN, BAĞ_DEĞ_SAY, BAĞ_DEĞ_DOLU_SAY, BOŞLUKSAY, EĞER, EĞERSAY, ETOPLA, YUVARLA, BİRLEŞTİR, BÜYÜKHARF, KÜÇÜKHARF, YAZIM.DÜZENİ, BUGÜN, TARİH, YIL, AY, GÜN, ETARİHLİ, ALTTOPLAM, ÇARPIM; gg.aa.yyyy tarih hücreleri); göreli ve $ ile sabit başvuru; kopyala-yapıştır ve
 // doldurma tutamacı; otomatik toplam; kalın, para ve yüzde biçimi; koşullu biçimlendirme; sıralama; filtre; sütun grafiği;
@@ -7,11 +8,11 @@
 import { esc } from './util.js';
 import { emojiIcon } from '../svgicons.js'; // gömülü simge yazı tipinde olmayan emojiler (🪣 🧮 🥧) SVG çizilir
 
-const COLS = 'ABCDEFGH';
-const ROWS = 40;
+const COLS = 'ABCDEFGHIJKLMNOP';
+const ROWS = 80;
 export const addr = (r, c) => COLS[c] + (r + 1);
 export function parseAddr(a) {
-  const m = /^\$?([A-H])\$?(\d{1,2})$/.exec(String(a).toUpperCase());
+  const m = /^\$?([A-P])\$?(\d{1,2})$/.exec(String(a).toUpperCase());
   if (!m || +m[2] < 1 || +m[2] > ROWS) return null;
   return { r: +m[2] - 1, c: COLS.indexOf(m[1]) };
 }
@@ -49,7 +50,7 @@ const autoDate = (raw) => !!raw && (DATE_FN.test(raw) || (!raw.startsWith('=') &
 // Formülü (dr, dc) kadar kaydırılmış bir hücreye kopyalarken başvuruları kaydırır; $ olan kısım sabit kalır
 export function shiftFormula(f, dr, dc) {
   if (!f.startsWith('=')) return f;
-  return f.split(/("[^"]*")/).map((part, i) => (i % 2 ? part : part.replace(/(?<![A-Za-zÇĞİÖŞÜçğıöşü$])(\$?)([A-Ha-h])(\$?)(\d{1,2})(?![\d(A-Za-zÇĞİÖŞÜçğıöşü])/g, (all, d1, col, d2, row) => {
+  return f.split(/("[^"]*"|'(?:''|[^'])*'!|[\p{L}_][\p{L}\d_.]*!)/u).map((part, i) => (i % 2 ? part : part.replace(/(?<![A-Za-zÇĞİÖŞÜçğıöşü$])(\$?)([A-Pa-p])(\$?)(\d{1,2})(?![\d(A-Za-zÇĞİÖŞÜçğıöşü])/g, (all, d1, col, d2, row) => {
     const c = d1 ? COLS.indexOf(col.toUpperCase()) : COLS.indexOf(col.toUpperCase()) + dc;
     const r = d2 ? +row : +row + dr;
     if (c < 0 || c >= COLS.length || r < 1 || r > ROWS) return '#BAŞV!';
@@ -61,7 +62,7 @@ export function shiftFormula(f, dr, dc) {
 export function remapRefs(f, newOf) {
   if (!f.startsWith('=')) return f;
   const ok = (n) => n != null && n < ROWS;
-  return f.split(/("[^"]*")/).map((part, i) => (i % 2 ? part : part.replace(/(?<![A-Za-zÇĞİÖŞÜçğıöşü$_])(\$?)([A-Ha-h])(\$?)(\d{1,2})(?::(\$?)([A-Ha-h])(\$?)(\d{1,2}))?(?![\d(A-Za-zÇĞİÖŞÜçğıöşü_])/g, (all, d1, c1, d2, r1, d3, c2, d4, r2) => {
+  return f.split(/("[^"]*"|'(?:''|[^'])*'!|[\p{L}_][\p{L}\d_.]*!)/u).map((part, i) => (i % 2 ? part : part.replace(/(?<![A-Za-zÇĞİÖŞÜçğıöşü$_])(\$?)([A-Pa-p])(\$?)(\d{1,2})(?::(\$?)([A-Pa-p])(\$?)(\d{1,2}))?(?![\d(A-Za-zÇĞİÖŞÜçğıöşü_])/g, (all, d1, c1, d2, r1, d3, c2, d4, r2) => {
     if (+r1 > ROWS || (r2 && +r2 > ROWS)) return all;
     if (!r2) { const n = newOf[+r1 - 1]; return ok(n) ? `${d1}${c1}${d2}${n + 1}` : '#BAŞV!'; }
     const s = Math.min(+r1, +r2) - 1, e = Math.max(+r1, +r2) - 1;
@@ -78,6 +79,18 @@ const isRange = (x) => x && x.range;
 const numsOf = (args, num) => args.flatMap((a) => (isRange(a) ? a.vals.filter((v) => typeof v === 'number') : [num(a)]));
 const low = (s) => String(s).toLocaleLowerCase('tr');
 // EĞERSAY/ETOPLA ölçütü: ">=50", "<>Kira", "Geçti", 10
+// Sayfa adı içinde boşluk ve tek tırnak bulunabilir. Metin sabitlerine dokunma.
+export function renameReferences(formula, from, to) {
+  if (!formula.startsWith('=')) return formula;
+  return formula.replace(/"[^"]*"|('(?:''|[^'])*'|[\p{L}_][\p{L}\d_.]*)!/gu,(all,name)=>{
+    if (!name) return all;
+    const original=name.startsWith("'") ? name.slice(1,-1).replaceAll("''","'") : name;
+    if (low(original)!==low(from)) return all;
+    if (to===null) return '#BAŞV!';
+    return (/^[\p{L}_][\p{L}\d_.]*$/u.test(to) ? to : "'"+to.replaceAll("'","''")+"'")+'!';
+  });
+}
+
 function criterion(cr) {
   const m = /^(<=|>=|<>|<|>|=)?(.*)$/.exec(String(cr));
   const op = m[1] || '=', rhs = m[2], n = parseNumber(rhs);
@@ -96,7 +109,6 @@ const FUNCS = {
   'BAĞ_DEĞ_SAY': (a) => a.flatMap((x) => (isRange(x) ? x.vals : [x])).filter((v) => typeof v === 'number').length,
   'BAĞ_DEĞ_DOLU_SAY': (a) => a.flatMap((x) => (isRange(x) ? x.vals : [x])).filter((v) => v !== '' && v != null).length,
   'BOŞLUKSAY': (a) => { if (!isRange(a[0])) throw new FErr('#DEĞER!'); return a[0].vals.filter((v) => v === '' || v == null).length; },
-  'EĞER': (a) => { if (a.length < 2) throw new FErr('#DEĞER!'); const c = a[0]; return (typeof c === 'string' ? c !== '' : !!c) ? a[1] : (a.length > 2 ? a[2] : false); },
   YUVARLA: (a, num) => { const k = 10 ** Math.round(num(a[1] ?? 0)); return Math.round(num(a[0]) * k) / k; },
   'EĞERSAY': (a) => { if (!isRange(a[0])) throw new FErr('#DEĞER!'); const t = criterion(a[1] ?? ''); return a[0].vals.filter(t).length; },
   ETOPLA: (a, num) => {
@@ -158,7 +170,9 @@ FUNCS.ALTTOPLAM = (a, num) => {
   return FUNCS[fn](a.slice(1).map((x) => (isRange(x) && x.skip ? { ...x, vals: x.vals.filter((_, i) => !x.skip[i]) } : x)), num);
 };
 // Türkçe harfsiz yazılışlar kabul edilir (EGER → EĞER). İngilizce adlar (SUM, IF…) ve “SAY” Türkçe Excel'de yoktur: #AD? verir.
-const ALIAS = { CARPIM: 'ÇARPIM', BAG_DEG_SAY: 'BAĞ_DEĞ_SAY', BAG_DEG_DOLU_SAY: 'BAĞ_DEĞ_DOLU_SAY', BOSLUKSAY: 'BOŞLUKSAY',
+Object.assign(FUNCS,officeFunctions({isRange,criterion,txt,low,FErr}));
+const ALIAS = { INDIS:'İNDİS', SAGDAN:'SAĞDAN', PARCAAL:'PARÇAAL', COKEĞERSAY:'ÇOKEĞERSAY',
+  COKEGERSAY:'ÇOKEĞERSAY', COKETOPLA:'ÇOKETOPLA', CAPRAZARA:'ÇAPRAZARA', KACINCI:'KAÇINCI', EGERHATA:'EĞERHATA', CARPIM: 'ÇARPIM', BAG_DEG_SAY: 'BAĞ_DEĞ_SAY', BAG_DEG_DOLU_SAY: 'BAĞ_DEĞ_DOLU_SAY', BOSLUKSAY: 'BOŞLUKSAY',
   BUGUN: 'BUGÜN', TARIH: 'TARİH', GUN: 'GÜN', ETARIHLI: 'ETARİHLİ', DUSEYARA: 'DÜŞEYARA', MIN: 'MİN', EGER: 'EĞER', EGERSAY: 'EĞERSAY',
   BIRLESTIR: 'BİRLEŞTİR', BUYUKHARF: 'BÜYÜKHARF', KUCUKHARF: 'KÜÇÜKHARF', 'YAZIM.DUZENI': 'YAZIM.DÜZENİ' };
 // İngilizce Excel'in adları: hata açıklamasında Türkçesi söylenir
@@ -168,21 +182,31 @@ export const EN_NAMES = { SUM: 'TOPLA', AVERAGE: 'ORTALAMA', MAX: 'MAK', IF: 'E�
 
 // Formül değerlendirici: get(addr) hücrenin değerini verir (sayı, yazı ya da hata fırlatır);
 // isSub(addr): hücrede ALTTOPLAM formülü var mı (ALTTOPLAM aralıktaki bu hücreleri atlar)
-function evaluate(src, get, isSub) {
+export function evaluate(src, get, isSub, tokens) {
   const re = /\s*(?:(\d+(?:,\d+)?)|"([^"]*)"|(\$?[A-Za-zÇĞİÖŞÜçğıöşü_]+(?:\.[A-Za-zÇĞİÖŞÜçğıöşü_]+)*\$?\d*)|(<=|>=|<>|.))/y;
   const reInt = /\s*(?:(\d+)|"([^"]*)"|(\$?[A-Za-zÇĞİÖŞÜçğıöşü_]+(?:\.[A-Za-zÇĞİÖŞÜçğıöşü_]+)*\$?\d*)|(<=|>=|<>|.))/y; // virgül ondalık değil, ayırıcı
   // Formülde hiç ; yoksa işlev parantezinin içindeki virgül ayırıcıdır: =DÜŞEYARA(A2,$F$2:$G$7,2,0). Dışında (=2,5*3) ondalık virgüldür.
   const commaSep = !src.replace(/"[^"]*"/g, '').includes(';');
-  const toks = [], calls = [];
+  const toks = tokens || [], calls = [];
   let m, pos = 0;
   while (pos < src.length) {
+    if (src[pos]==="'" || src[pos]==='#' || /\s/.test(src[pos])) {
+      const sheet=/^\s*'((?:''|[^'])+)'!/.exec(src.slice(pos));
+      if (sheet) {
+        toks.push({t:'id',v:sheet[1].replaceAll("''","'").toLocaleUpperCase('tr')},{t:'op',v:'!'});
+        pos+=sheet[0].length;
+        continue;
+      }
+      const broken=/^\s*#BAŞV!\$?[A-P]?\$?\d*/i.exec(src.slice(pos));
+      if (broken) { toks.push({t:'refError'}); pos+=broken[0].length; continue; }
+    }
     const r = commaSep && calls.at(-1) ? reInt : re;
     r.lastIndex = pos;
     if (!(m = r.exec(src))) break;
     pos = r.lastIndex;
     if (m[1]) toks.push({ t: 'num', v: parseFloat(m[1].replace(',', '.')) });
     else if (m[2] !== undefined) toks.push({ t: 'str', v: m[2] });
-    else if (m[3]) toks.push({ t: 'id', v: m[3].toLocaleUpperCase('tr') });
+    else if (m[3]) toks.push({ t: 'id', v: parseAddr(m[3]) ? m[3].toUpperCase() : m[3].toLocaleUpperCase('tr') });
     else if (m[4].trim()) {
       if (m[4] === '(') calls.push(toks.at(-1)?.t === 'id');
       else if (m[4] === ')') calls.pop();
@@ -201,22 +225,49 @@ function evaluate(src, get, isSub) {
     if (n === null) throw new FErr('#DEĞER!');
     return n;
   };
-  function range(a, b) {
+  function range(a, b, sheetName) {
     const p = parseAddr(a), q = parseAddr(b);
     if (!p || !q) throw new FErr('#BAŞV!');
     const vals = [], skip = [];
-    for (let r = Math.min(p.r, q.r); r <= Math.max(p.r, q.r); r++) for (let c = Math.min(p.c, q.c); c <= Math.max(p.c, q.c); c++) { vals.push(get(addr(r, c))); skip.push(!!isSub?.(addr(r, c))); }
+    for (let r = Math.min(p.r, q.r); r <= Math.max(p.r, q.r); r++) for (let c = Math.min(p.c, q.c); c <= Math.max(p.c, q.c); c++) { vals.push(get(addr(r, c),sheetName)); skip.push(!!isSub?.(addr(r, c),sheetName)); }
     return { range: true, vals, skip, cols: Math.abs(q.c - p.c) + 1, rows: Math.abs(q.r - p.r) + 1 };
   }
   function primary() {
     const t = toks[i++];
     if (!t) throw new FErr('#DEĞER!');
+    if (t.t === 'refError') throw new FErr('#BAŞV!');
     if (t.t === 'num' || t.t === 'str') return t.v;
     if (t.t === 'op' && t.v === '(') { const v = compare(); if (!eat(')')) throw new FErr('#DEĞER!'); return v; }
     if (t.t === 'id') {
+      if (eat('!')) {
+        const ref=toks[i++];
+        if (ref?.t!=='id' || !parseAddr(ref.v)) throw new FErr('#BAŞV!');
+        if (eat(':')) return range(ref.v,toks[i++]?.v,t.v);
+        return get(ref.v.replace(/\$/g,''),t.v);
+      }
       if (peek()?.v === '(') {
         i++;
         const name = ALIAS[t.v.replace(/İ/g, 'I')] || ALIAS[t.v] || t.v;
+        // Seçilmeyen dalda sıfıra bölme olsa da sonucu etkilememeli.
+        if (name==='EĞERHATA' || name==='EĞER') {
+          const parts=[];
+          let start=i, depth=0;
+          for (;i<toks.length;i++) {
+            const token=toks[i];
+            if(token.t!=='op') continue;
+            if(!depth && [';',',',')'].includes(token.v)) {
+              if(start===i) throw new FErr('#DEĞER!');
+              parts.push(toks.slice(start,i));
+              start=i+1;
+              if(token.v===')') break;
+            } else if(token.v==='(') depth++;
+            else if(token.v===')') depth--;
+          }
+          if(!eat(')') || parts.length<2 || parts.length>(name==='EĞER'?3:2)) throw new FErr('#DEĞER!');
+          const run=k=>evaluate('',get,isSub,parts[k]);
+          if(name==='EĞER') return run(0)?run(1):parts.length===3?run(2):false;
+          try { return run(0); } catch(error) { if(!(error instanceof FErr)) throw error; return run(1); }
+        }
         const fn = FUNCS[name];
         if (!fn) throw new FErr('#AD?');
         const args = [];
@@ -332,7 +383,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
       <span class="xl-sep"></span><button type="button" data-act="tl" title="Para birimi biçimi">₺</button><button type="button" data-act="pct" title="Yüzde Stili">%</button><button type="button" data-act="dec-up" title="Ondalık Artır">,0→,00</button><button type="button" data-act="dec-down" title="Ondalık Azalt">,00→,0</button><button type="button" data-act="date" title="Tarih biçimi (gg.aa.yyyy)">📅</button><button type="button" data-act="plain" title="Genel biçim (biçimi kaldır)">123</button>
       <span class="xl-sep"></span><button type="button" data-act="sum" title="Otomatik Toplam">∑ Otomatik Toplam</button>
       <span class="xl-sep"></span><button type="button" data-act="asc" title="Küçükten büyüğe sırala">↑ A→Z</button><button type="button" data-act="desc" title="Büyükten küçüğe sırala">↓ Z→A</button>
-      <span class="xl-sep"></span><button type="button" data-act="chart" title="Seçili alandan sütun grafiği">📊 Sütun grafiği</button><button type="button" data-act="pie" title="Seçili alandan pasta grafiği: her parçanın bütünün ne kadarı olduğunu gösterir">${emojiIcon('🥧')} Pasta grafiği</button>
+      <span class="xl-sep"></span><button type="button" data-act="chart" title="Seçili alandan sütun grafiği">📊 Sütun grafiği</button><button type="button" data-act="line" title="Seçili alandan çizgi grafiği">📈 Çizgi grafiği</button><button type="button" data-act="pie" title="Seçili alandan pasta grafiği: her parçanın bütünün ne kadarı olduğunu gösterir">${emojiIcon('🥧')} Pasta grafiği</button>
       <span class="xl-sep"></span><button type="button" data-act="cond" title="Koşullu biçimlendirme: belli değerleri renklendir">🎨 Koşullu Biçim</button><button type="button" data-act="valid" title="Veri Doğrulama (Excel'de Veri sekmesinde): hücreye yalnızca listedeki seçenekler girilsin (açılır liste)">✔ Açılır Liste</button><button type="button" data-act="filter" title="Filtre: yalnızca istenen satırları göster">🔽 Filtre</button><button type="button" data-act="pivot" title="Özet Tablo: uzun listeyi formülsüz özetler (ör. her kategorinin toplamı)">${emojiIcon('🧮')} Özet Tablo</button><button type="button" data-act="subtotal" title="Alt Toplam: sıralı listede her grubun altına toplam satırı ekler (Excel'de Veri sekmesi → Anahat)">🔢 Alt Toplam</button>
       <span class="xl-sep"></span><button type="button" data-act="merge" title="Seçili hücreleri tek hücre yapar ve ortalar">⊞ Birleştir ve Ortala</button><button type="button" data-act="wrap" title="Uzun yazıyı hücre içinde alt satıra indirir">↲ Metni Kaydır</button><button type="button" data-act="freeze" title="Bölmeleri Dondur (Excel'de Görünüm sekmesinde): Üst Satırı Dondur, Bölmeleri Çöz">❄ Bölmeleri Dondur ▾</button>
       <span class="xl-sep"></span><button type="button" data-act="unlock" title="Hücre kilidini aç: sayfa korunsa da seçili hücrelere yazılabilsin">🔓 Hücre Kilidini Aç</button><button type="button" data-act="protect" class="xl-protbtn" title="Sayfayı Koru: kilidi açılmamış hücreler değiştirilemez">🔒 Sayfayı Koru</button>
@@ -363,6 +414,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
   let fill = null; // doldurma tutamacıyla sürükleme
   let colW = {}; // sütun genişlikleri (em): { 0: 12 }
   let merges = []; // birleştirilmiş hücreler: { r1, c1, r2, c2 }
+  wrap.addEventListener('scroll',()=>emit('xl-scroll',{top:wrap.scrollTop,frozen}));
   let frozen = false; // üst satır dondurulmuş mu
   let prot = null; // sayfa koruması: { pass } (pass boşsa parolasız); kilidi açık hücreler fmt[a].open
   let hist = null, histAt = 0; // geri al / yinele: her render'da sayfa değiştiyse durumu saklanır (bkz. record)
@@ -395,24 +447,32 @@ export function sheet({ desk, body, args, emit, setTitle }) {
 
   const sel = () => ({ r1: Math.min(anchor.r, act.r), c1: Math.min(anchor.c, act.c), r2: Math.max(anchor.r, act.r), c2: Math.max(anchor.c, act.c) });
   const selAddr = () => { const s = sel(); return s.r1 === s.r2 && s.c1 === s.c2 ? addr(s.r1, s.c1) : `${addr(s.r1, s.c1)}:${addr(s.r2, s.c2)}`; };
-  const td = (a) => body.querySelector(`td[data-a="${a}"]`);
+  // Izgara bir kez oluşturulur. Her çizimde bütün hücreleri yeniden aramayın.
+  const gridCells = new Map([...wrap.querySelectorAll('td[data-a]')].map(el=>[el.dataset.a,el]));
+  const td = a => gridCells.get(a);
 
-  const isSubCell = (a) => /^=.*\b(ALTTOPLAM|SUBTOTAL)\s*\(/i.test(cells[a] || '');
+  const isSubCell = (a,index=curSheet) => /^=.*\b(ALTTOPLAM|SUBTOTAL)\s*\(/i.test((index===curSheet ? cells : sheets[index]?.data?.cells)?.[a] || '');
   // Hücre değeri: formüllerde döngüye karşı korumalı
-  function value(a, seen = new Set()) {
-    const raw = cells[a];
+  function value(a, seen = new Set(), index=curSheet) {
+    const raw = (index===curSheet ? cells : sheets[index]?.data?.cells)?.[a];
+    const key=index+':'+a;
     if (raw == null || raw === '') return '';
     if (!raw.startsWith('=')) { const n = parseNumber(raw) ?? parseDate(raw); return n === null ? raw : n; }
-    if (seen.has(a)) throw new FErr('#BAŞV!');
-    seen.add(a);
-    try { return evaluate(raw.slice(1), (b) => value(b, seen), isSubCell); } finally { seen.delete(a); }
+    if (seen.has(key)) throw new FErr('#BAŞV!');
+    seen.add(key);
+    const indexOf=name=>name==null?index:sheets.findIndex(x=>low(x.name)===low(name));
+    try { return evaluate(raw.slice(1), (b,name) => {
+      const j=indexOf(name);
+      if(j<0) throw new FErr('#BAŞV!');
+      return value(b,seen,j);
+    }, (b,name)=>isSubCell(b,indexOf(name))); } finally { seen.delete(key); }
   }
   // Biçim verilmemiş hücre tarih gibi mi görünsün? Excel gibi: yazılmış tarih, BUGÜN()/TARİH() ya da “tarih ± gün” (=D2+30)
   function isDate(a, depth = 0) {
     if (fmt[a]?.f) return fmt[a].f === 'date';
     const raw = cells[a];
     if (autoDate(raw)) return true;
-    const m = depth < 5 && /^=\s*\$?([A-H])\$?(\d{1,2})\s*[+-]\s*\d+(,\d+)?\s*$/i.exec(raw || '');
+    const m = depth < 5 && /^=\s*\$?([A-P])\$?(\d{1,2})\s*[+-]\s*\d+(,\d+)?\s*$/i.exec(raw || '');
     return !!m && isDate(m[1].toUpperCase() + m[2], depth + 1);
   }
   function show(a) {
@@ -421,7 +481,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
   }
 
   // Toplam satırı: içinde birden çok satırı kapsayan bir aralık (ör. =TOPLA(B2:B5)) olan satır. Sıralama ve filtre buna dokunmaz.
-  const totalRow = (r) => [...COLS].some((_, c) => [...(cells[addr(r, c)] || '').matchAll(/\$?[A-H]\$?(\d{1,2}):\$?[A-H]\$?(\d{1,2})/gi)].some((m) => m[1] !== m[2]) && (cells[addr(r, c)] || '').startsWith('='));
+  const totalRow = (r) => [...COLS].some((_, c) => [...(cells[addr(r, c)] || '').matchAll(/\$?[A-P]\$?(\d{1,2}):\$?[A-P]\$?(\d{1,2})/gi)].some((m) => m[1] !== m[2]) && (cells[addr(r, c)] || '').startsWith('='));
   const COND = { kirmizi: 'Kırmızı', yesil: 'Yeşil', sari: 'Sarı' };
   function condColor(a, r, c, v) {
     let col = null;
@@ -522,6 +582,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     body.querySelectorAll('tbody th').forEach((th, r) => th.classList.toggle('xl-olrow', !!subt && (subt.rows.includes(r) || r === subt.grand)));
     renderFilter();
     renderSheets();
+    if (chart) drawChart(); else $('.xl-chart').hidden=true;
     paintSel();
     setTitle(`${dirty ? '*' : ''}${fileName || 'Kitap1'} - Hesap Tablosu`);
     record();
@@ -597,7 +658,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     render();
     const s = show(a);
     emit('xl-edit', { addr: a, raw, value: s.v, text: s.text, error: s.err ? s.text : null });
-    if (chart) drawChart();
+
   }
 
   // ---- Düzenleme ----
@@ -642,7 +703,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     const f = field();
     if (!f || !f.value.startsWith('=')) return;
     const v = f.value, pos = f.selectionEnd;
-    const re = /(?<![A-Za-zÇĞİÖŞÜçğıöşü_$])(\$?)([A-Ha-h])(\$?)(\d{1,2})(?::(\$?)([A-Ha-h])(\$?)(\d{1,2}))?(?![\d(A-Za-zÇĞİÖŞÜçğıöşü_])/g;
+    const re = /(?<![A-Za-zÇĞİÖŞÜçğıöşü_$])(\$?)([A-Pa-p])(\$?)(\d{1,2})(?::(\$?)([A-Pa-p])(\$?)(\d{1,2}))?(?![\d(A-Za-zÇĞİÖŞÜçğıöşü_])/g;
     let m, hit = null;
     while ((m = re.exec(v))) if (m.index <= pos && pos <= m.index + m[0].length) hit = m;
     if (!hit) return;
@@ -662,7 +723,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     body.querySelectorAll('td.xl-ref').forEach((x) => x.classList.remove('xl-ref'));
     const v = editing?.input.value || '';
     if (!v.startsWith('=')) return;
-    const re = /(?<![A-Za-zÇĞİÖŞÜçğıöşü_$])\$?([A-Ha-h])\$?(\d{1,2})(?::\$?([A-Ha-h])\$?(\d{1,2}))?(?![\d(A-Za-zÇĞİÖŞÜçğıöşü_])/g;
+    const re = /(?<![A-Za-zÇĞİÖŞÜçğıöşü_$])\$?([A-Pa-p])\$?(\d{1,2})(?::\$?([A-Pa-p])\$?(\d{1,2}))?(?![\d(A-Za-zÇĞİÖŞÜçğıöşü_])/g;
     for (const m of v.replace(/"[^"]*"/g, (q) => ' '.repeat(q.length)).matchAll(re)) {
       const p = parseAddr(m[1] + m[2]), q = m[3] ? parseAddr(m[3] + m[4]) : p;
       if (!p || !q) continue;
@@ -681,7 +742,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
       emit('xl-valid-reject', { addr: a, value: raw });
       desk.dialogs.ask({ title: 'Hesap Tablosu', icon: '⛔', text: `<b>Girdiğiniz değer geçersiz.</b><br>Bu hücreye yalnızca şunlar girilebilir: <b>${v.list.map(esc).join(', ')}</b>.`, buttons: [['ok', 'Tamam', true]] });
       wrap.focus({ preventScroll: true });
-      return;
+      return false;
     }
     setCell(a, input.value);
     select(act.r + dr, act.c + dc);
@@ -846,7 +907,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     while (c1 > 0 && cells[addr(hr, c1 - 1)]) c1--;
     while (c2 < COLS.length - 1 && cells[addr(hr, c2 + 1)]) c2++;
     const inRow = (r) => { for (let c = c1; c <= c2; c++) if (cells[addr(r, c)]) return true; return false; };
-    const sumRow = (r) => { for (let c = c1; c <= c2; c++) if (/^=.*[A-H]\$?\d+:/i.test(cells[addr(r, c)] || '')) return true; return false; };
+    const sumRow = (r) => { for (let c = c1; c <= c2; c++) if (/^=.*[A-P]\$?\d+:/i.test(cells[addr(r, c)] || '')) return true; return false; };
     let r2 = hr; while (r2 + 1 < ROWS && inRow(r2 + 1) && !sumRow(r2 + 1)) r2++;
     return r2 > hr ? { hr, r2, c1, c2 } : null;
   }
@@ -1008,7 +1069,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     pop.hidden = true;
     dirty = true;
     render();
-    if (chart) drawChart();
+
     if (!quiet) emit('xl-subtotal', { op: 'add', by: show(addr(t.hr, by)).text, col: COLS[by], fn, fnName: SUBNAME[fn][0], cols: cols.map((c) => COLS[c]), below, replaced: old.rows.length > 0,
       groups: groups.map((g) => g.key), rows: subt.rows.map((r) => r + 1), grand: grand + 1 });
   }
@@ -1206,6 +1267,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     const s = chart;
     const labels = [], vals = [];
     for (let r = s.r1; r <= s.r2; r++) {
+      if(hiddenRow(r)) continue;
       const nums = []; let lab = '';
       for (let c = s.c1; c <= s.c2; c++) { const v = show(addr(r, c)).v; if (typeof v === 'number') nums.push(v); else if (v && !lab) lab = String(v); }
       if (nums.length) { labels.push(lab || String(r + 1)); vals.push(nums[0]); }
@@ -1229,24 +1291,34 @@ export function sheet({ desk, body, args, emit, setTitle }) {
         <ul>${vals.map((v, k) => `<li><i style="background:${PIE[k % PIE.length]}"></i>${esc(labels[k].slice(0, 18))} <b>%${Math.round(Math.max(0, v) / sum * 100)}</b></li>`).join('')}</ul></div>`;
       return true;
     }
-    const max = Math.max(...vals, 0) || 1, W = 360, H = 200, bw = W / vals.length;
-    el.innerHTML = `<div class="xl-ch-h"><b>Grafik</b><button type="button" class="xl-ch-x" title="Grafiği kaldır">✕</button></div>
-      <svg viewBox="0 0 ${W} ${H + 40}" role="img" aria-label="Sütun grafiği">${vals.map((v, k) => {
-        const h = Math.max(0, v / max * H), x = k * bw + bw * 0.15, w = bw * 0.7;
-        return `<rect x="${x}" y="${H - h}" width="${w}" height="${h}" rx="3" fill="#2e7d32"><title>${esc(labels[k])}: ${fmtNum(v)}</title></rect>
-          <text x="${x + w / 2}" y="${H - h - 4}" text-anchor="middle" font-size="11">${fmtNum(v)}</text>
-          <text x="${x + w / 2}" y="${H + 16}" text-anchor="middle" font-size="12">${esc(labels[k].slice(0, 12))}</text>`;
-      }).join('')}<line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="#888"/></svg>`;
+    const high = Math.max(...vals,0), low = Math.min(...vals,0);
+    const W=360, H=200, bw=W/vals.length;
+    const y=v=>16+(high-v)*(H-32)/(high-low||1);
+    const x=i=>(i+.5)*bw;
+    const line=s.type==='line', title=line?'Çizgi grafiği':'Sütun grafiği';
+    const stride=Math.ceil(vals.length/7);
+    el.innerHTML = `<div class="xl-ch-h"><b>${title}</b><button type="button" class="xl-ch-x" title="Grafiği kaldır">✕</button></div>
+      <svg viewBox="0 0 ${W} ${H+28}" role="img" aria-label="${title}">
+      <line x1="0" y1="${y(0)}" x2="${W}" y2="${y(0)}" stroke="#888"/>
+      ${line?'<polyline fill="none" stroke="#147d68" stroke-width="2" points="'+vals.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>':''}
+      ${vals.map((v,i)=>{
+        const color=v<0?'#bc4137':'#147d68';
+        const shape=line ? `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${color}"/>` :
+          `<rect x="${x(i)-bw*.35}" y="${Math.min(y(0),y(v))}" width="${bw*.7}" height="${Math.abs(y(v)-y(0))}" rx="2" fill="${color}"/>`;
+        return `<g><title>${esc(labels[i])}: ${fmtNum(v)}</title>${shape}${i%stride===0?`
+          <text x="${x(i)}" y="${y(v)+(v<0?15:-7)}" text-anchor="middle" font-size="11">${fmtNum(v)}</text>
+          <text x="${x(i)}" y="${H+15}" text-anchor="middle" font-size="11">${esc(labels[i].slice(0,8))}</text>`:''}</g>`;
+      }).join('')}</svg>`;
     return true;
   }
 
   // ---- Dosya ----
   const fsApi = desk.fs.dialogApi();
-  const snap = () => ({ cells: { ...cells }, fmt: structuredClone(fmt), rules: structuredClone(rules), valids: structuredClone(valids), colW: { ...colW }, merges: structuredClone(merges), frozen, pageSet: { ...pageSet }, prot: prot && { ...prot }, ...(subt ? { subt: structuredClone(subt) } : {}) });
+  const snap = () => ({ chart:chart && {...chart}, cells: { ...cells }, fmt: structuredClone(fmt), rules: structuredClone(rules), valids: structuredClone(valids), colW: { ...colW }, merges: structuredClone(merges), frozen, pageSet: { ...pageSet }, prot: prot && { ...prot }, ...(subt ? { subt: structuredClone(subt) } : {}) });
   const content = () => {
     const cur = snap();
-    if (sheets.length === 1) return cur;
-    return { ...cur, cur: curSheet, sheets: sheets.map((x, i) => ({ name: x.name, color: x.color, ...(i === curSheet ? cur : x.data) })) };
+    if (sheets.length === 1 && sheets[0].name==='Sayfa1' && !sheets[0].color) return cur;
+    return { ...cur, cur: curSheet, sheets: sheets.map((x, i) => ({ name: x.name, color: x.color, ...(i === curSheet ? cur : structuredClone(x.data)) })) };
   };
 
   // ---- Çalışma sayfaları (alt sekmeler) ----
@@ -1272,7 +1344,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     histAt = to;
     const { d, sel: s } = hist[to];
     const c = structuredClone(d);
-    cells = c.cells; fmt = c.fmt; rules = c.rules; valids = c.valids; colW = c.colW; merges = c.merges; frozen = c.frozen; pageSet = c.pageSet; prot = c.prot; subt = c.subt || null;
+    chart = c.chart || null; cells = c.cells; fmt = c.fmt; rules = c.rules; valids = c.valids; colW = c.colW; merges = c.merges; frozen = c.frozen; pageSet = c.pageSet; prot = c.prot; subt = c.subt || null;
     act = s.act; anchor = s.anchor; clip = null;
     dirty = true; render();
     emit('xl-undo', { dir: dir < 0 ? 'undo' : 'redo' });
@@ -1284,7 +1356,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     curSheet = i;
     const d = sheets[i].data || {};
     cells = { ...(d.cells || {}) }; fmt = d.fmt || {}; rules = d.rules || []; valids = d.valids || []; colW = { ...(d.colW || {}) }; merges = d.merges || []; frozen = !!d.frozen; pageSet = { orient: 'dikey', fit: false, grid: false, ...(d.pageSet || {}) }; prot = d.prot || null; subt = d.subt || null;
-    filt = null; chart = null; clip = null; $('.xl-chart').hidden = true;
+    filt = null; chart = d.chart ? {...d.chart} : null; clip = null; $('.xl-chart').hidden = true;
     anchor = act = { r: 0, c: 0 };
     render();
     resetHist();
@@ -1298,6 +1370,19 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     useSheet(sheets.length - 1);
     emit('xl-sheet', { op: 'add', name: sheets[curSheet].name, count: sheets.length });
   }
+  function updateReferences(from,to) {
+    sheets.forEach((sheet,i)=>{
+      const data=i===curSheet?cells:sheet.data?.cells;
+      if (!data) return;
+      for(const a of Object.keys(data)) data[a]=renameReferences(data[a],from,to);
+    });
+    // Önceki sekme adını taşıyan bir geri alma kaydı bağlantıları bozmamalı.
+    for (const entry of hist || []) {
+      const data=entry.d.cells;
+      for(const a of Object.keys(data)) data[a]=renameReferences(data[a],from,to);
+      entry.key=JSON.stringify(entry.d);
+    }
+  }
   function renameSheet(i) {
     const tab = body.querySelector(`.xl-sh[data-i="${i}"]`);
     const inp = document.createElement('input');
@@ -1309,7 +1394,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
       if (done) return;
       done = true;
       const v = inp.value.trim().replace(/[\\/?*[\]:]/g, '');
-      if (ok && v && v !== sheets[i].name && !sheets.some((x, k) => k !== i && x.name.toLowerCase() === v.toLowerCase())) { sheets[i].name = v; dirty = true; emit('xl-sheet', { op: 'rename', name: v, count: sheets.length }); }
+      if (ok && v && v !== sheets[i].name && !sheets.some((x, k) => k !== i && low(x.name) === low(v))) { updateReferences(sheets[i].name,v); sheets[i].name = v; dirty = true; emit('xl-sheet', { op: 'rename', name: v, count: sheets.length }); }
       else if (ok && v && v !== sheets[i].name) desk.toast('Ad kullanılıyor', 'Aynı adı taşıyan başka bir çalışma sayfası var.', '⚠');
       render();
     };
@@ -1349,6 +1434,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     const a = await desk.dialogs.ask({ title: 'Sayfa silinsin mi?', icon: '🗑', text: `<b>${esc(sheets[i].name)}</b> sayfası ve içindekiler kalıcı olarak silinecek.`, buttons: [['yes', 'Sil'], ['no', 'Vazgeç', true]] });
     if (a !== 'yes') return;
     const name = sheets[i].name;
+    updateReferences(name,null);
     stash();
     sheets.splice(i, 1);
     dirty = true;
@@ -1377,20 +1463,20 @@ export function sheet({ desk, body, args, emit, setTitle }) {
   function load(data, name = null, fld = folder) {
     cells = { ...(data?.cells || {}) }; fmt = structuredClone(data?.fmt || {}); rules = structuredClone(data?.rules || []); valids = structuredClone(data?.valids || []); filt = null; clip = null;
     if (data?.sheets?.length) {
-      sheets = data.sheets.map((x) => ({ name: x.name, color: x.color || '', data: structuredClone({ cells: x.cells, fmt: x.fmt, rules: x.rules, valids: x.valids, colW: x.colW, merges: x.merges, frozen: x.frozen, pageSet: x.pageSet, prot: x.prot, subt: x.subt }) }));
+      sheets = data.sheets.map((x) => ({ name: x.name, color: x.color || '', data: structuredClone({ chart:x.chart, cells: x.cells, fmt: x.fmt, rules: x.rules, valids: x.valids, colW: x.colW, merges: x.merges, frozen: x.frozen, pageSet: x.pageSet, prot: x.prot, subt: x.subt }) }));
       curSheet = Math.min(data.cur || 0, sheets.length - 1);
       const d = sheets[curSheet].data;
       cells = { ...(d.cells || {}) }; fmt = d.fmt || {}; rules = d.rules || []; valids = d.valids || []; data = d;
     } else { sheets = [{ name: 'Sayfa1', color: '' }]; curSheet = 0; }
     colW = { ...(data?.colW || {}) }; merges = structuredClone(data?.merges || []); frozen = !!data?.frozen; prot = data?.prot ? { ...data.prot } : null; subt = data?.subt ? structuredClone(data.subt) : null; pageSet = { orient: 'dikey', fit: false, grid: false, ...(data?.pageSet || {}) };
-    fileName = name; folder = fld; dirty = false; chart = null;
+    fileName = name; folder = fld; dirty = false; chart = data?.chart ? {...data.chart} : null;
     $('.xl-chart').hidden = true;
     anchor = act = { r: 0, c: 0 };
     render();
     resetHist();
   }
   async function save(asNew) {
-    if (desk.dialogs.busy) return false;
+    if (desk.dialogs.busy || (editing && commit()===false)) return false;
     let r = fileName && !asNew ? { folder, name: fileName } : await desk.dialogs.file({ mode: 'save', fs: fsApi, folder, name: fileName || 'Kitap1.xlsx', ext: '.xlsx', typeLabel: 'Excel Çalışma Kitabı (*.xlsx)' });
     wrap.focus({ preventScroll: true });
     if (!r) return false;
@@ -1431,7 +1517,8 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     return { info, html: `<div style="display:flex;flex-direction:column;align-items:center;gap:0.3em;max-height:17em;overflow:auto;width:100%;box-sizing:border-box;padding:0.3em">${sheets}</div><div class="dlg-pvnote ${pages > 1 ? 'bad' : 'ok'}">${notes.join('<br>')}<br><small>Kâğıt: A4, ${yatay ? 'yatay' : 'dikey'}${pageSet.fit ? ', sayfaya sığdırılmış' : ''}</small></div>` };
   }
   async function confirmDiscard() {
-    if (!dirty || !Object.keys(cells).length) return true;
+    if (editing && commit()===false) return false;
+    if (!dirty) return true;
     const a = await desk.dialogs.ask({ title: 'Hesap Tablosu', icon: '❓', text: `<b>${esc(fileName || 'Kitap1')}</b> dosyasındaki değişiklikleri kaydetmek istiyor musunuz?`, buttons: [['save', 'Kaydet', true], ['no', 'Kaydetme'], ['cancel', 'İptal']] });
     if (a === 'save') return save();
     return a === 'no';
@@ -1455,6 +1542,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
       return;
     }
     if (c === 'print') {
+      if (editing && commit()===false) return;
       const pv = printPreview();
       emit('xl-print-open', pv.info);
       const r = await desk.dialogs.print({ printers: desk.settings.printers, doc: fileName || 'Kitap1', pvHtml: pv.html, pvWide: true });
@@ -1560,6 +1648,12 @@ export function sheet({ desk, body, args, emit, setTitle }) {
       emit('xl-row', { op: cmd === 'ins' ? 'insert' : 'delete', row: r + 1 });
     }, 'xlrow');
   });
+  // Hücreyi veya formül çubuğunu düzenlerken de önce son değeri kayda al.
+  body.addEventListener('keydown', e=>{
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.code!=='KeyS' || desk.dialogs.busy) return;
+    e.preventDefault();
+    save(e.shiftKey);
+  });
   wrap.addEventListener('keydown', (e) => {
     const k = e.key;
     if (editing) {
@@ -1579,7 +1673,6 @@ export function sheet({ desk, body, args, emit, setTitle }) {
       if (e.code === 'KeyV') { e.preventDefault(); paste(); }
       if (e.code === 'KeyD') { e.preventDefault(); fillDown(); }
       if (e.code === 'KeyB') { e.preventDefault(); format('bold'); }
-      if (e.code === 'KeyS') { e.preventDefault(); save(e.shiftKey); }
       if (e.code === 'KeyP') { e.preventDefault(); fileCmd('print'); }
       if (e.code === 'KeyO') { e.preventDefault(); fileCmd('open'); }
       return;
@@ -1662,7 +1755,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
       pop.hidden = true;
       const n = removeSubtotals();
       dirty = true; render();
-      if (chart) drawChart();
+
       emit('xl-subtotal', { op: 'remove', removed: n });
       wrap.focus({ preventScroll: true });
       return;
@@ -1712,7 +1805,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
       wrap.focus({ preventScroll: true });
       return;
     }
-    if (t.classList.contains('xl-ch-x')) { chart = null; $('.xl-chart').hidden = true; emit('xl-chart-remove'); return; }
+    if (t.classList.contains('xl-ch-x')) { chart = null; dirty=true; render(); emit('xl-chart-remove'); return; }
     if (t.classList.contains('xl-prot')) {
       prot = { pass: pop.querySelector('.xl-ppass').value.trim() };
       pop.hidden = true; dirty = true; render();
@@ -1767,12 +1860,20 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     }
     else if (a === 'sum') autosum();
     else if (a === 'asc' || a === 'desc') sort(a === 'desc');
-    else if (a === 'chart' || a === 'pie') {
+    else if (a === 'chart' || a === 'pie' || a === 'line') {
       const s = sel();
       if (s.r1 === s.r2 && s.c1 === s.c2) { desk.toast('Grafik', 'Önce grafiği çizilecek hücreleri fareyle sürükleyerek seçin (adlar ve sayılar).', '📊'); return; }
-      chart = { ...s, type: a === 'pie' ? 'pie' : 'bar' };
-      if (drawChart()) emit('xl-chart', { range: selAddr(), kind: chart.type });
-      else { chart = null; desk.toast('Grafik', 'Seçili alanda sayı yok.', '📊'); }
+      const previous = chart;
+      chart = { ...s, type: a==='chart' ? 'bar' : a };
+      if (drawChart()) {
+        dirty=true; record();
+        setTitle('*'+(fileName || 'Kitap1')+' - Hesap Tablosu');
+        emit('xl-chart', { range: selAddr(), kind: chart.type });
+      } else {
+        chart=previous;
+        if(chart) drawChart();
+        desk.toast('Grafik', 'Seçili alanda görünür sayı yok.', '📊');
+      }
     } else format(a);
     wrap.focus({ preventScroll: true });
   });
@@ -1784,6 +1885,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
 
   return {
     // Derslerin kontrolü için
+    scrollTop: () => { wrap.scrollTop=0; },
     cell: (a) => { const s = show(a), p = parseAddr(a); return { raw: cells[a] || '', value: s.v, text: s.text, bold: !!fmt[a]?.b, f: fmt[a]?.f || null, color: condColor(a, p.r, p.c, s.v), hidden: hiddenRow(p.r) }; },
     get filter() { return filt && { header: filt.hr + 1, cols: Object.keys(filt.allow).map((c) => COLS[c]) }; },
     get subtotal() { return subt && { header: subt.hr + 1, by: COLS[subt.by], fn: subt.fn, cols: subt.cols.map((c) => COLS[c]), rows: subt.rows.map((r) => r + 1), grand: subt.grand + 1, level: subt.level }; },
@@ -1819,7 +1921,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
       }
       for (const [a, f] of Object.entries(fmtMap || {})) { Object.assign(fmt[a] ||= {}, f); n++; }
       dirty = true; render();
-      if (chart) drawChart();
+
       return n;
     },
     // Alt Toplam penceresindeki "Tamam" ile aynı işlem (olaysız): by/cols sütun harfleri, fn işlev kodu (9=Topla)
@@ -1830,7 +1932,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
       applySubtotal(t.hr, COLS.indexOf(by), fn, cols.map((x) => COLS.indexOf(x)), true, true, true);
       return true;
     },
-    subtotalRemove() { const n = removeSubtotals(); dirty = true; render(); if (chart) drawChart(); return n; },
+    subtotalRemove() { const n = removeSubtotals(); dirty = true; render(); return n; },
     outlineSet(level) { if (!subt) return false; subt.level = level; render(); return true; },
     // Filtre diyaloğunun sonucu gibi: colLetter sütununda yalnız keepTexts görünsün (olaysız)
     filterSet(colLetter, keepTexts, anchorAddr = null) {

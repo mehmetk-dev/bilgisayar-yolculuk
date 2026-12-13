@@ -33,7 +33,7 @@ export const secme = {
       html: '<p><b>hava çok güzel</b> sözcüklerini seçin: “hava”nın başına gelin, sol tuşu <b>basılı tutun</b>, “güzel”in sonuna kadar sürükleyip bırakın.</p><p class="mut">Dizüstü touchpad\'iyle zor geliyorsa: bir elinizin başparmağıyla touchpad\'in sol alt köşesine basılı tutun, öbür elinizin parmağıyla kaydırın.</p>',
       mouse: '🖱 Basılı tut ve sürükle',
       hint: 'Fazla ya da eksik seçerseniz boş bir yere tıklayıp yeniden deneyin. Noktayı seçmeseniz de olur.',
-      on: (ev) => ev.type === 'select' && norm(ev.text) === 'hava çok güzel',
+      on: (ev) => ev.type === 'select' && norm(ev.text).replace(/\.+$/, '') === 'hava çok güzel',
       done: 'İstediğiniz kadarını seçebiliyorsunuz.',
     },
     {
@@ -84,6 +84,8 @@ export const secme = {
       title: 'En başa, en sona',
       html: `<p>Uzun yazılarda: ${K('Ctrl', 'End')} yazının <b>en sonuna</b>, ${K('Ctrl', 'Home')} <b>en başına</b> götürür. İkisini de deneyin.</p>`,
       keys: ['ControlLeft', 'Home', 'End'],
+      hint: `Dizüstü bilgisayarlarda Home/End için ${K('Ctrl', 'Fn', '←')} / ${K('Ctrl', 'Fn', '→')} gerekebilir.`,
+      manual: '✔ Klavyemde Home/End yok',
       on: (ev, c) => {
         if (ev.type !== 'key' || !isCtrl(ev.e)) return false;
         if (ev.e.code === 'End') c.s.e = true;
@@ -96,7 +98,7 @@ export const secme = {
       title: 'Seçip silmek',
       html: `<p>Şimdi öğrendiklerinizi birleştirin: 2. satırın tamamını (<b>Parkta uzun bir yürüyüş yaptık.</b>) seçin ve ${K('Delete')} ile silin.</p>`,
       hint: 'Satıra üç kez tıklayın ya da satırın başında Shift + End, sonra Delete.',
-      on: (ev, c) => ev.type === 'input' && !c.np.value.includes('Parkta') && c.np.value.includes('torunlar'),
+      on: (ev, c) => ev.type === 'input' && !c.np.value.includes('Parkta') && !c.np.value.includes('yürüyüş') && !c.np.value.includes('yaptık') && c.np.value.includes('torunlar'),
       done: `Satır silindi. Geri getirmek isteseydiniz: ${K('Ctrl', 'Z')}.`,
     },
     { final: true, title: 'Tebrikler! 🎉', html: '<p>Seçmenin bütün yollarını öğrendiniz:</p>' },
@@ -109,6 +111,7 @@ function kisayol({ title, html, combo, test, hint, done }) {
     title, html, combo, hint, done,
     on: (ev, c) => {
       if (ev.type === 'menu-cmd' || ev.type === 'contextmenu') c.s.menu = true;
+      else if (ev.type === 'key' && (isCtrl(ev.e) || ev.e.code === 'Escape')) c.s.menu = false;
       if (!test(ev, c)) return false;
       if (c.s.menu) { c.s.menu = false; c.warn('Bu yarışta menü yok! Aynı işi bir de <b>kısayolla</b> yapın.'); return false; }
       return true;
@@ -127,13 +130,13 @@ export const kisayolYarisi = {
     },
     kisayol({ title: '1. Hepsini seçin', html: '<p>Not Defteri\'ndeki yazının <b>hepsini seçin</b>.</p>', hint: 'Ctrl + A', test: (ev, c) => ev.type === 'select' && ev.start === 0 && ev.end === c.np.value.length && ev.end > 0 }),
     kisayol({ title: '2. Kopyalayın', html: '<p>Seçili yazıyı <b>kopyalayın</b>.</p>', hint: 'Ctrl + C', test: (ev) => ev.type === 'copy' && !!ev.text }),
-    { title: '3. En sona gidin', html: '<p>İmleci yazının <b>en sonuna</b> götürün (fare kullanmadan).</p>', hint: 'Ctrl + End', on: (ev) => ev.type === 'key' && isCtrl(ev.e) && ev.e.code === 'End' },
+    { title: '3. En sona gidin', html: '<p>İmleci yazının <b>en sonuna</b> götürün (fare kullanmadan).</p>', hint: 'Ctrl + End (dizüstünde Ctrl + Fn + →)', on: (ev) => ev.type === 'key' && isCtrl(ev.e) && ev.e.code === 'End' },
     kisayol({ title: '4. Yapıştırın', html: `<p>${K('Enter')} ile yeni satır açın ve kopyaladığınızı <b>yapıştırın</b>.</p>`, hint: 'Ctrl + V', test: (ev) => ev.type === 'input' && ev.inputType === 'insertFromPaste' }),
     kisayol({ title: '5. Geri alın', html: '<p>Yapıştırmaktan vazgeçtiniz: <b>geri alın</b>.</p>', hint: 'Ctrl + Z', test: (ev) => ev.type === 'undo' }),
     kisayol({ title: '6. Yineleyin', html: '<p>Fikrinizi yine değiştirdiniz: geri aldığınızı <b>geri getirin</b>.</p>', hint: 'Ctrl + Y', test: (ev) => ev.type === 'redo' }),
     kisayol({ title: '7. Kesin', html: '<p>Son satırdaki <b>unutmayın</b> kelimesini seçip <b>kesin</b>.</p>', hint: 'Kelimeye çift tıklayın, sonra Ctrl + X.', test: (ev) => ev.type === 'cut' && /unutmay/i.test(ev.text) }),
     kisayol({ title: '8. Kaydedin', html: '<p>Yazıyı <b>yarış</b> adıyla <b>kaydedin</b>.</p>', hint: 'Ctrl + S, ad yazıp Enter.', test: (ev) => ev.type === 'save' }),
-    { title: '9. Yakınlaştırın', html: '<p>Yazıları büyütün: <b>Ctrl</b> basılıyken fare tekerleğini ileri çevirin.</p>', hint: 'Ctrl tuşunu bırakmadan tekerleği kendinizden uzağa doğru çevirin.', on: (ev) => ev.type === 'zoom' && ev.zoom > 100, done: 'Ctrl + tekerlek internet tarayıcısında da sayfayı büyütür.' },
+    { title: '9. Yakınlaştırın', html: `<p>Yazıları büyütün: <b>Ctrl</b> basılıyken fare tekerleğini ileri çevirin (ya da ${K('Ctrl', '+')} tuşlarına basın).</p>`, hint: 'Ctrl tuşunu bırakmadan tekerleği kendinizden uzağa doğru çevirin veya Ctrl + + yapın.', on: (ev) => ev.type === 'zoom' && ev.zoom > 100, done: 'Ctrl + tekerlek internet tarayıcısında da sayfayı büyütür.' },
     { final: true, title: 'Yarış bitti! ⏱', html: '<p>Bütün kısayolları kullandınız.</p>' },
   ],
 };
@@ -246,7 +249,7 @@ export const kaydetPratik = {
       html: `<p>Notun altına yeni bir satır ekleyin: <b>Kimlik kartını unutma!</b></p><p>Başlıktaki <b>*</b> işaretine bakın, sonra ${K('Ctrl', 'S')}. Bu sefer hiçbir şey sorulmayacak.</p>`,
       on: (ev, c) => {
         if (ev.type === 'input' && !c.s.y) { c.s.y = true; c.note('Başlığa bakın: adın başında * çıktı. Şimdi Ctrl + S.'); }
-        return ev.type === 'save' && ev.quick && /kimlik/i.test(c.np.value);
+        return ev.type === 'save' && ev.quick && c.np.value.toLocaleLowerCase('tr').includes('kimlik');
       },
       done: 'Sormadan kaydetti ve * kayboldu.',
     },
@@ -271,8 +274,10 @@ export const kaydetPratik = {
       html: (c) => `<p>${K('Ctrl', 'O')} ile açma penceresini açın. Solda <b>Belgeler</b>'i seçin ve <b>${(c.L.ilk || 'randevu').replace(/\.txt$/i, '')}</b> dosyasını açın.</p>`,
       on: (ev, c) => {
         if (ev.type !== 'open') return false;
-        if (/kopya/i.test(ev.name)) { c.warn('Bu masaüstündeki kopyası. Belgeler\'deki asıl dosyayı açın.'); return false; }
-        return /randevu/i.test(ev.name);
+        if (/Masaüstü/.test(ev.label || ev.folder || '') || /kopya/i.test(ev.name)) { c.warn('Bu masaüstündeki kopyası. <b>Belgeler</b>\'deki asıl dosyayı açın.'); return false; }
+        if (!/Belgeler/.test(ev.label || ev.folder || '')) { c.warn('Bu dosya başka bir klasörde. Soldan <b>Belgeler</b>\'i seçip asıl dosyayı açın.'); return false; }
+        const beklenen = (c.L.ilk || 'randevu').replace(/\.txt$/i, '').toLocaleLowerCase('tr');
+        return ev.name.replace(/\.txt$/i, '').toLocaleLowerCase('tr') === beklenen;
       },
       done: 'Asıl dosya açıldı; “Kimlik kartını unutma!” satırı da içinde.',
     },
@@ -357,5 +362,64 @@ export const kopyaOyun = {
       why: 'Kaydet: değişiklikler kaydedilir. Kaydetme: değişiklikler atılır. İptal: kapatmaktan vazgeçilir.',
     }),
     { final: true, title: 'Tebrikler! 🎉', html: '<p>Kısayolları ve menüleri iyi biliyorsunuz:</p>', scene: info('<div class="sc-big">🏆</div>') },
+  ],
+};
+
+export const bulDegistir = {
+  id: 'bul-degistir', icon: '🔎', title: 'Bul, Değiştir ve Yakınlaştır', minutes: 15, stage: 'notepad',
+  desc: 'Uzun yazıda kelime aramak (Ctrl + F), toplu değiştirmek (Ctrl + H) ve yazıyı büyütmek.',
+  setup: preload('TOPLANTI DUYURUSU\nApartman toplantısı Salı günü saat 19:00’da yapılacaktır.\nSalı günü katılamayacak komşular yöneticiye bilgi verebilir.\nGündem: bina bakımı ve aidat.\nNot: Salı akşamı bahçe kapısı açık olacaktır.'),
+  summary: [
+    ['Ctrl + F', 'Yazıda kelime bul'],
+    ['Ctrl + H', 'Kelimeyi başka kelimeyle değiştir'],
+    ['Ctrl + + / Ctrl + tekerlek', 'Yazıyı büyüt'],
+    ['Ctrl + 0', 'Yazıyı normal boyuta (%100) döndür'],
+  ],
+  steps: [
+    {
+      title: 'Uzun yazıda aramak ve büyütmek',
+      html: `<p>Sayfalarca yazıda tek tek gözle kelime aramak ya da aynı sözcüğü elle düzeltmek zordur. Bunun için iki kısayol vardır:</p>
+        <ul class="big-list"><li>${K('Ctrl', 'F')}: yazının içinde <b>kelime bulur</b>.</li><li>${K('Ctrl', 'H')}: bulduğu kelimeyi <b>yenisiyle değiştirir</b>.</li></ul>
+        <p>Ayrıca gözünüz yorulursa yazıyı büyütebilirsiniz.</p>`,
+    },
+    {
+      title: 'Kelime bulun (Ctrl + F)',
+      html: `<p>Not Defteri'nde ${K('Ctrl', 'F')} tuşlarına basın. Açılan kutuya <b>Salı</b> yazıp ${K('Enter')}'a basın.</p>`,
+      combo: ['Ctrl', 'KeyF'],
+      hint: 'Ctrl + F basın, arama kutusuna Salı yazın ve Enter’a basın.',
+      on: (ev) => ev.type === 'find' && ev.found,
+      done: 'Buldu! Enter’a ya da F3’e tekrar basarsanız bir sonraki sonuca atlar.',
+    },
+    {
+      title: 'Hepsini değiştirin (Ctrl + H)',
+      html: `<p>Toplantı Salı'dan <b>Çarşamba</b> gününe alındı. ${K('Ctrl', 'H')} tuşlarına basın.</p>
+        <p>Üst kutuda <b>Salı</b> yazılı olsun, alt kutuya <b>Çarşamba</b> yazın ve <b>Tümünü değiştir</b> düğmesine basın.</p>`,
+      combo: ['Ctrl', 'KeyH'],
+      hint: 'Ctrl + H ile Değiştir kutusunu açın. Üste Salı, alta Çarşamba yazıp Tümünü değiştir’e tıklayın.',
+      on: (ev, c) => {
+        if (ev.type === 'replace') {
+          if (c.np.value.includes('Çarşamba') && !c.np.value.includes('Salı')) return true;
+          c.note('Biri değişti; diğer Salı kelimelerini de değiştirin ya da <b>Tümünü değiştir</b>’e basın.');
+        }
+        return false;
+      },
+      done: 'Üç yerdeki Salı tek tıkla Çarşamba oldu!',
+    },
+    {
+      title: 'Yazıyı büyütün',
+      html: `<p>Yazılar küçük gelirse ${K('Ctrl')} tuşunu basılı tutup fare tekerleğini <b>ileri</b> çevirin (ya da ${K('Ctrl', '+')} tuşlarına basın).</p>`,
+      hint: 'Ctrl + + (artı) ya da Ctrl + tekerlek ile büyütün.',
+      on: (ev) => ev.type === 'zoom' && ev.zoom >= 120,
+      done: 'Sağ altta yakınlaştırma yüzdesi yükseldi. Bu kısayol tarayıcı ve Word’de de çalışır.',
+    },
+    {
+      title: 'Normal boyuta dönün',
+      html: `<p>Yazıyı tekrar normal (%100) boyuta getirmek için ${K('Ctrl', '0')} tuşlarına basın.</p>`,
+      combo: ['Ctrl', 'Digit0'],
+      hint: 'Ctrl tuşunu basılı tutarken rakam sırasındaki 0’a basın (veya Görünüm → Yakınlaştır).',
+      on: (ev) => ev.type === 'zoom' && ev.zoom === 100,
+      done: 'Tam %100! Görünüm eski hâline döndü.',
+    },
+    { final: true, title: 'Tebrikler! 🎉', html: '<p>Artık uzun yazılarda arayıp değiştirebiliyor ve yazıyı büyütebiliyorsunuz:</p>' },
   ],
 };

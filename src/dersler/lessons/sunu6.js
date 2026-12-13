@@ -171,9 +171,9 @@ export const animasyonBolmesi = {
       combo: ['F5'],
       hint: 'Tıklama yerine → (sağ ok) ya da boşluk tuşu da olur. Çıktıysanız F5 ile yeniden başlatın.',
       on: (ev, c) => {
-        if (ev.type === 'ppt-anim-done' && ev.index === 1) c.s.clicks = ev.clicks;
+        if (ev.type === 'ppt-anim-done' && ev.index === 1) { c.s.done = true; c.s.clicks = ev.clicks; }
         if (ev.type !== 'ppt-show-exit') return false;
-        if (!c.s.clicks) { c.note(`Gösteri 2. slaydın sonuna gelmeden kapandı. ${K('F5')} ile yeniden başlatıp maddelerin üçü de gelene kadar ilerleyin.`); return false; }
+        if (!c.s.done) { c.note(`Gösteri 2. slaydın sonuna gelmeden kapandı. ${K('F5')} ile yeniden başlatıp maddelerin üçü de gelene kadar ilerleyin.`); return false; }
         return true;
       },
       done: (c) => `2. slaytta 8 hareket oynadı (maddeler üç ayrı hareket) ama siz yalnızca <b>${c.s.clicks || 3} kez</b> tıkladınız${(c.s.clicks || 3) > 3 ? ' (animasyon bitmeden tıklayınca o adım hemen tamamlanır)' : ''}. <b>Öncekiyle</b> ve <b>Öncekinden Sonra</b> tıklama beklemez; konuşurken elinizi rahatlatır.`,

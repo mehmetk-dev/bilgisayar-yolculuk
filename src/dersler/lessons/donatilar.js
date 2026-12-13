@@ -124,7 +124,7 @@ export const donatilar = {
     rehberSoru({
       title: 'Alarm neden çalmadı?',
       html: '<p>Komşunuz şikâyetçi: “Alarm kurdum, öğleden sonra bilgisayarın başında değildim, çalmadı. Neden olabilir?” Hangisi <b>muhtemel bir nedendir</b>?</p>',
-      opts: ['Bilgisayarın sesi kapalıydı', 'Alarm gece çalar, gündüz çalmaz', 'Alarmlar yalnızca pazartesi çalışır'], ok: 0,
+      opts: ['Bilgisayarın sesi kapalıydı', 'İnternet bağlantısı kopmuştu', 'Saat penceresi küçültülmüştü'], ok: 0,
       wrong: 'Bu değil. Alarmın duyulabilmesi için bilgisayarda bir şeyin açık olması gerekir.',
       why: `Evet. Alarm için bilgisayarın <b>açık</b> (uykuda değil) ve <b>sesinin açık</b> olması gerekir. Önemli ilaçlar için telefon alarmını da kurmak iyi olur.`,
     }),

@@ -9,7 +9,7 @@ export const b33 = {
   teacher: '<b>Kâğıt labirent:</b> Öğrenciler ikişerli çalışsın; her biri kareli kâğıda 5×5 labirent çizsin (ağaç, su, anahtar, kapı, pil). Eşler labirenti değiştirip ok işaretleriyle (⬆ ↰ ↱) program yazsın. Önce “yolu planladın mı, yoksa deneyerek mi buldun?” diye sorun: planlamanın hata ayıklamayı nasıl azalttığını konuşun.',
   steps: [
     { type: 'story', anim: 'think', title: 'Bulmaca odasına hoş geldin! 🧩',
-      text: '<p>Artık Robo\'nun bütün komutlarını biliyorsun. Bu bölümdeki labirentler daha uzun ve daha kurnaz!</p><ol class="tips"><li><b>Önce bak:</b> pil, anahtar, kapı ve yıldızlar nerede?</li><li><b>Sonra planla:</b> parmağınla yolu takip et.</li><li><b>En son programla</b> ve çalıştır.</li></ol><p>Takılırsan 💡 ipucuna bak ama önce bir dene! Her görevde ⭐⭐⭐ için en kısa yolu bulmaya çalış.</p>',
+      text: '<p>Bu ek bölümde Scratch sahnesinden kareli Robo haritasına dönüyoruz. Hücreleri sayarak bir yol planlayacağız. Artık Robo\'nun bütün komutlarını biliyorsun. Bu bölümdeki labirentler daha uzun ve daha kurnaz!</p><ol class="tips"><li><b>Önce bak:</b> pil, anahtar, kapı ve yıldızlar nerede?</li><li><b>Sonra planla:</b> parmağınla yolu takip et.</li><li><b>En son programla</b> ve çalıştır.</li></ol><p>Takılırsan 💡 ipucuna bak ama önce bir dene! Her görevde ⭐⭐⭐ için en kısa yolu bulmaya çalış.</p>',
       pics: ['🔍', '🗺️', '✍️', '🤖', '🏆'] },
     { type: 'grid', title: 'Dolambaçlı yol',
       text: '<p>Ağaçlar yolu kıvrım kıvrım yapmış. Pile giden tek bir yol var. Önce parmağınla bul!</p>',
@@ -49,11 +49,11 @@ export const b33 = {
 export const b34 = {
   icon: '🤏', color: '#d946ef', title: 'Süper Verimli Robo', concept: 'Kısa program',
   desc: 'Aynı işi daha az blokla yap! Döngü ve fonksiyonla uzun programları kısalt, ⭐⭐⭐ topla.',
-  learned: ['İyi programcılar aynı işi mümkün olduğunca kısa yazar.', 'Tekrar eden bir parça gördüğümüzde döngü kullanırız.', 'Döngünün içinde döngü olabilir (iç içe döngü); sık kullanılan parça fonksiyon yapılabilir.'],
+  learned: ['Aynı hareket dizisini tekrarlamak gerektiğinde döngü kullanabiliriz.', 'Tekrar eden bir parça gördüğümüzde döngü kullanırız.', 'Döngünün içinde döngü olabilir (iç içe döngü); sık kullanılan parça fonksiyon yapılabilir.'],
   teacher: '<b>Tembel robot yarışması:</b> Tahtaya uzun bir komut dizisi yazın (ör. “ileri ×4, sağa, ileri ×4, sağa, ileri ×4, sağa, ileri ×4, sağa”). Gruplar en kısa söyleyişi bulsun (“4 kez: 4 ileri, sağa dön”). En kısa söyleyen kazansın. Sonra bunun neden işe yaradığını (daha az yazma = daha az hata) konuşun.',
   steps: [
     { type: 'story', anim: 'think', title: 'Programcılar tembeldir! 😄',
-      text: '<p>Bu biraz şaka ama gerçek: iyi programcılar <b>az yazıp çok iş yaptırmak</b> ister. Neden?</p><ol class="tips"><li>Az blok, az hata demektir.</li><li>Kısa program okuması kolaydır.</li><li>Değiştirmek kolaydır: 8 yerine 12 adım mı lazım? Sadece sayıyı değiştirirsin!</li></ol><p>Bu bölümde Robo\'nun programlarını kısaltacağız. Her görevde en fazla kaç blok kullanabileceğin yazıyor.</p>',
+      text: '<p>Bu biraz şaka ama gerçek: iyi programcılar <b>az yazıp çok iş yaptırmak</b> ister. Neden?</p><ol class="tips"><li>Tekrar eden adımları bir kez yazmak, değişiklik yapmayı kolaylaştırır.</li><li>Kısa program okuması kolaydır.</li><li>Değiştirmek kolaydır: 8 yerine 12 adım mı lazım? Sadece sayıyı değiştirirsin!</li></ol><p>Bu bölümde Robo\'nun programlarını kısaltacağız. Her görevde en fazla kaç blok kullanabileceğin yazıyor.</p>',
       pics: ['📏', '✂️', '🔁', '🧩'] },
     { type: 'quiz', title: 'Hangisi daha kısa?',
       pic: codePic('FFFFFFFF') + codePic('8(F)'),

@@ -76,9 +76,9 @@ export const gorev = {
       done: 'Program kapandı. <b>Dikkat:</b> görevi sonlandırmak programa “kaydet” fırsatı vermez; kaydedilmemiş yazılar kaybolur. Bu yüzden sık sık Ctrl + S!',
     },
     rehberSoru({
-      title: 'Soru',
+      title: 'Program donduğunda',
       html: '<p>Bir program donunca sırasıyla ne yapılır?</p>',
-      opts: ['Hemen bilgisayarın fişini çekerim', 'Biraz beklerim; düzelmezse Görev Yöneticisi\'nden görevi sonlandırırım', 'Bilgisayarı satarım'],
+      opts: ['Hemen bilgisayarın fişini çekerim', 'Biraz beklerim; düzelmezse Görev Yöneticisi\'nden görevi sonlandırırım', 'Bilgisayarı fabrika ayarlarına döndürürüm'],
       ok: 1,
       wrong: 'Fişi çekmek bütün programları ve kaydedilmemiş her şeyi kaybettirir, diske de zarar verebilir.',
       why: 'Doğru. Fişi çekmek ya da güç düğmesine uzun basmak en son çaredir.',

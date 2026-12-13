@@ -7,7 +7,7 @@ import { rehberSoru } from './kalip.js';
 const ex = (c, folder) => maxed(c, 'explorer', { folder, view: 'icons' }); // başlangıçta simgeler; Ayrıntılar'ı öğrenci seçer
 
 export const zip = {
-  id: 'zip', icon: '🗜', title: 'Sıkıştırılmış (zip) dosyalar ve ayrıntılar', minutes: 30, stage: 'desktop',
+  id: 'zip', icon: '🗜', title: 'Sıkıştırılmış (zip) dosyalar ve ayrıntılar', minutes: 20, stage: 'desktop',
   desc: 'Dosya Gezgini görünümleri, sıralama; zip dosyasını açmak ve klasörü sıkıştırmak.',
   summary: [
     ['Görüntüle → Ayrıntılar', 'Dosyaların boyutu, tarihi ve türü sütun sütun'],
@@ -60,19 +60,12 @@ export const zip = {
       on: (ev) => ev.type === 'zip-make' && /fatura/i.test(ev.name),
       done: '<b>Faturalar.zip</b> oluştu; asıl klasör de yerinde duruyor. E-postaya klasör eklenemez ama zip dosyası eklenebilir.',
     },
-    {
-      title: 'Dosya arayın',
-      html: '<p>Bir dosyanın nerede olduğunu unuttunuz. Soldan <b>Belgeler</b>\'deyken sağ üstteki <b>Ara</b> kutusuna <b>su</b> yazın.</p>',
-      target: 'su',
-      on: (ev) => ev.type === 'ex-search' && ev.results.some((n) => /su faturası/i.test(n)),
-      done: 'Arama, alt klasörlerin içine de bakar: <b>su faturası.pdf</b> Faturalar klasöründe bulundu (altında yazıyor).',
-    },
     { final: true, title: 'Tebrikler! 🎉', html: '<p>Dosyaların ayrıntıları ve zip:</p>' },
   ],
 };
 
 export const eposta2 = {
-  id: 'eposta2', icon: '👥', title: 'E-posta: kişiler, imza ve istenmeyenler', minutes: 30, stage: 'desktop',
+  id: 'eposta2', icon: '👥', title: 'E-posta: kişiler, imza ve istenmeyenler', minutes: 15, stage: 'desktop',
   desc: 'Önemsiz E-posta klasöründeki postayı kurtarmak, adres defteri, imza oluşturmak.',
   summary: [
     ['Önemsiz E-posta klasörü', 'Şüpheli postalar buraya düşer; ara sıra kontrol edin'],
@@ -101,7 +94,7 @@ export const eposta2 = {
       title: 'Kişi ekleyin',
       html: '<p>Soldaki <b>👥 Kişiler</b>\'e tıklayın. <b>Yeni kişi</b> bölümüne ad olarak <b>Fatma Teyze</b>, adres olarak <b>fatma@ornek.com</b> yazıp <b>Kaydet</b>\'e basın.</p>',
       target: 'fatma@ornek.com',
-      on: (ev) => ev.type === 'mail-contact-add' && ev.email === 'fatma@ornek.com',
+      on: (ev) => ev.type === 'mail-contact-add' && (ev.email || '').toLowerCase() === 'fatma@ornek.com',
       done: 'Fatma Teyze adres defterinizde. Artık adresini ezbere bilmeniz gerekmez.',
     },
     {
@@ -117,7 +110,7 @@ export const eposta2 = {
       mouse: '🖱 Yeni posta → Kime: fat… → öneri',
       on: (ev, c) => {
         if (ev.type !== 'mail-send') return false;
-        if (ev.to !== 'fatma@ornek.com') { c.note('Posta gitti ama Fatma Teyze\'ye değil. Kime kutusuna “fat” yazıp öneriden seçin.'); return false; }
+        if ((ev.to || '').toLowerCase() !== 'fatma@ornek.com') { c.note('Posta gitti ama Fatma Teyze\'ye değil. Kime kutusuna “fat” yazıp öneriden seçin.'); return false; }
         return true;
       },
       done: 'Gönderildi. Postanın sonuna imzanız eklendi. Kayıtlı kişilerde adı yazmaya başlayınca çıkan öneriden seçmek, adresi yanlış yazmaktan korur; elle yazarsanız her harfine dikkat edin.',
@@ -159,8 +152,8 @@ export const bulutPaylas = {
       html: `<ol class="steps"><li>Videonun yanındaki <b>🔗 Paylaş</b>'a basın.</li><li><b>👥 Yalnızca eklediğim kişiler</b> seçili kalsın.</li><li>Kişi ekle kutusuna <b>elif@ornek.com</b> yazıp <b>Ekle</b>'ye basın.</li><li><b>Bağlantı oluştur</b>.</li></ol>`,
       mouse: '🖱 Paylaş → Kişi ekle → Bağlantı oluştur',
       on: (ev, c) => {
-        if (ev.type === 'cloud-share' && ev.who === 'anyone') { c.note('“Bağlantıya sahip herkes” seçtiniz. Aile videosu için “Yalnızca eklediğim kişiler” daha güvenli; değiştirip Kaydet\'e basın.'); return false; }
-        return ev.type === 'cloud-share' && ev.who === 'people' && ev.people.includes('elif@ornek.com');
+        if (ev.type === 'cloud-share' && ev.who === 'anyone') { c.note('“Bağlantıya sahip herkes” seçtiniz. Aile videosu için “Yalnızca eklediğim kişiler” daha güvenli; değiştirip Bağlantı oluştur\'a basın.'); return false; }
+        return ev.type === 'cloud-share' && ev.who === 'people' && ev.people.map((x) => x.toLowerCase()).includes('elif@ornek.com');
       },
       done: 'Paylaşım bağlantısı oluştu. Bağlantı başkasının eline geçse bile yalnızca Elif açabilir.',
     },

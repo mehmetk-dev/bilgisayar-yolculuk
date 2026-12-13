@@ -60,7 +60,13 @@ export const sunu = {
       title: 'Yeni slayt',
       html: '<p><b>Giriş</b> sekmesinde <b>➕ Yeni Slayt</b>\'a tıklayıp <b>Başlık ve içerik</b>\'i seçin. Yeni slaydın başlığına <b>Neler yetiştiriyoruz?</b> yazın.</p>',
       hint: 'Yeni Slayt düğmesi Giriş sekmesinin en solunda. Açılan listeden “Başlık ve içerik”.',
-      on: when((c) => info(c).slides.some((s) => has(s.title, 'yetiştiriyoruz'))),
+      on: (e, c) => {
+        if (!['ppt-add', 'ppt-edit', 'ppt-layout', 'ppt-select'].includes(e.type)) return false;
+        const sl = info(c).slides.find((s) => has(s.title, 'yetiştiriyoruz'));
+        if (!sl) return false;
+        if (sl.layout !== 'content') { c.note('Başlık güzel, ancak slayt düzeni <b>Başlık ve içerik</b> olmalı (Giriş → Düzen).'); return false; }
+        return true;
+      },
       done: 'İkinci slayt geldi. Altında madde yazılacak büyük bir kutu var.',
     },
     {

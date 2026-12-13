@@ -157,7 +157,7 @@ export const doldurDondur = {
       title: 'Uzun liste',
       html: `<p>Şimdi başka bir tabloya geçelim: bir aylık <b>günlük market harcamaları</b>, 30 satır. Aşağı inince ne olacak? Fare tekerleğiyle tabloyu <b>aşağı kaydırın</b> ve üstteki başlıklara (Gün, Harcama, Ne aldım?) bakın.</p>`,
       setup: (c) => { c.d.closeAll(); sheetOpen(c, gunluk()); },
-      manual: 'Kaydırdım ✔',
+      on:e=>e.type==='xl-scroll' && !e.frozen && e.top>30,
       done: 'Aşağı inince başlıklar kayboldu; hangi sütunun ne olduğunu hatırlamak zorlaşır. Çözüm: üst satırı dondurmak.',
     },
     {
@@ -171,7 +171,8 @@ export const doldurDondur = {
     {
       title: 'Kaydırıp doğrulayın',
       html: '<p>Fare tekerleğiyle aşağı inin, başlıkların yerinde durduğunu görün.</p>',
-      manual: 'Gördüm ✔',
+      setup:c=>c.d.find('sheet')?.api.scrollTop(),
+      on:e=>e.type==='xl-scroll' && e.frozen && e.top>30,
     },
     {
       title: 'Dondurmayı kaldırın',

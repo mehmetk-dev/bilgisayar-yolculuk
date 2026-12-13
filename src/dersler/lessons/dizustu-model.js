@@ -176,7 +176,7 @@ export function laptopScene(mode) {
       editor.value = ctx.L.laptopNote || '';
       enableTyping(get('.lp-keys'), editor, () => {
         ctx.L.laptopNote = editor.value;
-        if (editor.value.trim()) { status.textContent = 'Not yazılıyor'; ctx.emit('laptop-type'); }
+        if (editor.value.trim().length >= 3) { status.textContent = 'Not yazılıyor'; ctx.emit('laptop-type'); }
       });
     }
     if (!activePart) return;
@@ -187,19 +187,22 @@ export function laptopScene(mode) {
       part.classList.remove('lp-target');
       ctx.emit('laptop-' + mode);
     };
+    let movedDist = 0;
     function move(dx, dy) {
       x = clamp(x + dx); y = clamp(y + dy); position();
-      complete('İmleç hareket ediyor');
+      movedDist += Math.hypot(dx, dy);
+      if (movedDist >= 18) complete('İmleç hareket ediyor');
     }
     function scrollNote(delta) {
       paper.scrollTop += delta;
-      if (paper.scrollTop > 2) complete('Notun devamı');
+      const target = Math.min(40, Math.max(10, paper.scrollHeight - paper.clientHeight - 4));
+      if (paper.scrollTop >= target) complete('Notun devamı');
     }
     function act() {
       switch (mode) {
         case 'lid': el.classList.remove('lp-closed'); complete('Kapak açık'); break;
         case 'power': set('awake'); complete('Masaüstü hazır'); break;
-        case 'pad': move(x > 80 ? -35 : 15, 0); break;
+        case 'pad': move(x > 80 ? -35 : 22, 0); break;
         case 'tap': openApp('notepad'); complete('Notlar açık'); break;
         case 'scroll': scrollNote(paper.clientHeight * .8); break;
         case 'charge':

@@ -258,7 +258,7 @@ export const fare2 = {
       html: `<p>Sol tuşa <b>hızlıca iki kez</b> basmaya <b>çift tık</b> denir: <b>tık-tık</b>.</p><p>Simgeleri, dosyaları ve programları açmak için kullanılır.</p>
         <div class="box"><b>Püf noktası:</b> tıklarken fareyi oynatmayın. Yalnızca parmağınız hareket etsin. İki tıklama arasında beklemeyin.</div>
         <p>Çift tık başta herkesi zorlar; acele etmeyin. Önce balon oyunuyla alıştırma yapalım.</p>
-        <div class="box"><b>Çift tık hâlâ zor geliyorsa:</b> simgeye <b>bir kez</b> tıklayın (seçilir), sonra klavyede ${K('Enter')} tuşuna basın. Çift tıkla aynı işi yapar. Çift tık hızını 5. haftada birlikte ayarlayacağız.</div>`,
+        <div class="box"><b>Çift tık hâlâ zor geliyorsa:</b> simgeye <b>bir kez</b> tıklayın (seçilir), sonra klavyede ${K('Enter')} tuşuna basın. Çift tıkla aynı işi yapar. Çift tık hızını 7. haftada birlikte ayarlayacağız.</div>`,
     },
     {
       title: 'Balon oyunu: çift tık',
@@ -306,7 +306,11 @@ export const fare2 = {
       on: (ev, c) => {
         if (ev.type === 'context' && ev.kind === 'icon') c.note('Menü açıldı. Şimdi en üstteki <b>Aç</b>\'a sol tuşla tıklayın.');
         if (ev.type === 'icon-open' && !ev.via) c.note('Bu bir çift tıklama oldu. Bu sefer <b>sağ tuşla</b> tek tıklayın.');
-        return ev.type === 'menu-cmd' && ev.kind === 'icon' && ev.cmd === 'open';
+        if (ev.type === 'menu-cmd' && ev.kind === 'icon' && ev.cmd === 'open' && ev.name !== 'Paint') {
+          c.warn('Bu başka bir simge. <b>Paint</b> simgesine sağ tıklayıp Aç deyin.');
+          return false;
+        }
+        return ev.type === 'menu-cmd' && ev.kind === 'icon' && ev.cmd === 'open' && ev.name === 'Paint';
       },
       done: 'Sağ tık menüsünde <b>Aç, Kes, Kopyala, Sil, Yeniden adlandır</b> gibi işler vardır.',
     },
@@ -381,7 +385,7 @@ export const surukle = {
       title: 'Sürükle-bırak nedir?',
       html: `<p>Bir şeyi tutup başka yere götürmeye <b>sürükle-bırak</b> denir:</p>
         <ol class="steps big"><li>Fareyi nesnenin üzerine getirin.</li><li>Sol tuşa <b>basın ve basılı tutun</b>.</li><li>Parmağınızı kaldırmadan fareyi <b>kaydırın</b>.</li><li>Gideceği yere gelince tuşu <b>bırakın</b>.</li></ol>
-        <p class="mut">Dizüstü bilgisayarda touchpad kullanıyorsanız ‘basılı tutma’ için touchpad dersindeki ‘Sürükleme ve seçme’ adımına bakın.</p>`,
+        <p class="mut">Dizüstü bilgisayarda touchpad kullanıyorsanız: bir elinizin başparmağıyla sol alt köşeye basılı tutun, öbür elinizin parmağıyla yüzeyde kaydırın.</p>`,
     },
     {
       title: 'Simgeyi taşıyın',
@@ -410,7 +414,13 @@ export const surukle = {
       title: 'Dosyayı klasöre koyun',
       html: '<p><b>deniz.jpg</b> resmini tutup <b>Fotoğraflarım</b> klasörünün üzerine sürükleyin. Klasör <b>maviye boyanınca</b> bırakın.</p>',
       mouse: '🖱 Resmi klasörün üzerine bırakın',
-      setup: (c) => { c.d.closeAll(); put(c, 'desktop', 'Fotoğraflarım', 'folder'); },
+      setup: (c) => {
+        c.d.closeAll();
+        put(c, 'desktop', 'Fotoğraflarım', 'folder');
+        if (!c.d.fs.find(c.d.fs.find('desktop', 'Fotoğraflarım')?.id, 'deniz.jpg')) {
+          put(c, 'desktop', 'deniz.jpg', 'file', PIC('🌊', '#81d4fa', '#0277bd'));
+        }
+      },
       check: (c) => !!c.d.fs.find(c.d.fs.find('desktop', 'Fotoğraflarım')?.id, 'deniz.jpg'),
       on: (ev, c) => {
         if (ev.type === 'drop' && ev.name === 'deniz.jpg') {
@@ -425,7 +435,11 @@ export const surukle = {
       title: 'Klasörü açıp bakın',
       html: '<p><b>Fotoğraflarım</b> klasörüne <b>çift tıklayın</b>. Resim içinde mi?</p>',
       mouse: '🖱 Klasöre çift tık',
-      on: (ev, c) => (ev.type === 'app-open' && ev.app === 'explorer') || (ev.type === 'nav' && ev.name === 'Fotoğraflarım'),
+      on: (ev, c) => {
+        const fid = c.d.fs.find('desktop', 'Fotoğraflarım')?.id;
+        return (ev.type === 'app-open' && ev.app === 'explorer' && fid && (ev.args?.folder === fid || c.d.find('explorer')?.api?.folder === fid))
+          || (ev.type === 'nav' && (ev.name === 'Fotoğraflarım' || (fid && ev.folder === fid)));
+      },
       done: 'Evet, resim klasörün içinde! Klasörler, dosyaları düzenli tutmak içindir.',
     },
     {
@@ -439,7 +453,7 @@ export const surukle = {
       html: '<p><b>eski not</b> dosyasını tutup <b>Geri Dönüşüm Kutusu</b>\'nun üzerine sürükleyip bırakın.</p>',
       mouse: '🖱 Dosyayı çöp kutusunun üzerine bırakın',
       setup: (c) => put(c, 'desktop', 'eski not.txt', 'file', 'Bu not artık gereksiz.'),
-      on: (ev) => (ev.type === 'drop' && ev.to === 'recycle') || (ev.type === 'delete' && ev.name === 'eski not.txt'),
+      on: (ev) => (ev.type === 'drop' && ev.to === 'recycle' && ev.name === 'eski not.txt') || (ev.type === 'delete' && ev.name === 'eski not.txt'),
       done: 'Dosya silindi. Geri Dönüşüm Kutusu\'nun simgesi değişti: içinde artık bir şey var.',
     },
     {
@@ -597,8 +611,8 @@ export const parkur = {
     {
       title: '6. Başlat\'tan Not Defteri', html: '<p><b>Başlat menüsünden</b> Not Defteri\'ni açın (masaüstündeki simgeyi kullanmayın).</p>',
       on: (ev, c) => {
+        if (ev.type === 'start-open' && ev.app === 'notepad') { c.s.start = true; return true; }
         if (ev.type === 'app-open' && ev.app === 'notepad' && !c.s.start) { c.warn('Açıldı ama masaüstünden. Bu görevde Başlat menüsünü kullanın: pencereyi kapatıp yeniden deneyin.'); }
-        if (ev.type === 'start-open' && ev.app === 'notepad') return true;
         return false;
       },
     },
@@ -620,7 +634,7 @@ export const parkur = {
     {
       title: '10. Çöpe atın', html: '<p>Masaüstündeki <b>çöp.txt</b> dosyasını Geri Dönüşüm Kutusu\'na sürükleyin.</p>',
       setup: (c) => put(c, 'desktop', 'çöp.txt', 'file', ''),
-      on: (ev) => (ev.type === 'drop' && ev.to === 'recycle') || (ev.type === 'delete' && ev.name === 'çöp.txt'),
+      on: (ev) => (ev.type === 'drop' && ev.to === 'recycle' && ev.name === 'çöp.txt') || (ev.type === 'delete' && ev.name === 'çöp.txt'),
     },
     {
       title: '11. Yeniden başlatın', html: '<p>Bilgisayarı <b>yeniden başlatın</b> ve şifrenizle (1234) girin.</p>',

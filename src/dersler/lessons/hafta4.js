@@ -4,11 +4,13 @@ import { sorter } from './scenes.js';
 const intro = (html) => (el) => { el.className = 'sc sc-info'; el.innerHTML = html; };
 
 export const donanim = {
-  id: 'donanim', icon: '🧩', title: 'Donanım mı, yazılım mı?', minutes: 15, stage: 'scene',
-  desc: 'Ayırma oyunları: donanım-yazılım, giriş-çıkış birimleri, depolama.',
+  id: 'donanim', icon: '🧩', title: 'Donanım mı, yazılım mı?', minutes: 20, stage: 'scene',
+  desc: 'Ayırma oyunları: donanım-yazılım, sistem-uygulama yazılımları, giriş-çıkış birimleri, depolama.',
   summary: [
     ['Donanım', 'Elle tutulan parçalar: klavye, fare, ekran, kasa, yazıcı'],
-    ['Yazılım', 'Programlar: Windows, Not Defteri, Paint, internet tarayıcısı'],
+    ['Yazılım', 'Programlar: sistem yazılımı (Windows, Pardus) ve uygulama yazılımları (Word, Paint)'],
+    ['Sistem yazılımı', 'Bilgisayarı açan ve yöneten ana yazılım: işletim sistemi'],
+    ['Uygulama yazılımı', 'Belirli bir iş için açtığımız programlar: Not Defteri, Chrome, Excel'],
     ['Giriş birimi', 'Bilgisayara bilgi verir: klavye, fare, mikrofon, kamera'],
     ['Çıkış birimi', 'Bilgisayardan bilgi alır: ekran, hoparlör, yazıcı'],
     ['Depolama', 'Dosyaların kalıcı durduğu yer: disk (HDD/SSD), USB bellek'],
@@ -41,6 +43,33 @@ export const donanim = {
       }),
       on: (ev) => ev.type === 'sort-done',
       done: 'Hepsini doğru ayırdınız!',
+    },
+    {
+      title: 'Yazılım çeşitleri: Sistem mi, Uygulama mı?',
+      html: `<p>Yazılımlar iki ana gruba ayrılır:</p>
+        <ul class="big-list"><li><b>Sistem yazılımı (İşletim sistemi)</b>: bilgisayarı açan, donanımı ve diğer programları yöneten ana yazılımdır. Örnek: <b>Windows</b>, <b>Linux</b>, <b>Pardus</b>, telefonda <b>Android</b>.</li>
+        <li><b>Uygulama yazılımı</b>: kullanıcının belirli bir işini görmek için açtığı programlardır. Örnek: <b>Not Defteri</b>, <b>Paint</b>, <b>Word</b>, <b>Excel</b>, internet tarayıcısı (<b>Chrome</b>).</li></ul>`,
+      scene: intro('<div class="sc-big">🪟 Sistem = yönetici<br>📝🎨🌐 Uygulama = araçlar</div><p>İşletim sistemi olmadan uygulama yazılımları çalışmaz</p>'),
+    },
+    {
+      title: 'Ayırın: sistem yazılımı mı, uygulama yazılımı mı?',
+      html: '<p>Kartları doğru kutuya sürükleyin.</p>',
+      mouse: '🖱 Kartı kutuya sürükleyin',
+      scene: sorter({
+        bins: [{ id: 'sys', label: 'Sistem yazılımı', icon: '⚙' }, { id: 'uyg', label: 'Uygulama yazılımı', icon: '📦' }],
+        items: [
+          { label: 'Windows', icon: '🪟', bin: 'sys', why: 'Bilgisayarı açan ve yöneten ana işletim sistemidir.' },
+          { label: 'Linux / Pardus', icon: '🐧', bin: 'sys', why: 'Özgür işletim sistemidir; sistem yazılımıdır.' },
+          { label: 'Android', icon: '📱', bin: 'sys', why: 'Akıllı telefon ve tabletlerin işletim sistemidir.' },
+          { label: 'Not Defteri', icon: '📝', bin: 'uyg', why: 'Yazı yazma işini yapan uygulama yazılımıdır.' },
+          { label: 'Paint', icon: '🎨', bin: 'uyg', why: 'Resim çizmek için kullanılan uygulama yazılımıdır.' },
+          { label: 'Word', icon: '📄', bin: 'uyg', why: 'Dilekçe ve belge yazma uygulamasıdır.' },
+          { label: 'Excel', icon: '📊', bin: 'uyg', why: 'Tablo ve hesaplama uygulamasıdır.' },
+          { label: 'İnternet tarayıcısı', icon: '🌐', bin: 'uyg', why: 'Web sitelerini açan uygulama yazılımıdır.' },
+        ],
+      }),
+      on: (ev) => ev.type === 'sort-done',
+      done: 'Güzel! Sistem yazılımı bilgisayarı hazırlar, uygulama yazılımları işimizi yapar.',
     },
     {
       title: 'Giriş ve çıkış birimleri',

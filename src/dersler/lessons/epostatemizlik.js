@@ -26,7 +26,7 @@ function kur(c) {
   const mb = mailBox(d);
   mb.storageBase = 0;
   const now = mb.mails.reduce((t, m) => t + 30e3 + m.attachments.reduce((a, x) => a + (x.size || 0), 0), 0);
-  mb.storageBase = 14.94e9 - now;
+  mb.storageBase = 14.92e9 - now;
 }
 const usedNow = (c) => { const mb = mailBox(c.d); return mb.storageBase + mb.mails.reduce((t, m) => t + 30e3 + m.attachments.reduce((a, x) => a + (x.size ?? c.d.fs.sizeOf({ name: x.name, content: x.content, type: 'file' })), 0), 0); };
 const mail = (c) => maxed(c, 'mail');
@@ -101,7 +101,14 @@ export const epostaTemizlik = {
       title: 'Büyükleri silin',
       html: '<p>Listenin üstündeki <b>Bulunan … postanın hepsini sil</b> düğmesine basın.</p>',
       hint: 'Düğme, “Arama: büyük:10mb” başlığının hemen altında. Göremiyorsanız aramayı yeniden yapın.',
-      on: (ev) => ev.type === 'mail-delete-many' && ev.size > 50e6,
+      on: (ev, c) => {
+        if (ev.type === 'mail-delete-many' && ev.size > 50e6) return true;
+        if (ev.type === 'mail-delete') {
+          c.s.delSize = (c.s.delSize || 0) + (ev.size || 0);
+          return c.s.delSize > 50e6;
+        }
+        return false;
+      },
       done: 'Postalar Silinmiş Öğeler\'e taşındı. Ama sol alttaki çubuğa bakın: hâlâ kırmızı!',
     },
     {

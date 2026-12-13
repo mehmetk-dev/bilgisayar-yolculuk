@@ -96,8 +96,8 @@ export const masaustuDuzen = {
         <p class="mut">Windows 11\'de bir dosyaya sağ tıkladığınızda menünün üstünde Kes, Kopyala, Yeniden adlandır, Sil yazısız simgelerdir. Aradığınızı bulamazsanız en alttaki <b>Diğer seçenekleri göster</b>\'e tıklayın (ya da ${K('Shift', 'F10')}).</p>`,
       mouse: '🖱 Boş yere sağ tık → Yeni → Klasör',
       hint: 'Yeni\'nin üzerine gelince yanında küçük bir menü açılır; oradaki Klasör\'e tıklayın.',
-      check: (c) => !!c.d.fs.find('desktop', 'Önemli'),
-      on: (ev, c) => ev.type === 'rename' && !!c.d.fs.find('desktop', 'Önemli'),
+      check: (c) => c.d.fs.children('desktop').some((n) => n.type === 'folder' && n.name.toLocaleLowerCase('tr') === 'önemli'),
+      on: (ev, c) => ev.type === 'rename' && c.d.fs.children('desktop').some((n) => n.type === 'folder' && n.name.toLocaleLowerCase('tr') === 'önemli'),
       done: 'Masaüstünde klasörünüz hazır.',
     },
     {
@@ -106,7 +106,7 @@ export const masaustuDuzen = {
       mouse: '🖱 Sürükle, klasörün üzerine bırak',
       on: (ev, c) => {
         if (ev.type !== 'fs') return false;
-        const k = c.d.fs.find('desktop', 'Önemli');
+        const k = c.d.fs.children('desktop').find((n) => n.type === 'folder' && n.name.toLocaleLowerCase('tr') === 'önemli');
         const n = ['fatura.pdf', 'tatil fotoğrafı.jpg'].filter((f) => k && c.d.fs.find(k.id, f)).length;
         if (n === 1) c.note('Biri tamam, şimdi öbürü.');
         return n === 2;
@@ -116,7 +116,7 @@ export const masaustuDuzen = {
     {
       title: 'Eski notu atın',
       html: '<p><b>eski not</b> dosyasını Geri Dönüşüm Kutusu\'na sürükleyin.</p>',
-      on: (ev) => (ev.type === 'drop' && ev.to === 'recycle') || (ev.type === 'delete' && /eski not/.test(ev.name)),
+      on: (ev) => (ev.type === 'drop' && ev.to === 'recycle' && /eski not/i.test(ev.name || '')) || (ev.type === 'delete' && /eski not/i.test(ev.name || '')),
     },
     {
       title: 'Simgeleri büyütün',

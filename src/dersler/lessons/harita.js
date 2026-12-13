@@ -7,12 +7,12 @@ import { HARITA_HOST } from '../apps/siteler-harita.js';
 const SOKAK = { ataturk: 'Atatürk Caddesi', hastane: 'Hastane Caddesi', lale: 'Lale Sokak', pazar: 'Pazar Caddesi', cinar: 'Çınar Bulvarı', menekse: 'Menekşe Sokak' };
 
 export const harita = {
-  id: 'harita', icon: '🗺', title: 'Haritalar, yol tarifi ve Sokak Görünümü', minutes: 25, stage: 'desktop', progressVersion: 1,
+  id: 'harita', icon: '🗺', title: 'Haritalar, yol tarifi ve Sokak Görünümü', minutes: 25, stage: 'desktop', progressVersion: 2,
   desc: 'Gideceğiniz yeri ve kendi evinizi haritada bulmak, yol tarifi almak, sokağı ekranda gezmek.',
   summary: [
     ['Arama kutusu', 'Yerin adı ya da adresi: “hastane”, “Menekşe Sokak 8”'],
     ['＋ / －', 'Yakınlaştırır / uzaklaştırır (fare tekerleği de olur)'],
-    ['🛰 Uydu', 'Yukarıdan çekilmiş fotoğraf görünümü; 🗺 Harita ile geri dönülür'],
+    ['🛰 Uydu', 'Bu derste kuşbakışı mahalle çizimi, 🗺 Harita ile geri dönülür'],
     ['➜ Yol tarifi', 'Nereden – Nereye; 🚶 yürüyerek, 🚌 toplu taşıma, 🚗 arabayla'],
     ['📍 Konumunuz', 'Site konum izni ister; vermezseniz adresinizi elle yazarsınız'],
     ['🧍 Sarı insan', 'Bir sokağa sürükleyip bırakın: Sokak Görünümü açılır'],
@@ -22,7 +22,7 @@ export const harita = {
   steps: [
     {
       title: 'Yarın hastaneye gideceksiniz',
-      html: `<p>Yarın <b>Çınar Devlet Hastanesi</b>'nde randevunuz var ama oraya hiç gitmediniz. Haritalar sitesiyle evden çıkmadan yolu öğrenecek, hatta hastanenin kapısını ekranda göreceğiz.</p>`,
+      html: `<p>Bu alıştırmada kurgusal bir mahalleyi gezeceksiniz. Yarın <b>Çınar Devlet Hastanesi</b>'nde randevunuz var ama oraya hiç gitmediniz. Haritalar sitesiyle evden çıkmadan yolu öğrenecek, hatta hastanenin kapısını ekranda göreceğiz.</p>`,
       setup: (c) => { desktopReady(c); c.d.closeAll(); maxed(c, 'browser', { url: HARITA_HOST }); },
     },
     {
@@ -44,7 +44,7 @@ export const harita = {
     }),
     {
       title: 'Yakınlaştırın',
-      html: '<p>Sağ alttaki <b>＋</b> düğmesine basarak sonuna kadar (iki kez) yakınlaştırın. Hastanenin çevresindeki sokaklar büyür.</p>',
+      html: '<p>Sağ alttaki <b>＋</b> düğmesine basarak sonuna kadar (iki kez) yakınlaştırın. Haritayı sürükleyerek çevreyi inceleyebilirsiniz.</p>',
       on: (ev) => ev.type === 'map-zoom' && ev.max,
       done: 'Yakınlaşınca sokak adları ve binalar daha iyi görünür. <b>－</b> ile uzaklaşırsınız.',
     },
@@ -54,6 +54,13 @@ export const harita = {
       on: (ev) => ev.type === 'map-layer' && ev.layer === 'sat',
       done: 'Uydu görünümü, yukarıdan çekilmiş bir fotoğraf gibidir: çatılar, parklar, otoparklar. Aynı düğme (🗺 Harita) ile geri dönülür.',
     },
+    rehberSoru({
+      title: 'Çatıdan çevreyi tanıyın',
+      html: '<p>Hastanenin çatısında daire içinde bir <b>H</b> var. Sıra sıra arabaların bulunduğu açık otopark hastanenin hangi tarafında?</p>',
+      opts: ['Solunda', 'Sağında', 'Caddenin karşısında'], ok: 1,
+      wrong: 'Hastaneyi ekranın ortasına sürükleyin. Küçük arabaların yan yana dizildiği alanı arayın.',
+      why: 'Otopark hastanenin sağında. Caddenin karşısında ise ortasında havuz olan bir park var.',
+    }),
     {
       title: 'Yol tarifi',
       html: '<p>Soldaki kartta <b>➜ Yol tarifi</b>\'ne basın. “Nereye” kutusu hastaneyle dolar.</p>',
@@ -104,7 +111,7 @@ export const harita = {
     },
     {
       title: 'Kapıyı bulun',
-      html: '<p>Alttaki <b>⬆</b> ile ilerleyin. Hastane <b>solunuzda</b> kalacak; binanın önüne gelince <b>↶</b> ile sola dönüp kapıya bakın.</p>',
+      html: '<p>Kartlarda <b>Çınar Devlet Hastanesi</b> adını bulun. “İleride” yazıyorsa önce <b>İlerle</b> düğmesine basın. Hastane yanınıza geldiğinde adının yazdığı karta basarak kapıya dönün.</p>',
       hint: 'Yanlış yöne baktıysanız ↶ ↷ ile dönün. Yol sonunda ⬆ çalışmaz; arkanıza dönüp gelin.',
       on: (ev) => ev.type === 'sv-move' && ev.facing === 'hastane',
       done: 'Acil girişi karşınızda! Yarın gittiğinizde burayı tanıyacaksınız.',
@@ -136,9 +143,9 @@ export const harita = {
     },
     {
       title: 'Tekrar · Evinizin kapısını bulun',
-      html: `<p>Alttaki <b>⬆ İlerle</b> ve <b>↶ Sol / ↷ Sağ</b> düğmeleriyle yürüyüp dönerek <b>Lale Sk. No: 5 · Eviniz</b> kapısını karşınıza alın.</p>
+      html: `<p>Alttaki <b>⬆ İlerle</b> ve <b>↶ Sol / ↷ Sağ</b> düğmeleriyle yürüyüp dönerek <b>Eviniz · Lale Sokak No: 5</b> kapısını karşınıza alın.</p>
         <p class="mut">Gerçek hayatta da <b>maps.google.com</b> adresinde kendi mahallenizi ve sokağınızı arayıp aynı şekilde evinizin çatısını ve kapısını görebilirsiniz.</p>`,
-      hint: 'Lale Sokak\'ta bir adım ilerleyip sağa (↷) ya da sola (↶) dönerek “Lale Sk. No: 5 · Eviniz” tabelasına bakın.',
+      hint: 'Solunuzda veya Sağınızda kartında Eviniz yazınca karta basın. İleride yazıyorsa önce bir adım yürüyün.',
       on: (ev) => ev.type === 'sv-move' && ev.facing === 'ev',
       done: 'Evinizin kapısı karşınızda! Artık hem gideceğiniz yerleri hem de adresleri haritada tek başınıza bulabilirsiniz.',
     },

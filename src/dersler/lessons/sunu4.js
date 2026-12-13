@@ -85,7 +85,8 @@ export const asilSlayt = {
     {
       title: 'Asıl görünümü kapatın',
       html: '<p>Asıl Slayt sekmesinin sağ ucundaki <b>✖ Asıl Görünümü Kapat</b>\'a basın. Soldaki slaytlara tek tek bakın.</p>',
-      on: (ev) => ev.type === 'ppt-view' && ev.from === 'master',
+      check: (c) => info(c).view === 'normal',
+      on: (ev) => ev.type === 'ppt-view' && (ev.from === 'master' || ev.view === 'normal'),
       done: 'Beş slaydın beşinde de logo ve koyu mavi başlık var; içlerindeki yazılara hiç dokunulmadı. Ama alt bilgi hâlâ yok.',
     },
     {

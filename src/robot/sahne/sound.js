@@ -4,7 +4,7 @@ import { prefs } from '../robo.js';
 let ctx = null;
 function ac() {
   ctx ||= new (window.AudioContext || window.webkitAudioContext)();
-  if (ctx.state === 'suspended') ctx.resume();
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
   return ctx;
 }
 
@@ -55,12 +55,31 @@ export function playSound(name) {
   try { SND[name]?.(); } catch { /* ses yoksa sessiz devam */ }
 }
 
+// Tarayıcı ses iznini tuş veya tıklama sırasında aç, ilk kareyi bekleme.
+export function unlockSound() {
+  if (!prefs.sound) return;
+  try { ac(); } catch { /* Ses desteği olmayan cihazda görsel geri bildirim sürer. */ }
+}
+
 export function playNote(n, dur) {
   if (!prefs.sound) return;
   try {
+    const c = ac();
     const f = 440 * 2 ** ((n - 69) / 12);
-    const d = Math.max(0.12, dur * 0.95);
-    tone(f, 0, d, 'triangle', 0.18);
-    tone(f * 2, 0, d * 0.6, 'sine', 0.04);
-  } catch { /* ses yoksa sessiz devam */ }
+    const start = c.currentTime;
+    const end = start + Math.max(0.12, Math.min(6, dur));
+    // Çekiç vuruşundan sonra üst sesler temel sesten daha hızlı söner.
+    [0.21, 0.085, 0.045, 0.018, 0.009].forEach((level, i) => {
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.frequency.value = f * (i + 1);
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(level, start + 0.006);
+      gain.gain.setTargetAtTime(0, start + 0.006, 0.8 / (1 + i));
+      gain.gain.setTargetAtTime(0, end, 0.045);
+      osc.connect(gain).connect(c.destination);
+      osc.start(start);
+      osc.stop(end + 0.25);
+    });
+  } catch { /* Nota sahnede de gösterilir. */ }
 }

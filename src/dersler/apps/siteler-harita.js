@@ -1,5 +1,6 @@
 // 13. hafta sitesi (uydurma): Haritalar. Yer arama, yakınlaştırma, uydu görünümü, konumum (izin ister),
 // yürüyerek / toplu taşımayla / arabayla yol tarifi ve sarı insanı sokağa sürükleyerek Sokak Görünümü.
+import { district } from './harita-mahalle.js';
 import { ic } from './google-ui.js';
 import { streetScene } from './harita-sokak.js';
 import { esc } from './util.js';
@@ -8,10 +9,43 @@ export const HARITA_HOST = 'www.haritalar.com.tr';
 
 // Harita 1000 × 600 birimlik bir düzlemdir; 1 birim yaklaşık 2,6 metre
 const M_PER = 2.6;
-const B = (e, n, c, o = {}) => ({ e, n, c, ...o });
-const APT = [B('🏢', 'Apartman', '#c9b79c'), B('🏢', 'Apartman', '#b0bec5'), B('🏬', 'İş hanı', '#d7ccc8'), B('🏠', 'Ev', '#ffccbc'), B('🌳', 'Park', '#a5d6a7'), B('🏢', 'Apartman', '#e0c3a3')];
-const SHOP = [B('🥖', 'Fırın', '#ffe0b2'), B('🛒', 'Market', '#c8e6c9'), B('✏', 'Kırtasiye', '#bbdefb'), B('☕', 'Kahvehane', '#d7ccc8'), B('🏦', 'Banka', '#cfd8dc'), B('📮', 'PTT', '#fff59d')];
-const pick = (arr, k) => arr[k % arr.length];
+// Her satır, sokağın başlangıcından sonuna doğru sol ve sağ cepheyi eşler.
+const fronts = {
+  ataturk: [
+    ['Taş Fırın','Deniz Bankası'], ['Çiçek Parkı','Limon Kafe'], ['Yıldız Kitabevi','Şen Market'],
+    ['Kent İş Hanı','Papatya Çiçekçilik'], ['Merkez Postanesi','Güneş Optik'],
+    ['Simit Fırını','Mavi Kırtasiye'], ['Umut Apartmanı','Dost Veteriner'],
+    ['Nar Kafe','Köşe Manavı'], ['Atlas İş Hanı','Stadyum Girişi'],
+    ['Renk Fotoğraf','Duru Apartmanı'], ['Sahil Lokantası','Barış Kitabevi'],
+  ],
+  hastane: [
+    ['İnci Apartmanı','Umay Optik'], ['Kültür Merkezi','Perde Kafe'],
+    ['Nil Evleri','Gökkuşağı Anaokulu'], ['Bilge Kitabevi','Çınar Market'],
+    ['Çınar Devlet Hastanesi','Havuzlu Park'], ['Hastane Otoparkı','Vadi Apartmanı'],
+    ['Sağlık Ocağı','Durak Fırını'],
+  ],
+  lale: [['Ada Market','Bahar Apartmanı'],['Yasemin Evleri','Eviniz'],
+    ['Çam Apartmanı','Sarmaşık Evleri'],['Gül Fırını','Pınar Apartmanı']],
+  pazar: [['Meydan Bankası','Kuzey Apartmanı'],['Petek Fırını','Zeytin Kafe'],
+    ['Çarşı İş Hanı','Elma Manavı'],['Şifa Eczanesi','Bereket Market'],
+    ['Çınar Kırtasiye','Başak Apartmanı'],['Rüya Evleri','Mert Berber'],
+    ['Kardelen Çiçekçilik','Güney İş Hanı']],
+  cinar: [['Göl Evleri','Altın Apartmanı'],['Çınar Polikliniği','Nehir Optik'],
+    ['Park Kafe','Çınar Kitabevi'],['Tribün Market','Koza Apartmanı'],
+    ['Çınar Stadı','Işık Evleri'],['Spor Kafe','Ekin Apartmanı'],['Köşk Evleri','Mavi Fırın']],
+  menekse: [['Köşe Kafe','Beyaz Apartmanı'],['Derya Evleri','Minik Adımlar Anaokulu'],
+    ['Gül Apartmanı','Orkide Çiçekçilik'],['Sedir Apartmanı','Damla Market'],
+    ['Stadyum Kafe','Bulut Evleri'],['Kumru Fırını','Ardıç Apartmanı'],['Kırlangıç Evleri','Akasya Apartmanı']],
+};
+
+function facade(n, index) {
+  const kind = /Otopark/.test(n) ? 'parking' : /Parkı| Park$/.test(n) ? 'park'
+    : /Stadı|Girişi/.test(n) ? 'stadium' : /Evleri/.test(n) ? 'house'
+    : /Apartmanı/.test(n) ? 'flat' : /Bankası|Hanı|Polikliniği/.test(n) ? 'office'
+    : /Kafe|Fırın|Lokanta/.test(n) ? 'cafe' : 'shop';
+  const c = ['#ebcfab','#d8e6e3','#e6b4a0','#f0e8cf','#bed3de','#e4d5c8','#cad5b7'][index%7];
+  return { n, kind, c, index };
+}
 
 export const PLACES = {
   ev: { name: 'Eviniz', emoji: '🏠', x: 200, y: 387, addr: 'Çiçek Mah. Lale Sokak No: 5', keys: ['ev', 'lale', 'konum'], street: 'lale', slot: 1, side: 'r' },
@@ -23,30 +57,31 @@ export const PLACES = {
 
 // Sokaklar: a → b yönünde eşit aralıklı noktalar (slot); her noktada solda ve sağda bir bina
 const STREETS = [
-  { id: 'ataturk', name: 'Atatürk Caddesi', a: [60, 300], b: [940, 300], n: 11, kind: 'cad', set: SHOP },
-  { id: 'hastane', name: 'Hastane Caddesi', a: [430, 160], b: [940, 160], n: 7, kind: 'cad', set: APT },
-  { id: 'lale', name: 'Lale Sokak', a: [200, 300], b: [200, 560], n: 4, kind: 'sk', set: APT },
-  { id: 'pazar', name: 'Pazar Caddesi', a: [430, 60], b: [430, 560], n: 7, kind: 'cad', set: SHOP },
-  { id: 'cinar', name: 'Çınar Bulvarı', a: [700, 60], b: [700, 560], n: 7, kind: 'cad', set: APT },
-  { id: 'menekse', name: 'Menekşe Sokak', a: [430, 470], b: [940, 470], n: 7, kind: 'sk', set: APT },
+  { id: 'ataturk', name: 'Atatürk Caddesi', a: [60, 300], b: [940, 300] },
+  { id: 'hastane', name: 'Hastane Caddesi', a: [430, 160], b: [940, 160] },
+  { id: 'lale', name: 'Lale Sokak', a: [200, 300], b: [200, 560] },
+  { id: 'pazar', name: 'Pazar Caddesi', a: [430, 60], b: [430, 560] },
+  { id: 'cinar', name: 'Çınar Bulvarı', a: [700, 60], b: [700, 560] },
+  { id: 'menekse', name: 'Menekşe Sokak', a: [430, 470], b: [940, 470] },
 ];
-const PLACE_BLD = {
-  hastane: B('🏥', 'ÇINAR DEVLET HASTANESİ', '#e3f2fd', { door: '🚑 ACİL · Ana giriş' }),
-  eczane: B('💊', 'ŞİFA ECZANESİ · Nöbetçi', '#e8f5e9', { door: 'Gece zili ↓' }),
-  kultur: B('🎭', 'KÜLTÜR MERKEZİ', '#fff3e0', { door: 'Kurs kayıt' }),
-  kizim: B('🏘', 'GÜL APARTMANI · No: 8', '#fce4ec', { door: 'Zil paneli' }),
-  ev: B('🏠', 'Lale Sk. No: 5 · Eviniz', '#ffccbc', { door: 'Kapı' }),
+const details = {
+  hastane: ['hospital','Acil servis · Ana giriş'],
+  eczane: ['pharmacy','Nöbetçi · Gece zili'],
+  kultur: ['culture','Kurs kayıt'],
+  kizim: ['flat','Menekşe Sokak No: 8'],
+  ev: ['house','Lale Sokak No: 5'],
 };
-for (const s of STREETS) {
-  s.slots = Array.from({ length: s.n }, (_, i) => ({ l: pick(s.set, i * 3 + s.n), r: pick(s.set, i * 5 + 2) }));
+for (const [j,s] of STREETS.entries()) {
+  s.slots = fronts[s.id].map(([l,r],i) => ({l:facade(l,j*9+i*2), r:facade(r,j*9+i*2+1)}));
+  s.n = s.slots.length;
   s.pt = (i) => [s.a[0] + ((s.b[0] - s.a[0]) * i) / (s.n - 1), s.a[1] + ((s.b[1] - s.a[1]) * i) / (s.n - 1)];
   s.horiz = s.a[1] === s.b[1];
 }
 for (const [id, p] of Object.entries(PLACES)) {
   const s = STREETS.find((x) => x.id === p.street);
-  s.slots[p.slot][p.side] = { ...PLACE_BLD[id], place: id };
+  const [kind,door] = details[id];
+  Object.assign(s.slots[p.slot][p.side], {kind,door,place:id});
 }
-STREETS.find((x) => x.id === 'hastane').slots[5].l = B('🅿', 'Hastane otoparkı', '#cfd8dc');
 
 const findPlace = (q) => {
   const t = String(q || '').toLocaleLowerCase('tr');
@@ -68,42 +103,25 @@ function routeTo(id) {
 const km = (m) => (m >= 1000 ? `${(m / 1000).toFixed(1).replace('.', ',')} km` : `${m} m`);
 const MODES = [['walk', '🚶', 'Yürüyerek'], ['bus', '🚌', 'Toplu taşıma'], ['car', '🚗', 'Arabayla']];
 const DIRS = ['Kuzey', 'Doğu', 'Güney', 'Batı'];
-const ZOOMS = [1, 1.4, 2, 2.8];
+const ZOOMS = [1, 1.55, 2.7, 4.6];
 
 function mapSvg(st) {
   const z = ZOOMS[st.zoom || 0], sat = st.layer === 'sat';
   const k = 1 / Math.sqrt(z); // yazılar ve işaretler yakınlaşınca fazla büyümesin
   const focus = st.dir?.ok ? PLACES[st.dir.to] : st.place ? PLACES[st.place] : null;
-  const cx = focus ? focus.x : 500, cy = focus ? focus.y : 300;
+  const [cx,cy] = st.center || (focus ? [focus.x,focus.y-35] : [500,300]);
   const w = 1000 / z, h = 600 / z;
   const vx = Math.max(0, Math.min(1000 - w, cx - w / 2)), vy = Math.max(0, Math.min(600 - h, cy - h / 2));
-  // Bina adaları: sokakların arasındaki kutular
-  const xs = [60, 200, 430, 700, 940], ys = [60, 160, 300, 470, 560];
-  let blocks = '';
-  for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < ys.length - 1; j++) {
-    const park = (i === 0 && j === 0) || (i === 3 && j === 3);
-    const x = xs[i] + 14, y = ys[j] + 14, bw = xs[i + 1] - xs[i] - 28, bh = ys[j + 1] - ys[j] - 28;
-    if (bw < 10 || bh < 10) continue;
-    blocks += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="4" fill="${park ? (sat ? '#729263' : '#c6dfbd') : (sat ? '#a79f8f' : '#eeeae1')}"/>`;
-    const cols = Math.max(2, Math.floor(bw / 39)), rows = Math.max(2, Math.floor(bh / 34));
-    for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
-      const seed = i * 7 + j * 11 + row * 3 + col;
-      const bx = x + col * bw / cols + 4, by = y + row * bh / rows + 4;
-      if (park || seed % 7 === 0) {
-        blocks += `<circle cx="${bx+9}" cy="${by+9}" r="8" fill="${sat ? '#57734e' : '#b3cfa8'}"/><circle cx="${bx+7}" cy="${by+7}" r="6" fill="${sat ? '#799163' : '#c1d9b5'}"/>`;
-        continue;
-      }
-      const rw = bw / cols - 10, rh = bh / rows - 10;
-      const roof = sat ? ['#a97761','#b99e88','#998f86'][seed%3] : ['#dbd4c8','#ddd9cf','#e2d9cf'][seed%3];
-      blocks += `<g transform="translate(${bx} ${by})"><rect x="2" y="3" width="${rw}" height="${rh}" fill="${sat ? '#827d72' : '#cfc9bd'}"/><rect width="${rw}" height="${rh}" fill="${roof}"/><path d="M0 0l5 ${rh/2}h${rw-10}l5 ${-rh/2} M0 ${rh}l5 ${-rh/2}m${rw-10} 0l5 ${rh/2}" fill="none" stroke="${sat ? '#826e61' : '#cec7bc'}" stroke-width=".9"/></g>`;
-    }
-  }
   const line = (s, sw, col) => `<line x1="${s.a[0]}" y1="${s.a[1]}" x2="${s.b[0]}" y2="${s.b[1]}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`;
-  const streets = STREETS.map((s) => (sat ? line(s, s.kind === 'cad' ? 12 : 8, '#9a9a9a') : line(s, s.kind === 'cad' ? 20 : 14, '#d6cfc2') + line(s, s.kind === 'cad' ? 16 : 10, '#ffffff'))).join('');
-  const label = (s) => {
-    const [x, y] = s.pt(s.n > 4 ? 1.5 : 2.3);
-    return `<text x="${x}" y="${y}" class="hr-sl" font-size="${13 * k}" ${s.horiz ? '' : `transform="rotate(90 ${x} ${y})"`} dy="${-14 * k}">${esc(s.name)}</text>`;
-  };
+  const names = [
+    [302,300,'Atatürk Caddesi'],[609,160,'Hastane Caddesi'],[860,160,'Hastane Caddesi'],
+    [200,486,'Lale Sokak',1],[430,211,'Pazar Caddesi',1],[700,224,'Çınar Bulvarı',1],
+    [791,470,'Menekşe Sokak'],[511,470,'Menekşe Sokak'],[129,256,'Çiçek Parkı',0,1],
+    [766,389,'Çınar Stadı',0,1],[564,60,'Okul Sokak'],[328,560,'Gül Sokak'],
+    [129,110,'ÇİÇEK MAHALLESİ',0,1],[817,260,'ÇINAR MAHALLESİ',0,1],
+  ];
+  const labels = names.map(([x,y,name,vertical,area]) =>
+    `<text transform="translate(${x} ${y}) rotate(${vertical? -90:0})" class="hr-sl" font-size="${(area?14:12)*k}" dy=".34em" style="fill:${sat?'white':area?'#397360':'#535b67'};stroke:${sat?'#252928':'white'};stroke-width:${3*k}px">${name}</text>`).join('');
   const hits = STREETS.map((s) => `<line class="hr-hit" data-street="${s.id}" x1="${s.a[0]}" y1="${s.a[1]}" x2="${s.b[0]}" y2="${s.b[1]}" stroke="transparent" stroke-width="34"/>`).join('');
   const blue = STREETS.map((s) => line(s, 6, '#1e88e5')).join('');
   let route = '';
@@ -117,10 +135,20 @@ function mapSvg(st) {
   const marks = Object.entries(PLACES).filter(([id]) => id !== 'ev' || st.loc || st.place === 'ev').map(([id, p]) => {
     if (id === 'ev' && st.place !== 'ev') return `<g transform="translate(${p.x} ${p.y}) scale(${k})"><circle r="16" fill="#1a73e833"/><circle r="7" fill="#1a73e8" stroke="#fff" stroke-width="3"/></g>`;
     const on = st.place === id || st.dir?.to === id;
-    return `<g class="hr-mk${on ? ' on' : ''}" data-act="place" data-v="${id}" transform="translate(${p.x} ${p.y}) scale(${k})"><circle cx="0" cy="-22" r="${on ? 19 : 15}" fill="${on ? '#d93025' : '#fff'}" stroke="${on ? '#a50e0e' : '#888'}" stroke-width="2"/><text x="0" y="-15" class="hr-me">${p.emoji}</text>${z >= 2 || on ? `<text x="0" y="16" class="hr-pl">${esc(p.name)}</text>` : ''}</g>`;
+    const [x,y,title,color,glyph] = {
+      hastane:[769,127,'Çınar Devlet Hastanesi','#da414a','H'],
+      ev:[174,391,'Eviniz','#3971bf','⌂'], kultur:[515,132,'Kültür Merkezi','#9058bc','♪'],
+      kizim:[600,451,'Gül Apartmanı','#3971bf','⌂'], eczane:[458,329,'Şifa Eczanesi','#d93643','E'],
+    }[id];
+    return `<g class="hr-mk" data-act="place" data-v="${id}" transform="translate(${x} ${y}) scale(${k})">
+      <path d="M0 0C-3 -5 -14 -15 -14 -24a14 14 0 1 1 28 0C14 -15 3 -5 0 0" fill="${on?'#d93025':color}" stroke="white" stroke-width="2"/>
+      <text y="-19" text-anchor="middle" fill="white" font-weight="bold" font-size="15">${glyph}</text>
+      <text y="-44" class="hr-pl" style="fill:${sat?'white':color};stroke:${sat?'#222a':'white'}">${title}</text></g>`;
+
   }).join('');
-  return `<svg class="hr-svg${st.pegArm ? ' arm' : ''}" viewBox="${vx} ${vy} ${w} ${h}" preserveAspectRatio="xMidYMid slice">
-    <rect x="0" y="0" width="1000" height="600" fill="${sat ? '#5d6b4b' : '#f5f3ee'}"/>${blocks}${streets}<g class="hr-blue">${blue}</g>${route}${STREETS.map(label).join('')}${marks}${hits}</svg>`;
+  return `<svg class="hr-svg${st.pegArm ? ' arm' : ''}" viewBox="${vx} ${vy} ${w} ${h}" preserveAspectRatio="xMidYMid ${st.dir?.ok && !st.zoom ? 'meet' : 'slice'}">
+    <foreignObject width="1000" height="600" pointer-events="none"><canvas style="width:1000px;height:600px;max-width:none;display:block"></canvas></foreignObject>
+    ${labels}<g class="hr-blue">${blue}</g>${route}${hits}${marks}</svg>`;
 }
 
 // Sokak Görünümü: önde yol, iki yanda binalar; sağa/sola dönünce binanın önü tam görünür
@@ -129,13 +157,22 @@ function svHtml(st) {
   const { i, h } = st.sv;
   const sl = s.slots[i];
   const abs = (s.horiz ? [1, 2, 3, 0] : [2, 3, 0, 1])[h];
+  // h=2 yönünde yürürken haritadaki sağ taraf gözlemcinin solundadır.
   const facing = h === 1 ? sl.r : h === 3 ? sl.l : null;
+  const next = s.slots[i + (h === 2 ? -1 : 1)];
+  const signs = ['l','r'].map((turn,j) => {
+    const side = h === 2 ? (j ? 'l' : 'r') : turn;
+    return `<button type="button" data-act="sv" data-v="${turn}">
+      <small>${j ? 'Sağınızda ↗' : '↖ Solunuzda'}</small><strong>${esc(sl[side].n)}</strong>
+      ${next ? `<span>İleride · ${esc(next[side].n)}</span>` : '<span>Sokak sonu</span>'}</button>`;
+  }).join('');
   const view = streetScene(s, i, h);
   const ahead = h === 0 ? i < s.n - 1 : h === 2 ? i > 0 : false;
   return `<div class="sv" data-h="${h}"><div class="sv-sky"></div>${view}
     <div class="sv-top"><button type="button" class="sv-exit" data-act="sv-exit"> ${ic('back',18)} Haritaya dön</button><span class="sv-name">${ic('pin',17)} ${esc(s.name)}</span><span class="sv-comp">Yön <b>${DIRS[abs]}</b></span></div>
     <div class="sv-ctl"><button type="button" data-act="sv" data-v="l" title="Sola dön"> ${ic('back')} <span>Sol</span></button><button type="button" data-act="sv" data-v="f" title="İlerle" ${ahead ? '' : 'disabled'}> ${ic('fwd',20,'hr-north')} <span>İlerle</span></button><button type="button" data-act="sv" data-v="r" title="Sağa dön"> ${ic('fwd')} <span>Sağ</span></button></div>
-    <div class="sv-hint">${h === 1 || h === 3 ? esc([facing.n, facing.door].filter(Boolean).join(' · ')) + ' · ↶ ↷' : 'İlerlemek için ⬆ · Binalara bakmak için ↶ ↷'}</div></div>`;
+    ${facing ? `<div class="sv-hint">${esc([facing.n,facing.door].filter(Boolean).join(' · '))}</div>`
+      : `<div class="sv-signs">${signs}</div>`}</div>`;
 }
 
 function side(st) {
@@ -150,7 +187,7 @@ function side(st) {
         const min = r[d.mode];
         const steps = d.mode === 'bus'
           ? [`🚶 3 dk yürüyün: <b>${esc(p.bus.from)}</b>`, `🚌 <b>${p.bus.line} numaralı otobüs</b> · ${p.bus.stops} durak (${p.bus.ride} dk)`, `🛑 <b>${esc(p.bus.to)}</b>'nda inin`, `🚶 2 dk yürüyün: ${esc(p.name)}`]
-          : [`Lale Sokak'tan çıkıp <b>Atatürk Caddesi</b>'ne sağa dönün`, ...(d.to !== 'eczane' ? [`<b>${d.to === 'hastane' ? 'Çınar Bulvarı' : 'Pazar Caddesi'}</b>'na sola dönün`] : ['Pazar Caddesi köşesinde durun']), ...(['hastane', 'kultur', 'kizim'].includes(d.to) ? [`<b>${d.to === 'kizim' ? 'Menekşe Sokak' : 'Hastane Caddesi'}</b>'na dönün`] : []), `🏁 ${esc(p.name)} ${p.side === 'l' ? 'solunuzda' : 'sağınızda'}`];
+          : [`Lale Sokak'tan çıkıp <b>Atatürk Caddesi</b>'ne sağa dönün`, ...(d.to !== 'eczane' ? [`<b>${d.to === 'hastane' ? 'Çınar Bulvarı' : 'Pazar Caddesi'}</b>'na ${d.to === 'kizim' ? 'sağa' : 'sola'} dönün`] : ['Pazar Caddesi köşesinde durun']), ...(['hastane', 'kultur', 'kizim'].includes(d.to) ? [`<b>${d.to === 'kizim' ? 'Menekşe Sokak' : 'Hastane Caddesi'}</b>'na dönün`] : []), `🏁 ${esc(p.name)} ${p.side === 'l' ? 'solunuzda' : 'sağınızda'}`];
         res = `<div class="hr-res"><div class="hr-big">${MODES.find((x) => x[0] === d.mode)[1]} <b>${min} dk</b> <small>${km(r.m)}</small></div><ol>${steps.map((x) => `<li>${x}</li>`).join('')}</ol></div>`;
       }
     }
@@ -205,11 +242,11 @@ const HARITA = {
     }
     if (st.dirOpen && st.dir) { if ('from' in v) st.dir.from = v.from; if ('to' in v) st.dir.toText = v.to; }
     if (a === 'search') {
-      st.q = v.q; const id = findPlace(v.q);
+      st.center = st.dir = null; st.q = v.q; const id = findPlace(v.q);
       st.place = id; st.miss = id ? null : v.q; st.dirOpen = false; st.sv = null;
       if (id && st.zoom < 1) st.zoom = 1;
       ctx.emit('map-search', { q: v.q, place: id });
-    } else if (a === 'place') { st.place = val; st.miss = null; st.dirOpen = false; ctx.emit('map-place', { place: val }); }
+    } else if (a === 'place') { st.center = st.dir = null; st.zoom = Math.max(1,st.zoom); st.place = val; st.miss = null; st.dirOpen = false; ctx.emit('map-place', { place: val }); }
     else if (a === 'zoom') { st.zoom = Math.max(0, Math.min(ZOOMS.length - 1, st.zoom + +val)); ctx.emit('map-zoom', { zoom: st.zoom, max: st.zoom === ZOOMS.length - 1 }); }
     else if (a === 'layer') { st.layer = st.layer === 'sat' ? 'map' : 'sat'; ctx.emit('map-layer', { layer: st.layer }); }
     else if (a === 'diropen' || a === 'dirto') {
@@ -230,15 +267,15 @@ const HARITA = {
       else ctx.askPerm(['location'], (r) => done(r === 'allow'));
       return;
     } else if (a === 'route') {
-      const from = findPlace(st.dir.from), to = findPlace(st.dir.toText) || st.dir.to;
+      const from = findPlace(st.dir.from), to = findPlace(st.dir.toText);
       st.dir.err = null; st.dir.ok = false;
       if (from !== 'ev') st.dir.err = st.dir.from ? `“${esc(st.dir.from)}” bulunamadı. Evinizden yola çıkmak için <b>Lale Sokak 5</b> yazın ya da 📍 Konumunuz'a basın.` : 'Önce “Nereden” kutusunu doldurun.';
       else if (!to || to === 'ev') st.dir.err = 'Nereye gideceğinizi yazın (ör. hastane).';
-      else { st.dir.to = to; st.dir.toText = PLACES[to].name; st.dir.ok = true; st.loc = true; st.zoom = 0; }
+      else { st.dir.to = to; st.dir.toText = PLACES[to].name; st.place = to; st.dir.ok = true; st.loc = true; st.zoom = 0; st.center = null; }
       if (st.dir.ok) { const r = routeTo(to), p = PLACES[to]; ctx.emit('map-route', { to, mode: st.dir.mode, min: st.dir.mode === 'bus' ? (p.bus ? r.bus : null) : r[st.dir.mode], m: r.m, bus: p.bus?.line || null }); }
     } else if (a === 'svplace') {
       const p = PLACES[val];
-      st.sv = { street: p.street, i: Math.max(0, p.slot - 1), h: 0 };
+      st.sv = { street: p.street, i: p.slot, h: 0 };
       ctx.emit('sv-open', { street: p.street, via: 'card' });
     } else if (a === 'sv-exit') { st.sv = null; ctx.emit('sv-exit'); }
     else if (a === 'sv') {
@@ -256,6 +293,52 @@ const HARITA = {
     const st = ctx.state;
     const svg = el.querySelector('.hr-svg'), peg = el.querySelector('.hr-peg');
     if (!svg || !peg) return 0;
+    const base = district(st.layer === 'sat');
+    const canvas = svg.querySelector('canvas');
+    canvas.width = base.width;
+    canvas.height = base.height;
+    canvas.getContext('2d').drawImage(base,0,0);
+    const view = svg.viewBox.baseVal;
+    // Görünür alanı pencereye göre hesapla. Rota açıldığında başlangıç ve hedef birlikte görünür.
+    const fit = () => {
+      const aspect = svg.clientWidth / svg.clientHeight;
+      if (!Number.isFinite(aspect) || !aspect) return;
+      const focus = PLACES[st.dir?.ok ? st.dir.to : st.place];
+      const [x,y] = st.center || (focus ? [focus.x,focus.y-35] : [500,300]);
+      const overview = st.dir?.ok && !st.zoom;
+      view.width = overview ? 820 : Math.min(1000,600*aspect)/ZOOMS[st.zoom];
+      view.height = overview ? 450 : Math.min(600,1000/aspect)/ZOOMS[st.zoom];
+      view.x = overview ? 90 : Math.max(0,Math.min(1000-view.width,x-view.width/2));
+      view.y = overview ? 35 : Math.max(0,Math.min(600-view.height,y-view.height/2));
+    };
+    fit();
+    const observer = new ResizeObserver(() => {
+      if (!svg.isConnected) observer.disconnect();
+      else fit();
+    });
+    observer.observe(svg);
+    const point = e => new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    svg.addEventListener('wheel', e => {
+      e.preventDefault();
+      const step = Math.sign(-e.deltaY);
+      const next = ZOOMS[st.zoom+step];
+      if (!next || !step) return;
+      const p = point(e), ratio = ZOOMS[st.zoom]/next;
+      st.center = [p.x+(view.x+view.width/2-p.x)*ratio,p.y+(view.y+view.height/2-p.y)*ratio];
+      el.querySelector(`.hr-zoom [data-v="${step}"]`).click();
+    }, {passive:false});
+    svg.addEventListener('pointerdown', e => {
+      if((st.dir?.ok && !st.zoom) || st.pegArm || e.button || e.target.closest('.hr-mk')) return;
+      const origin = point(e);
+      svg.setPointerCapture(e.pointerId);
+      svg.onpointermove = ev => {
+        const p = point(ev);
+        view.x = Math.max(0,Math.min(1000-view.width,view.x+origin.x-p.x));
+        view.y = Math.max(0,Math.min(600-view.height,view.y+origin.y-p.y));
+        st.center = [view.x+view.width/2,view.y+view.height/2];
+      };
+      svg.onlostpointercapture = () => { svg.onpointermove = null; };
+    });
     const openAt = (target, x, y) => {
       if (!target?.closest?.('[data-street]')) return false;
       // Kavşakta en yakın sokak seçilir (üstte çizilen değil)

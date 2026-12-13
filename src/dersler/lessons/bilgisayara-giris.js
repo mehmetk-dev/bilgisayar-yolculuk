@@ -18,10 +18,10 @@ export const bilgisayaraGiris = {
       scene: (el, c) => {
         el.className = 'sc sc-giris';
         el.innerHTML = `<div class="g-cards">
-          <button type="button" class="g-card"><b>🏛 Devlet ve Banka</b><span>Sıra beklemeden işlem</span><small class="g-ex" hidden>e-Devlet’ten ikametgâh veya SGK belgesi indirin, elektrik-su faturanızı evden ödeyin.</small></button>
-          <button type="button" class="g-card"><b>📄 Dilekçe ve Bütçe</b><span>Düzenli yazı ve hesap</span><small class="g-ex" hidden>Kuruma dilekçe yazın, aylık giderlerinizi tabloda otomatik toplayın; tek rakam değişince toplam güncellenir.</small></button>
-          <button type="button" class="g-card"><b>🌐 Bilgi ve İletişim</b><span>Randevu, yol, haberleşme</span><small class="g-ex" hidden>Hastane randevusu alın, otobüs güzergâhına bakın, e-posta gönderin ve yakınlarınızla görüşün.</small></button>
-          <button type="button" class="g-card"><b>🗂 Arşiv ve Fotoğraf</b><span>Kaybolmayan düzen</span><small class="g-ex" hidden>Aile fotoğraflarını, garanti belgelerini ve fatura makbuzlarını klasörlerde yıllarca saklayın.</small></button>
+          <button type="button" class="g-card"><b>🏛 Devlet ve Banka</b><span>Sıra beklemeden işlem</span><small class="g-ex" hidden>İnternet <b>Tarayıcısı</b> ile e-Devlet’ten ikametgâh veya SGK belgesi indirin, elektrik-su faturanızı evden ödeyin.</small></button>
+          <button type="button" class="g-card"><b>📄 Dilekçe ve Bütçe</b><span>Düzenli yazı ve hesap</span><small class="g-ex" hidden><b>Kelime İşlemci (Word)</b> ile kuruma dilekçe yazın, <b>Hesap Tablosu (Excel)</b> ile aylık giderlerinizi otomatik toplayın.</small></button>
+          <button type="button" class="g-card"><b>🌐 Bilgi ve İletişim</b><span>Randevu, yol, haberleşme</span><small class="g-ex" hidden>Tarayıcıdan hastane randevusu alın, otobüs güzergâhına bakın, e-posta gönderin ve yakınlarınızla görüşün.</small></button>
+          <button type="button" class="g-card"><b>🗂 Arşiv ve Fotoğraf</b><span>Kaybolmayan düzen</span><small class="g-ex" hidden><b>Dosya Gezgini</b> ile aile fotoğraflarını, garanti belgelerini ve makbuzları klasörlerde yıllarca saklayın.</small></button>
         </div><p class="g-sayac">0 / 4 işe bakıldı</p>`;
         const seen = new Set();
         el.querySelectorAll('.g-card').forEach((b, i) => b.addEventListener('click', () => {
@@ -70,9 +70,9 @@ export const bilgisayaraGiris = {
       scene: (el, c) => {
         el.className = 'sc sc-giris';
         const rows = [
-          { q: '1. İkametgâh belgesi almak istiyorsunuz', opts: ['Tarayıcı (e-Devlet)', 'Hesap Tablosu', 'Paint'], ok: 0 },
-          { q: '2. Belediyeye dilekçe yazacaksınız', opts: ['Hesap Makinesi', 'Kelime İşlemci (Word)', 'Tarayıcı'], ok: 1 },
-          { q: '3. Aylık fatura toplamını hesaplayacaksınız', opts: ['Resim Çizme', 'Dosya Gezgini', 'Hesap Tablosu (Excel)'], ok: 2 },
+          { q: '1. İkametgâh belgesi almak istiyorsunuz', opts: ['Tarayıcı (e-Devlet)', 'Hesap Tablosu', 'Paint'], ok: 0, hint: 'e-Devlet bir internet sitesidir; siteleri açmak için <b>Tarayıcı</b> kullanılır.' },
+          { q: '2. Belediyeye dilekçe yazacaksınız', opts: ['Hesap Makinesi', 'Kelime İşlemci (Word)', 'Tarayıcı'], ok: 1, hint: 'Dilekçe ve uzun yazılar için <b>Kelime İşlemci (Word)</b> kullanılır.' },
+          { q: '3. Aylık fatura toplamını hesaplayacaksınız', opts: ['Resim Çizme', 'Dosya Gezgini', 'Hesap Tablosu (Excel)'], ok: 2, hint: 'Tablo ve otomatik toplam için <b>Hesap Tablosu (Excel)</b> kullanılır.' },
         ];
         const solved = new Set();
         el.innerHTML = `<div class="g-match">${rows.map((r, ri) => `
@@ -92,7 +92,7 @@ export const bilgisayaraGiris = {
             if (solved.size === rows.length) c.emit('giris-match');
           } else {
             btn.classList.add('bad');
-            c.warn('Bu iş için daha uygun başka bir program var; tekrar deneyin.');
+            c.warn(rows[ri].hint);
           }
         }));
       },

@@ -41,9 +41,16 @@ export const sesleYazma = {
         c.d.closeAll(); c.d.dictation(false, true);
         const n = c.d.open('notepad');
         const ta = n.el.querySelector('textarea');
+        const onFocus = () => c.complete();
+        c.s.ta = ta;
+        c.s.onFocus = onFocus;
         // Pencere açılırken odak kendiliğinden gelebilir; öğrenci tıklasın diye biraz sonra odağı alıp dinlemeye başlarız
-        setTimeout(() => { ta.blur(); ta.addEventListener('focus', () => c.complete(), { once: true }); }, 300);
+        c.s.timer = setTimeout(() => { ta.blur(); ta.addEventListener('focus', onFocus, { once: true }); }, 300);
         c.d.dictationButton(true);
+      },
+      leave: (c) => {
+        clearTimeout(c.s.timer);
+        c.s.ta?.removeEventListener('focus', c.s.onFocus);
       },
       hint: 'Yazı alanı pencerenin altındaki büyük beyaz yerdir.',
       on: () => false, // adım, yazı alanına odak gelince setup'taki dinleyiciyle tamamlanır

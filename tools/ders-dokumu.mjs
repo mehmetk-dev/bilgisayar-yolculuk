@@ -16,7 +16,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ders-dokumu-'));
 let WEEKS;
 try {
   const file = path.join(tmp, 'lessons.mjs');
-  await build({ entryPoints: [path.join(ROOT, 'src/dersler/lessons/index.js')], bundle: true, format: 'esm', platform: 'node', outfile: file, logLevel: 'silent' });
+  await build({ entryPoints: [path.join(ROOT, 'src/dersler/lessons/index.js')], bundle: true, loader: { '.webp': 'dataurl' }, format: 'esm', platform: 'node', outfile: file, logLevel: 'silent' });
   ({ WEEKS } = await import(pathToFileURL(file).href));
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
@@ -61,17 +61,18 @@ function talimat(step) {
   return t;
 }
 
-const tur = (l) => l.test ? 'test' : /^odev/.test(l.id || '') ? 'ödev' : /parkur/i.test(l.id || '') ? 'parkur' : 'ders';
+const tur = (l) => l.exam ? 'uygulama' : l.test ? 'test' : l.optional ? 'ödev' : l.parkur || /parkur/i.test(l.id || '') ? 'parkur' : 'ders';
 const soruSayisi = (l) => l.steps.filter((s) => !s.final && s.title !== 'Nasıl çözülür?').length;
 
 const out = [];
 const sat = [];
 let tDers = 0, tDk = 0;
 for (const w of WEEKS) {
+  const label = w.no ? `Hafta ${w.no}` : 'Ek dersler';
   const dk = w.lessons.reduce((a, l) => a + (l.minutes || 0), 0);
   tDers += w.lessons.length; tDk += dk;
-  const say = { ders: 0, ödev: 0, test: 0, parkur: 0 };
-  out.push(`## Hafta ${w.no}: ${w.title}`, '', `${w.lessons.length} ders, toplam ${dk} dk`, '');
+  const say = { ders: 0, ödev: 0, uygulama: 0, test: 0, parkur: 0 };
+  out.push(`## ${label}: ${w.title}`, '', `${w.lessons.length} ders, toplam ${dk} dk`, '');
   for (const l of w.lessons) {
     const t = tur(l);
     say[t]++;
@@ -88,16 +89,16 @@ for (const w of WEEKS) {
     });
     out.push('');
   }
-  sat.push(`| Hafta ${w.no} | ${say.ders} | ${say['ödev']} | ${say.test} | ${say.parkur} | ${dk} |`);
+  sat.push(`| ${label} | ${say.ders} | ${say['ödev']} | ${say.uygulama} | ${say.test} | ${say.parkur} | ${dk} |`);
 }
 
 const tarih = new Date().toISOString().slice(0, 10);
 const bas = [
   '# Bilgisayar Dersleri: Bütün Haftalar Adım Adım', '',
-  `Bu belge kurs uygulamasının ders verisinden otomatik üretildi (${tarih}); elle düzenlemeyin, değişiklik için \`tools/ders-dokumu.mjs\` betiğini yeniden çalıştırın. Toplam ${WEEKS.length} hafta, ${tDers} ders, ${tDk} dakika (yaklaşık ${(tDk / 60).toFixed(1)} saat) içerir.`, '',
+  `Bu belge kurs uygulamasının ders verisinden otomatik üretildi (${tarih}); elle düzenlemeyin, değişiklik için \`tools/ders-dokumu.mjs\` betiğini yeniden çalıştırın. Toplam ${WEEKS.filter(w => w.no).length} hafta ve ek dersler, ${tDers} ders, ${tDk} dakika (yaklaşık ${(tDk / 60).toFixed(1)} saat) içerir.`, '',
   'Her adımda yalnızca talimatın ilk cümlesi verilir. Test derslerinde soru sayısı yazılır.', '',
 ];
-const son = ['## Özet tablosu', '', '| Hafta | Ders | Ödev | Test | Parkur | Toplam dk |', '|---|---|---|---|---|---|', ...sat, ''];
+const son = ['## Özet tablosu', '', '| Hafta | Ders | Evde çalışma | Uygulama sınavı | Test | Parkur | Toplam dk |', '|---|---|---|---|---|---|---|', ...sat, ''];
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, [...bas, ...out, ...son].join('\n'));
-console.log(`${OUT}\n${WEEKS.length} hafta, ${tDers} ders, ${tDk} dk; ${etkilesimli} adım "(etkileşimli)" kaldı.`);
+console.log(`${OUT}\n${WEEKS.filter(w => w.no).length} hafta ve ek dersler, ${tDers} ders, ${tDk} dk; ${etkilesimli} adım "(etkileşimli)" kaldı.`);

@@ -145,7 +145,11 @@ export const dosyaTurleri = {
         <p>Bir fotoğrafın sonuna <b>.png</b> yazmak onu PNG biçimine dönüştürmez. Biçimi değiştirmek için fotoğrafı Paint gibi uygun bir uygulamada açıp <b>Farklı kaydet</b> ile hedef biçimi seçin.</p>`,
       setup: openTypeExamples,
       check: (c) => !!c.d.fs.find(typeFiles(c), renamedNote),
-      on: (ev) => ev.type === 'rename' && ev.old === noteName && ev.name === renamedNote,
+      on: (ev, c) => {
+        if (ev.type !== 'rename') return false;
+        if (ev.name === 'alışveriş') { c.warn('Uzantıyı (.txt) sildiniz! Dosyanın adını <b>alışveriş.txt</b> yapın.'); return false; }
+        return ev.name === renamedNote;
+      },
       done: 'Dosyanın adı <b>alışveriş.txt</b> oldu. Uzantı aynı kaldığı için dosya hâlâ düz metin.',
     },
     {
@@ -385,18 +389,26 @@ export const copKutusu = {
     {
       title: '1. yol: sürükleyin',
       html: '<p><b>eski liste</b> dosyasını tutup masaüstündeki <b>Geri Dönüşüm Kutusu</b>\'nun üzerine bırakın.</p>',
-      on: (ev) => ev.type === 'drop' && ev.to === RECYCLE,
+      on: (ev, c) => {
+        if (ev.type === 'drop' && ev.to === RECYCLE && !/eski liste/i.test(ev.name || '')) {
+          c.warn('Başka bir dosyayı attınız. Masaüstündeki <b>eski liste</b> dosyasını sürükleyin.');
+          return false;
+        }
+        return ev.type === 'drop' && ev.to === RECYCLE && /eski liste/i.test(ev.name || '');
+      },
     },
     {
       title: '2. yol: Delete',
       html: `<p><b>deneme</b> dosyasına bir kez tıklayın ve ${K('Delete')} tuşuna basın.</p>`,
       combo: ['Delete'],
+      setup: (c) => { put(c, 'desktop', 'deneme.txt', 'file', 'Deneme yazısı.'); },
       on: (ev) => ev.type === 'delete' && /deneme/.test(ev.name),
     },
     {
       title: '3. yol: sağ tık',
       html: '<p><b>taslak</b> dosyasına sağ tıklayın ve menüden <b>Sil</b>\'i seçin.</p>',
       mouse: '🖱 Sağ tık → Sil',
+      setup: (c) => { put(c, 'desktop', 'taslak.txt', 'file', 'Taslak metin.'); },
       on: (ev) => ev.type === 'delete' && /taslak/.test(ev.name),
     },
     {
@@ -408,14 +420,26 @@ export const copKutusu = {
     {
       title: 'Geri yükleyin',
       html: '<p>Fikrinizi değiştirdiniz: <b>deneme</b> dosyasını seçip üstteki <b>Seçili öğeleri geri yükle</b>\'ye tıklayın.</p>',
-      setup: explorerAt(RECYCLE),
+      setup: (c) => {
+        if (!c.d.fs.children(RECYCLE).length) {
+          const tmp = put(c, 'desktop', 'eski liste.txt', 'file', 'Eski alışveriş listesi');
+          c.d.fs.remove(tmp.id);
+        }
+        explorerAt(RECYCLE)(c);
+      },
       on: (ev) => ev.type === 'restore' && /deneme/.test(ev.name),
       done: (c) => `Dosya eski yerine döndü: <b>${c.d.fs.find('desktop', 'deneme.txt') ? 'Masaüstü' : 'eski klasörü'}</b>. Masaüstüne bakın.`,
     },
     {
       title: 'Kutuyu boşaltın',
       html: '<p>Kalan iki dosyaya artık gerek yok. Geri Dönüşüm Kutusu\'nu <b>boşaltın</b>: üstteki <b>🗑 Geri Dönüşüm Kutusunu boşalt</b> düğmesi ya da masaüstündeki kutuya sağ tık → boşalt. Çıkan soruya <b>Evet</b>.</p>',
-      setup: explorerAt(RECYCLE),
+      setup: (c) => {
+        if (!c.d.fs.children(RECYCLE).length) {
+          const tmp = put(c, 'desktop', 'eski liste.txt', 'file', 'Eski alışveriş listesi');
+          c.d.fs.remove(tmp.id);
+        }
+        explorerAt(RECYCLE)(c);
+      },
       on: (ev) => ev.type === 'recycle-empty',
       done: 'Kutu boşaldı. Bu dosyalar artık geri getirilemez.',
     },
@@ -440,15 +464,15 @@ export const dosyaSenaryo = {
   ],
   steps: [
     { title: 'Durumlar', html: '<p>Dosyalarla ilgili günlük hayatta karşılaşacağınız durumlar. Her birinde ne yapardınız?</p>', scene: info('<div class="sc-big">📁🤔</div>') },
-    sec({ title: 'Torunun USB\'si', text: '<div class="qz-pic">👧 💾 ➜ 💻</div>', q: 'Torununuz USB bellekte fotoğraflar getirdi; bilgisayarınıza almak istiyorsunuz.', opts: ['USB\'deki fotoğrafları Resimler\'e kopyalarım (sürükleyerek)', 'USB\'yi bilgisayara takılı bırakırım, oradan bakarım', 'Fotoğrafların resmini telefonla çekerim'], ok: 0, why: 'Farklı sürücüden sürüklemek kopyalar; fotoğraflar sizde kalır, torununuzun USB\'si de boşalmaz.' }),
+    sec({ title: 'Torunun USB\'si', text: '<div class="qz-pic">👧 💾 ➜ 💻</div>', q: 'Torununuz USB bellekte fotoğraflar getirdi; bilgisayarınıza almak istiyorsunuz.', opts: ['USB\'deki fotoğrafları Resimler\'e kopyalarım (sürükleyerek)', 'USB\'yi bilgisayara takılı bırakırım, oradan bakarım', 'USB belleği biçimlendirip boşaltırım'], ok: 0, why: 'Farklı sürücüden sürüklemek kopyalar; fotoğraflar sizde kalır, torununuzun USB\'si de boşalmaz.' }),
     sec({ title: 'Dağınık masaüstü', text: '<div class="qz-pic">📄📄📄📄📄📄</div>', q: 'Masaüstü dosyalarla doldu, aradığınızı bulamıyorsunuz.', opts: ['Hepsini silerim', '“Faturalar”, “Fotoğraflar” gibi klasörler açıp dosyaları içlerine taşırım', 'Simgeleri küçültürüm'], ok: 1, why: 'Klasörler düzen sağlar. Masaüstünde yalnızca sık kullandıklarınızı bırakın.' }),
     sec({ title: 'Kutu da boşaldı', text: '<div class="qz-pic">📄 ➜ 🗑 ➜ ∅</div>', q: 'Önemli bir belgeyi sildiniz ve Geri Dönüşüm Kutusu\'nu da boşalttınız.', opts: ['Kutuyu tekrar açarsam geri gelir', 'Kendim kurtaramam; yedeğim varsa oradan alırım', 'Bilgisayarı yeniden başlatırsam geri gelir'], ok: 1, why: 'Bu yüzden önemli dosyaların yedeğini almak gerekir. Hemen bilgisayarı az kullanıp bir uzmana danışmak bazen işe yarar.' }),
     sec({ title: 'Kopya dosya', text: '<div class="qz-pic">📄 mektup · 📄 mektup - Kopya</div>', q: 'Klasörde “mektup” ve “mektup - Kopya” diye iki dosya var. Ne olmuş?', opts: ['Virüs bulaşmış', 'Aynı klasörde kopyala-yapıştır yapılmış; gereksizse kopyayı silerim', 'Dosya ikiye bölünmüş'], ok: 1, why: 'Aynı yere yapıştırınca Windows ada “- Kopya” ekler; iki dosya birbirinden bağımsızdır.' }),
     sec({ title: 'Aynı adlı dosya', text: '<div class="qz-pic">📄 Ekim ➜ 📁 Faturalar (içinde “Ekim” var)</div>', q: 'Faturalar klasöründe “Ekim” adlı bir dosya var. Aynı adlı başka bir dosyayı yapıştırınca Windows sordu. Hangisi güvenli?', opts: ['Eski dosyayı yenisiyle değiştiren seçeneği', 'İki dosyayı da saklayan seçeneği', 'Soruyu okumadan hemen Evet\'e basarım'], ok: 1, why: 'İki dosyayı da saklayan seçenek hiçbir şeyi kaybettirmez: yenisinin adına (2) eklenir. Değiştirirseniz eski dosya silinir. Menü adları sürüme göre biraz değişebilir. Emin değilseniz ikisini de saklayın.' }),
-    sec({ title: 'Biçimlendirme uyarısı', text: '<div class="qz-pic">💾 ⚠ “Kullanmadan önce biçimlendirmeniz gerekiyor”</div>', q: 'USB belleği takınca bu uyarı çıktı. Ne yaparsınız?', opts: ['Biçimlendir\'e basarım', 'Basmam: biçimlendirmek içindekileri siler; İptal deyip başka bilgisayarda denerim, gerekirse danışırım', 'USB\'yi kırarım'], ok: 1, why: 'Biçimlendirmek diski sıfırlar. İçindeki dosyalar önemliyse önce kurtarmak gerekir.' }),
+    sec({ title: 'Biçimlendirme uyarısı', text: '<div class="qz-pic">💾 ⚠ “Kullanmadan önce biçimlendirmeniz gerekiyor”</div>', q: 'USB belleği takınca bu uyarı çıktı. Ne yaparsınız?', opts: ['Biçimlendir\'e basarım', 'Basmam: biçimlendirmek içindekileri siler; İptal deyip başka bilgisayarda denerim, gerekirse danışırım', 'USB belleği bilgisayara takılı bırakıp yeniden başlatırım'], ok: 1, why: 'Biçimlendirmek diski sıfırlar. İçindeki dosyalar önemliyse önce kurtarmak gerekir.' }),
     sec({ title: 'Dosya adı', text: '<div class="qz-pic">📄 ?</div>', q: 'Hangi dosya adı kabul <b>edilmez</b>?', opts: ['market listesi', 'Ekim-2026 faturası', 'Neden geldin?'], ok: 2, why: 'Dosya adlarında \\ / : * ? " < > | işaretleri kullanılamaz. Tire, boşluk ve Türkçe harfler olur.' }),
     sec({ title: 'Disk dolu', text: '<div class="qz-pic">🗄 ▓▓▓▓▓▓▓▓▓▓ %98</div>', q: 'Bilgisayar “disk alanı az” diyor. İlk ne yaparsınız?', opts: ['İndirilenler\'deki gereksiz dosyaları silip Geri Dönüşüm Kutusu\'nu boşaltırım; büyük videoları USB\'ye taşırım', 'Windows klasörünü silerim', 'Programları rastgele kaldırırım'], ok: 0, why: 'İndirilenler zamanla dolar. Windows\'un kendi klasörlerine dokunmayın.' }),
-    sec({ title: 'Dosyayı göndermek', text: '<div class="qz-pic">📎 ❓</div>', q: 'Bir belgeyi e-postaya ekleyeceksiniz ama nereye kaydettiğinizi hatırlamıyorsunuz.', opts: ['Belgeyi yeniden yazarım', 'Dosya Gezgini\'nde adından bir kelimeyle ararım; e-postada “Ekle” deyince de aynı pencere çıkar', 'E-postayı göndermem'], ok: 1, why: 'Dosya ekleme penceresi de bir Dosya Gezgini\'dir: klasörler ve arama kutusu oradadır.' }),
+    sec({ title: 'Dosyayı göndermek', text: '<div class="qz-pic">📎 ❓</div>', q: 'Bir belgeyi e-postaya ekleyeceksiniz ama nereye kaydettiğinizi hatırlamıyorsunuz.', opts: ['Belgeyi yeniden yazarım', 'Dosya Gezgini\'nde adından bir kelimeyle ararım; e-postada “Ekle” deyince de aynı pencere çıkar', 'E-posta uygulamasını kapatıp yeniden kurarım'], ok: 1, why: 'Dosya ekleme penceresi de bir Dosya Gezgini\'dir: klasörler ve arama kutusu oradadır.' }),
     { final: true, title: 'Tebrikler! 🎉', html: '<p>Dosya durumlarında ne yapacağınızı biliyorsunuz:</p>', scene: info('<div class="sc-big">📁✔</div>') },
   ],
 };

@@ -1,0 +1,74 @@
+#scene.atolye { display:block; background:#edf3f7; color:#19364c; padding:clamp(8px,2vw,28px); }
+.atolye .at-kart { max-width:42em; margin:auto; background:white; border-radius:14px; overflow:hidden; box-shadow:0 4px 18px #283d5414; }
+.atolye header { background:#173750; color:white; padding:1em; line-height:1.4; }
+.atolye header small { display:block; color:#a5efe3; font-weight:bold; margin-bottom:.25em }
+.atolye form { padding:1em; display:grid; gap:.85em; line-height:1.45; }
+.atolye label { display:grid; gap:.3em; min-width:0; font-weight:600; }
+.atolye :is(input,select,button) { background:white; color:#173750; font:inherit; border:1px solid #859bad; border-radius:7px; padding:.55em; min-width:0; max-width:100%; }
+.atolye :is(input,select) { width:100%; font-weight:400; }
+.atolye button { cursor:pointer; }
+.atolye button[type=submit] { color:white; background:#07665d; border-color:#07665d; font-weight:bold; }
+.atolye button:hover { box-shadow:0 0 0 3px #43b7ad66; }
+.atolye :focus-visible { outline:3px solid #287ee0; outline-offset:2px; }
+.atolye .at-not { background:#edf6ff; padding:.8em; border-left:4px solid #3476b3; overflow-wrap:anywhere; }
+.atolye .at-hata { color:#97350c; font-weight:bold; }
+.atolye .at-hata:empty { display:none; }
+.atolye .at-sayfa { display:flex; align-items:center; flex-wrap:wrap; gap:.4em; margin:.4em 0; padding:.55em; background:#f1f5f9; border-radius:8px; }
+.atolye .at-sayfa b { flex:1 1 8em; }
+.atolye .at-sayfa i { display:grid; place-items:center; width:2.1em; height:2.7em; background:white; color:#a32b37; border:1px solid #bbb; margin:.4em; }
+.atolye .at-afis { display:grid; align-content:center; gap:.45em; text-align:center; margin:auto; width:min(100%,18em); padding:1em; overflow-wrap:anywhere; border:5px double currentColor; }
+.atolye .at-afis strong { font-size:1.45em; line-height:1.15; }
+.atolye .at-afis span { font-size:2em; }
+.atolye ol { padding-left:1.2em; }
+.atolye li { margin-bottom:.6em; }
+.atolye .at-preview { display:grid; gap:.5em; padding:1em; border:1px solid #d1cbed; border-top:6px solid #65439d; border-radius:8px; overflow-wrap:anywhere; white-space:pre-wrap; }
+.atolye .at-preview small { color:#634490; }
+.atolye .at-extra:empty { display:none; }
+.atolye .at-kart { container-type:inline-size; }
+@container (min-width: 32em) {
+  .atolye .at-tasarim { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.55em 1em; }
+  .atolye .at-tasarim .at-extra { grid-column:1; grid-row:2 / span 6; position:sticky; top:1em; align-self:start; }
+  .atolye .at-tasarim :is(.at-not,.at-hata,button) { grid-column:1 / -1; }
+}
+.exam-home { margin-top:1.5em; border:1px solid var(--line); border-radius:12px; padding:1em; background:var(--card); }
+.exam-home summary { cursor:pointer; font-weight:700; color:var(--acc); }
+.exam-home p { line-height:1.45; }
+.atolye textarea { font:inherit; width:100%; min-width:0; padding:.55em; border:1px solid #859bad; border-radius:7px; color:#173750; background:white; resize:vertical; }
+.atolye output { display:block; padding:.7em 0; color:#173750; font-weight:bold; }
+.exam-score { padding:1em; background:#edf5ff; color:#133a61; border-radius:.7em; display:grid; text-align:center; gap:.3em; }
+.exam-score.pass { background:#dcf7ec; color:#14533f; }
+.exam-score strong { font-size:1.7em; line-height:1.2; }
+.exam-review { display:flex; flex-wrap:wrap; gap:.5em; padding:.4em 0; }
+.exam-review a { text-decoration:underline; font-weight:bold; }
+.atolye .ma-cards { display:grid; gap:.5em; }
+.atolye .ma-cards button { text-align:left; line-height:1.35; overflow-wrap:anywhere; }
+.atolye .ma-cards button[aria-pressed="true"] { color:#075248; border-color:#08786a; background:#dbf7ef; font-weight:700; }
+.atolye .ma-design { width:min(100%,360px); margin:auto; position:relative; isolation:isolate; border-radius:10px; box-shadow:0 4px 14px #16325122; overflow-wrap:anywhere; line-height:1.2; min-height:164px; }
+.atolye .ma-design strong { position:relative; z-index:1; display:block; margin-bottom:.35em; }
+.atolye .ma-design span { position:absolute; right:12px; padding:.35em .8em; background:#b52e43; color:white; font-weight:700; border-radius:32px; font-size:16px; }
+.atolye .ma-design div { font-size:16px; }
+
+/* Atölye görevlerini rehbere sığdır, sağdaki masaüstünü açık tut. */
+#stepBody .atolye { margin-top:.65em; color:#19364c; min-width:0; overflow-wrap:anywhere; }
+#stepBody .atolye .at-kart { border:1px solid #ccdbe6; box-shadow:none; border-radius:.6em; }
+#stepBody .atolye header { padding:.45em .7em; }
+#stepBody .atolye header small { margin:0; font-size:.75em; }
+#stepBody .atolye header b { display:none; }
+#stepBody .atolye form { padding:.65em; gap:.6em; grid-template-columns:minmax(0,1fr); }
+#stepBody .atolye .at-not { padding:.55em; }
+#stepBody .atolye .ofis-preview { padding:.4em; }
+#stepBody .atolye .ofis-paper { width:96%; min-height:6em; }
+#stepBody .atolye .ofis-paper.wide { min-height:3em; }
+#stepBody .atolye .ofis-preview table { font-size:.9em; }
+#stepBody .atolye :is(input,select,textarea) { box-sizing:border-box; }
+
+.win-body.workshop-body { display:block; overflow:auto; padding:clamp(8px,2vw,22px); background:#edf3f7; color:#19364c; font-size:1.1em; }
+.workshop-body .atolye { min-width:0; overflow-wrap:anywhere; }
+.workshop-body .atolye form { grid-template-columns:minmax(0,1fr); }
+.workshop-body .atolye form .at-extra { min-width:0; }
+.workshop-body .atolye .at-kart { max-width:38em; }
+.workshop-body .atolye textarea { min-height:7em; }
+.workshop-body .atolye input,.workshop-body .atolye select { max-width:100%; box-sizing:border-box; }
+.workshop-body .atolye .at-sayfa button { min-width:2.4em; }
+.workshop-body .atolye .at-not { line-height:1.6; }
+.workshop-body .atolye .ma-cards { grid-template-columns:minmax(0,1fr); }

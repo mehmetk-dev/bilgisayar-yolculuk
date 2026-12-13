@@ -182,6 +182,11 @@ export function mail({ desk, body, emit, setTitle }) {
   }
 
   // Yazma ekranındaki kutuların içeriği yeniden çizimde kaybolmasın
+  body.addEventListener('input',()=>{
+    if(view?.kind==='compose' && $('.w11ml-to')) emit('mail-fields',{
+      to:$('.w11ml-to').value.trim(),subject:$('.w11ml-subj').value.trim(),message:$('.w11ml-body').value.trim()
+    });
+  });
   const keep = () => {
     if (view?.kind === 'compose' && $('.w11ml-to')) {
       view.to = $('.w11ml-to').value; view.subject = $('.w11ml-subj').value; view.text = $('.w11ml-body').value;

@@ -62,14 +62,15 @@ export const bluetooth = {
     },
     {
       title: 'Müziği kulaklıkta dinleyin',
-      html: '<p>Müzik Çalar açıldı. altta ortadaki <b>Çal</b> (▶) düğmesine tıklayın. Ekranın köşesinde sesin nereden çaldığı yazacak.</p>',
+      html: '<p>Müzik Çalar açıldı. Altta ortadaki <b>Çal</b> (▶) düğmesine tıklayın. Ekranın köşesinde sesin nereden çaldığı yazacak.</p>',
       mouse: '🖱 Çal (▶)',
       hint: 'Ses duyulmuyorsa sağ alttaki 🔊 simgesinden sesi açın.',
       setup: (c) => c.d.ensure('music'),
       on: (ev, c) => {
         if (ev.type !== 'music-play') return false;
         if (!ev.audible) { c.warn('Ses kapalı ya da sıfırda. 🔊 simgesinden sesi açıp tekrar Çal düğmesine basın.'); return false; }
-        return /Kulaklık/.test(ev.output);
+        if (!/Kulaklık/.test(ev.output || '')) { c.note('Ses hoparlörden çaldı. Ayarlar → Bluetooth üzerinden <b>Kablosuz Kulaklık K-30</b>\'un bağlı olduğundan emin olun.'); return false; }
+        return true;
       },
       done: 'Ses kulaklıktan geliyor. Bluetooth cihaz bağlıyken ses ona gider; bağlı değilse bilgisayarın hoparlöründen çalar.',
     },
@@ -97,7 +98,7 @@ export const bluetooth = {
     rehberSoru({
       title: 'Kulaklık çalışmıyor',
       html: '<p>Komşunuzun Bluetooth kulaklığı eşleşmiş ama ses gelmiyor. İlk neye bakarsınız?</p>',
-      opts: ['Bilgisayarı sıfırlarım', 'Bluetooth açık mı, kulaklık açık ve şarjlı mı, bağlı görünüyor mu', 'Kulaklığı hemen yenisiyle değiştiririm'], ok: 1,
+      opts: ['İnternet bağlantısını kapatıp açarım', 'Bluetooth açık mı, kulaklık açık ve şarjlı mı, bağlı görünüyor mu', 'Ekran parlaklığını artırırım'], ok: 1,
       wrong: 'Bu kadar büyük bir adıma gerek yok. Önce basit kontroller yapılır.',
       why: 'Evet. Çoğu zaman kulaklığın şarjı bitmiş, Bluetooth kapalı, uçak modu açık ya da kulaklık başka bir cihaza (telefona) bağlıdır.',
     }),
@@ -140,14 +141,23 @@ export const hesapPin = {
     {
       title: 'Şifreyi güçlendirin',
       html: `<p><b>Şifre</b> satırında <b>Değiştir</b>'e tıklayın. <b>Şu anki şifre</b>: 1234. <b>Yeni şifre</b> için şunlara dikkat edin:</p>
-        <ul class="big-list"><li>Site en az <b>8 karakter</b> ister; siz <b>12 ve üzerini</b> tercih edin</li><li><b>Büyük ve küçük harf</b>, bir <b>rakam</b></li><li>Adınız, doğum yılınız olmasın</li></ul>
+        <ul class="big-list"><li>Windows en az <b>8 karakter</b> ister; siz <b>12 ve üzerini</b> tercih edin</li><li><b>Büyük ve küçük harf</b>, bir <b>rakam</b></li><li>Adınız, doğum yılınız olmasın</li></ul>
         <p>Yeni şifreyi iki kez yazıp <b>Kaydet</b>'e tıklayın. Şifrenizi <b>unutmayacağınız ama başkalarının tahmin edemeyeceği</b> bir cümleden yapabilirsiniz (kendi şifrenizi uydurun; örnek: “Kedim2Yasinda!”).</p>`,
       hint: 'Şu anki şifre 1234. Yeni şifreyi kendiniz uydurun; örnek: Kedim2Yasinda! (kendi şifrenizi yazın, bunu değil).',
       setup: ayarlarda('accounts'),
       on: (ev, c) => {
         if (ev.type !== 'pw-change') return false;
-        if (!ev.ok) { c.warn('Şifre değişmedi: yazdığınız bilgileri kontrol edin (şu anki şifre 1234, yeni şifreler aynı olmalı).'); return false; }
-        if (ev.strength < 2) { c.warn('Şifre değişti ama zayıf. Daha uzun (tercihen 12 ve üzeri), büyük ve küçük harf içeren bir şifreyle yeniden değiştirin.'); return false; }
+        if (!ev.ok) {
+          c.warn(c.s.changedOnce
+            ? 'Şifre değişmedi: şu anki şifre alanına az önce belirlediğiniz şifreyi yazın, yeni şifreler aynı olsun.'
+            : 'Şifre değişmedi: yazdığınız bilgileri kontrol edin (şu anki şifre 1234, yeni şifreler aynı olmalı).');
+          return false;
+        }
+        if (ev.strength < 2) {
+          c.s.changedOnce = true;
+          c.warn('Şifre değişti ama zayıf. Şu anki şifreye az önce girdiğiniz şifreyi yazıp büyük ve küçük harf içeren daha uzun bir şifre belirleyin.');
+          return false;
+        }
         return true;
       },
       done: 'Şifreniz değişti. Yeni şifreyi bilgisayarın başında değil, güvenli bir deftere yazın; ekrana ya da klavyenin altına yapıştırmayın.',

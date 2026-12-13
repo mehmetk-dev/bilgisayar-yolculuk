@@ -40,13 +40,47 @@ for (const [no, { revision, firstChanged, firstBonus, introRevision }] of Object
   saved.revision = revision;
   psave(KEY, progress);
 }
+// Yeniden sıralanan adımları eski sıra numarasından taşı. Yeni alıştırmalar
+// tamamlanmış bölümlerin rozetini veya öğrencinin eski taslağını silmez.
+const oldSteps = {
+  14: [0,null,1,2,5,null,3,4,7,6,8,9,10],
+  15: [0,null,null,null,null,null,5,1,2,3,4,6,7,8,9],
+  16: [0,null,1,2,3,5,4,6,7,8],
+  17: [0,1,2,3,6,7,4,5,8],
+  18: [0,null,null,null,2,3,1,4,5,6,7,8],
+  19: [0,1,2,3,6,4,5,7],
+};
+for (const lesson of LESSONS) {
+  if (lesson.steps.some(s => s.previousIndex != null)) {
+    oldSteps[lesson.no] = lesson.steps.filter((_, i) => !lesson.practiceOrder || lesson.practiceOrder[i] != null).map(s => s.previousIndex);
+  }
+}
+function migrateSteps(no, order, version) {
+  const saved = progress[no];
+  if (!saved || saved[version]) return;
+  for (const field of ['steps', 'score']) {
+    const old = saved[field] || {};
+    saved[field] = {};
+    order.forEach((idx, i) => {
+      if (idx != null && old[idx] != null) saved[field][i] = old[idx];
+    });
+  }
+  saved[version] = true;
+  psave(KEY, progress);
+}
+for (const [no, order] of Object.entries(oldSteps)) {
+  migrateSteps(no, order, +no >= 21 ? 'scratchProjects' : 'scratchIntro');
+}
+for (const lesson of LESSONS) {
+  if (lesson.practiceOrder) migrateSteps(lesson.no, lesson.practiceOrder, 'scratchPractice');
+}
 const rec = (no) => {
-  const r = (progress[no] ||= { steps: {}, done: false, revision: revised[no]?.revision });
+  const r = (progress[no] ||= { steps: {}, done: false, scratchIntro: true, scratchProjects: true, scratchPractice: true, revision: revised[no]?.revision });
   r.score ||= {};
   return r;
 };
 // Sertifika 8 haftalık programın sonunda verilir; ek bölümler programın dışındadır
-const CORE = LESSONS.filter((l) => !l.extra);
+const CORE = LESSONS.filter((l) => !l.extra && !l.game);
 // Bölüm, ⭐ bonus olmayan adımların hepsi yapılınca biter
 const reqIdx = (L) => L.steps.map((s, k) => (isBonus(s) ? -1 : k)).filter((k) => k >= 0);
 const reqDone = (L) => reqIdx(L).every((k) => rec(L.no).steps[k]);
@@ -86,28 +120,28 @@ function showMap() {
   crumb.textContent = '';
   lesEl.innerHTML = '';
   const resume = LESSONS.find(l=>l.no===progress.last?.no && !rec(l.no).done);
-  const next = resume || LESSONS.find((l) => !rec(l.no).done) || LESSONS[0];
+  const next = resume || LESSONS.find((l) => !rec(l.no).done && (!l.game || Object.keys(rec(l.no).steps).length)) || LESSONS[0];
   const started = !!resume || LESSONS.some((l) => Object.keys(rec(l.no).steps).length);
   const node = (l) => {
     const r = rec(l.no);
     const req = reqIdx(l);
     const n = req.filter((k) => r.steps[k]).length;
     const st = Object.values(r.score).reduce((a, b) => a + b, 0);
-    return `<li class="node${r.done ? ' done' : ''}" style="--c:${l.color}" data-steps="${l.steps.length}"><a href="#b${l.no}">
-  <span class="nnum">${r.done ? '✓' : l.no}</span>
-  <span class="ncard"><span class="nicon">${l.icon}</span><span class="ntxt"><b>${l.no}. ${l.title}</b><small>${l.desc}</small>
+    return `<li class="node${l.game ? ' game' : ''}${r.done ? ' done' : ''}" style="--c:${l.color}" data-steps="${l.steps.length}"><a href="#b${l.no}">
+  <span class="nnum">${r.done ? '✓' : l.label}</span>
+  <span class="ncard"><span class="nicon">${l.icon}</span><span class="ntxt">${l.game ? '<span class="game-tag">🎮 Oyun bölümü · 10–15 dk</span>' : ''}<b>${l.label}. ${l.title}</b><small>${l.desc}</small>
   <span class="nfoot"><span class="chip">Kavram: ${l.concept}</span><span class="nprog"><i style="width:${(n / req.length) * 100}%"></i></span><span class="ncount">${n}/${req.length}${st ? ` · ⭐${st}` : ''}</span></span></span></span>
 </a></li>`;
   };
   const sunumBtn = (wi) => (hasSunum(wi) ? `<a class="btn wsun" href="#sunum/${wi + 1}" title="Tahtaya yansıtmak için haftanın özeti ve tarama testi">📽️ Sunum ve tarama testi</a>` : '');
-  const nodes = WEEKS.map((w, wi) => `<li class="whead"><span>${w.extra ? 'Ek' : `${wi + 1}. Hafta`}</span>${w.title}<small>${w.extra ? 'hızlı bitirenler ve tekrar için' : '4 ders × 40 dk'}</small>${w.extra ? '' : sunumBtn(wi)}</li>${w.lessons.map(node).join('')}`).join('');
+  const nodes = WEEKS.map((w, wi) => `<li class="whead"><span>${w.extra ? 'Ek' : `${wi + 1}. Hafta`}</span>${w.title}<small>${w.extra ? 'hızlı bitirenler ve tekrar için' : '4 ders × 40 dk'}</small>${w.extra ? '' : sunumBtn(wi)}</li>${w.route.map(node).join('')}`).join('');
   mapEl.innerHTML = `<div class="mwrap">
 <section class="hero">
   <div class="sbot wave">${roboSVG()}</div>
   <div class="htxt">
     <h1>${profile.name ? `Merhaba ${esc(profile.name)}! 👋` : 'Robo ile Kodlama Macerası'}</h1>
     <button type="button" class="btn" id="atolye">🎨 ${esc(load('robo-maskot',{})?.ad||'Robo')} · Robotumu tasarla</button>
-    <p>Önce Robo'ya <b>adım adım komut</b> vererek algoritmanın sırlarını öğren; sonra Scratch gibi renkli bloklarla kendi animasyonlarını ve oyunlarını yap! <b>8 hafta, 32 bölüm</b> ve hızlı bitirenler için <b>ek bölümler</b> (bulmaca, müzik, oyunlar).</p>
+    <p>Önce Robo'ya <b>adım adım komut</b> vererek algoritmanın sırlarını öğren; sonra Scratch gibi renkli bloklarla kendi animasyonlarını ve oyunlarını yap! <b>8 hafta, 32 bölüm</b>, aralarda <b>6 mini oyun</b> ve hızlı bitirenler için <b>ek bölümler</b> (bulmaca, müzik, oyunlar).</p>
     <a class="btn primary big" href="#b${next.no}${resume && Number.isInteger(progress.last.i) ? "/"+progress.last.i : ""}">${started ? 'Kaldığın yerden devam et' : 'Maceraya başla'} ▶</a>
     ${profile.name ? `<button type="button" class="link notme">Sen ${esc(profile.name)} değil misin? Değiştir</button>` : ''}
   </div>
@@ -116,7 +150,7 @@ function showMap() {
 </ol>
 <section class="tnote">
   <h3>👩‍🏫 Öğretmen için <a class="btn primary gbtn" href="#ogretmen">📘 Öğretmen kılavuzu ve cevap anahtarı</a></h3>
-  <p>Bölümler 8–12 yaş için sırayla tasarlandı: <b>sıralama → yön → dönüş → hata ayıklama → döngü → Scratch ile animasyon ve oyunlar</b>; hızlı bitirenler için ek bölümler (bulmaca, müzik, oyunlar) var. Her bölüm yaklaşık bir ders saati sürer. Önerilen akış: 5–10 dk bilgisayarsız sınıf oyunu (her bölümün sonunda öneri var), 25 dk ekranda görevler, 5 dk paylaşım.</p>
+  <p>Bölümler 8–12 yaş için sırayla tasarlandı: <b>sıralama → yön → dönüş → hata ayıklama → döngü → Scratch ile animasyon ve oyunlar</b>; hızlı bitirenler için ek bölümler (bulmaca, müzik, oyunlar) var. Ana bölümler birer ders saatidir. 🎮 oyunları tekrar için isteğe bağlıdır ve sertifikayı etkilemez. Önerilen akış: 5–10 dk bilgisayarsız sınıf oyunu (her bölümün sonunda öneri var), 25 dk ekranda görevler, 5 dk paylaşım.</p>
   <p>Adımlar arasında üstteki numaralı düğmelerle serbestçe geçebilirsiniz. İlerleme yalnızca bu tarayıcıda saklanır. <button type="button" class="link" id="resetAll">İlerlemeyi sıfırla</button></p>
 </section></div>`;
   mapEl.querySelector('.notme')?.addEventListener('click', openPicker);
@@ -134,7 +168,7 @@ function showMap() {
 function lessonHead(L, i) {
   const r = rec(L.no);
   const dots = L.steps.map((s, k) => `<a class="dot${k === i ? ' cur' : ''}${r.steps[k] ? ' ok' : ''}${isBonus(s) ? ' bonus' : ''}" href="#b${L.no}/${k}" title="${k + 1}. adım${isBonus(s) ? ' (⭐ bonus, isteğe bağlı)' : ''}">${k + 1}</a>`).join('');
-  return `<div class="lbar"><span class="ltag">${L.icon} ${L.no}. Bölüm</span><h2>${L.title}</h2><nav class="dots" aria-label="Adımlar">${dots}<a class="dot fin${i === 'son' ? ' cur' : ''}${r.done ? ' ok' : ''}" href="#b${L.no}/son" title="Bitiş">🏁</a></nav></div>`;
+  return `<div class="lbar"><span class="ltag">${L.icon} ${L.label}. Bölüm</span><h2>${L.title}</h2><nav class="dots" aria-label="Adımlar">${dots}<a class="dot fin${i === 'son' ? ' cur' : ''}${r.done ? ' ok' : ''}" href="#b${L.no}/son" title="Bitiş">🏁</a></nav></div>`;
 }
 
 // Yalnız ders metni değişir. Öğrencinin seçtiği ad hiçbir zaman HTML olarak işlenmez.
@@ -158,7 +192,7 @@ function robotMetni(root, ad){
 function showStep(L, i) {
   if(student && (progress.last?.no!==L.no || progress.last?.i!==i)){progress.last={no:L.no,i};psave(KEY,progress);}
   show('lesson');
-  crumb.textContent = `${wkLabel(L)} · ${L.no}. Bölüm`;
+  crumb.textContent = `${wkLabel(L)} · ${L.label}. Bölüm`;
   const r = rec(L.no);
   const s = L.steps[i];
   const bonus = isBonus(s);
@@ -188,7 +222,7 @@ function showStep(L, i) {
   go.onclick = () => {
     if (!ok && !bonus) {
       play('wrong');
-      hint.textContent = s.type === 'grid' ? 'Önce Robo\'yu pile ulaştır 🔋' : s.type === 'scratch' ? (s.free ? 'Bitirince ✔ Bitirdim düğmesine bas 🙂' : 'Önce hedeflerin hepsini ✅ yap, sonra 🏁 ile dene') : 'Önce bu görevi tamamla 🙂';
+      hint.textContent = s.type === 'grid' ? 'Önce Robo\'yu pile ulaştır 🔋' : s.type === 'scratch' ? (s.free ? 'Bitirince ✔ Bitirdim düğmesine bas 🙂' : s.noFlag ? 'Hedeflere bak ve kodunu tuşla veya tıklayarak dene.' : 'Önce hedeflerin hepsini ✅ yap, sonra 🏁 ile dene') : 'Önce bu görevi tamamla 🙂';
       go.classList.remove('shake'); void go.offsetWidth; go.classList.add('shake');
       return;
     }
@@ -211,22 +245,23 @@ function showStep(L, i) {
 
 function showFinish(L) {
   show('lesson');
-  crumb.textContent = `${wkLabel(L)} · ${L.no}. Bölüm`;
+  crumb.textContent = `${wkLabel(L)} · ${L.label}. Bölüm`;
   const r = rec(L.no);
   // Bölüm, ⭐ bonus olmayan bütün adımları yapılınca “bitti” sayılır (öğretmen üstteki düğmelerle atlayabilir)
   if (reqDone(L)) { r.done = true; psave(KEY, progress); }
   const openBonus = L.steps.findIndex((s, k) => isBonus(s) && !r.steps[k]);
   const next = LESSONS[LESSONS.indexOf(L) + 1];
+  const skip = next?.game && LESSONS[LESSONS.indexOf(next) + 1];
   lesEl.innerHTML = `<div class="lwrap" style="--c:${L.color}">${lessonHead(L, 'son')}
   <div class="stage finish">
     <div class="sbot dance">${roboSVG()}</div>
-    <div class="badge"><span>${L.icon}</span><b>${L.no}. Bölüm tamam!</b></div>
+    <div class="badge"><span>${L.icon}</span><b>${L.label}. Bölüm tamam!</b></div>
     <h3>Tebrikler, harika bir programcısın! 🎉</h3>
     ${L.no === CORE.length ? certHTML() : ''}
     <div class="learned"><h4>Bu bölümde öğrendiklerin</h4><ul>${L.learned.map((x) => `<li>${x}</li>`).join('')}</ul></div>
     <div class="tnote"><h4>👩‍🏫 Sınıfta oynayın</h4><p>${L.teacher}</p></div>
     ${openBonus >= 0 ? `<p class="bonusinv">Hızlı mı bitirdin? <a class="btn bonusgo" href="#b${L.no}/${openBonus}">⭐ Bonus görevleri dene</a></p>` : ''}
-    <div class="fbtns">${next ? `<a class="btn primary big" href="#b${next.no}">${next.extra && !L.extra ? '🎁 Ek bölümler: ' : ''}${next.icon} ${next.no}. Bölüm: ${next.title} ▶</a>` : '<span class="soon-txt">🏆 Bütün bölümleri bitirdin!</span>'}<a class="btn big" href="#">🗺 Haritaya dön</a></div>
+    <div class="fbtns">${next ? `<a class="btn primary big" href="#b${next.no}">${next.extra && !L.extra ? '🎁 Ek bölümler: ' : ''}${next.icon} ${next.label}. ${next.game ? 'Oyun' : 'Bölüm'} · ${next.title} ▶</a>` : '<span class="soon-txt">🏆 Bütün bölümleri bitirdin!</span>'}${skip ? `<a class="btn big" href="#b${skip.no}">${skip.label}. derse geç ▶</a>` : ''}${L.game ? `<a class="btn big" href="#b${L.no}/${L.steps.length - 1}">↻ Tekrar oyna</a>` : ''}<a class="btn big" href="#">🗺 Haritaya dön</a></div>
   </div></div>`;
   play('win');
   confetti(110);
