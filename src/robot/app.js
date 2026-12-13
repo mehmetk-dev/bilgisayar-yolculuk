@@ -149,7 +149,7 @@ function showMap() {
 <ol class="trail">${nodes}
 </ol>
 <section class="tnote">
-  <h3>👩‍🏫 Öğretmen için <a class="btn primary gbtn" href="#ogretmen">📘 Öğretmen kılavuzu ve cevap anahtarı</a></h3>
+  <h3>👩‍🏫 Öğretmen için <a class="btn primary gbtn" href="#ogretmen">📘 Öğretmen kılavuzu ve cevap anahtarı</a> <a class="btn gbtn" href="index.html#ozet">📊 Sınıf ilerleme özeti</a></h3>
   <p>Bölümler 8–12 yaş için sırayla tasarlandı: <b>sıralama → yön → dönüş → hata ayıklama → döngü → Scratch ile animasyon ve oyunlar</b>; hızlı bitirenler için ek bölümler (bulmaca, müzik, oyunlar) var. Ana bölümler birer ders saatidir. 🎮 oyunları tekrar için isteğe bağlıdır ve sertifikayı etkilemez. Önerilen akış: 5–10 dk bilgisayarsız sınıf oyunu (her bölümün sonunda öneri var), 25 dk ekranda görevler, 5 dk paylaşım.</p>
   <p>Adımlar arasında üstteki numaralı düğmelerle serbestçe geçebilirsiniz. İlerleme yalnızca bu tarayıcıda saklanır. <button type="button" class="link" id="resetAll">İlerlemeyi sıfırla</button></p>
 </section></div>`;

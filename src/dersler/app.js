@@ -1,4 +1,4 @@
-import { student, get, put, school } from '../okul.js';
+import { student, get, put, school, fetchOzet, flush } from '../okul.js';
 import { examResult } from './lessons/uygulama.js';
 // Dersler sayfası: ders listesi, adım adım yönlendirme, ilerlemenin ve adım sürelerinin kaydı.
 // Üç tür sahne vardır: 'notepad' (tek Not Defteri + klavye), 'desktop' (benzetim Windows), 'scene' (etkinlik).
@@ -98,18 +98,36 @@ function route() {
   else showHome(h && +h[1] < WEEKS.length ? +h[1] : null);
 }
 
-// ---- Eğitmen özeti: bu bilgisayardaki bütün öğrencilerin ilerlemesi ----
-function ozetTable() {
-  const rows = [...profiles().map((n) => [n, n === who ? store : lsGet(storeKey(n), {})])];
-  const guest = student ? {} : who ? lsGet(storeKey(''), {}) : store;
-  if (Object.keys(guest.lessons || {}).length || guest.logs) rows.push(['Misafir', guest]);
+// ---- Eğitmen özeti: Supabase sınıf kayıtları (çevrimdışıysa bu tarayıcıdaki yerel kayıtlar) ----
+const ROBO_WEEK_TITLES = [
+  'Algoritma ve yönler',
+  'Hata ayıklama ve döngüler',
+  'Fonksiyonlar ve koşullar',
+  "Scratch'e merhaba",
+  'Döngü, ses, algılama ve kalem',
+  'Değişkenler, rastgelelik ve hikâye',
+  'Oyun projeleri ve kendi projen',
+  'Scratch ustalığı',
+];
+
+function formatSeen(ts) {
+  if (!ts) return '–';
+  const d = new Date(ts);
+  return Number.isNaN(d.getTime()) ? '–' : d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+
+function pcOzetTable(items) {
+  if (!items.length) return '';
   const weeks = WEEKS.filter((w) => w.no);
+  const allCore = LESSONS.filter((l) => !l.link && !l.optional);
   const cell = (w, st) => {
     const ls = w.lessons.filter((l) => !l.link && !l.optional);
-    const n = ls.filter(l => isDone(l,st)).length;
-    const attempts = st.logs?.[ls.find(l=>l.exam)?.id] || [];
+    const n = ls.filter((l) => isDone(l, st)).length;
+    const attempts = st.logs?.[ls.find((l) => l.exam)?.id] || [];
     const last = attempts.at(-1);
-    const practice = last ? `<small>Uygulama ${last.score}/100</small><small>${last.completed}/${last.count} görev · ${last.hints} ipucu</small><small>${attempts.length} deneme · En iyi ${Math.max(...attempts.map(a=>a.score))}</small>` : '';
+    const practice = last
+      ? `<small>Uygulama ${last.score}/100</small><small>${last.completed}/${last.count} görev · ${last.hints} ipucu</small><small>${attempts.length} deneme · En iyi ${Math.max(...attempts.map((a) => a.score))}</small>`
+      : '';
     const t = ls.find((l) => l.test);
     const sc = t && st.lessons?.[t.id]?.done ? testScore(t, st) : null;
     const cls = n === ls.length ? 'full' : n ? 'part' : '';
@@ -121,28 +139,157 @@ function ozetTable() {
     const f = L.at(-1).wpm - L[0].wpm;
     return `<td>${L.at(-1).wpm} kelime/dk${L.length > 1 ? `<small>ilk: ${L[0].wpm} (${f >= 0 ? '+' : ''}${f})</small>` : ''}</td>`;
   };
-  const seen = (st) => (st.seen ? new Date(st.seen).toLocaleDateString('tr-TR') : '–');
-  if (!rows.length) return '';
-  return `<table class="oz-t"><thead><tr><th>Öğrenci</th>${weeks.map((w) => `<th title="${esc(w.title)}">${w.no}. hafta</th>`).join('')}<th>Yazma hızı</th><th>Son çalışma</th></tr></thead>
-    <tbody>${rows.map(([n, st]) => `<tr><td><b>${esc(n)}</b></td>${weeks.map((w) => cell(w, st)).join('')}${hizCell(st)}<td>${seen(st)}</td></tr>`).join('')}</tbody></table>`;
+  return `<table class="oz-t"><thead><tr><th>Öğrenci</th><th>Toplam</th>${weeks.map((w) => `<th title="${esc(w.title)}">${w.no}. hafta</th>`).join('')}<th>Yazma hızı</th><th>Son çalışma</th></tr></thead>
+    <tbody>${items
+      .map(({ ad, sinif, pc, zaman }) => {
+        const st = pc || {};
+        const doneCount = allCore.filter((l) => isDone(l, st)).length;
+        const cls = doneCount === allCore.length ? 'full' : doneCount ? 'part' : '';
+        return `<tr><td><b>${esc(ad)}</b>${sinif ? `<small>${esc(sinif)}</small>` : ''}</td><td class="${cls}">${doneCount} / ${allCore.length}</td>${weeks.map((w) => cell(w, st)).join('')}${hizCell(st)}<td>${formatSeen(zaman || st.seen)}</td></tr>`;
+      })
+      .join('')}</tbody></table>`;
 }
 
-function showOzet() {
+function roboOzetTable(items) {
+  if (!items.length) return '';
+  return `<table class="oz-t"><thead><tr><th>Öğrenci</th><th>Toplam (32 bölüm)</th>${ROBO_WEEK_TITLES.map((t, i) => `<th title="${esc(t)}">${i + 1}. hafta</th>`).join('')}<th>Ek bölüm</th><th>Son çalışma</th></tr></thead>
+    <tbody>${items
+      .map(({ ad, sinif, robo, maskot, zaman }) => {
+        const rb = robo || {};
+        let totalDone = 0,
+          totalStars = 0,
+          extraDone = 0;
+        for (let no = 1; no <= 32; no++) {
+          if (rb[no]?.done) totalDone++;
+          totalStars += Object.values(rb[no]?.score || {}).reduce((a, b) => a + b, 0);
+        }
+        for (let no = 33; no <= 44; no++) if (rb[no]?.done) extraDone++;
+        const weekCells = ROBO_WEEK_TITLES.map((_, wi) => {
+          const nos = [wi * 4 + 1, wi * 4 + 2, wi * 4 + 3, wi * 4 + 4];
+          const done = nos.filter((no) => rb[no]?.done).length;
+          const started = nos.filter((no) => !rb[no]?.done && Object.keys(rb[no]?.steps || {}).length > 0).length;
+          const cls = done === 4 ? 'full' : done || started ? 'part' : '';
+          return `<td class="${cls}">${done ? `${done} / 4` : started ? `0 / 4` : '–'}${started ? `<small>${started} yarım</small>` : ''}</td>`;
+        }).join('');
+        const lastTxt = rb.last?.no ? `<small>Son: ${rb.last.no}. bölüm</small>` : '';
+        const starTxt = totalStars ? `<small>⭐ ${totalStars}</small>` : '';
+        const totCls = totalDone === 32 ? 'full' : totalDone || rb.last?.no ? 'part' : '';
+        return `<tr><td><b>${esc(ad)}</b><small>${esc(sinif || '')}${maskot ? ` · 🤖 ${esc(maskot)}` : ''}</small></td><td class="${totCls}">${totalDone} / 32${starTxt}${lastTxt}</td>${weekCells}<td class="${extraDone ? 'part' : ''}">${extraDone || '–'}</td><td>${formatSeen(zaman)}</td></tr>`;
+      })
+      .join('')}</tbody></table>`;
+}
+
+function localFallbackItems() {
+  const rows = profiles().map((n) => ({ ad: n, sinif: 'Yerel kayıt', pc: n === who ? store : lsGet(storeKey(n), {}) }));
+  const guest = student ? {} : who ? lsGet(storeKey(''), {}) : store;
+  if (Object.keys(guest.lessons || {}).length || guest.logs) rows.push({ ad: 'Misafir', sinif: 'Yerel kayıt', pc: guest });
+  return rows;
+}
+
+let ozetFilter = '';
+async function showOzet() {
   if (lesson) saveProgress();
   lesson = null;
   np.active = false;
   document.body.dataset.view = 'ozet';
-  $('#crumb').textContent = 'Eğitmen özeti';
+  $('#crumb').textContent = 'Sınıf ilerleme özeti';
   clearTimeout(hintTimer);
-  const t = ozetTable();
-  $('#ozet').innerHTML = `<div class="oz"><h1>📊 Eğitmen özeti</h1>
-    <p class="mut">Bu özet, öğrencilerin uygulamada bitirdiği dersleri ve ilk denemede doğru bildiği test sorularını gösterir. Uygulamada son puan, görev ve ipucu sayısı ile en iyi puan gösterilir. İsteğe bağlı ev çalışmaları ilerlemeye katılmaz. Gerçek bilgisayar yeterliliğini değerlendirmek için öğrencinin görevi ipucusuz yapmasını ve ortaya çıkan dosya veya sonucu ayrıca kontrol edin. Yeşil, haftanın tamamlandığını; sarı, kısmen tamamlandığını gösterir. Kayıtlar bu bilgisayarın tarayıcısında saklanır.</p>
-    ${t ? `<div class="oz-wrap">${t}</div><div class="oz-btns"><button type="button" class="btn" id="ozPrint">Yazdır</button><a class="btn" href="#">Ders listesi</a></div>` : '<p>Henüz kayıtlı öğrenci yok. Öğrenciler üstteki 👤 düğmesinden adlarını ekleyince burada görünür.</p><a class="btn" href="#">Ders listesi</a>'}</div>`;
-  const pr = $('#ozPrint');
-  if (pr) pr.onclick = () => {
-    $('#printCard').innerHTML = `<h1>📊 Eğitmen özeti</h1><p>${new Date().toLocaleDateString('tr-TR')}</p>${t}`;
-    print();
+
+  if (!ozetFilter) {
+    ozetFilter =
+      student?.sinif?.startsWith('Robotik') || document.referrer.includes('robot.html') ? 'robo-all' : 'pc-all';
+  }
+  $('#ozet').innerHTML = `<div class="oz"><h1>📊 Sınıf İlerleme Özeti</h1><p class="mut">Supabase kayıtları yükleniyor…</p></div>`;
+
+  let cloud = null;
+  try {
+    await flush();
+    cloud = await fetchOzet();
+    if (student) {
+      const me = cloud.find((x) => x.id === student.id);
+      if (me) me.pc = store;
+    }
+  } catch {
+    cloud = null;
+  }
+
+  if (document.body.dataset.view !== 'ozet') return;
+
+  const filters = [
+    ['pc-all', '💻 Bilgisayar · Tümü'],
+    ['Bilgisayar · Sabah', '🌅 Bilgisayar · Sabah'],
+    ['Bilgisayar · Öğlen', '☀️ Bilgisayar · Öğlen'],
+    ['robo-all', '🤖 Robotik · Tümü'],
+    ['Robotik · Sabah', '🌅 Robotik · Sabah'],
+    ['Robotik · Öğlen', '☀️ Robotik · Öğlen'],
+  ];
+
+  const render = () => {
+    const isRobo = ozetFilter.startsWith('robo') || ozetFilter.startsWith('Robotik');
+    let list = [];
+    if (!cloud) {
+      list = isRobo ? [] : localFallbackItems();
+    } else if (ozetFilter === 'pc-all') {
+      list = cloud.filter((x) => x.sinif?.startsWith('Bilgisayar') || (!x.sinif?.startsWith('Robotik') && x.pc));
+    } else if (ozetFilter === 'robo-all') {
+      list = cloud.filter((x) => x.sinif?.startsWith('Robotik') || (!x.sinif?.startsWith('Bilgisayar') && x.robo));
+    } else {
+      list = cloud.filter((x) => x.sinif === ozetFilter);
+    }
+
+    const tableHtml = isRobo ? roboOzetTable(list) : pcOzetTable(list);
+    const filterTitle = filters.find(([id]) => id === ozetFilter)?.[1] || ozetFilter;
+
+    $('#ozet').innerHTML = `<div class="oz"><h1>📊 Sınıf İlerleme Özeti</h1>
+      <p class="mut">${
+        cloud
+          ? 'Öğrencilerin tüm bilgisayarlarda eşitlenen canlı Supabase ders, test ve uygulama ilerlemesi. Yeşil tamamlanan haftayı, sarı devam eden haftayı gösterir.'
+          : '⚠️ Sunucuya ulaşılamadı; yalnızca bu tarayıcıdaki yerel kayıtlar gösteriliyor.'
+      }</p>
+      <div class="oz-btns" role="tablist" aria-label="Grup filtresi">
+        ${filters
+          .map(([id, label]) => {
+            const count = cloud
+              ? id === 'pc-all'
+                ? cloud.filter((x) => x.sinif?.startsWith('Bilgisayar') || (!x.sinif?.startsWith('Robotik') && x.pc)).length
+                : id === 'robo-all'
+                  ? cloud.filter((x) => x.sinif?.startsWith('Robotik') || (!x.sinif?.startsWith('Bilgisayar') && x.robo)).length
+                  : cloud.filter((x) => x.sinif === id).length
+              : 0;
+            return `<button type="button" class="btn${ozetFilter === id ? ' primary' : ''}" data-ozf="${esc(id)}">${label}${cloud ? ` (${count})` : ''}</button>`;
+          })
+          .join('')}
+      </div>
+      ${
+        tableHtml
+          ? `<div class="oz-wrap">${tableHtml}</div>`
+          : `<p class="mut"><b>${esc(filterTitle)}</b> grubunda henüz kayıtlı öğrenci yok.</p>`
+      }
+      <div class="oz-btns">
+        <button type="button" class="btn" id="ozReload">🔄 Yenile</button>
+        ${tableHtml ? '<button type="button" class="btn" id="ozPrint">🖨 Yazdır</button>' : ''}
+        <a class="btn" href="#">💻 Bilgisayar dersleri</a>
+        <a class="btn" href="robot.html">🤖 Robo ile Kodlama</a>
+      </div>
+    </div>`;
+
+    $('#ozet').querySelectorAll('[data-ozf]').forEach((b) => {
+      b.onclick = () => {
+        ozetFilter = b.dataset.ozf;
+        render();
+      };
+    });
+    $('#ozReload').onclick = () => showOzet();
+    const pr = $('#ozPrint');
+    if (pr) {
+      pr.onclick = () => {
+        $('#printCard').innerHTML = `<h1>📊 Sınıf İlerleme Özeti · ${esc(filterTitle)}</h1><p>${new Date().toLocaleDateString('tr-TR')}</p>${tableHtml}`;
+        print();
+      };
+    }
   };
+
+  render();
 }
 
 function showHome(w = null) {
@@ -1030,7 +1177,7 @@ route();
 // Bu oturumda henüz kimse seçilmediyse sorulur
 let asked = false;
 try { asked = !!sessionStorage.getItem(ASKED_KEY); } catch { asked = true; }
-if (!student && !asked) openPicker(true);
+if (!student && !asked && location.hash !== '#ozet') openPicker(true);
 
 // Testler ve eğitmen için: konsoldan erişim
 window.DERS = { get desk() { return desk; }, np, get lesson() { return lesson; }, get idx() { return idx; }, get done() { return done; }, showStep: (i) => showStep(i) };
