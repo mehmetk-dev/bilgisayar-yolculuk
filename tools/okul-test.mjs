@@ -251,11 +251,27 @@ let oz = page('index', '#ozet');
 await wait(120);
 assert.equal(oz.q('#pick').hidden, true, '#ozet açıldığında giriş penceresi üstünü kapatmamalı');
 assert.match(oz.q('#ozet').textContent, /Ahmet/);
+oz.q('[data-ozedit="stu-ahmet"]').click();
+await wait(20);
+assert.ok(oz.q('.oz-dlg'), 'Hafta düzenleme penceresi açılmalı');
+// 3. haftaya kadar işaretle
+oz.q('.oz-dlg [data-upto="2"]').click();
+await wait(120);
+assert.ok(db['stu-ahmet'].pc.v.lessons.fare?.done);
+assert.ok(oz.q('.oz-dlg .oz-row.done'));
+oz.q('.oz-dlg .oz-close').click();
+
 oz.q('[data-ozf="Robotik · Sabah"]').click();
 await wait(30);
 assert.match(oz.q('#ozet').textContent, /Ada/);
 assert.match(oz.q('#ozet').textContent, /Nova/);
-console.log('live teacher summary (#ozet) passed');
+oz.q('[data-ozedit="stu-1"]').click();
+await wait(20);
+oz.q('.oz-dlg [data-upto="1"]').click();
+await wait(120);
+assert.equal(db['stu-1']['robo-ilerleme-v2'].v[8]?.done, true, 'Robotik 2. hafta (8. bölüm) tamamlanmalı');
+oz.q('.oz-dlg .oz-close').click();
+console.log('live teacher summary (#ozet) + week editor passed');
 oz.close();
 
 // 4. Oturumu kapat: bekleyen kayıt önce sunucuya gider; girişte başka öğrencinin eşitlenmiş kaydı silinir

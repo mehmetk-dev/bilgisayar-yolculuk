@@ -63,6 +63,28 @@ async function request(islem, bilgi = {}) {
 
 export const fetchOzet = () => request('ozet').then((r) => r.ozet || []);
 
+// Öğretmen özetinden başka bir öğrencinin kaydını güncel sürüm numarasıyla güvenle günceller.
+export async function updateRemoteField(id, alan, updater) {
+  for (let i = 0; i < 2; i++) {
+    const { kayit } = await request('oku', { id });
+    const cur = kayit[alan];
+    const nextVal = updater(cur?.v ? structuredClone(cur.v) : {});
+    const { s } = await request('yaz', { id, alan, v: nextVal, s: cur?.s || 0 });
+    if (s) {
+      const k = key(id, alan);
+      if (localStorage.getItem(k) != null || String(student?.id) === String(id)) {
+        try {
+          localStorage.setItem(k, JSON.stringify({ v: nextVal, s, dirty: false }));
+        } catch {
+          /* yoksay */
+        }
+      }
+      return nextVal;
+    }
+  }
+  throw Error('Eşzamanlı güncelleme çakışması, tekrar deneyin.');
+}
+
 const stable = (x) =>
   JSON.stringify(x, (_, v) =>
     v && typeof v === 'object' && !Array.isArray(v)

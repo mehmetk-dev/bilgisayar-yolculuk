@@ -1,4 +1,4 @@
-import { student, get, put, school, fetchOzet, flush } from '../okul.js';
+import { student, get, put, school, fetchOzet, flush, updateRemoteField } from '../okul.js';
 import { examResult } from './lessons/uygulama.js';
 // Dersler sayfası: ders listesi, adım adım yönlendirme, ilerlemenin ve adım sürelerinin kaydı.
 // Üç tür sahne vardır: 'notepad' (tek Not Defteri + klavye), 'desktop' (benzetim Windows), 'scene' (etkinlik).
@@ -141,11 +141,13 @@ function pcOzetTable(items) {
   };
   return `<table class="oz-t"><thead><tr><th>Öğrenci</th><th>Toplam</th>${weeks.map((w) => `<th title="${esc(w.title)}">${w.no}. hafta</th>`).join('')}<th>Yazma hızı</th><th>Son çalışma</th></tr></thead>
     <tbody>${items
-      .map(({ ad, sinif, pc, zaman }) => {
+      .map(({ id, ad, sinif, pc, zaman }) => {
         const st = pc || {};
         const doneCount = allCore.filter((l) => isDone(l, st)).length;
         const cls = doneCount === allCore.length ? 'full' : doneCount ? 'part' : '';
-        return `<tr><td><b>${esc(ad)}</b>${sinif ? `<small>${esc(sinif)}</small>` : ''}</td><td class="${cls}">${doneCount} / ${allCore.length}</td>${weeks.map((w) => cell(w, st)).join('')}${hizCell(st)}<td>${formatSeen(zaman || st.seen)}</td></tr>`;
+        const pct = allCore.length ? Math.round((doneCount / allCore.length) * 100) : 0;
+        const editBtn = id ? `<button type="button" class="oz-ed" data-ozedit="${esc(id)}" title="Hafta hafta ilerlemeyi düzenle" aria-label="${esc(ad)} ilerlemesini düzenle">✏️</button>` : '';
+        return `<tr><td><b>${esc(ad)}</b>${editBtn}${sinif ? `<small>${esc(sinif)}</small>` : ''}</td><td class="${cls}">${doneCount} / ${allCore.length}<div class="oz-pbar"><i style="width:${pct}%"></i></div></td>${weeks.map((w) => cell(w, st)).join('')}${hizCell(st)}<td>${formatSeen(zaman || st.seen)}</td></tr>`;
       })
       .join('')}</tbody></table>`;
 }
@@ -154,7 +156,7 @@ function roboOzetTable(items) {
   if (!items.length) return '';
   return `<table class="oz-t"><thead><tr><th>Öğrenci</th><th>Toplam (32 bölüm)</th>${ROBO_WEEK_TITLES.map((t, i) => `<th title="${esc(t)}">${i + 1}. hafta</th>`).join('')}<th>Ek bölüm</th><th>Son çalışma</th></tr></thead>
     <tbody>${items
-      .map(({ ad, sinif, robo, maskot, zaman }) => {
+      .map(({ id, ad, sinif, robo, maskot, zaman }) => {
         const rb = robo || {};
         let totalDone = 0,
           totalStars = 0,
@@ -174,7 +176,9 @@ function roboOzetTable(items) {
         const lastTxt = rb.last?.no ? `<small>Son: ${rb.last.no}. bölüm</small>` : '';
         const starTxt = totalStars ? `<small>⭐ ${totalStars}</small>` : '';
         const totCls = totalDone === 32 ? 'full' : totalDone || rb.last?.no ? 'part' : '';
-        return `<tr><td><b>${esc(ad)}</b><small>${esc(sinif || '')}${maskot ? ` · 🤖 ${esc(maskot)}` : ''}</small></td><td class="${totCls}">${totalDone} / 32${starTxt}${lastTxt}</td>${weekCells}<td class="${extraDone ? 'part' : ''}">${extraDone || '–'}</td><td>${formatSeen(zaman)}</td></tr>`;
+        const pct = Math.round((totalDone / 32) * 100);
+        const editBtn = id ? `<button type="button" class="oz-ed" data-ozedit="${esc(id)}" title="Hafta hafta ilerlemeyi düzenle" aria-label="${esc(ad)} ilerlemesini düzenle">✏️</button>` : '';
+        return `<tr><td><b>${esc(ad)}</b>${editBtn}<small>${esc(sinif || '')}${maskot ? ` · 🤖 ${esc(maskot)}` : ''}</small></td><td class="${totCls}">${totalDone} / 32<div class="oz-pbar"><i style="width:${pct}%"></i></div>${starTxt}${lastTxt}</td>${weekCells}<td class="${extraDone ? 'part' : ''}">${extraDone || '–'}</td><td>${formatSeen(zaman)}</td></tr>`;
       })
       .join('')}</tbody></table>`;
 }
@@ -184,6 +188,138 @@ function localFallbackItems() {
   const guest = student ? {} : who ? lsGet(storeKey(''), {}) : store;
   if (Object.keys(guest.lessons || {}).length || guest.logs) rows.push({ ad: 'Misafir', sinif: 'Yerel kayıt', pc: guest });
   return rows;
+}
+
+function setPcWeekDone(st, w, on) {
+  st.lessons ||= {};
+  for (const l of w.lessons.filter((x) => !x.link && !x.optional)) {
+    if (on) {
+      st.lessons[l.id] = { ...(st.lessons[l.id] || {}), done: true };
+      if (l.exam && !st.logs?.[l.id]?.some((a) => a.score >= 70)) {
+        ((st.logs ||= {})[l.id] ||= []).push({ at: Date.now(), score: 100, completed: 1, count: 1, hints: 0, teacher: true });
+      }
+    } else {
+      if (st.lessons[l.id]) delete st.lessons[l.id].done;
+      if (l.exam && st.logs?.[l.id]) {
+        st.logs[l.id] = st.logs[l.id].filter((a) => !a.teacher);
+        if (!st.logs[l.id].length) delete st.logs[l.id];
+      }
+    }
+  }
+  st.seen = Date.now();
+  return st;
+}
+
+function setRoboWeekDone(rb, wi, on) {
+  for (const no of [wi * 4 + 1, wi * 4 + 2, wi * 4 + 3, wi * 4 + 4]) {
+    if (on) {
+      rb[no] = {
+        ...(rb[no] || {}),
+        steps: { ...(rb[no]?.steps || {}) },
+        score: { ...(rb[no]?.score || {}) },
+        done: true,
+        scratchIntro: true,
+        scratchProjects: true,
+        scratchPractice: true,
+      };
+    } else if (rb[no]) {
+      rb[no].done = false;
+    }
+  }
+  return rb;
+}
+
+function openOzetEditor(item, isRobo, onUpdate) {
+  document.querySelector('.oz-dlg')?.remove();
+  const dlg = document.createElement('dialog');
+  dlg.className = 'oz-dlg';
+  dlg.style.cssText = 'border:0;border-radius:16px;padding:18px 20px;max-width:560px;width:94vw;margin:auto;box-shadow:0 18px 48px #0004;font:inherit';
+  document.body.append(dlg);
+
+  const alan = isRobo ? 'robo-ilerleme-v2' : 'pc';
+  const pcWeeks = WEEKS.filter((w) => w.no);
+
+  const isWeekDone = (i) => {
+    if (isRobo) {
+      const rb = item.robo || {};
+      return [i * 4 + 1, i * 4 + 2, i * 4 + 3, i * 4 + 4].every((no) => rb[no]?.done);
+    }
+    const st = item.pc || {};
+    const ls = pcWeeks[i].lessons.filter((l) => !l.link && !l.optional);
+    return ls.length > 0 && ls.every((l) => isDone(l, st));
+  };
+
+  const apply = async (updater, statusMsg) => {
+    const stEl = dlg.querySelector('.oz-st');
+    stEl.textContent = statusMsg || 'Kaydediliyor…';
+    dlg.querySelectorAll('button').forEach((b) => (b.disabled = true));
+    try {
+      const next = await updateRemoteField(item.id, alan, updater);
+      if (isRobo) item.robo = next;
+      else {
+        item.pc = next;
+        if (student?.id === item.id) store = { ...store, ...next };
+      }
+      item.zaman = new Date().toISOString();
+      onUpdate();
+      paint();
+      dlg.querySelector('.oz-st').textContent = '✓ Supabase’e kaydedildi.';
+    } catch (e) {
+      dlg.querySelectorAll('button').forEach((b) => (b.disabled = false));
+      dlg.querySelector('.oz-st').textContent = 'Hata: ' + (e?.message || 'Kaydedilemedi');
+    }
+  };
+
+  function paint() {
+    const list = isRobo ? ROBO_WEEK_TITLES.map((t, i) => ({ no: i + 1, title: t, idx: i })) : pcWeeks.map((w, i) => ({ no: w.no, title: w.title, idx: i }));
+    dlg.innerHTML = `<style>
+      .oz-dlg h3{margin:0 0 4px}
+      .oz-dlg .oz-st{font-size:.9em;color:#1559ae;margin:0 0 10px;min-height:1.2em}
+      .oz-dlg .oz-fast{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+      .oz-dlg .oz-rows{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto;padding-right:4px}
+      .oz-dlg .oz-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border:1px solid #d7e3ef;border-radius:10px;background:#f8fbff}
+      .oz-dlg .oz-row.done{background:#eefaf1;border-color:#9dd6ad}
+      .oz-dlg .oz-row span{font-size:.93em}
+      .oz-dlg .oz-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    </style>
+    <div class="oz-top"><h3>✏️ ${esc(item.ad)}</h3><button type="button" class="btn oz-close">Kapat</button></div>
+    <p class="mut" style="margin:2px 0 6px">${esc(item.sinif || '')} · ${isRobo ? 'Robotik Kodlama (8 Hafta)' : 'Bilgisayar Dersleri'}</p>
+    <p class="oz-st"></p>
+    <b>Hızlı: Şu haftaya kadar tamamlandı işaretle</b>
+    <div class="oz-fast">${list.map((w) => `<button type="button" class="btn${isWeekDone(w.idx) ? ' primary' : ''}" data-upto="${w.idx}">${w.no}. Haftaya kadar</button>`).join('')}</div>
+    <b>Tek tek haftaları aç / kapat</b>
+    <div class="oz-rows">${list
+      .map((w) => {
+        const ok = isWeekDone(w.idx);
+        return `<div class="oz-row${ok ? ' done' : ''}"><span><b>${w.no}. Hafta:</b> ${esc(w.title)}</span><button type="button" class="btn${ok ? ' primary' : ''}" data-tog="${w.idx}" data-on="${ok ? '0' : '1'}">${ok ? '✓ Tamamlandı' : 'Tamamla'}</button></div>`;
+      })
+      .join('')}</div>`;
+
+    dlg.querySelector('.oz-close').onclick = () => dlg.close();
+    dlg.querySelectorAll('[data-upto]').forEach((b) => {
+      b.onclick = () => {
+        const upto = +b.dataset.upto;
+        apply((cur) => {
+          for (let i = 0; i <= upto; i++) {
+            if (isRobo) setRoboWeekDone(cur, i, true);
+            else setPcWeekDone(cur, pcWeeks[i], true);
+          }
+          return cur;
+        }, `${upto + 1}. haftaya kadar işaretleniyor…`);
+      };
+    });
+    dlg.querySelectorAll('[data-tog]').forEach((b) => {
+      b.onclick = () => {
+        const i = +b.dataset.tog;
+        const on = b.dataset.on === '1';
+        apply((cur) => (isRobo ? setRoboWeekDone(cur, i, on) : setPcWeekDone(cur, pcWeeks[i], on)), `${i + 1}. hafta güncelleniyor…`);
+      };
+    });
+  }
+
+  dlg.onclose = () => dlg.remove();
+  paint();
+  dlg.showModal();
 }
 
 let ozetFilter = '';
@@ -224,59 +360,116 @@ async function showOzet() {
     ['Robotik · Öğlen', '☀️ Robotik · Öğlen'],
   ];
 
-  const render = () => {
+  let ozetQuery = '';
+  const render = (focusSearch = false) => {
     const isRobo = ozetFilter.startsWith('robo') || ozetFilter.startsWith('Robotik');
-    let list = [];
+    let groupList = [];
     if (!cloud) {
-      list = isRobo ? [] : localFallbackItems();
+      groupList = isRobo ? [] : localFallbackItems();
     } else if (ozetFilter === 'pc-all') {
-      list = cloud.filter((x) => x.sinif?.startsWith('Bilgisayar') || (!x.sinif?.startsWith('Robotik') && x.pc));
+      groupList = cloud.filter((x) => x.sinif?.startsWith('Bilgisayar') || (!x.sinif?.startsWith('Robotik') && x.pc));
     } else if (ozetFilter === 'robo-all') {
-      list = cloud.filter((x) => x.sinif?.startsWith('Robotik') || (!x.sinif?.startsWith('Bilgisayar') && x.robo));
+      groupList = cloud.filter((x) => x.sinif?.startsWith('Robotik') || (!x.sinif?.startsWith('Bilgisayar') && x.robo));
     } else {
-      list = cloud.filter((x) => x.sinif === ozetFilter);
+      groupList = cloud.filter((x) => x.sinif === ozetFilter);
     }
+
+    const qNorm = ozetQuery.trim().toLocaleLowerCase('tr');
+    const list = qNorm ? groupList.filter((x) => x.ad.toLocaleLowerCase('tr').includes(qNorm)) : groupList;
+
+    const allCore = LESSONS.filter((l) => !l.link && !l.optional);
+    const totalGoal = isRobo ? 32 : allCore.length || 1;
+    const counts = groupList.map((x) => {
+      if (isRobo) {
+        const rb = x.robo || {};
+        let n = 0;
+        for (let no = 1; no <= 32; no++) if (rb[no]?.done) n++;
+        return n;
+      }
+      const st = x.pc || {};
+      return allCore.filter((l) => isDone(l, st)).length;
+    });
+    const activeCount = counts.filter((n) => n > 0).length;
+    const avgPct = counts.length ? Math.round((counts.reduce((a, b) => a + b, 0) / (counts.length * totalGoal)) * 100) : 0;
+    const maxDone = counts.length ? Math.max(...counts) : 0;
 
     const tableHtml = isRobo ? roboOzetTable(list) : pcOzetTable(list);
     const filterTitle = filters.find(([id]) => id === ozetFilter)?.[1] || ozetFilter;
 
-    $('#ozet').innerHTML = `<div class="oz"><h1>📊 Sınıf İlerleme Özeti</h1>
-      <p class="mut">${
-        cloud
-          ? 'Öğrencilerin tüm bilgisayarlarda eşitlenen canlı Supabase ders, test ve uygulama ilerlemesi. Yeşil tamamlanan haftayı, sarı devam eden haftayı gösterir.'
-          : '⚠️ Sunucuya ulaşılamadı; yalnızca bu tarayıcıdaki yerel kayıtlar gösteriliyor.'
-      }</p>
-      <div class="oz-btns" role="tablist" aria-label="Grup filtresi">
-        ${filters
-          .map(([id, label]) => {
-            const count = cloud
-              ? id === 'pc-all'
-                ? cloud.filter((x) => x.sinif?.startsWith('Bilgisayar') || (!x.sinif?.startsWith('Robotik') && x.pc)).length
-                : id === 'robo-all'
-                  ? cloud.filter((x) => x.sinif?.startsWith('Robotik') || (!x.sinif?.startsWith('Bilgisayar') && x.robo)).length
-                  : cloud.filter((x) => x.sinif === id).length
-              : 0;
-            return `<button type="button" class="btn${ozetFilter === id ? ' primary' : ''}" data-ozf="${esc(id)}">${label}${cloud ? ` (${count})` : ''}</button>`;
-          })
-          .join('')}
+    $('#ozet').innerHTML = `<div class="oz">
+      <div class="oz-head">
+        <div class="oz-title">
+          <h1>📊 Sınıf İlerleme Özeti <span class="oz-badge${cloud ? '' : ' off'}">${cloud ? '🟢 Canlı Supabase' : '⚠️ Yerel Kayıt'}</span></h1>
+          <p class="mut" style="margin:0">Öğrencilerin tüm bilgisayarlardaki ilerlemesini görüntüle veya ismin yanındaki <b>✏️</b> düğmesiyle hafta hafta işaretle.</p>
+        </div>
+        <div class="oz-btns">
+          <button type="button" class="btn" id="ozReload">🔄 Yenile</button>
+          ${tableHtml ? '<button type="button" class="btn" id="ozPrint">🖨 Yazdır</button>' : ''}
+          <a class="btn" href="#">💻 Bilgisayar</a>
+          <a class="btn" href="robot.html">🤖 Robo</a>
+        </div>
       </div>
+
+      <div class="oz-kpis">
+        <div class="oz-kpi"><small>Grup Mevcudu</small><b>${groupList.length} öğrenci</b></div>
+        <div class="oz-kpi"><small>Derse Başlayan</small><b>${activeCount} / ${groupList.length}</b></div>
+        <div class="oz-kpi"><small>Sınıf Ortalaması</small><b>%${avgPct}</b><div class="oz-bar"><i style="width:${avgPct}%"></i></div></div>
+        <div class="oz-kpi"><small>${isRobo ? 'En İleri Bölüm' : 'En İleri Ders'}</small><b>${maxDone} / ${totalGoal}</b></div>
+      </div>
+
+      <div class="oz-controls">
+        <div class="oz-tabs" role="tablist" aria-label="Grup filtresi">
+          ${filters
+            .map(([id, label]) => {
+              const count = cloud
+                ? id === 'pc-all'
+                  ? cloud.filter((x) => x.sinif?.startsWith('Bilgisayar') || (!x.sinif?.startsWith('Robotik') && x.pc)).length
+                  : id === 'robo-all'
+                    ? cloud.filter((x) => x.sinif?.startsWith('Robotik') || (!x.sinif?.startsWith('Bilgisayar') && x.robo)).length
+                    : cloud.filter((x) => x.sinif === id).length
+                : 0;
+              return `<button type="button" class="btn${ozetFilter === id ? ' primary' : ''}" data-ozf="${esc(id)}">${label}${cloud ? ` <span>(${count})</span>` : ''}</button>`;
+            })
+            .join('')}
+        </div>
+        <input type="search" class="oz-search" id="ozSearch" placeholder="🔍 Öğrenci ara…" value="${esc(ozetQuery)}" aria-label="Öğrenci ara">
+      </div>
+
+      <div class="oz-legend">
+        <span><i class="oz-dot full"></i> Hafta tamamlandı</span>
+        <span><i class="oz-dot part"></i> Devam ediyor</span>
+        <span><i class="oz-dot none"></i> Başlanmadı</span>
+      </div>
+
       ${
         tableHtml
           ? `<div class="oz-wrap">${tableHtml}</div>`
-          : `<p class="mut"><b>${esc(filterTitle)}</b> grubunda henüz kayıtlı öğrenci yok.</p>`
+          : `<p class="mut"><b>${esc(filterTitle)}</b> grubunda eşleşen öğrenci yok.</p>`
       }
-      <div class="oz-btns">
-        <button type="button" class="btn" id="ozReload">🔄 Yenile</button>
-        ${tableHtml ? '<button type="button" class="btn" id="ozPrint">🖨 Yazdır</button>' : ''}
-        <a class="btn" href="#">💻 Bilgisayar dersleri</a>
-        <a class="btn" href="robot.html">🤖 Robo ile Kodlama</a>
-      </div>
     </div>`;
+
+    const sIn = $('#ozSearch');
+    if (sIn) {
+      if (focusSearch) {
+        sIn.focus();
+        sIn.setSelectionRange(sIn.value.length, sIn.value.length);
+      }
+      sIn.oninput = () => {
+        ozetQuery = sIn.value;
+        render(true);
+      };
+    }
 
     $('#ozet').querySelectorAll('[data-ozf]').forEach((b) => {
       b.onclick = () => {
         ozetFilter = b.dataset.ozf;
         render();
+      };
+    });
+    $('#ozet').querySelectorAll('[data-ozedit]').forEach((b) => {
+      b.onclick = () => {
+        const item = cloud?.find((x) => x.id === b.dataset.ozedit);
+        if (item) openOzetEditor(item, isRobo, () => render());
       };
     });
     $('#ozReload').onclick = () => showOzet();
