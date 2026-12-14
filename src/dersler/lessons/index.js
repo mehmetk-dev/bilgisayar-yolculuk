@@ -1,5 +1,5 @@
 import {groupOffice} from './ofis.js';
-// Derslerin haftalara göre listesi (22 haftalık program)
+// Derslerin haftalara göre listesi (20 haftalık program)
 import { wordPratik, excelPratik, sunuPratik } from './office-pratik.js';
 import { basvuru } from './basvuru.js';
 import { bilgisayaraGiris } from './bilgisayara-giris.js';
@@ -117,7 +117,12 @@ const yolculuk = {
   desc: 'Kasanın içi, parçalar, portlar ve depolama: 1990\'lardan bugüne üç boyutlu.',
 };
 
-import { advancedSearch, rules, returns, extraWeeks } from './ileri-atolyeler.js';
+import { advancedSearch, rules, returns } from './ileri-atolyeler.js';
+import { canvaGiris, canvaAfis, canvaParkur, odev16, test16 } from './hafta16_canva.js';
+import { yzIsYazisma, yzExcelKontrol, odev17, test17 } from './hafta17_yz.js';
+import { dosyaProgramSorun, sistemKurtarma, isGunuParkur, odev18, test18 } from './hafta18_pratik.js';
+import { pdfBirlestir, pdfSikistir, pdfParkur, odev19, test19 } from './hafta19_pdf.js';
+import { gformsKur, gformsYanitPaylas, gformsParkur, odev20, test20 } from './hafta20_forms.js';
 import { examFor } from './uygulama.js';
 
 const curriculum = [
@@ -136,7 +141,11 @@ const curriculum = [
   { no: 13, title: 'Günlük işler: bilgisayarda ve tarayıcıda', lessons: [gunlukWeb, advancedSearch, sorunAra, ingilizce, tarayici, tarayiciNot, cerezler, medya, videoHz, telefon, fotoBoyut, pdfCalis, pdfDuzenle, whatsappWeb, telefonTarama, harita, basvuru, gunlukParkur, odev13, test13] },
   { no: 14, title: 'İnternette işlemler: e-Devlet, randevu, e-Nabız, alışveriş, görüntülü görüşme, ilan siteleri', lessons: [edevletIlk, edevlet, kamuHizmet, randevu, eNabiz, eHizmetParkur, bankaHesap, sanalKart, faturaOde, alisveris, returns, ilanTuzak, gorusme, odev14, test14] },
   { no: 15, title: 'Bilgi güvenliği: yedek, iki adımlı doğrulama, sosyal medya, kişisel veriler', lessons: [bakimGuvenlik, virusAntivirus, yedekleme, ikiAdim, telefonKayip, sosyalMedya, kisiselVeri, torunGuvenlik, dolandirildim, guvenlikParkur, odev15, test15] },
-  ...extraWeeks.map(w => w.no === 20 ? { ...w, lessons: [yapayZeka, ...w.lessons] } : w),
+  { no: 16, title: 'Canva ile tasarım: sosyal medya ve afiş', lessons: [canvaGiris, canvaAfis, canvaParkur, odev16, test16] },
+  { no: 17, title: 'Yapay zekâ ile iş ve günlük yaşam', lessons: [yapayZeka, yzIsYazisma, yzExcelKontrol, odev17, test17] },
+  { no: 18, title: 'Sorun giderme ve gerçek iş günü', lessons: [dosyaProgramSorun, sistemKurtarma, isGunuParkur, odev18, test18] },
+  { no: 19, title: 'iLovePDF ile PDF yönetimi: birleştir, sıkıştır, dönüştür', lessons: [pdfBirlestir, pdfSikistir, pdfParkur, odev19, test19] },
+  { no: 20, title: 'Google Formlar ile kayıt, anket ve paylaşım', lessons: [gformsKur, gformsYanitPaylas, gformsParkur, odev20, test20] },
   { no: 0, title: 'Ek çalışmalar, güvenlik ve kurs bitirme', lessons: [guvenlik, hiz, sanalMasaustu, buyukParkur, kursSinavi] },
 ];
 

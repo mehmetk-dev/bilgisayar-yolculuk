@@ -11,6 +11,9 @@ import { HESAP_SITES } from './siteler-hesap.js';
 import { MESAJ_SITES } from './siteler-mesaj.js';
 import { HIZMET_SITES } from './siteler-hizmet.js';
 import { YZ_SITES } from './siteler-yz.js';
+import { CANVA_SITES, CANVA_HOST } from './siteler-canva.js';
+import { ILOVEPDF_SITES, ILOVEPDF_HOST } from './siteler-ilovepdf.js';
+import { GFORMS_SITES, GFORMS_HOST } from './siteler-gforms.js';
 import { BELGE_SITES } from './siteler-belge.js';
 import { BASVURU_SITES } from './siteler-basvuru.js';
 import { AG_SITES } from './siteler-ag.js';
@@ -73,6 +76,9 @@ const RESULTS = [
   { keys: ['enabız', 'e-nabız', 'nabız', 'reçete', 'tahlil', 'aile hekimi', 'sağlık'], title: 'e-Nabız: reçete ve tahlil sonuçlarınız', url: 'enabiz.gov.tr', snip: 'Reçetelerinize, tahlil sonuçlarınıza ve aile hekiminize bakın.' },
   { keys: ['ilan', 'kiralık', 'kiralik', 'emlak', 'ev', 'daire', 'satılık'], title: 'İlan Pazarı: kiralık ve satılık evler', url: 'www.ilan-pazari.com.tr', snip: 'Kiralık daire ilanlarını il, oda ve fiyata göre arayın.' },
   { keys: ['gemini', 'yapay', 'zeka', 'zekâ', 'yardımcı', 'yardimci', 'sohbet', 'asistan', 'özetle'], title: 'Gemini: yapay zekâ ile yazışın (Dijital Yardımcı)', url: 'gemini.google.com', snip: 'Yazı özetletin, tarif ve gezi planı isteyin (alıştırma sürümü).' },
+  { keys: ['canva', 'afiş', 'afis', 'tasarım', 'tasarim', 'davetiye', 'gönderi', 'gonderi', 'instagram', 'broşür', 'brosur'], title: 'Canva: ücretsiz afiş, sosyal medya ve davetiye tasarımı', url: CANVA_HOST, snip: 'Hazır şablonlarla dakikalar içinde sosyal medya gönderisi ve baskı afişi hazırlayın.' },
+  { keys: ['ilovepdf', 'pdf', 'birleştir', 'birlestir', 'sıkıştır', 'sikistir', 'böl', 'bol', 'jpg pdf'], title: 'iLovePDF: PDF birleştir, sıkıştır, böl ve dönüştür', url: ILOVEPDF_HOST, snip: 'PDF belgelerinizi çevrimiçi olarak birleştirin, boyutunu küçültün veya fotoğrafları PDF yapın.' },
+  { keys: ['form', 'formlar', 'anket', 'google form', 'kayıt formu', 'kayit formu'], title: 'Google Formlar: çevrimiçi kayıt formu ve anket oluşturun', url: GFORMS_HOST, snip: 'Etkinlik kaydı, veli anketi ve sipariş formları hazırlayıp yanıtları grafikle izleyin.' },
   { keys: ['belediye', 'form', 'dilekçe', 'dilekce', 'başvuru', 'basvuru', 'su abonelik', 'abonelik', 'pdf'], title: 'Örnek Belediyesi: form ve dilekçeler', url: 'www.ornek-belediyesi.bel.tr', snip: 'Su abonelik başvuru formu ve diğer formları PDF olarak indirin.' },
   { keys: ['dostlarım', 'dostlarim', 'sosyal', 'medya', 'arkadaş', 'paylaşım'], title: 'Dostlarım: aileniz ve arkadaşlarınızla bağlantıda kalın', url: 'www.dostlarim.com.tr', snip: 'Fotoğraf ve haber paylaşın, mesajlaşın (alıştırma sitesi).' },
   { keys: ['cihazımı', 'cihazimi', 'cihaz', 'kayıp', 'kayip', 'kayboldu', 'telefonumu bul'], title: 'Cihazımı Bul: kaybolan telefonu bulun, çaldırın, kilitleyin', url: 'www.cihazimi-bul.com', snip: 'Telefonunuzun son yerini haritada görün. Hesabınızla girin.' },
@@ -366,7 +372,7 @@ export const SITES = {
   },
 };
 
-Object.assign(SITES, GUNLUK_SITES, BULUT_SITE, MEDYA_SITES, HESAP_SITES, MESAJ_SITES, HIZMET_SITES, YZ_SITES, BELGE_SITES, BASVURU_SITES, AG_SITES, FOTO_SITES, HARITA_SITES, BANKA_SITES, KAMU_SITES, SOSYAL_SITES, SORUN_SITES, BUL_SITES);
+Object.assign(SITES, GUNLUK_SITES, BULUT_SITE, MEDYA_SITES, HESAP_SITES, MESAJ_SITES, HIZMET_SITES, YZ_SITES, CANVA_SITES, ILOVEPDF_SITES, GFORMS_SITES, BELGE_SITES, BASVURU_SITES, AG_SITES, FOTO_SITES, HARITA_SITES, BANKA_SITES, KAMU_SITES, SOSYAL_SITES, SORUN_SITES, BUL_SITES);
 
 
 // Adres çubuğunda arama sözcüğü: boşluk "+" olarak gösterilir (www.google.com/search?q=börek+tarifi)

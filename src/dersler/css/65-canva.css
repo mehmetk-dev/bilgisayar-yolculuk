@@ -1,0 +1,646 @@
+/* Canva (alıştırma sürümü) arayüz stilleri */
+.wp.cv-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 460px;
+  background: #ebecf0;
+  color: #18191b;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  padding: 0;
+  max-width: none;
+  margin: 0;
+}
+
+.cv-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  background: linear-gradient(90deg, #00c4cc 0%, #5a32fa 55%, #7d2ae8 100%);
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.cv-top-l, .cv-top-r {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cv-logo {
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  font-style: italic;
+}
+
+.cv-sep {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.cv-name {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #fff;
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 13px;
+  font-weight: 600;
+  width: 150px;
+}
+
+.cv-name:focus {
+  outline: 2px solid #fff;
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.cv-dim {
+  font-size: 12px;
+  opacity: 0.92;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cv-tbtn {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cv-tbtn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.cv-share-btn {
+  background: #fff;
+  color: #18191b;
+  border: none;
+  border-radius: 7px;
+  padding: 6px 13px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.cv-share-btn:hover {
+  background: #f3e8ff;
+}
+
+.cv-share-pop {
+  position: absolute;
+  right: 14px;
+  top: 48px;
+  width: 270px;
+  background: #fff;
+  color: #18191b;
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.26);
+  border: 1px solid #e2e8f0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cv-sp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+
+.cv-sp-head button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 15px;
+  color: #64748b;
+}
+
+.cv-sp-lbl {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.cv-sp-inp {
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 6px 9px;
+  font-size: 13px;
+  color: #18191b;
+}
+
+.cv-sp-types {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cv-etype {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+  cursor: pointer;
+  text-align: left;
+  color: #18191b;
+}
+
+.cv-etype.on {
+  border-color: #7d2ae8;
+  background: #f5f0ff;
+}
+
+.cv-etype small {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.cv-dl-btn {
+  background: #7d2ae8;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cv-dl-btn:hover {
+  background: #6720c4;
+}
+
+.cv-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cv-rail {
+  width: 78px;
+  background: #18191b;
+  color: #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 4px;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.cv-rbtn {
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 9px 4px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cv-rbtn i {
+  font-style: normal;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.cv-rbtn:hover {
+  background: #252627;
+  color: #fff;
+}
+
+.cv-rbtn.on {
+  background: #2e3033;
+  color: #fff;
+  box-shadow: inset 3px 0 0 #00c4cc;
+}
+
+.cv-panel {
+  width: 228px;
+  background: #252627;
+  color: #f1f5f9;
+  padding: 12px;
+  overflow-y: auto;
+  flex-shrink: 0;
+  border-right: 1px solid #334155;
+}
+
+.cv-ptitle {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.cv-pdesc {
+  font-size: 11.5px;
+  color: #94a3b8;
+  margin: 0 0 10px;
+  line-height: 1.4;
+}
+
+.cv-tpls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.cv-tpl {
+  background: #18191b;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  padding: 5px;
+  cursor: pointer;
+  text-align: left;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cv-tpl.on {
+  border-color: #00c4cc;
+}
+
+.cv-tpl-prev {
+  border-radius: 5px;
+  padding: 10px 7px;
+  min-height: 62px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+}
+
+.cv-tpl-prev small {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.cv-tpl-prev b {
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.cv-tpl > span {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cv-tform {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cv-tform label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.cv-tform input {
+  background: #18191b;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  color: #fff;
+  padding: 7px 8px;
+  font-size: 12.5px;
+}
+
+.cv-tform input:focus {
+  outline: 2px solid #00c4cc;
+  border-color: transparent;
+}
+
+.cv-apply {
+  background: #7d2ae8;
+  color: #fff;
+  border: none;
+  border-radius: 7px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cv-badges {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.cv-bitem {
+  background: #18191b;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  padding: 8px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.cv-bitem.on {
+  border-color: #00c4cc;
+}
+
+.cv-bitem span {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.cv-clear {
+  background: transparent;
+  border: 1px dashed #64748b;
+  color: #cbd5e1;
+  border-radius: 7px;
+  padding: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.cv-swatches {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.cv-sw {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #18191b;
+  border: 2px solid transparent;
+  border-radius: 7px;
+  padding: 6px 7px;
+  color: #e2e8f0;
+  font-size: 11px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cv-sw.on {
+  border-color: #00c4cc;
+}
+
+.cv-sw i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  flex-shrink: 0;
+}
+
+.cv-fmts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cv-fmt {
+  background: #18191b;
+  border: 2px solid transparent;
+  border-radius: 7px;
+  padding: 7px 9px;
+  color: #f1f5f9;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.cv-fmt.on {
+  border-color: #00c4cc;
+}
+
+.cv-fmt small {
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+.cv-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.cv-ctx {
+  background: #fff;
+  border-bottom: 1px solid #dbe0e8;
+  padding: 7px 12px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.cv-ctx-lbl {
+  color: #64748b;
+  font-weight: 600;
+  font-size: 11.5px;
+}
+
+.cv-cbtn {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #18191b;
+  border-radius: 6px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.cv-cbtn.on {
+  background: #ede9fe;
+  border-color: #7d2ae8;
+  color: #5b21b6;
+}
+
+.cv-cval {
+  font-weight: 700;
+  min-width: 40px;
+  text-align: center;
+}
+
+.cv-csep {
+  width: 1px;
+  height: 18px;
+  background: #e2e8f0;
+  margin: 0 2px;
+}
+
+.cv-colors {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.cv-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #cbd5e1;
+  cursor: pointer;
+  padding: 0;
+}
+
+.cv-dot.on {
+  border-color: #7d2ae8;
+  box-shadow: 0 0 0 2px #ddd6fe;
+}
+
+.cv-contrast {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 99px;
+}
+
+.cv-contrast.ok {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.cv-contrast.bad {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.cv-toast {
+  background: #ecfdf5;
+  color: #065f46;
+  border-bottom: 1px solid #a7f3d0;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.cv-canvas-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow: auto;
+}
+
+.cv-canvas {
+  position: relative;
+  border-radius: 6px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+  padding: 34px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  transition: width 0.2s, height 0.2s, background-color 0.2s;
+  overflow: hidden;
+}
+
+.cv-canvas.cv-kare {
+  width: 290px;
+  min-height: 290px;
+}
+
+.cv-canvas.cv-afis {
+  width: 280px;
+  min-height: 370px;
+}
+
+.cv-canvas.cv-hikaye {
+  width: 230px;
+  min-height: 390px;
+}
+
+.cv-safe {
+  position: absolute;
+  inset: 14px;
+  border: 1px dashed rgba(148, 163, 184, 0.45);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.cv-el {
+  position: relative;
+  padding: 4px 6px;
+  border: 2px solid transparent;
+  border-radius: 5px;
+  cursor: pointer;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.cv-el:hover {
+  border-color: rgba(125, 42, 232, 0.45);
+}
+
+.cv-el.sel {
+  border-color: #7d2ae8;
+}
+
+.cv-el-sub {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.cv-el-detail {
+  font-size: 13px;
+  opacity: 0.92;
+}
+
+.cv-el-badge {
+  margin-top: 6px;
+}
+
+.cv-el-badge span {
+  display: inline-block;
+  padding: 5px 13px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}

@@ -3,6 +3,10 @@ import { task, field, select, pdf, poster } from './atolye.js';
 import { BELEDIYE_HOST } from '../apps/siteler-belge.js';
 import { BANKA_HOST, BANKA_SIFRE, FATURA_BANKA } from '../apps/siteler-banka.js';
 import { KURS_TC } from '../apps/siteler-gunluk.js';
+import { CANVA_HOST } from '../apps/siteler-canva.js';
+import { YZ_HOST } from '../apps/siteler-yz.js';
+import { ILOVEPDF_HOST } from '../apps/siteler-ilovepdf.js';
+import { GFORMS_HOST } from '../apps/siteler-gforms.js';
 
 const lower = s => String(s ?? '').trim().toLocaleLowerCase('tr');
 const action = (title, text, hint, on, setup) => ({title,html:'<p>'+text+'</p>',hint,on,setup});
@@ -240,59 +244,22 @@ function advanced(no,n,amount,day,hour,topic,pick,scene,desktop) {
       inbox.forEach((s,i)=>{s.review=topics[no].split(' ')[i];});
       return scene('Şüpheli iletileri ayıklayın',inbox.slice(offset).concat(inbox.slice(0,offset)));
     }
-    case 16:return scene('Dosya teslimi için PDF düzenleyin',[
-      pdf('Sıra ve yön',`Önce Kapak ${n}, sonra Ek. Sayfaları dik hale getirin.`,[['Ek',pick(90,180,270)],['Kapak '+n,180]],['Kapak '+n,'Ek'],'Oklarla sıralayın. Üçgen yukarı bakmalı.'),
-      pdf('Özel notu ayırma','Dik halde yalnızca Form ve ardından Makbuz kalsın.',[['Makbuz',180],['İç not'],['Form',pick(180,270)]],['Form','Makbuz'],'İç notu silip formu ilk sıraya taşıyın.'),
-      task('Boyut denetimi','Toplam yükleme sınırı 1000 KB. Başka kaç KB ekleyebilirsiniz?',`Form ${n*5} KB · Makbuz 240 KB`,[number('Kalan KB',760-n*5)],'İki boyutu toplayıp sınırdan çıkarın.','')
+    case 16:return desktop('Canva ile etkinlik duyurusu hazırlayın',[
+      action('Canva’yı açın',`Tarayıcıda <b>${CANVA_HOST}</b> adresine gidin.`,'Tarayıcıyı açıp adres çubuğuna www.canva.com yazın.',event('web-nav',e=>e.host===CANVA_HOST),open('browser')),
+      action('Şablon seçin','Sol paneldeki Şablonlar’dan herhangi bir hazır şablon seçin.','Şablonlar sekmesinden bir karta tıklayın.',event('canva-template')),
+      action('Başlığı düzenleyin',`Metin sekmesinden ana başlığı <b>${topic} Günü</b> yapıp güncelleyin.`,'Sol rayda T Metin → Ana başlık → Metni güncelle.',event('canva-text',e=>lower(e.title).includes(lower(topic+' günü')))),
+      action('PNG indirin',`Tasarımı <b>duyuru-${n}.png</b> adıyla, okunaklı renklerle PNG olarak indirin.`,'Paylaş / İndir → Dosya adı: duyuru-'+n+' → PNG → İndir.',event('canva-download',(e,c)=>{
+        if(e.ext==='png'&&lower(e.name)==='duyuru-'+n+'.png'&&e.contrast>=4.5)return true;
+        c.warn('Okunaklı renklerle duyuru-'+n+'.png adında PNG olarak indirin.');
+      }))
     ]);
-    case 17: {
-      const cap=n+pick(8,10,12,14,16);
-      return scene('Kurs başvurularını planlayın',[
-        task('Kayıt alanları','Tek oturum seçilecek. Alanı zorunlu yapın. Başlığı örnekteki gibi yazın.',`Grup ${n} - Oturum tercihi`,[
-          field('Başlık','Grup '+n+' - Oturum tercihi','Grup numarasını ve başlığı kontrol edin.'),
-          select('Yanıt biçimi','Birden çok seçim|Tek seçim|Uzun metin','Tek seçim','Her kişi bir kez katılacak.'),
-          select('Zorunlu','Hayır|Evet','Evet','Boş yanıta izin vermeyin.')
-        ],'Tek seçim ve Evet kullanın.',''),
-        task('Yanıt özeti','İptalleri düşüp boş yer sayısını hesaplayın.',`Kapasite ${cap} · Başvuru ${n} · İptal 3`,[number('Kesin kayıt',n-3),number('Boş yer',cap-(n-3))],'Önce kayıt sayısından iptalleri çıkarın.',''),
-        task('İzin düzenleme','Yalnızca yorum bırakmasına izin verilen kişiye uygun rolü verin.','Koordinatör öneri bırakacak. Kayıtlar değişmemeli.',[
-          select('Yetki','Görüntüleyici|Yorumcu|Düzenleyici','Yorumcu','Hem okuma hem yorum yetkisi gerekli.')
-        ],'Yorumcu rolünü seçin.','')
-      ]);
-    }
-    case 18:return desktop('Mağazanın stok ve değer raporu',[
-      action('Stok verileri',`Hesap Tablosu’nda A1’e Kalem, B1’e açılış stoku ${n}, C1’e gelen 12, D1’e satılan 8, E1’e birim fiyat ${amount} girin.`,'Aynı satırda sağa ilerlemek için Tab kullanın.',state(c=>lower(cell(c,'A1').raw)==='kalem'&&[n,12,8,amount].every((x,i)=>cell(c,'BCDE'[i]+'1').value===x))),
-      action('Kalan stok','F1’de kalanı hücrelerle hesaplayın.','B1’e C1 eklenir, D1 çıkarılır.',state(c=>formula(c,'F1',n+4,['B1','C1','D1']))),
-      action('Stok değeri','G1’de kalanı birim fiyatla çarpın.','F1 ve E1 hücrelerini çarpın.',state(c=>formula(c,'G1',(n+4)*amount,['F1','E1']))),
-      save('xl-save','stok-'+n,'xlsx',c=>formula(c,'F1',n+4,['B1','C1','D1'])&&formula(c,'G1',(n+4)*amount,['F1','E1']))
+    case 17:return desktop('Yapay zekâ ve Excel ile gider kontrolü',[
+      action('Dijital Yardımcı’yı açın',`Tarayıcıda <b>${YZ_HOST}</b> adresine gidin.`,'Tarayıcı adres çubuğuna gemini.google.com yazın.',event('web-nav',e=>e.host===YZ_HOST),open('browser')),
+      action('Formül isteyin','Dijital Yardımcı’dan <b>Excel formülü</b> isteyin.','“📗 Excel formülü iste” düğmesini kullanıp Gönder’e basın.',event('ai-ask',e=>e.intent==='formul')),
+      action('Doğru toplamı kurun',`Hesap Tablosu’nda B1’e ${n}, B2’ye 10, B3’e ${amount} girin ve B4’te <b>=TOPLA(B1:B3)</b> formülüyle toplamı hesaplayın.`,'B4 hücresine =TOPLA(B1:B3) yazıp Enter’a basın.',state(c=>cell(c,'B1').value===n&&cell(c,'B2').value===10&&cell(c,'B3').value===amount&&formula(c,'B4',n+10+amount,['B1','B3'])),open('sheet')),
+      save('xl-save','gider-'+n,'xlsx',c=>formula(c,'B4',n+10+amount,['B1','B3']))
     ]);
-    case 19:return scene('Etkinlik için iki görsel ve baskı provası hazırlayın',[
-      poster(topic+' Buluşması',day+' '+hour,'Kare',topic==='Kahve'?'Fincan':topic,'PNG'),
-      poster(topic+' Buluşması',day+' '+hour,'Dikey',topic==='Kahve'?'Fincan':topic,'PDF'),
-      pdf('Baskı provası','Eski taslağı çıkarın. Önce Davetiye, sonra Kroki gelsin; tüm sayfalar dik olsun.',[['Kroki',pick(90,180,270)],['Eski taslak'],['Davetiye',180]],['Davetiye','Kroki'],'Eski taslağı silin, Davetiye’yi en üste alın ve üçgenler yukarı bakana kadar döndürün.')
-    ]);
-    case 20:return scene('Yapay zekâ raporunu denetleyin',[
-      task('Kaynak karşılaştırması','Sadece asıl kayda göre alanları düzeltin. Yazılmayan bilgi için Belirtilmedi girin.',
-        `Asıl kayıt · ${day}, Salon ${n}<br>Model · Pazartesi 12.00, Salon ${n+1}`,[
-          field('Gün',day,'Kaynakta yazan günü girin.'),number('Salon numarası',n),field('Saat','Belirtilmedi','Kaynakta saat yok.')
-        ],'İlk satır tek kaynaktır.',''),
-      task('Hesap hatası','Eksik aralığı TOPLA işleviyle düzeltin. Sonucu ayrıca yazın.',
-        `C3 = ${n}, C4 = 10, C5 = ${amount}<br>Önerilen formül =TOPLA(C3:C4)`,[
-          field('Formül',v=>['=topla(c3:c5)','=topla(c3;c4;c5)'].includes(v.replace(/[\s$]/g,'')),'İlk ve son satırı kontrol edin.'),number('Sonuç',n+10+amount)
-        ],'C3 ile C5 arasındaki tüm hücreleri kullanın.',''),
-      task('Sınama','C4 iki katına çıkarsa yeni sonuç ne olur?',`C3 = ${n} · C4 = 10 · C5 = ${amount}`,[number('Yeni sonuç',n+20+amount)],'Yalnızca 10 değerini ikiyle çarpın.','')
-    ]);
-    case 21:return scene('Üç destek talebini çözün',[
-      task('Depolama','Dosyayı alabilecek yazılabilir hedefi seçip kalan alanı belirtin.',`Dosya ${n} MB · A salt okunur, 200 MB · B yazılabilir, 100 MB · C yazılabilir, 5 MB`,[
-        select('Hedef','A|B|C','B','Boyut ve yazma izni birlikte gerekli.'),number('Kalan MB',100-n)
-      ],'B sürücüsünün boş alanından dosyayı çıkarın.',''),
-      task('Yanlış program','Bundan sonra faturalar her seferinde uygun okuyucuyla açılsın.',`Fatura-${n}.pdf, Paint ile açılıyor.`,[
-        select('Program','Paint|PDF okuyucu|Hesap tablosu','PDF okuyucu','Uzantıyı kontrol edin.'),select('Kapsam','Bir kez|Her zaman','Her zaman','Kalıcı seçim istendi.')
-      ],'PDF okuyucuyu varsayılan yapın.',''),
-      task('Yanlış hesap','Davet edilen hesabı yazın ve belgeyi kapalı tutun.',`Davet kurs${n}@ornek.test · Açık hesap ev@ornek.test`,[
-        field('Kullanılacak hesap',`kurs${n}@ornek.test`,'Davet adresini kontrol edin.'),select('Erişim','Herkes|Davetliler','Davetliler','Paylaşımı genişletmeyin.')
-      ],'Davet edilen adrese geçin.','')
-    ]);
-    case 22:return desktop('Büroda sipariş teslimi',[
+    case 18:return desktop('Büroda sipariş teslimi',[
       create(order),
       action('Sipariş satırı',`Hesap Tablosu’nda A1’e Kutu, B1’e adet ${n}, C1’e fiyat ${amount} girin.`,'Her birini ayrı hücreye yazın.',state(c=>lower(cell(c,'A1').raw)==='kutu'&&cell(c,'B1').value===n&&cell(c,'C1').value===amount)),
       action('Teklif toplamı','D1’de adet ve birim fiyatı formülle çarpın.','Çarpma işareti yıldızdır.',state(c=>formula(c,'D1',n*amount,['B1','C1']))),
@@ -307,6 +274,21 @@ function advanced(no,n,amount,day,hour,topic,pick,scene,desktop) {
           c.warn('Alıcıyı, konuyu, toplamı ve eki kontrol edin.');
         }))
     ]);
+    case 19:return desktop('iLovePDF ile iki belgeyi birleştirin',[
+      action('iLovePDF’yi açın',`Tarayıcıda <b>${ILOVEPDF_HOST}</b> adresine gidin.`,'Tarayıcı adres çubuğuna www.ilovepdf.com yazın.',event('web-nav',e=>e.host===ILOVEPDF_HOST),open('browser')),
+      action('PDF Birleştir aracını seçin','Ana sayfadan <b>PDF Birleştir</b> kartına tıklayın.','Kırmızı ikonlu PDF Birleştir kartına basın.',event('ilp-tool',e=>e.tool==='merge')),
+      action('İki PDF’yi seçin',`Belgeler’deki <b>Kapak-${n}.pdf</b> ve <b>Ek-${n}.pdf</b> dosyalarını seçin.`,'PDF dosyalarını seç → iki dosyayı işaretleyip Tamam’a basın.',event('ilp-pick',e=>e.tool==='merge'&&e.files.includes(`Kapak-${n}.pdf`)&&e.files.includes(`Ek-${n}.pdf`))),
+      action('Birleştirip indirin','Dosyaları birleştirip oluşan PDF’yi indirin.','Sağ alttan PDF Birleştir → ardından İndir düğmesine basın.',event('ilp-download',e=>e.tool==='merge'))
+    ],c=>{
+      put(c,'docs',`Kapak-${n}.pdf`,'file',{format:'pdf',sizeKb:380,pages:[`<h3>Kapak ${n}</h3><p>Başvuru kapağı</p>`]});
+      put(c,'docs',`Ek-${n}.pdf`,'file',{format:'pdf',sizeKb:440,pages:[`<h3>Ek ${n}</h3><p>Başvuru eki</p>`]});
+    });
+    case 20:return desktop('Google Formlar ile etkinlik kaydı kurun',[
+      action('Google Formlar’ı açın',`Tarayıcıda <b>${GFORMS_HOST}</b> adresine gidin.`,'Tarayıcı adres çubuğuna forms.google.com yazın.',event('web-nav',e=>e.host===GFORMS_HOST||e.host==='docs.google.com'),open('browser')),
+      action('Form başlığı',`Formun başlığını <b>${topic} Kayıt ${n}</b> yapın.`,'En üstteki mor şeritli karttaki başlık kutusuna yazın.',event('gforms-title',e=>lower(e.title).includes(lower(`${topic} kayıt ${n}`)))),
+      action('Zorunlu soru ekleyin','Yeni bir soru ekleyin ve <b>Zorunlu</b> anahtarını açın.','＋ Yeni soru ekle → kartın sağ altındaki Zorunlu anahtarını açın.',event('gforms-question',e=>e.required&&e.id>=2)),
+      action('Kısa bağlantıyı kopyalayın','Gönder penceresinden <b>URL’yi kısalt</b> kutusunu işaretleyip bağlantıyı kopyalayın.','Sağ üstten Gönder → URL’yi kısalt → Bağlantıyı kopyala.',event('gforms-copy',e=>e.short))
+    ]);
   }
 }
 
@@ -318,10 +300,12 @@ const topics = {
   7:'paint tebrik-karti paint ayarlar temalar', 8:'adres internet internet', 9:'eposta eposta-iletme eposta',
   10:'dilekce dilekce dilekce belge-gonder', 11:'hesap1 hesap1 hesap1', 12:'sunu slayt-duzen sunu sunu-ani',
   13:'foto-boyut foto-boyut foto-boyut harita', 14:'randevu randevu fatura-ode fatura-ode',
-  15:'kisisel-veri sosyal-medya-guvenlik sosyal-medya-guvenlik', 16:'sayfa-atolyesi sayfa-atolyesi tarama-kontrol',
-  17:'anket-kur anket-kur surum-gecmisi', 18:'stok-takibi stok-takibi tedarik-parkur stok-takibi',
-  19:'tasarim-kare tasarim-baski tasarim-baski', 20:'yapay-zeka-kaynak yapay-zeka-formul yapay-zeka-formul',
-  21:'dosya-kilitli varsayilan-program destek-parkur', 22:'ofis-teslim ofis-teslim ofis-teslim ofis-teslim ofis-teslim'
+  15:'kisisel-veri sosyal-medya-guvenlik sosyal-medya-guvenlik',
+  16:'canva-giris canva-giris canva-giris canva-afis',
+  17:'yapay-zeka yz-excel-kontrol yz-excel-kontrol yz-excel-kontrol',
+  18:'ofis-teslim ofis-teslim ofis-teslim ofis-teslim ofis-teslim',
+  19:'ilovepdf-birlestir ilovepdf-birlestir ilovepdf-birlestir ilovepdf-birlestir',
+  20:'gforms-kur gforms-kur gforms-kur gforms-yanit-paylas'
 };
 
 // Sınavın adımları aynı deneme boyunca aynı örnek verilerle oluşturulur.

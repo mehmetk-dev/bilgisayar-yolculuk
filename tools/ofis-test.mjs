@@ -18,23 +18,16 @@ try {
   const visible=no=>WEEKS.find(w=>w.no===no).lessons.filter(l=>!l.optional);
   for(const no of [10,11,12]){
     const list=visible(no);
-    assert.equal(list.length,[36,45,30][no-10]);
+    assert.equal(list.length,[24,26,15][no-10]);
     assert.equal(new Set(list.map(l=>l.section)).size,5);
     assert(list.every(l=>l.steps.every(s=>!s.manual)));
     assert(list.at(-2).exam && list.at(-1).test);
-    const added=list.filter(l=>/^(xl-pratik|xl-atolye|ppt-proje|ppt-atolye|doc-atolye)-/.test(l.id));
-    assert.equal(added.length,[12,24,15][no-10]);
+    const added=list.filter(l=>l.id.startsWith('xl-pratik-'));
+    assert.equal(added.length,[0,5,0][no-10]);
     for(const l of added){
       assert(l.steps.slice(1,-1).every(s=>s.on&&s.hint),l.title);
       assert.equal(l.stage,'desktop',l.title);
       assert(l.steps.every(s=>!s.scene),l.title);
-      if(!l.id.includes('-atolye-'))continue;
-      assert(l.steps.slice(1,-1).every(s=>typeof s.activity==='function'),l.title);
-      let opened;
-      l.setup({d:{ensure(app,args){opened={app,args};return {max:true};}}});
-      assert.equal(opened.app,['word','sheet','slides'][no-10],l.title);
-      const {html,data}=opened.args;
-      assert(no===10?html:no===11?data.cells.A1:data.slides.length,l.title);
     }
   }
   assert.deepEqual(parseAddr('P80'),{r:79,c:15});
@@ -91,5 +84,5 @@ try {
   assert(exam(12)[4].on(show,ctx));
   assert(!exam(12)[4].on({...show,allSeen:false},ctx));
   assert(!exam(12)[4].on({...show,type:'ppt-show-start'},ctx));
-  console.log('51 ders, 15 formülün iki veri kümesi ve sınav kontrolleri doğrulandı.');
+  console.log('Ofis haftaları (24/26/15 ders), 5 formülün iki veri kümesi ve sınav kontrolleri doğrulandı.');
 } finally {rmSync(tmp,{recursive:true,force:true});}

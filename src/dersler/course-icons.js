@@ -135,10 +135,7 @@ const byLesson = {
   'edevlet-ilk-giris':service, 'edevlet-kamu':service, 'telefon-tarama':sys.camera,
 };
 export function lessonIcon(lesson) {
-  if (lesson.id?.startsWith('doc-atolye-')) return word;
   if (lesson.id?.startsWith('xl-pratik-')) return formula;
-  if (lesson.id?.startsWith('xl-atolye-')) return excel;
-  if (/^ppt-(atolye|proje)-/.test(lesson.id)) return slides;
   const topic = lesson.icon.replace(/\ufe0f/g, '');
   return byLesson[lesson.id] || byTopic[topic] || SVG_ICONS[topic] || sys.file;
 }
