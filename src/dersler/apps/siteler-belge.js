@@ -22,13 +22,51 @@ const FORMS = [
 const BELEDIYE = {
   name: 'Örnek Belediyesi', secure: true,
   render(path, q, ctx) {
-    const head = `<header class="ed-head bld-head">🏛 Örnek Belediyesi<nav><a data-href="${BELEDIYE_HOST}">Ana sayfa</a><a data-href="${BELEDIYE_HOST}/formlar">Form ve dilekçeler</a></nav></header>`;
+    const head = `<div class="ob-top"><span>☎ Çağrı Merkezi: 153 · Hafta içi 08.30 – 17.00</span><span>📍 Cumhuriyet Meydanı No: 1</span></div>
+      <header class="ed-head bld-head ob-head">
+        <a class="ob-brand" data-href="${BELEDIYE_HOST}"><span class="ob-seal">🏛</span><span><b>Örnek Belediyesi</b><small>T.C. Örnek İlçe Belediyesi Resmî Portalı</small></span></a>
+        <nav><a data-href="${BELEDIYE_HOST}" class="${path === '/' ? 'on' : ''}">Ana Sayfa</a><a data-href="${BELEDIYE_HOST}/formlar" class="${path === '/formlar' ? 'on' : ''}">Form ve Dilekçeler</a><a data-href="${BELEDIYE_HOST}/duyurular" class="${path === '/duyurular' ? 'on' : ''}">Duyurular</a></nav>
+      </header>`;
+    const foot = `<footer class="ob-foot"><span>© 2026 T.C. Örnek Belediyesi · Tüm hakları saklıdır.</span><span>Alo 153 · bilgi@ornek-belediyesi.bel.tr</span></footer>`;
     if (path === '/formlar') {
-      return page('Form ve dilekçeler - Örnek Belediyesi', `${head}<div class="ed"><h1>Form ve dilekçeler</h1><p>İstediğiniz formu <b>PDF olarak indirip</b> bilgisayarınızda doldurabilir, yazdırıp gişemize getirebilirsiniz.</p>
-        ${FORMS.map((f) => `<div class="ed-row bld-form"><div><b>📕 ${esc(f.ad)}</b><small>${esc(f.info)}</small></div><button type="button" class="ed-btn small" data-act="dl" data-id="${f.id}">⬇ PDF indir</button></div>`).join('')}</div>`);
+      return page('Form ve dilekçeler - Örnek Belediyesi', `${head}<div class="ed ob-main">
+        <div class="ob-crumb"><a data-href="${BELEDIYE_HOST}">Ana Sayfa</a> / <span>Form ve Dilekçeler</span></div>
+        <h1>Form ve Dilekçeler</h1>
+        <p class="ob-lead">Müdürlüklerimize yapacağınız başvurular için gerekli formları <b>PDF olarak indirip</b> bilgisayarınızda doldurabilir, yazdırıp hizmet gişemize teslim edebilirsiniz.</p>
+        <div class="ob-flist">
+          ${FORMS.map((f) => `<div class="ed-row bld-form ob-frow"><div class="ob-fic">📕</div><div class="ob-fmeta"><b>${esc(f.ad)}</b><small>${esc(f.info)}</small></div><button type="button" class="ed-btn small" data-act="dl" data-id="${f.id}">⬇ PDF indir</button></div>`).join('')}
+        </div>
+        <div class="ob-note"><b>📌 Teslim Saatleri:</b> İndirip doldurduğunuz belgeleri hafta içi 08.30 – 17.00 saatleri arasında Belediye Hizmet Binası 1. kat gişelerine teslim edebilirsiniz.</div>
+      </div>${foot}`, 'ob');
     }
-    return page('Örnek Belediyesi', `${head}<div class="ed"><h1>Örnek Belediyesi</h1><p>Hizmetlerimiz, duyurularımız ve başvuru formlarımız bu sayfada.</p>
-      <div class="ed-grid"><a class="ed-card" data-href="${BELEDIYE_HOST}/formlar">📄 Form ve dilekçeler<small>Su aboneliği, çevre temizlik ve diğer formlar</small></a></div></div>`);
+    if (path === '/duyurular') {
+      return page('Duyurular - Örnek Belediyesi', `${head}<div class="ed ob-main">
+        <div class="ob-crumb"><a data-href="${BELEDIYE_HOST}">Ana Sayfa</a> / <span>Duyurular</span></div>
+        <h1>Güncel Duyurular</h1>
+        <div class="ob-ann">
+          <article><time>10 Aralık 2026</time><b>Kış dönemi su sayaçlarının donmaya karşı korunması</b><p>Açıkta kalan su sayaçlarınızı yalıtım malzemesi ile kaplamanızı önemle hatırlatırız.</p></article>
+          <article><time>04 Aralık 2026</time><b>Emlak vergisi 2. taksit ödemeleri tamamlandı</b><p>Vezne ve çevrimiçi ödeme kanallarımızdan yapılan işlemlere ilişkin makbuzlar e-Devlet’te görüntülenebilir.</p></article>
+          <article><time>28 Kasım 2026</time><b>Mahalle kütüphanesi yeni çalışma saatleri</b><p>Kültür Merkezi kütüphanemiz cumartesi günleri 10.00 – 18.00 arasında açıktır.</p></article>
+        </div>
+      </div>${foot}`, 'ob');
+    }
+    return page('Örnek Belediyesi', `${head}<section class="ob-hero">
+        <div class="ob-hero-in">
+          <span class="ob-pill">e-Belediye Hizmet Portalı</span>
+          <h1>Vatandaş Odaklı Hizmet, Kolay Başvuru</h1>
+          <p>Su aboneliği, çevre temizlik talepleri, resmi form ve dilekçelere tek noktadan hızlıca ulaşın.</p>
+          <a class="ed-btn" data-href="${BELEDIYE_HOST}/formlar">📄 Form ve Dilekçelere Git →</a>
+        </div>
+      </section>
+      <div class="ed ob-main">
+        <h2>Hızlı İşlemler</h2>
+        <div class="ed-grid ob-grid">
+          <a class="ed-card ob-card" data-href="${BELEDIYE_HOST}/formlar"><span>📄</span><b>Form ve Dilekçeler</b><small>Su aboneliği, çevre temizlik ve diğer PDF başvuru formları</small></a>
+          <a class="ed-card ob-card" data-href="${BELEDIYE_HOST}/duyurular"><span>📢</span><b>Güncel Duyurular</b><small>Belediye hizmet saatleri, bakım ve etkinlik bildirimleri</small></a>
+          <div class="ed-card ob-card static"><span>💧</span><b>Su İşleri Müdürlüğü</b><small>Hafta içi 08.30 – 17.00 · Zemin Kat Gişe 2</small></div>
+          <div class="ed-card ob-card static"><span>☎</span><b>Alo 153 Çözüm Hattı</b><small>7/24 talep, öneri ve arıza bildirim hattı</small></div>
+        </div>
+      </div>${foot}`, 'ob');
   },
   act(a, v, ctx, el) {
     if (a !== 'dl') return;

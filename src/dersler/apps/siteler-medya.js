@@ -52,7 +52,13 @@ const IZ = {
             <button type="button" data-act="speed" title="Oynatma hızı">${ic('gear',17)} ${String(st.speed).replace('.', ',')}x</button>
             <button type="button" data-act="full" title="Tam ekran">${ic('expand')}</button></div></div>
         ${st.full ? '<div class="iz-esc">Tam ekrandan çıkmak için <b>Esc</b> tuşuna basın</div>' : ''}</div>`;
-      return page(v.title, `${izHead()}<div class="iz-body iz-watch"><section>${player}${st.full ? '' : `<h1>${esc(v.title)}</h1><div class="iz-by">${avatar(v)}<div><b>${esc(v.by)}</b><small>${v.views} görüntüleme</small></div></div></section><aside>
+      return page(v.title, `${izHead()}<div class="iz-body iz-watch"><section>${player}${st.full ? '' : `<h1>${esc(v.title)}</h1>
+        <div class="iz-by-row">
+          <div class="iz-by">${avatar(v)}<div><b>${esc(v.by)}</b><small>${v.views} görüntüleme</small></div></div>
+          <div class="iz-actbar"><span>👍 Beğen</span><span>↗ Paylaş</span><span class="iz-sub">Abone ol</span></div>
+        </div>
+        <div class="iz-desc"><b>${v.views} görüntüleme · 2 hafta önce · #${esc(v.cat)}</b><p>${esc(v.title)} — adım adım uygulamalı anlatım. Altyazı (CC) ve oynatma hızı ayarlarını oynatıcı çubuğundan açabilirsiniz.</p></div>
+        <div class="iz-comms"><b>Yorumlar (2)</b><div><b>Ayşe T.</b><p>Çok anlaşılır anlatmışsınız, elinize sağlık.</p></div><div><b>Hasan K.</b><p>Altyazı özelliği sayesinde çok rahat takip ettim.</p></div></div></section><aside>
         <h3>Önerilen videolar</h3><div class="iz-grid">${VIDEOS.filter((x) => x.id !== v.id).slice(0, 2).map(thumb).join('')}<a class="iz-card ad" data-ad="1" data-act="adclick"><div class="iz-th bait">😱</div><b>ŞOK! Bu videoyu izleyen herkes hayretler içinde kaldı…</b><small>Sponsorlu</small></a></div></aside>`}${st.full ? '</section>' : ''}</div>`, 'iz');
     }
     return page('YouTube', `${izHead()}<div class="iz-body"><div class="iz-cats">${['Tümü', ...new Set(VIDEOS.map((x) => x.cat))].map((k) => `<button type="button" class="${(st.cat || 'Tümü') === k ? 'on' : ''}" data-act="icat" data-v="${esc(k)}">${esc(k)}</button>`).join('')}</div>
@@ -113,7 +119,14 @@ const IZ = {
       return;
     }
     if (a === 'skipad') { st.adDone = true; ctx.emit('iz-ad-skip'); ctx.refresh(); return; }
-    if (a === 'play') { st.playing = !st.playing; if (st.t >= LEN) st.t = 0; ctx.emit('iz-play', { on: st.playing }); ctx.refresh(); return; }
+    if (a === 'play') {
+      st.playing = !st.playing;
+      const cur = VIDEOS.find((x) => x.id === st.vid);
+      if (st.t >= (cur?.dur || LEN)) st.t = 0;
+      ctx.emit('iz-play', { on: st.playing });
+      ctx.refresh();
+      return;
+    }
     if (a === 'mute') { st.mute = !st.mute; ctx.emit('iz-mute', { on: st.mute }); ctx.refresh(); return; }
     if (a === 'cc') { st.cc = !st.cc; ctx.emit('iz-cc', { on: st.cc }); ctx.refresh(); return; }
     if (a === 'speed') { st.speed = SPEEDS[(SPEEDS.indexOf(st.speed) + 1) % SPEEDS.length]; ctx.emit('iz-speed', { speed: st.speed }); ctx.refresh(); return; }
@@ -123,11 +136,14 @@ const IZ = {
 
 // ======================================================================= Gazete Oku
 const NEWS = [
-  { id: 0, title: 'Belediyeden yaşlılara ücretsiz bilgisayar kursu', body: ['Belediye Kültür Merkezi\'nde başlayacak kurs, 60 yaş üstü vatandaşlara yönelik. Eğitimler <b>her salı ve perşembe günü saat 10.00\'da</b> yapılacak.', 'Başvurular <b>20 Ekim\'e kadar</b> Kültür Merkezi\'nden ya da internet sitesinden alınabilecek. Katılımcılara sertifika verilecek.', 'Kursun kontenjanı 24 kişiyle sınırlı. Kurslar boyunca bilgisayar ve eğitim malzemeleri belediye tarafından ücretsiz sağlanacak.'] },
-  { id: 1, title: 'Eczaneler nöbetçi listesini yeniledi', body: ['Hafta sonu nöbetçi eczanelerin listesi eczacı odasının internet sitesinde yayımlandı.', 'Vatandaşlar nöbetçi eczaneye gitmeden önce listeyi kontrol etmeye çağrıldı.'] },
-  { id: 2, title: 'Hafta sonu hava yağışlı geçecek', body: ['Meteoroloji, cumartesi günü sağanak yağış beklendiğini duyurdu. Pazar günü hava açacak.'] },
+  { id: 0, cat: 'Yerel', time: 'bugün 09:15', img: 'iz-telefon', title: 'Belediyeden yaşlılara ücretsiz bilgisayar kursu', lead: '60 yaş üstü vatandaşlara yönelik ücretsiz bilgisayar kursu salı ve perşembe günleri başlıyor.', body: ['Belediye Kültür Merkezi\'nde başlayacak kurs, 60 yaş üstü vatandaşlara yönelik. Eğitimler <b>her salı ve perşembe günü saat 10.00\'da</b> yapılacak.', 'Başvurular <b>20 Ekim\'e kadar</b> Kültür Merkezi\'nden ya da internet sitesinden alınabilecek. Katılımcılara sertifika verilecek.', 'Kursun kontenjanı 24 kişiyle sınırlı. Kurslar boyunca bilgisayar ve eğitim malzemeleri belediye tarafından ücretsiz sağlanacak.'] },
+  { id: 1, cat: 'Sağlık', time: 'bugün 08:30', img: 'iz-egzersiz', title: 'Eczaneler nöbetçi listesini yeniledi', lead: 'Hafta sonu nöbetçi eczanelerin güncel listesi yayımlandı.', body: ['Hafta sonu nöbetçi eczanelerin listesi eczacı odasının internet sitesinde yayımlandı.', 'Vatandaşlar nöbetçi eczaneye gitmeden önce listeyi kontrol etmeye çağrıldı.'] },
+  { id: 2, cat: 'Hava Durumu', time: 'dün 19:40', img: 'kis', title: 'Hafta sonu hava yağışlı geçecek', lead: 'Cumartesi sağanak yağış bekleniyor, pazar günü hava açacak.', body: ['Meteoroloji, cumartesi günü sağanak yağış beklendiğini duyurdu. Pazar günü hava açacak.'] },
 ];
-const gzHead = '<header class="gz-head">📰 Gazete Oku<small>Güne bir bakışta</small></header>';
+const gzHead = `<div class="gz-topbar"><span>14 Aralık 2026 · Pazartesi</span><span>⛅ İstanbul 14° · Ankara 9°</span></div>
+  <header class="gz-head"><a class="gz-logo" data-href="www.gazete-oku.com.tr"><b>GAZETE OKU</b><small>Güne Bir Bakışta · Günlük Haber Portalı</small></a>
+  <nav class="gz-cats"><a data-href="www.gazete-oku.com.tr" class="on">Gündem</a><span>Yerel</span><span>Ekonomi</span><span>Sağlık</span><span>Spor</span></nav></header>`;
+const gzFoot = '<footer class="gz-foot"><span>© 2026 Gazete Oku · Günlük Dijital Gazete</span><span>Künye · İletişim · Gizlilik</span></footer>';
 const gzAd = (txt, cls = '') => `<div class="gz-ad ad ${cls}" data-ad="1" data-act="adclick"><span class="iz-adtag">Reklam</span><button type="button" class="gz-adx" data-act="adclose" title="Reklamı kapat">✕</button><b>${txt}</b></div>`;
 
 // Reklama tıklayınca uyarı: bildirim kutusu (toast) sayfadaki düğmeleri örttüğü için sayfanın üstünde, akışın içinde gösterilir
@@ -142,24 +158,27 @@ const GZ = {
   render(path) {
     const g = path.match(/^\/galeri\/(\d+)/);
     if (g) {
-      const n = +g[1];
-      return page('Ünlülerin şok değişimi', `${gzHead}<div class="gz"><h1>Ünlülerin şok değişimi (${n}/20)</h1><div class="gz-pic">🖼</div><p>Fotoğrafın devamı için sonraki sayfaya geçin…</p>
-        <button type="button" class="gz-next" data-act="gallery" data-n="${n + 1}">Sonraki ▶ (${n + 1}/20)</button>
-        <p class="gz-small">Bu tür “galeri” sayfaları sizi 20 sayfa dolaştırır, her sayfada yeni reklam gösterir. Haberin kendisini okumak için <a data-href="www.gazete-oku.com.tr">ana sayfaya</a> dönün.</p></div>`, 'gz-wrap');
+      const n = Math.min(20, Math.max(1, +g[1]));
+      const next = Math.min(20, n + 1);
+      return page('Ünlülerin şok değişimi', `${gzHead}<div class="gz"><h1>Ünlülerin şok değişimi (${n}/20)</h1><div class="gz-pic">🖼<small>Fotoğraf ${n} / 20</small></div><p>Fotoğrafın devamı için sonraki sayfaya geçin…</p>
+        ${n < 20 ? `<button type="button" class="gz-next" data-act="gallery" data-n="${next}">Sonraki ▶ (${next}/20)</button>` : '<p><b>Galeri sonu.</b></p>'}
+        <p class="gz-small">Bu tür “galeri” sayfaları sizi 20 sayfa dolaştırır, her sayfada yeni reklam gösterir. Haberin kendisini okumak için <a data-href="www.gazete-oku.com.tr">ana sayfaya</a> dönün.</p></div>${gzFoot}`, 'gz-wrap');
     }
     const m = path.match(/^\/haber\/(\d+)/);
     if (m) {
       const n = NEWS.find((x) => x.id === +m[1]) || NEWS[0];
-      return page(n.title, `${gzHead}<div class="gz"><nav class="gz-nav"><a data-href="www.gazete-oku.com.tr">← Ana sayfa</a></nav><h1>${n.title}</h1><div class="gz-meta">Yerel haber · bugün 09:15</div>
+      return page(n.title, `${gzHead}<div class="gz"><nav class="gz-nav"><a data-href="www.gazete-oku.com.tr">← Ana sayfa</a><span>${n.cat}</span></nav><h1>${n.title}</h1><div class="gz-meta">${n.cat} · ${n.time} · Haber Merkezi</div>
+        ${FOTOLAR[n.img] ? `<img class="gz-heroimg" src="${FOTOLAR[n.img].src}" alt="">` : ''}
         ${gzAd('Diz ağrısına kesin çözüm! Sadece bugün %70 indirim')}
         <div class="gz-text">${n.body.map((p) => `<p>${p}</p>`).join('')}</div>
         <div class="gz-bait" data-act="adclick" data-ad="1"><span class="iz-adtag">Sponsorlu</span><button type="button" class="gz-big">HABERİN DEVAMI İÇİN TIKLAYIN ▶</button></div>
         <div class="gz-end" data-end="1">Haberin sonu. Okuduğunuz için teşekkürler.</div>
-        ${gzAd('Bedava telefon kazandınız! Hemen tıklayın', 'big')}</div>`, 'gz-wrap');
+        ${gzAd('Bedava telefon kazandınız! Hemen tıklayın', 'big')}</div>${gzFoot}`, 'gz-wrap');
     }
     return page('Gazete Oku', `${gzHead}<div class="gz">${gzAd('Bu fırsatı kaçırmayın: 3 kilo verdiren çay!')}
-      <h2>Günün haberleri</h2>${NEWS.map((n) => `<a class="gz-item" data-href="www.gazete-oku.com.tr/haber/${n.id}" data-news="${n.id}"><span>📰</span><b>${n.title}</b></a>`).join('')}
-      <a class="gz-item gz-clickbait" data-act="gallery" data-n="1"><span>😱</span><b>ŞOK! Ünlülerin son hâlini görünce inanamayacaksınız (Galeri)</b></a>${gzAd('Dolar yükselmeden önce mutlaka okuyun', 'big')}</div>`, 'gz-wrap');
+      <h2>Günün Manşetleri</h2>
+      <div class="gz-list">${NEWS.map((n) => `<a class="gz-item" data-href="www.gazete-oku.com.tr/haber/${n.id}" data-news="${n.id}">${FOTOLAR[n.img] ? `<img class="gz-thumb" src="${FOTOLAR[n.img].src}" alt="">` : '<span>📰</span>'}<div><small class="gz-tag">${n.cat} · ${n.time}</small><b>${n.title}</b><small>${n.lead}</small></div></a>`).join('')}</div>
+      <a class="gz-item gz-clickbait" data-act="gallery" data-n="1"><span>😱</span><div><small class="gz-tag">Galeri</small><b>ŞOK! Ünlülerin son hâlini görünce inanamayacaksınız (Galeri)</b></div></a>${gzAd('Dolar yükselmeden önce mutlaka okuyun', 'big')}</div>${gzFoot}`, 'gz-wrap');
   },
   act(a, v, ctx, el) {
     if (a === 'adclick') { ctx.emit('gz-ad-click'); gzAdNote(el); return; }

@@ -339,26 +339,50 @@ export const SITES = {
     render(path) {
       const sorun = forumSayfa(path);
       if (sorun) return sorun;
-      return page('Hobi Forumu', `<header class="pi-head" style="background:#5d4037">💬 Hobi Forumu</header><div class="pi"><h1>Bahçecilik sohbetleri</h1>
-        <p>🌱 <b>Domates fidesi ne zaman dikilir?</b> · 42 cevap</p><p>🌷 <b>Lale soğanları için en iyi toprak</b> · 17 cevap</p>
-        <div class="bk-form"><input placeholder="Kullanıcı adı" disabled><input placeholder="Şifre" disabled><button type="button" disabled>Üye girişi</button></div>
-        <p class="scam-note">Bu site <b>şifreli bağlantı (https)</b> kullanmıyor: adres çubuğunda “⚠ Güvenli değil” yazar. Okumak sorun değil, ama buraya şifre ya da kart bilgisi girmeyin.</p></div>`);
+      return page('Hobi Forumu', `<header class="frm-head"><a class="frm-brand" data-href="www.eski-forum.com">💬 HobiForum.com</a><span>Bilgisayar &amp; Bahçecilik Topluluğu (Arşiv · 2008–2014)</span></header>
+        <div class="frm-wrap">
+          <div class="frm-titlebar"><h1>Forum Kategorileri ve Güncel Başlıklar</h1><span>Toplam 1.428 konu · Çevrimiçi: 6 misafir</span></div>
+          <table class="frm-tbl">
+            <tr><th>Başlık</th><th>Cevap</th><th>Son Mesaj</th></tr>
+            <tr><td>🌱 <b>Domates fidesi ne zaman dikilir?</b><br><small>Bahçecilik · Yazan: bahcivan_kemal</small></td><td>42</td><td><small>14 Nis 2014</small></td></tr>
+            <tr><td>🌷 <b>Lale soğanları için en iyi toprak</b><br><small>Bahçecilik · Yazan: ciceksever</small></td><td>17</td><td><small>03 Mar 2014</small></td></tr>
+            <tr><td>🖨 <a data-href="www.eski-forum.com/yazici"><b>yazıcım çevrimdışı yazıyor ne yapayım??</b></a><br><small>Bilgisayar Yardım · Yazan: bilgisayarci_ahmet</small></td><td>37</td><td><small>02 Şub 2013</small></td></tr>
+            <tr><td>🔊 <a data-href="www.eski-forum.com/ses"><b>sesim gitti, hoparlör çalışmıyor</b></a><br><small>Donanım · Yazan: murat_k</small></td><td>12</td><td><small>09 Oca 2010</small></td></tr>
+          </table>
+          <div class="frm-login"><b>Üye Girişi (Şifresiz HTTP Bağlantısı)</b>
+            <div class="bk-form"><input placeholder="Kullanıcı adı" disabled><input placeholder="Şifre" disabled><button type="button" disabled>Üye girişi</button></div>
+          </div>
+          <p class="scam-note">Bu site <b>şifreli bağlantı (https)</b> kullanmıyor: adres çubuğunda “⚠ Güvenli değil” yazar. Okumak sorun değil, ama buraya şifre ya da kart bilgisi girmeyin.</p>
+        </div>`, 'frm');
     },
   },
   [MEB_KURS.host]: {
     name: 'Millî Eğitim Bakanlığı', secure: true,
     render(path) {
-      const head = '<header class="ed-head" style="background:#0d47a1">🎓 T.C. Millî Eğitim Bakanlığı</header>';
+      const head = `<div class="meb-topbar"><span>T.C. Millî Eğitim Bakanlığı Resmî İnternet Sitesi</span><span>☎ MEBİM: 444 0 632</span></div>
+        <header class="meb-head"><a class="meb-brand" data-href="${MEB_KURS.host}">🇹🇷 <span><b>T.C. Millî Eğitim Bakanlığı</b><small>meb.gov.tr</small></span></a>
+        <nav><a data-href="${MEB_KURS.host}" class="${path === '/' ? 'on' : ''}">Ana Sayfa</a><a data-href="${MEB_KURS.host}${MEB_KURS.path}" class="${path === MEB_KURS.path ? 'on' : ''}">Kurs Duyuruları</a><a data-href="www.turkiye.gov.tr">e-Devlet</a></nav></header>`;
+      const foot = '<footer class="meb-foot"><span>© 2026 T.C. Millî Eğitim Bakanlığı · Atatürk Bulvarı No: 98 Bakanlıklar / Ankara</span><span>MEBİM 444 0 632</span></footer>';
       if (path === MEB_KURS.path) {
-        return page('Bilgisayar İşletmenliği kurs duyurusu', `${head}<div class="ed"><h1>Bilgisayar İşletmenliği kurs duyurusu</h1>
-          <p>Bilgisayarı yeni kullanmaya başlayanlar için örnek kurs. İlk derste fareyle tıklama ve dosya açma çalışılır.</p>
-          <h2>İlk dersin materyali</h2><p>Başlangıç notunu indirip kendi hızınızda okuyabilirsiniz.</p>
-          <button type="button" class="ed-btn" data-act="kurs-materyali">Başlangıç notunu indir (PDF)</button>
-          <p class="mut">Bu duyuru ve dosya alıştırma için hazırlanmıştır.</p></div>`);
+        return page('Bilgisayar İşletmenliği kurs duyurusu', `${head}<div class="ed meb-main">
+          <div class="meb-crumb"><a data-href="${MEB_KURS.host}">Ana Sayfa</a> / <span>Duyurular</span></div>
+          <span class="meb-badge">Hayat Boyu Öğrenme Genel Müdürlüğü</span>
+          <h1>Bilgisayar İşletmenliği Kurs Duyurusu</h1>
+          <p>Halk eğitimi merkezlerimizde bilgisayarı yeni kullanmaya başlayan yetişkinler için ücretsiz kurslar açılmıştır. İlk derste fareyle tıklama, klasör düzeni ve dosya açma çalışılır.</p>
+          <div class="meb-dlbox">
+            <div><h2>📄 İlk Dersin Materyali</h2><p>Başlangıç notunu PDF olarak indirip kendi hızınızda okuyabilirsiniz.</p></div>
+            <button type="button" class="ed-btn" data-act="kurs-materyali">⬇ Başlangıç notunu indir (PDF)</button>
+          </div>
+          <p class="mut">Bu duyuru ve ders materyali Halk Eğitimi Merkezi katılımcıları için hazırlanmıştır.</p></div>${foot}`, 'meb');
       }
-      return page('T.C. Millî Eğitim Bakanlığı', `${head}<div class="ed"><h1>Duyurular</h1>
-        <div class="ed-grid"><a class="ed-card" href="#" data-href="${MEB_KURS.host}${MEB_KURS.path}">Bilgisayar İşletmenliği kurs duyurusu<small>Örnek kurs bilgileri ve başlangıç notu</small></a></div>
-        <p>Halk eğitim merkezlerinde bilgisayar işletmenliği, el sanatları ve yabancı dil kursları düzenlenir.</p><p>Hayat boyu öğrenme kurslarına e-Devlet üzerinden başvurulabilir.</p></div>`);
+      return page('T.C. Millî Eğitim Bakanlığı', `${head}<section class="meb-hero"><div class="meb-hero-in"><span class="meb-badge">Hayat Boyu Öğrenme</span><h1>Herkes İçin, Her Yerde Eğitim</h1><p>Halk eğitimi merkezlerinde düzenlenen ücretsiz bilgisayar işletmenliği, el sanatları ve yabancı dil kurslarına e-Devlet üzerinden başvurabilirsiniz.</p><a class="ed-btn" data-href="${MEB_KURS.host}${MEB_KURS.path}">📢 Bilgisayar Kursu Duyurusu →</a></div></section>
+        <div class="ed meb-main"><h2>Duyurular ve Kurslar</h2>
+          <div class="ed-grid">
+            <a class="ed-card" href="#" data-href="${MEB_KURS.host}${MEB_KURS.path}">💻 Bilgisayar İşletmenliği Kurs Duyurusu<small>Kurs bilgileri ve ilk ders başlangıç notu (PDF)</small></a>
+            <div class="ed-card static">🎨 El Sanatları ve Kültür Kursları<small>İlçe halk eğitimi merkezlerinde yeni dönem kayıtları</small></div>
+            <div class="ed-card static">🌐 Yabancı Dil Eğitimleri (A1–A2)<small>Ücretsiz yetişkin grupları · Başvuru: e-Yaygın</small></div>
+          </div>
+          <p class="meb-note">Hayat boyu öğrenme kurslarına <b>e-Devlet</b> (turkiye.gov.tr) üzerinden e-Yaygın sistemiyle başvurabilirsiniz.</p></div>${foot}`, 'meb');
     },
     act(action, values, ctx) {
       if (action === 'kurs-materyali' && ctx.loc.path === MEB_KURS.path) ctx.download(MEB_KURS.file, MEB_KURS.content);

@@ -34,16 +34,31 @@ const SENSITIVE = [
 ];
 
 const YZ = {
-  name: 'Dijital Yardımcı', secure: true,
+  name: 'Gemini', secure: true,
   render(path, q, ctx) {
     const st = ctx.state;
-    st.msgs ||= [{ f: 'ai', t: 'Merhaba! Ben Dijital Yardımcınız (alıştırma için hazırlanmış hazır cevaplı bir yardımcı). Aşağıdaki hazır soruları deneyebilir ya da kendi sorunuzu yazabilirsiniz.' }];
-    const bubble = (m, i) => `<div class="yz-msg ${m.f}"><span class="yz-who">${m.f === 'ai' ? '🤖' : '👤'}</span><div class="yz-t">${esc(m.t).replace(/\n/g, '<br>')}${m.f === 'ai' && (m.v || m.intent) ? `<div class="yz-ver">${m.v ? (m.checked ? `<div class="yz-chk ${m.v}">${m.v === 'ok' ? '✔ Kontrol edildi: bu genel ve bilinen bir bilgiyle uyuşuyor. Yine de önemli kararlarda resmî kaynaktan doğrulayın.' : '⚠ Dikkat: bu yanıtta eksik ya da uydurulmuş bir ayrıntı olabilir! Göndermeden ve kullanmadan önce mutlaka kendiniz kontrol edin.'}</div>` : `<button type="button" class="yz-vb" data-act="verify" data-i="${i}">🔎 Doğru mu? Kontrol et</button>`) : ''} <button type="button" class="yz-vb" data-act="copy" data-i="${i}">${m.copied ? '✓ Kopyalandı' : '📋 Kopyala'}</button></div>` : ''}</div></div>`;
-    return page('Dijital Yardımcı', `<div class="yz"><header>🤖 Dijital Yardımcı<small>Alıştırma sürümü: hazır cevaplar verir</small></header>
-      ${st.warn ? `<div class="yz-warn">🛑 <b>Durun!</b> Mesajınızda <b>${esc(st.warn)}</b> var. Yapay zekâya <b>T.C. kimlik, kart, şifre ya da IBAN yazmayın</b>; yazdıklarınız saklanabilir. Mesajınız gönderilmedi.<small>(Gerçek yapay zekâ sizi uyarmayabilir; bu uyarıyı kendiniz hatırlayın.)</small></div>` : ''}
-      <div class="yz-msgs">${st.msgs.map(bubble).join('')}${st.typing ? '<div class="yz-msg ai"><span class="yz-who">🤖</span><div class="yz-t">yazıyor…</div></div>' : ''}</div>
-      <div class="yz-chips">${CHIPS.map(([l, t], i) => `<button type="button" class="yz-chip" data-act="fill" data-i="${i}">${l}</button>`).join('')}</div>
-      <form class="yz-comp" data-act="send"><textarea name="msg" rows="2" placeholder="Sorunuzu yazın…">${esc(st.draft || '')}</textarea><button class="yz-send">➤ Gönder</button></form></div>`, 'yzp');
+    st.msgs ||= [{ f: 'ai', t: 'Merhaba! Yazı özetleme, e-posta ve dilekçe taslağı, yemek tarifi, gezi planı veya Excel formülleri konusunda yardımcı olabilirim. Aşağıdaki önerilerden birini seçin ya da kendi sorunuzu yazın.' }];
+    const user = ctx.desk?.settings?.user || 'Öğrenci';
+    const bubble = (m, i) => `<div class="yz-msg ${m.f}"><span class="yz-who">${m.f === 'ai' ? '✦' : esc(user[0] || 'Ö')}</span><div class="yz-t">${esc(m.t).replace(/\n/g, '<br>')}${m.f === 'ai' && (m.v || m.intent) ? `<div class="yz-ver">${m.v ? (m.checked ? `<div class="yz-chk ${m.v}">${m.v === 'ok' ? '✔ Kontrol edildi: bu genel ve bilinen bir bilgiyle uyuşuyor. Yine de önemli kararlarda resmî kaynaktan doğrulayın.' : '⚠ Dikkat: bu yanıtta eksik ya da uydurulmuş bir ayrıntı olabilir! Göndermeden ve kullanmadan önce mutlaka kendiniz kontrol edin.'}</div>` : `<button type="button" class="yz-vb" data-act="verify" data-i="${i}">🔎 Doğru mu? Kontrol et</button>`) : ''} <button type="button" class="yz-vb" data-act="copy" data-i="${i}">${m.copied ? '✓ Kopyalandı' : '📋 Kopyala'}</button></div>` : ''}</div></div>`;
+    return page('Gemini', `<div class="yz gem-shell">
+      <aside class="gem-side">
+        <div class="gem-new">＋ Yeni sohbet</div>
+        <div class="gem-rec"><b>Son sohbetler</b><span>💬 Resmî yazı özeti</span><span>💬 Kapadokya planı</span><span>💬 Excel gider tablosu</span></div>
+        <div class="gem-sfoot">🔒 Kişisel bilgi paylaşmayın</div>
+      </aside>
+      <div class="gem-main">
+        <header class="gem-head"><div class="gem-logo"><span>✦</span><b>Gemini</b><small>2.5 Flash</small></div><div class="gem-av">${esc(user[0] || 'Ö')}</div></header>
+        ${st.warn ? `<div class="yz-warn">🛑 <b>Durun!</b> Mesajınızda <b>${esc(st.warn)}</b> var. Yapay zekâya <b>T.C. kimlik, kart, şifre ya da IBAN yazmayın</b>; yazdıklarınız saklanabilir. Mesajınız gönderilmedi.<small>(Gerçek yapay zekâ sizi uyarmayabilir; bu uyarıyı kendiniz hatırlayın.)</small></div>` : ''}
+        <div class="yz-msgs">
+          ${st.msgs.length === 1 ? `<div class="gem-hello"><h1>Merhaba, ${esc(user)}</h1><p>Bugün ne üzerinde çalışalım?</p></div>` : ''}
+          ${st.msgs.map(bubble).join('')}
+          ${st.typing ? '<div class="yz-msg ai"><span class="yz-who">✦</span><div class="yz-t">Yanıt hazırlanıyor…</div></div>' : ''}
+        </div>
+        <div class="yz-chips">${CHIPS.map(([l, t], i) => `<button type="button" class="yz-chip" data-act="fill" data-i="${i}">${l}</button>`).join('')}</div>
+        <form class="yz-comp" data-act="send"><textarea name="msg" rows="2" placeholder="Gemini’ye sorun…">${esc(st.draft || '')}</textarea><button class="yz-send">➤ Gönder</button></form>
+        <p class="gem-disc">Gemini hata yapabilir; önemli bilgileri resmî kaynaklardan doğrulayın.</p>
+      </div>
+    </div>`, 'yzp');
   },
   mount(el) { const m = el.querySelector('.yz-msgs'); if (m) m.scrollTop = m.scrollHeight; return 0; },
   act(a, v, ctx, el) {

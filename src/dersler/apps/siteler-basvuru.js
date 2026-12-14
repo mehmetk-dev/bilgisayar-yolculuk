@@ -73,17 +73,29 @@ function dosyaHatasi(desk, secim) {
   return '';
 }
 
-function sayfa(baslik, icerik) {
+function sayfa(baslik, icerik, aktif = '') {
+  const nav = [
+    ['/', 'Ana Sayfa'],
+    [K.duyuru, 'Kurslar'],
+    [K.form, 'Başvuru'],
+    [K.onay, 'Başvuru Onayı'],
+  ].map(([p, l]) => `<a href="#" data-href="${K.host}${p}" class="${aktif === p ? 'on' : ''}">${l}</a>`).join('');
   return {
     title: baslik + ' – Örnek Kurs Merkezi',
-    html: `<div class="wp"><header class="ed-head">Örnek Kurs Merkezi</header>
-      <main class="ed"><p class="ed-small">Çevrimdışı alıştırma · Hayalî bilgiler</p>
-      <h1>${baslik}</h1>${icerik}</main></div>`,
+    html: `<div class="wp okm">
+      <div class="okm-topbar"><span>☎ (0212) 444 0 540 · Hafta içi 08.30 – 17.30</span><span>✉ bilgi@ornek-kurs.test</span></div>
+      <header class="okm-head">
+        <a class="okm-brand" href="#" data-href="${K.host}/"><span class="okm-logo">🎓</span><span><b>Örnek Kurs Merkezi</b><small>Hayat Boyu Öğrenme ve Mesleki Eğitim</small></span></a>
+        <nav class="okm-nav">${nav}</nav>
+      </header>
+      <main class="okm-main">${icerik}</main>
+      <footer class="okm-foot"><span>© 2026 Örnek Kurs Merkezi · Merkez Mah. Eğitim Cad. No: 12</span><span>Ücretsiz halk eğitimi ve sertifikalı kurslar</span></footer>
+    </div>`,
   };
 }
 
-const link = (path, label) => `<a class="ed-row" href="#" data-href="${K.host}${path}"><b>${label}</b></a>`;
-const uyari = (metin) => metin ? `<p class="ed-bad" role="alert">${esc(metin)}</p>` : '';
+const link = (path, label) => `<a class="ed-row okm-link" href="#" data-href="${K.host}${path}"><b>${label}</b><span>→</span></a>`;
+const uyari = (metin) => metin ? `<p class="ed-bad" role="alert">⚠ ${esc(metin)}</p>` : '';
 
 export const BASVURU_SITES = {
   [K.host]: {
@@ -91,33 +103,101 @@ export const BASVURU_SITES = {
     secure: true,
     render(path, q, { state }) {
       if (path === K.duyuru) {
-        return sayfa(K.ad, `<p>Bilgisayar kullanmaya yeni başlayan yetişkinler için yüz yüze kurs.</p>
-          <ul><li>Salı ve Perşembe · Sabah grubu 10.00</li><li>İlk ders · Dosya ve klasör düzeni</li></ul>
-          <p>Belgeler klasöründeki <b>${K.sablon}</b> belgesini doldurun. Başvuruya yalnızca <b>${K.pdf}</b> dosyasını yükleyin.</p>
-          ${link(K.form, 'Başvuru sayfasına geç')}`);
+        return sayfa(K.ad, `<div class="okm-crumb"><a href="#" data-href="${K.host}/">Ana Sayfa</a> / <span>Kurs Duyuruları</span></div>
+          <div class="okm-split">
+            <article class="okm-card">
+              <span class="okm-badge">Kayıtlar Açık · 2026 Güz</span>
+              <h1>${K.ad}</h1>
+              <p class="okm-lead">Bilgisayar kullanmaya yeni başlayan yetişkinler için uygulamalı, yüz yüze temel bilgisayar eğitimi.</p>
+              <div class="okm-info-grid">
+                <div><small>Gün ve Saat</small><b>Salı ve Perşembe · 10.00 (Sabah)</b></div>
+                <div><small>Süre</small><b>8 Hafta · Toplam 32 Saat</b></div>
+                <div><small>Kontenjan</small><b>20 Kişi (Ücretsiz)</b></div>
+                <div><small>Derslik</small><b>Bilgisayar Laboratuvarı B-2</b></div>
+              </div>
+              <h2>Ders Programı Özeti</h2>
+              <ul class="okm-list">
+                <li><b>İlk ders:</b> Dosya ve klasör düzeni, fare ve klavye temelleri</li>
+                <li><b>İnternet ve e-Devlet:</b> Güvenli tarayıcı kullanımı ve çevrimiçi işlemler</li>
+                <li><b>Ofis araçları:</b> Belge yazma, PDF kaydetme ve yazdırma</li>
+              </ul>
+              <div class="okm-callout">
+                <b>📄 Başvuru Belgesi Nasıl Hazırlanır?</b>
+                <p>Belgeler klasöründeki <b>${K.sablon}</b> belgesini doldurup Word’den PDF olarak kaydedin. Başvuruya yalnızca <b>${K.pdf}</b> dosyasını yükleyin.</p>
+              </div>
+              <div class="okm-actions"><a class="ed-btn" href="#" data-href="${K.host}${K.form}">Başvuru sayfasına geç →</a></div>
+            </article>
+            <aside class="okm-side">
+              <div class="okm-box"><h3>Gerekli Belgeler</h3><ul><li>Doldurulmuş başvuru formu (PDF)</li><li>Kimlik fotokopisi (ilk derste)</li></ul></div>
+              <div class="okm-box"><h3>Kurs Danışma</h3><p>Kayıt işlemleri hakkında sorularınız için hafta içi 08.30 – 17.30 arasında öğrenci işleri birimimize ulaşabilirsiniz.</p></div>
+            </aside>
+          </div>`, K.duyuru);
       }
       if (path === K.onay && state.basvuru) {
-        return sayfa('Başvurunuz alındı', `<p>Yüklenen dosya <b>${esc(state.basvuru.dosya)}</b></p>
-          <p class="ed-ok">Onay numarası <strong>${state.basvuru.no}</strong></p>
-          <form class="ed-form" data-act="onay-dogrula">
-            <label>Onay numarasını yazın <input name="onayNo" value="${esc(state.onayGirisi || '')}" autocomplete="off" maxlength="16"></label>
-            <p><button type="submit" class="ed-btn">Numarayı doğrula</button></p>
-          </form>
-          ${uyari(state.onayHatasi)}
-          ${state.dogrulandi ? '<p class="ed-ok" role="status">Onay numarası doğrulandı.</p>' : ''}`);
+        return sayfa('Başvurunuz alındı', `<div class="okm-steps"><span>1. Duyuru</span><span>2. Belge Yükleme</span><span class="on">3. Onay</span></div>
+          <div class="okm-card okm-narrow">
+            <div class="okm-ok-head"><span>✔</span><div><h1>Başvurunuz alındı</h1><p>Yüklenen dosya: <b>${esc(state.basvuru.dosya)}</b></p></div></div>
+            <div class="okm-code-box"><small>Başvuru Onay Numaranız</small><strong>${state.basvuru.no}</strong></div>
+            <p class="ed-ok" style="display:none">Onay numarası <strong>${state.basvuru.no}</strong></p>
+            <form class="ed-form okm-form" data-act="onay-dogrula">
+              <label>Kayıt doğrulaması için yukarıdaki onay numarasını yazın <input name="onayNo" value="${esc(state.onayGirisi || '')}" placeholder="Ör. KB-1048" autocomplete="off" maxlength="16"></label>
+              <p><button type="submit" class="ed-btn">Numarayı doğrula</button></p>
+            </form>
+            ${uyari(state.onayHatasi)}
+            ${state.dogrulandi ? '<p class="ed-ok" role="status">✔ Onay numarası doğrulandı. Kayıt özetiniz sisteme işlendi.</p>' : ''}
+          </div>`, K.onay);
       }
-      if (path === K.onay) return sayfa('Başvuru onayı', `<p>Henüz başvuru gönderilmedi.</p>${link(K.form, 'Başvuru sayfasına geç')}`);
+      if (path === K.onay) {
+        return sayfa('Başvuru onayı', `<div class="okm-card okm-narrow"><h1>Başvuru onayı</h1><p>Henüz tamamlanmış bir başvurunuz bulunmuyor. Başvuru formunu yükleyerek kaydınızı başlatabilirsiniz.</p>${link(K.form, 'Başvuru sayfasına geç')}</div>`, K.onay);
+      }
       if (path === K.form) {
-        if (state.basvuru) return sayfa('Kurs başvurusu', link(K.onay, 'Başvuru onayını görüntüle'));
-        return sayfa('Kurs başvurusu', `<p>${K.ad} · Sabah grubu</p>
-          <p>İstenen belge <b>${K.pdf}</b></p>
-          <p><button type="button" class="ed-btn" data-act="pdf-sec">${state.secim ? 'Başka dosya seç' : 'Dosya seç ve yükle'}</button></p>
-          ${uyari(state.dosyaHatasi)}
-          ${state.secim ? `<p class="ed-ok" role="status">Yüklendi · <b>${esc(state.secim.name)}</b></p>` : ''}
-          <p><button type="button" class="ed-btn" data-act="basvuru-gonder">Başvuruyu gönder</button></p>
-          ${link(K.duyuru, 'Duyuruya dön')}`);
+        if (state.basvuru) return sayfa('Kurs başvurusu', `<div class="okm-card okm-narrow"><h1>Kurs başvurusu</h1><p>Başvurunuz zaten alınmıştır.</p>${link(K.onay, 'Başvuru onayını görüntüle')}</div>`, K.form);
+        return sayfa('Kurs başvurusu', `<div class="okm-steps"><span>1. Duyuru</span><span class="on">2. Belge Yükleme</span><span>3. Onay</span></div>
+          <div class="okm-card okm-narrow">
+            <h1>Kurs başvurusu</h1>
+            <p class="okm-lead"><b>${K.ad}</b> · Salı ve Perşembe · Sabah grubu (10.00)</p>
+            <div class="okm-upload">
+              <div class="okm-upload-ic">📄</div>
+              <div><b>İstenen belge: ${K.pdf}</b><small>Yalnızca doldurulmuş PDF dosyası kabul edilir (.docx yerine .pdf seçin)</small></div>
+              <button type="button" class="ed-btn" data-act="pdf-sec">${state.secim ? 'Başka dosya seç' : 'Dosya seç ve yükle'}</button>
+            </div>
+            ${uyari(state.dosyaHatasi)}
+            ${state.secim ? `<p class="ed-ok" role="status">✔ Yüklendi · <b>${esc(state.secim.name)}</b></p>` : ''}
+            <div class="okm-actions">
+              <button type="button" class="ed-btn" data-act="basvuru-gonder">Başvuruyu gönder</button>
+              <a class="ed-btn ghost" href="#" data-href="${K.host}${K.duyuru}">← Duyuruya dön</a>
+            </div>
+          </div>`, K.form);
       }
-      return sayfa('Kurs duyuruları', link(K.duyuru, K.ad));
+      return sayfa('Ana Sayfa', `<section class="okm-hero">
+          <span class="okm-badge">2026 Güz Dönemi Kayıtları Başladı</span>
+          <h1>Örnek Kurs Merkezi</h1>
+          <p>Yetişkinlere yönelik ücretsiz bilgisayar, dil ve meslek edindirme kurslarıyla kendinizi geliştirin.</p>
+          <a class="ed-btn" href="#" data-href="${K.host}${K.duyuru}">Temel Bilgisayar Kursu’nu İncele →</a>
+        </section>
+        <section class="okm-sec">
+          <h2>Güncel Kurs Duyuruları</h2>
+          <div class="okm-grid">
+            <a class="okm-course featured" href="#" data-href="${K.host}${K.duyuru}">
+              <span class="okm-tag">Kayıt Açık</span>
+              <b>💻 ${K.ad}</b>
+              <p>Bilgisayara sıfırdan başlayanlar için dosya düzeni, internet ve ofis uygulamaları.</p>
+              <small>Salı – Perşembe · 10.00 · 8 Hafta</small>
+            </a>
+            <div class="okm-course muted">
+              <span class="okm-tag gray">Kontenjan Doldu</span>
+              <b>🎨 Ebru ve Hat Atölyesi</b>
+              <p>Geleneksel el sanatları başlangıç grubu. Yeni dönem kayıtları Ocak ayında.</p>
+              <small>Çarşamba · 14.00 · 6 Hafta</small>
+            </div>
+            <div class="okm-course muted">
+              <span class="okm-tag gray">Yakında</span>
+              <b>🗣 Günlük İngilizce A1</b>
+              <p>Temel konuşma ve okuma pratikleri. Ön kayıtlar gelecek hafta açılacak.</p>
+              <small>Pazartesi – Çarşamba · 18.00</small>
+            </div>
+          </div>
+        </section>`, '/');
     },
     async act(action, values, ctx) {
       const { desk, loc, state } = ctx;

@@ -55,9 +55,13 @@ const INFO = {
   sirket: '<div class="ed-ok">✅ Adınıza kayıtlı bir şirket ya da şirket ortaklığı bulunmamaktadır.</div><p class="ed-note">Kimlik bilgileriniz ele geçirilirse adınıza şirket kurulup borç çıkarılabilir. Yılda bir kez bu sayfaya bakmak iyi bir alışkanlıktır.</p>',
 };
 const AMAC = ['Resmî kuruma verilecek', 'Bankaya verilecek', 'İşverene verilecek', 'Okula verilecek'];
-const edHead = (st) => `<header class="ed-head">🇹🇷 e-Devlet Kapısı<nav><a data-href="www.turkiye.gov.tr">Ana sayfa</a>
-  ${st.user ? `<span class="ed-user">👤 ${esc(st.userName)}</span><button type="button" class="ed-out" data-act="logout">⏻ Çıkış</button>` : '<a data-href="www.turkiye.gov.tr/giris">Giriş yap</a>'}</nav></header>`;
-const searchBox = (q = '') => `<form class="ed-search" data-act="search"><input name="q" value="${esc(q)}" placeholder="Hizmet ara (ör. ikametgâh)" autocomplete="off"><button>🔍 Ara</button></form>`;
+const edHead = (st) => `<div class="ed-topbar"><span>T.C. Cumhurbaşkanlığı Dijital Dönüşüm Ofisi</span><span>☎ e-Devlet Çağrı Merkezi: 160</span></div>
+  <header class="ed-head"><a class="ed-brand" data-href="www.turkiye.gov.tr">🇹🇷 <span><b>e-Devlet Kapısı</b><small>turkiye.gov.tr</small></span></a><nav><a data-href="www.turkiye.gov.tr">Ana Sayfa</a><a data-href="www.turkiye.gov.tr/dogrula">Belge Doğrulama</a>
+  ${st.user ? `<span class="ed-user">👤 ${esc(st.userName)}</span><button type="button" class="ed-out" data-act="logout">⏻ Çıkış</button>` : '<a class="ed-girisbtn" data-href="www.turkiye.gov.tr/giris">Giriş Yap</a>'}</nav></header>`;
+const edFoot = '<footer class="ed-foot"><span>© 2026 T.C. e-Devlet Kapısı · Tüm hakları saklıdır.</span><span>Alo 160 · Gizlilik ve Güvenlik</span></footer>';
+const searchBox = (q = '') => `<form class="ed-search" data-act="search"><input name="q" value="${esc(q)}" placeholder="Merhaba, size nasıl yardım edebilirim? (ör. ikametgâh)" autocomplete="off"><button>🔍 Ara</button></form>`;
+
+const BARKOD_SVG = '<svg width="180" height="36" viewBox="0 0 180 36" aria-hidden="true"><g fill="#111"><rect x="4" y="2" width="3" height="32"/><rect x="9" y="2" width="1.5" height="32"/><rect x="13" y="2" width="4" height="32"/><rect x="20" y="2" width="2" height="32"/><rect x="25" y="2" width="1.5" height="32"/><rect x="29" y="2" width="3.5" height="32"/><rect x="36" y="2" width="2" height="32"/><rect x="41" y="2" width="4" height="32"/><rect x="48" y="2" width="1.5" height="32"/><rect x="52" y="2" width="3" height="32"/><rect x="58" y="2" width="2" height="32"/><rect x="63" y="2" width="4" height="32"/><rect x="70" y="2" width="1.5" height="32"/><rect x="74" y="2" width="3" height="32"/><rect x="80" y="2" width="2" height="32"/><rect x="85" y="2" width="3.5" height="32"/><rect x="92" y="2" width="1.5" height="32"/><rect x="96" y="2" width="4" height="32"/><rect x="103" y="2" width="2" height="32"/><rect x="108" y="2" width="3" height="32"/><rect x="114" y="2" width="1.5" height="32"/><rect x="118" y="2" width="4" height="32"/><rect x="125" y="2" width="2" height="32"/><rect x="130" y="2" width="3.5" height="32"/><rect x="137" y="2" width="1.5" height="32"/><rect x="141" y="2" width="3" height="32"/><rect x="147" y="2" width="2" height="32"/><rect x="152" y="2" width="4" height="32"/><rect x="159" y="2" width="1.5" height="32"/><rect x="163" y="2" width="3" height="32"/><rect x="169" y="2" width="3" height="32"/></g></svg>';
 
 function belgeHtml(svc, st, desk, barkod, amac) {
   const d = desk.now().toLocaleDateString('tr-TR');
@@ -67,7 +71,7 @@ function belgeHtml(svc, st, desk, barkod, amac) {
     adli: '<p>Adli sicil kaydı: <b>Yoktur.</b></p><p>Arşiv kaydı: <b>Yoktur.</b></p>',
   }[svc.id];
   return `<p class="pdf-org">T.C.<br>${esc(svc.kurum)}</p><h3>${esc(svc.name.replace(/ Sorgulama$/, ''))} Belgesi</h3>${body}<p>Belgenin veriliş amacı: ${esc(amac)}</p>
-    <p class="pdf-barkod">||||| |||| ||| |||||| || |||| <br>Barkod: <b>${barkod}</b> · ${d}</p><p class="pdf-small">Bu belgenin doğruluğunu turkiye.gov.tr adresinden <b>barkod numarası</b> ile kontrol edebilirsiniz.</p>`;
+    <p class="pdf-barkod">${BARKOD_SVG}<br>Barkod: <b>${barkod}</b> · ${d}</p><p class="pdf-small">Bu belgenin doğruluğunu turkiye.gov.tr adresinden <b>barkod numarası</b> ile kontrol edebilirsiniz.</p>`;
 }
 
 const EDEVLET = {
@@ -146,9 +150,10 @@ const EDEVLET = {
       return page('Barkodlu Belge Doğrulama', `${head}<div class="ed"><h1>Barkodlu Belge Doğrulama</h1><form class="ed-form" data-act="verify"><label>Barkod numarası<input name="barkod" autocomplete="off" placeholder="NVI-0000-0000" value="${esc(r?.barkod || '')}"></label><button class="ed-btn">Doğrula</button></form>
         ${r ? (r.ok ? `<div class="ed-ok">✅ Bu belge gerçektir: ${esc(r.name)}</div>` : '<div class="ed-bad">❌ Bu barkodla bir belge bulunamadı. Belge sahte olabilir.</div>') : ''}</div>`);
     }
-    return page('e-Devlet Kapısı', `${head}<div class="ed">${st.user ? `<h1>Hoş geldiniz, ${esc(st.userName)}</h1>` : '<h1>Hizmetler</h1>'}${searchBox()}
+    return page('e-Devlet Kapısı', `${head}<section class="ed-hero"><div class="ed-hero-in">${st.user ? `<h1>Hoş geldiniz, ${esc(st.userName)}</h1>` : '<h1>Kamu Hizmetlerine Tek Noktadan Erişim</h1>'}${searchBox()}</div></section>
+      <div class="ed"><h2>En Çok Kullanılan Hizmetler</h2>
       <div class="ed-grid">${SERVICES.map((s) => `<a class="ed-card" data-href="www.turkiye.gov.tr/hizmet/${s.id}">${esc(s.name)}<small>${esc(s.kurum)}</small></a>`).join('')}<a class="ed-card" data-href="www.turkiye.gov.tr/dogrula">🔎 Barkodlu Belge Doğrulama<small>Size verilen bir belgenin gerçek olup olmadığını kontrol edin</small></a></div>
-      ${st.user ? '' : '<p class="ed-note">Hizmetlerin çoğu için <b>Giriş yap</b> gerekir. e-Devlet şifrenizi PTT\'den alabilirsiniz.</p>'}</div>`);
+      ${st.user ? '' : '<p class="ed-note">Hizmetlerin çoğu için <b>Giriş yap</b> gerekir. e-Devlet şifrenizi PTT’den alabilirsiniz.</p>'}</div>${edFoot}`);
   },
   act(a, v, ctx, el) {
     const st = ctx.state;
@@ -237,11 +242,13 @@ const MHRS = {
   name: 'Merkezi Hekim Randevu Sistemi', secure: true,
   render(path, q, ctx) {
     const st = ctx.state, f = st.form || {};
-    const head = '<header class="mh-head">🏥 MHRS · Hastane Randevusu<nav><a data-href="www.mhrs.gov.tr">Ana sayfa</a> <a data-href="www.mhrs.gov.tr/randevularim">Randevularım</a></nav></header>';
+    const head = `<div class="mh-topbar"><span>T.C. Sağlık Bakanlığı</span><span>☎ ALO 182 · Randevu Hattı</span></div>
+      <header class="mh-head"><a class="mh-brand" data-href="www.mhrs.gov.tr">🏥 <span><b>MHRS</b><small>Merkezi Hekim Randevu Sistemi</small></span></a><nav><a data-href="www.mhrs.gov.tr" class="${path === '/' ? 'on' : ''}">Ana Sayfa</a><a data-href="www.mhrs.gov.tr/randevu" class="${path === '/randevu' ? 'on' : ''}">Randevu Al</a><a data-href="www.mhrs.gov.tr/randevularim" class="${path === '/randevularim' ? 'on' : ''}">Randevularım</a></nav></header>`;
+    const foot = '<footer class="mh-foot"><span>© 2026 T.C. Sağlık Bakanlığı · Merkezi Hekim Randevu Sistemi</span><span>ALO 182 · KVKK Aydınlatma Metni</span></footer>';
     if (path === '/randevu') {
       const dd = days(ctx.desk);
       const sel = (name, list) => `<select name="${name}"><option value="">Seçiniz</option>${list.map((x) => `<option ${f[name] === x ? 'selected' : ''}>${x}</option>`).join('')}</select>`;
-      return page('Randevu al - MHRS', `${head}<form class="wf" data-act="book"><h1>Randevu al</h1><p class="wf-req">* işaretli alanların doldurulması zorunludur.</p>${errTop(st)}
+      return page('Randevu al - MHRS', `${head}<form class="wf" data-act="book"><h1>Hastane Randevusu Al</h1><p class="wf-req">* işaretli alanların doldurulması zorunludur.</p>${errTop(st)}
         <label>T.C. Kimlik No *<input name="tc" maxlength="11" inputmode="numeric" autocomplete="off" value="${val(st, 'tc')}"></label>${errOf(st, 'tc')}
         <label>Cep telefonu *<input name="tel" placeholder="05XX XXX XX XX" autocomplete="off" value="${val(st, 'tel')}"></label>${errOf(st, 'tel')}
         <label>Klinik (bölüm) *${sel('klinik', KLINIK)}</label>${errOf(st, 'klinik')}
@@ -249,21 +256,22 @@ const MHRS = {
         <fieldset><legend>Gün *</legend><div class="wf-days">${dd.map((d, i) => `<label class="wf-chip"><input type="radio" name="gun" value="${i}" ${f.gun === String(i) ? 'checked' : ''}><span>${dayLabel(d)}</span></label>`).join('')}</div></fieldset>${errOf(st, 'gun')}
         <fieldset><legend>Saat * <small>(gri olanlar dolu)</small></legend><div class="wf-days">${SAAT.map(([s, free]) => `<label class="wf-chip ${free ? '' : 'full'}"><input type="radio" name="saat" value="${s}" ${free ? '' : 'disabled'} ${f.saat === s ? 'checked' : ''}><span>${s}</span></label>`).join('')}</div></fieldset>${errOf(st, 'saat')}
         <label class="wf-check"><input type="checkbox" name="kvkk" ${f.kvkk ? 'checked' : ''}> <span><u>Kişisel verilerin korunması aydınlatma metnini</u> okudum. *</span></label>${errOf(st, 'kvkk')}
-        <button class="ed-btn">Randevuyu onayla</button></form>`);
+        <button class="ed-btn">Randevuyu onayla</button></form>${foot}`, 'mh');
     }
     if (path === '/onay' && st.last) {
       const r = st.last;
       return page('Randevunuz alındı - MHRS', `${head}<div class="ed"><div class="ed-ok">✅ Randevunuz alındı.</div><dl class="mh-dl"><dt>Randevu kodu</dt><dd>${r.kod}</dd><dt>Hastane</dt><dd>${esc(r.hastane)}</dd><dt>Klinik</dt><dd>${esc(r.klinik)}</dd><dt>Tarih</dt><dd>${esc(r.gun)} · ${r.saat}</dd></dl>
-        <p class="ed-note">Randevu saatinden 15 dakika önce hastanede olun. Gidemeyecekseniz <b>Randevularım</b>'dan iptal edin; başka biri o saati kullanabilir.</p>
-        <p><button type="button" class="ed-btn small" data-act="pdf">⬇ Randevu belgesini indir (PDF)</button></p></div>`);
+        <p class="ed-note">Randevu saatinden 15 dakika önce hastanede olun. Gidemeyecekseniz <b>Randevularım</b>’dan iptal edin; başka biri o saati kullanabilir.</p>
+        <p><button type="button" class="ed-btn small" data-act="pdf">⬇ Randevu belgesini indir (PDF)</button></p></div>${foot}`, 'mh');
     }
     if (path === '/randevularim') {
       const list = st.list || [];
-      return page('Randevularım - MHRS', `${head}<div class="ed"><h1>Randevularım</h1>${list.length ? list.map((r, i) => `<div class="mh-row ${r.iptal ? 'off' : ''}"><div><b>${esc(r.gun)} · ${r.saat}</b><small>${esc(r.klinik)} · ${esc(r.hastane)}</small></div>${r.iptal ? '<span>İptal edildi</span>' : `<button type="button" class="ed-btn small" data-act="cancel" data-i="${i}">İptal et</button>`}</div>`).join('') : '<p>Randevunuz yok.</p>'}
-        <p><a data-href="www.mhrs.gov.tr/randevu">＋ Yeni randevu al</a></p></div>`);
+      return page('Randevularım - MHRS', `${head}<div class="ed"><h1>Randevularım</h1>${list.length ? list.map((r, i) => `<div class="mh-row ${r.iptal ? 'off' : ''}"><div><b>${esc(r.gun)} · ${r.saat}</b><small>${esc(r.klinik)} · ${esc(r.hastane)}</small></div>${r.iptal ? '<span>İptal edildi</span>' : `<button type="button" class="ed-btn small" data-act="cancel" data-i="${i}">İptal et</button>`}</div>`).join('') : '<p>Aktif randevunuz bulunmamaktadır.</p>'}
+        <p><a class="ed-btn small" data-href="www.mhrs.gov.tr/randevu">＋ Yeni randevu al</a></p></div>${foot}`, 'mh');
     }
-    return page('MHRS', `${head}<div class="ed"><h1>Hastane ve aile hekimi randevusu</h1><p>Randevularınızı internetten ya da <b>182</b>\'yi arayarak alabilirsiniz.</p>
-      <div class="ed-grid"><a class="ed-card" data-href="www.mhrs.gov.tr/randevu">📅 Randevu al<small>Hastane, bölüm, gün ve saat seçin</small></a><a class="ed-card" data-href="www.mhrs.gov.tr/randevularim">🗂 Randevularım<small>Aldığınız randevular, iptal</small></a></div></div>`);
+    return page('MHRS', `${head}<section class="mh-hero"><div class="mh-hero-in"><span class="mh-pill">T.C. Sağlık Bakanlığı</span><h1>Hastane ve Aile Hekimi Randevusu</h1><p>Sağlık Bakanlığı’na bağlı hastanelerden ve aile hekimlerinden hızlıca randevu alın ya da <b>ALO 182</b>’yi arayın.</p><a class="ed-btn" data-href="www.mhrs.gov.tr/randevu">📅 Hemen Randevu Al →</a></div></section>
+      <div class="ed"><div class="ed-grid"><a class="ed-card" data-href="www.mhrs.gov.tr/randevu">📅 Randevu Al<small>Hastane, bölüm, gün ve saat seçin</small></a><a class="ed-card" data-href="www.mhrs.gov.tr/randevularim">🗂 Randevularım<small>Aldığınız randevuları görüntüleyin veya iptal edin</small></a><a class="ed-card" data-href="enabiz.gov.tr">🩺 e-Nabız’a Git<small>Reçete ve tahlil sonuçlarınızı inceleyin</small></a></div>
+      <div class="mh-info"><b>ℹ Bilgilendirme:</b> Gidemeyeceğiniz randevuları en geç 1 saat öncesinden iptal etmeniz diğer hastaların sıra bulmasına yardımcı olur.</div></div>${foot}`, 'mh');
   },
   act(a, v, ctx, el) {
     const st = ctx.state;
@@ -510,9 +518,9 @@ const SHOP = {
 };
 
 // ======================================================================= Görüntülü görüşme
-const PEOPLE = [['Elif', '👩', 'Torununuz'], ['Ahmet', '👴', 'Kardeşiniz']];
+const PEOPLE = [['Elif', '#7c3aed', 'Torununuz'], ['Ahmet', '#0284c7', 'Kardeşiniz']];
 const MEET = {
-  name: 'Görüntülü Görüşme', secure: true,
+  name: 'Google Meet', secure: true,
   render(path, q, ctx) {
     const st = ctx.state;
     st.phase ||= 'pre';
@@ -520,18 +528,20 @@ const MEET = {
     const camP = ctx.perm('camera'), micP = ctx.perm('mic');
     const blocked = camP === 'block' || micP === 'block';
     const micOn = st.mic && micP === 'allow', camOn = st.cam && camP === 'allow';
-    const me = (big) => `<div class="mt-tile me ${big ? 'big' : ''}">${camOn ? '<div class="mt-cam">🙂</div>' : `<div class="mt-av">${esc((st.name || ctx.desk.settings.user || '?')[0])}</div>`}<span>${esc(st.name || 'Siz')} (siz) ${micOn ? '' : '🔇'}</span>${!big && st.hand ? '<div class="mt-handnote" style="font-size:0.8em">✋ Elinizi kaldırdınız</div>' : ''}</div>`;
+    const mhead = '<header class="mt-top"><div class="mt-brand">📹 <b>Google Meet</b></div><span class="mt-code">aile-toplantisi · 10:15</span></header>';
+    const av = (name, bg) => `<div class="mt-avc" style="background:${bg}">${esc((name || '?')[0].toUpperCase())}</div>`;
+    const me = (big) => `<div class="mt-tile me ${big ? 'big' : ''}">${camOn ? `<div class="mt-cam">${av(st.name || ctx.desk.settings?.user || 'S', '#059669')}<small class="mt-live">● Kamera açık</small></div>` : `<div class="mt-av">${esc((st.name || ctx.desk.settings?.user || '?')[0])}</div>`}<span>${esc(st.name || 'Siz')} (siz) ${micOn ? '' : '🔇'}</span>${!big && st.hand ? '<div class="mt-handnote" style="font-size:0.8em">✋ Elinizi kaldırdınız</div>' : ''}</div>`;
     const bar = (inCall) => `<div class="mt-bar"><button type="button" data-act="mic" class="${micOn ? '' : 'off'}" title="Mikrofon (sessize al)">${micOn ? '🎤' : '🔇'}<small>${micOn ? 'Sessize al' : 'Sesi aç'}</small></button>
       <button type="button" data-act="cam" class="${camOn ? '' : 'off'}" title="Kamera">${camOn ? '📷' : '🚫'}<small>${camOn ? 'Kamerayı kapat' : 'Kamerayı aç'}</small></button>
       ${inCall ? `<button type="button" data-act="hand" class="${st.hand ? 'on' : ''}">✋<small>${st.hand ? 'Elinizi indirin' : 'El kaldır'}</small></button><button type="button" data-act="chatT" class="${st.chatOpen ? 'on' : ''}">💬<small>Sohbet</small></button><button type="button" data-act="leave" class="mt-leave">📞<small>Ayrıl</small></button>` : ''}</div>`;
-    if (st.phase === 'left') return page('Görüşmeden ayrıldınız', `<div class="mt mt-pre"><h1>Görüşmeden ayrıldınız</h1><p>Görüşme bağlantısını kapatmak için sekmeyi kapatabilirsiniz.</p><button type="button" class="ed-btn" data-act="rejoin">Yeniden katıl</button></div>`, 'mt-bg');
+    if (st.phase === 'left') return page('Görüşmeden ayrıldınız', `${mhead}<div class="mt mt-pre"><h1>Görüşmeden ayrıldınız</h1><p>Görüşme bağlantısını kapatmak için sekmeyi kapatabilirsiniz.</p><button type="button" class="ed-btn" data-act="rejoin">Yeniden katıl</button></div>`, 'mt-bg');
     if (st.phase === 'pre') {
-      return page('Aile toplantısı - Görüntülü Görüşme', `<div class="mt mt-pre"><h1>📹 Aile toplantısı</h1><p>Elif ve Ahmet görüşmede.</p>
-        ${blocked ? '<div class="ed-bad">🚫 Kamera ya da mikrofon <b>engellendi</b>. Adres çubuğundaki 🔒 kilide tıklayın, <b>Kamera</b> ve <b>Mikrofon</b>\'u “İzin ver” yapın, sonra sayfayı yenileyin (⟳).</div>' : !camP || !micP ? '<div class="ed-note">Tarayıcı kamera ve mikrofon için izin soruyor (yukarıda). Görüntülü görüşme için <b>İzin ver</b> deyin.</div>' : ''}
+      return page('Aile toplantısı - Google Meet', `${mhead}<div class="mt mt-pre"><h1>Aile toplantısı</h1><p>Elif ve Ahmet şu an görüşmede.</p>
+        ${blocked ? '<div class="ed-bad">🚫 Kamera ya da mikrofon <b>engellendi</b>. Adres çubuğundaki 🔒 kilide tıklayın, <b>Kamera</b> ve <b>Mikrofon</b>’u “İzin ver” yapın, sonra sayfayı yenileyin (⟳).</div>' : !camP || !micP ? '<div class="ed-note">Tarayıcı kamera ve mikrofon için izin soruyor (yukarıda). Görüntülü görüşme için <b>İzin ver</b> deyin.</div>' : ''}
         ${me(true)}${bar(false)}<form class="mt-join" data-act="join"><label>Adınız<input name="ad" value="${esc(st.name || '')}" autocomplete="off" placeholder="Görüşmede görünecek adınız"></label>${errOf(st, 'ad')}<button class="ed-btn">Şimdi katıl</button></form></div>`, 'mt-bg');
     }
-    return page('Aile toplantısı - Görüntülü Görüşme', `<div class="mt mt-in"><div class="mt-main"><div class="mt-grid">${PEOPLE.map(([n, e, w], i) => `<div class="mt-tile ${i === 0 && st.talk ? 'talk' : ''}"><div class="mt-cam">${e}</div><span>${n} · ${w} ${i === 1 ? '🔇' : ''}</span></div>`).join('')}${me(false)}</div>${bar(true)}</div>
-      ${st.chatOpen ? `<aside class="mt-chat"><b>Sohbet</b><div class="mt-msgs">${st.chat.map((m) => `<p><b>${esc(m.who)}:</b> ${esc(m.text)}</p>`).join('')}</div><form data-act="send"><input name="msg" placeholder="Mesaj yazın" autocomplete="off"><button>➤</button></form></aside>` : ''}</div>`, 'mt-bg');
+    return page('Aile toplantısı - Google Meet', `${mhead}<div class="mt mt-in"><div class="mt-main"><div class="mt-grid">${PEOPLE.map(([n, bg, w], i) => `<div class="mt-tile ${i === 0 && st.talk ? 'talk' : ''}"><div class="mt-cam">${av(n, bg)}</div><span>${n} · ${w} ${i === 1 ? '🔇' : ''}</span></div>`).join('')}${me(false)}</div>${bar(true)}</div>
+      ${st.chatOpen ? `<aside class="mt-chat"><b>Toplantı içi mesajlar</b><div class="mt-msgs">${st.chat.map((m) => `<p><b>${esc(m.who)}:</b> ${esc(m.text)}</p>`).join('')}</div><form data-act="send"><input name="msg" placeholder="Mesaj yazın" autocomplete="off"><button>➤</button></form></aside>` : ''}</div>`, 'mt-bg');
   },
   mount(el, ctx) {
     const st = ctx.state;

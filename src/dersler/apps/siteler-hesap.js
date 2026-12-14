@@ -7,7 +7,7 @@ import { strength } from '../lessons/scenes.js';
 const page = (title, html, cls = '') => ({ title, html: `<div class="wp ${cls}">${html}</div>` });
 export const HESAP_MAIL = 'ogrenci@ornek.com';
 export const HESAP_ESKI = 'Kedi2019';
-const head = '<header class="ed-head">🔐 E-Hesabım<nav><a data-href="www.e-hesabim.com.tr">Giriş</a></nav></header>';
+const head = '<header class="eh-head"><a class="eh-brand" data-href="www.e-hesabim.com.tr"><span class="eh-logo">🔐</span><b>E-Hesabım</b><small>Kişisel Hesap &amp; E-Posta</small></a><nav><a data-href="www.e-hesabim.com.tr">Giriş</a><a data-href="www.e-hesabim.com.tr/kayit">Hesap Oluştur</a></nav></header>';
 const err = (st, k) => (st.err?.[k] ? `<small class="wf-err">⚠ ${st.err[k]}</small>` : '');
 
 // ---- Hesap oluşturma (/kayit…): gerçek e-posta sitelerindeki adımların genel hali ----
@@ -232,12 +232,18 @@ const HESAP = {
         <div class="ed-note">📒 <b>Yeni şifrenizi</b> evde güvenli bir yerde duran bir deftere yazın. Başka bir sitede kullandığınız şifreyi tekrar kullanmayın.</div></div>`);
     }
     if (path === '/hesap') {
-      return page('Hesabım', `${head}<div class="ed"><h1>👋 Hoş geldiniz</h1>${st.who ? `<p><b>${esc(st.who)}</b></p>` : ''}<p>E-Hesabım'a giriş yaptınız. <button type="button" class="ed-btn small" data-act="logout">⏻ Çıkış</button></p></div>`);
+      return page('Hesabım', `${head}<div class="ed eh-dash">
+        <div class="eh-prof"><div class="eh-av">${esc((st.who || 'Ö')[0].toUpperCase())}</div><div><h1>Hoş geldiniz</h1><p><b>${esc(st.who || HESAP_MAIL)}</b> · Hesap durumu: <span class="eh-ok">● Korunuyor</span></p></div><button type="button" class="ed-btn small" data-act="logout">⏻ Çıkış</button></div>
+        <div class="eh-grid">
+          <div class="eh-card"><b>🛡 Güvenlik Özeti</b><p>Şifreniz güçlü ve kurtarma telefonunuz tanımlı. Son giriş: bugün, bu bilgisayar.</p></div>
+          <div class="eh-card"><b>✉ E-Posta Kutusu</b><p>Gelen kutunuz hazır. Yeni mesajlarınızı masaüstündeki E-Posta uygulamasından okuyabilirsiniz.</p></div>
+        </div>
+      </div><footer class="eh-foot"><span>© 2026 E-Hesabım · Gizlilik ve Şartlar</span><span>Yardım Merkezi</span></footer>`);
     }
-    return page('E-Hesabım: Giriş', `${head}<form class="ed-login" data-act="login"><h1>Hesabınıza giriş yapın</h1><div class="ed-note">Yeni bir e-posta adresi mi istiyorsunuz? <button type="button" class="ed-btn small" data-href="www.e-hesabim.com.tr/kayit">Hesap oluştur</button></div>
-      <p class="mut">Alıştırma hesabı: <b>${HESAP_MAIL}</b> · şifre <b>${st.pass === HESAP_ESKI ? 'unuttuğunuzu varsayın' : 'yeni şifreniz'}</b></p>
+    return page('E-Hesabım: Giriş', `${head}<div class="eh-wrap"><form class="ed-login eh-cardbox" data-act="login"><h1>Hesabınıza giriş yapın</h1><div class="ed-note">Yeni bir e-posta adresi mi istiyorsunuz? <button type="button" class="ed-btn small" data-href="www.e-hesabim.com.tr/kayit">Hesap oluştur</button></div>
+      <p class="mut">Kayıtlı hesap: <b>${HESAP_MAIL}</b> · şifre <b>${st.pass === HESAP_ESKI ? 'unuttuğunuzu varsayın' : 'yeni şifreniz'}</b></p>
       ${st.err?.top ? `<div class="wf-errtop">⚠ ${st.err.top}</div>` : ''}<label>E-posta<input name="mail" autocomplete="off" spellcheck="false" value="${esc(st.form?.mail ?? '')}"></label><label>Şifre<input name="pw" type="password" autocomplete="off"></label>
-      <button class="ed-btn">Giriş yap</button><p class="ed-small"><a data-href="www.e-hesabim.com.tr/sifirla">Şifremi unuttum</a></p></form>`);
+      <button class="ed-btn">Giriş yap</button><p class="ed-small"><a data-href="www.e-hesabim.com.tr/sifirla">Şifremi unuttum</a></p></form></div><footer class="eh-foot"><span>© 2026 E-Hesabım · Gizlilik ve Şartlar</span><span>Türkçe (Türkiye)</span></footer>`);
   },
   act(a, v, ctx, el) {
     const st = ctx.state;

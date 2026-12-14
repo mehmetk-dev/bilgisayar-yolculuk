@@ -55,7 +55,8 @@ const BANKA = {
     st.bal ??= 18450.75;
     st.moves ||= [['14.10.2026', 'Emekli maaşı', 15240], ['15.10.2026', 'Elektrik faturası', -1245.5], ['16.10.2026', 'Market', -386.4]];
     st.cardOnline ??= true;
-    const head = `<header class="bn-head">🏦 Bankam <span>İnternet Şubesi</span>${st.user ? `<nav><a data-href="${BANKA_HOST}/hesap">Hesaplarım</a><a data-href="${BANKA_HOST}/gonder">Para Gönder</a><a data-href="${BANKA_HOST}/odemeler">Ödemeler</a><a data-href="${BANKA_HOST}/kartlar">Kartlarım</a><button type="button" data-act="logout">⏻ Çıkış</button></nav>` : ''}</header>`;
+    const head = `<div class="bn-topbar"><span>🔒 256-Bit SSL Güvenli İnternet Şubesi</span><span>☎ Müşteri İletişim Merkezi: 444 0 222 · USD 34,85 · EUR 37,20</span></div>
+      <header class="bn-head">🏦 Bankam <span>İnternet Şubesi</span>${st.user ? `<nav><a data-href="${BANKA_HOST}/hesap">Hesaplarım</a><a data-href="${BANKA_HOST}/gonder">Para Gönder</a><a data-href="${BANKA_HOST}/odemeler">Ödemeler</a><a data-href="${BANKA_HOST}/kartlar">Kartlarım</a><button type="button" data-act="logout">⏻ Çıkış</button></nav>` : ''}</header>`;
     const err = st.err ? `<div class="bn-err">⚠ ${st.err}</div>` : '';
     if (!st.user) {
       if (st.loginCode) {

@@ -17,25 +17,36 @@ const KURS = {
   name: 'Kültür Kursları', secure: true,
   render(path, q, ctx) {
     const st = ctx.state;
-    const head = '<header class="kk-head">🏛 Çınar Belediyesi <span>Kültür Merkezi · Kurs Başvurusu</span></header>';
+    const head = `<div class="kk-top"><span>🏛 Çınar Belediyesi Kültür ve Sosyal İşler Müdürlüğü</span><span>☎ Beyaz Masa: 153</span></div>
+      <header class="kk-head"><div class="kk-brand"><span class="kk-seal">🎭</span><div><b>Çınar Belediyesi Kültür Merkezi</b><span>2026 Güz Dönemi · Çevrimiçi Kurs Başvurusu</span></div></div>
+      <nav class="kk-nav"><a data-href="www.cinar.bel.tr">Belediye Ana Sayfa</a><a class="on" data-href="${KURS_HOST}">Kurs Başvurusu</a></nav></header>`;
+    const foot = `<footer class="kk-foot"><span>© 2026 Çınar Belediyesi Kültür Merkezi · Sanat Cad. No: 18</span><span>Tüm kültür ve sanat kurslarımız ücretsizdir.</span></footer>`;
     if (st.done) {
-      return { title: 'Başvurunuz alındı', html: `<div class="wp kk">${head}<div class="kk-main"><div class="kk-ok"><h1>✔ Başvurunuz alındı</h1><p>Başvuru numaranız: <b>${st.done}</b></p>
-        <p><b>${esc(st.ad)}</b>, <b>${esc(st.kurs)}</b> kursuna başvurdunuz. Kurs başlamadan bir hafta önce telefonla aranacaksınız.</p>
-        <img class="kk-thumb" src="${pictureURL(st.photo.content)}" alt=""></div></div></div>` };
+      return { title: 'Başvurunuz alındı', html: `<div class="wp kk">${head}<div class="kk-main"><div class="kk-ok"><h1>✔ Başvurunuz alındı</h1><p>Başvuru numaranız: <b class="kk-code">${st.done}</b></p>
+        <p><b>${esc(st.ad)}</b>, <b>${esc(st.kurs)}</b> kursuna ön kaydınız oluşturuldu. Kurs başlamadan bir hafta önce SMS ve telefonla bilgilendirileceksiniz.</p>
+        <img class="kk-thumb" src="${pictureURL(st.photo.content)}" alt=""></div></div>${foot}</div>` };
     }
     const p = st.photo;
-    return { title: 'Kurs Başvurusu - Çınar Belediyesi', html: `<div class="wp kk">${head}<div class="kk-main"><h1>2026 Güz Dönemi Kurs Başvurusu</h1>
-      <form class="kk-form" data-form>
-        <label>Adınız soyadınız<input name="ad" autocomplete="off" value="${esc(st.ad || '')}"></label>
-        <label>Kurs<select name="kurs"><option value="">Seçin…</option>${KURSLAR.map((k) => `<option${st.kurs === k ? ' selected' : ''}>${k}</option>`).join('')}</select></label>
-        <div class="kk-photo"><b>Vesikalık fotoğraf</b>
-          <div class="kk-rules">📋 Kurallar: <b>JPG ya da PNG</b> · en fazla <b>2 MB</b> · <b>dik</b> (vesikalık) olmalı, yalnızca yüzünüz görünmeli</div>
-          <button type="button" class="kk-pick" data-act="pick">📎 Fotoğraf seç</button>
-          ${p ? `<div class="kk-file"><img src="${pictureURL(p.content)}" alt=""><span>✔ <b>${esc(p.name)}</b><small>${fmtSize(p.size)} · ${p.w} × ${p.h} piksel</small></span></div>` : ''}
-          ${st.err ? `<div class="kk-err">⚠ ${st.err}</div>` : ''}
-        </div>
-        <button type="button" class="kk-go" data-act="apply">Başvur</button>
-      </form></div></div>` };
+    return { title: 'Kurs Başvurusu - Çınar Belediyesi', html: `<div class="wp kk">${head}<div class="kk-wrap">
+      <div class="kk-main"><h1>2026 Güz Dönemi Kurs Başvurusu</h1>
+        <p class="kk-sub">Aşağıdaki bilgileri eksiksiz doldurup vesikalık fotoğrafınızı ekleyerek ücretsiz kurslara başvurabilirsiniz.</p>
+        <form class="kk-form" data-form>
+          <label>Adınız soyadınız<input name="ad" autocomplete="off" placeholder="Ör. Ayşe Yılmaz" value="${esc(st.ad || '')}"></label>
+          <label>Başvurmak istediğiniz kurs<select name="kurs"><option value="">Seçin…</option>${KURSLAR.map((k) => `<option${st.kurs === k ? ' selected' : ''}>${k}</option>`).join('')}</select></label>
+          <div class="kk-photo"><b>Vesikalık fotoğraf</b>
+            <div class="kk-rules">📋 Kurallar: <b>JPG ya da PNG</b> · en fazla <b>2 MB</b> · <b>dik</b> (vesikalık) olmalı, yalnızca yüzünüz görünmeli</div>
+            <button type="button" class="kk-pick" data-act="pick">📎 Fotoğraf seç</button>
+            ${p ? `<div class="kk-file"><img src="${pictureURL(p.content)}" alt=""><span>✔ <b>${esc(p.name)}</b><small>${fmtSize(p.size)} · ${p.w} × ${p.h} piksel</small></span></div>` : ''}
+            ${st.err ? `<div class="kk-err">⚠ ${st.err}</div>` : ''}
+          </div>
+          <button type="button" class="kk-go" data-act="apply">Başvuruyu Tamamla</button>
+        </form>
+      </div>
+      <aside class="kk-aside">
+        <div class="kk-card"><h3>📅 Dönem Takvimi</h3><ul><li><b>Son başvuru:</b> 25 Aralık 2026</li><li><b>Ders başlangıcı:</b> 4 Ocak 2027</li><li><b>Ücret:</b> Tamamen ücretsiz</li></ul></div>
+        <div class="kk-card"><h3>📸 Fotoğraf İpucu</h3><p>Yatay ya da büyük boyutlu bir fotoğrafınız varsa Paint’te kırpıp yeniden boyutlandırarak dik vesikalık biçimine getirebilirsiniz.</p></div>
+      </aside>
+    </div>${foot}</div>` };
   },
   async act(a, v, ctx) {
     const st = ctx.state;

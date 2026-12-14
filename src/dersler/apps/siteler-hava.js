@@ -47,19 +47,20 @@ export const weatherSite = {
     const forecast = days.map((d,i) => `<a data-href="${url}${city}/${i}" class="wx-day" ${i===selected?'aria-current="date"':''}>
       <b>${d}</b>${icon(data[i*2])}<strong>${data[i*2+1]}°</strong><small>${status[data[i*2]]}</small></a>`).join('');
     return {title: `${city} Hava Durumu`, html: `<div class="wp wx">
-      <header class="hd-head"><strong>${icon('⛅')} Hava Durumu</strong><small>Örnek tahmin · 08.00</small></header>
+      <header class="hd-head"><strong>${icon('⛅')} Hava Durumu</strong><small>Türkiye Meteoroloji Tahmini · 08.00</small></header>
       <main class="hd">
         <nav class="hd-cities" aria-label="Şehirler">${cities.map(c=>`<a data-href="${url}${c}" class="${c===city?'on':''}">${c}</a>`).join('')}</nav>
         <section class="wx-sky ${wet?'rain':partly?'cloudy':''}">
           <div><div class="wx-date">${days[selected]} · ${dates[selected].toLocaleDateString('tr-TR',{day:'numeric',month:'long'})}</div>
           <h1>${city}</h1><div class="wx-temp">${temp}°<small>C</small></div><p>${condition}</p></div>
           ${icon(kind)}
-          <dl>${[['Hissedilen',(temp+cur.his-data[1])+'°'],['Nem','%'+(selected ? wet?82:partly?65:49 : cur.nem)],['Rüzgâr',cur.ruz+' km/sa']].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+          <dl>${[['Hissedilen',(temp+cur.his-data[1])+'°'],['Nem','%'+(selected ? wet?82:partly?65:49 : cur.nem)],['Rüzgâr',(cur.ruz + (selected % 3) * 2)+' km/sa']].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
         </section>
         <section class="wx-panel"><h2>5 günlük tahmin</h2><div class="hd-days">${forecast}</div></section>
         <section class="wx-panel"><h2>Saatlik tahmin <small>${days[selected]}</small></h2>
           <div class="wx-hourly">${times.map((h,i)=>`<div><time>${h}</time>${icon(i>=4 && kind==='☀'?'night':i===3 && !selected && city==='İstanbul'?'⛅':kind)}<b>${temps[i]}°</b></div>`).join('')}</div>
         </section>
-      </main></div>`};
+      </main>
+      <footer class="wx-foot"><span>Hava Durumu · 5 Günlük ve Saatlik Tahminler</span><span>Veriler saat başı güncellenir.</span></footer></div>`};
   },
 };

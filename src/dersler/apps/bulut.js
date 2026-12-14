@@ -110,18 +110,62 @@ export function bulut({ desk, body, args, emit, dialogs }) {
   return { onArgs: (a) => { if (a.page) { page = a.page; render(); } } };
 }
 
-// Paylaşım bağlantısının açtığı sayfa
+// Paylaşım bağlantısının ve Google Drive ana sayfasının açıldığı web arayüzü
 export const BULUT_SITE = {
   'drive.google.com': {
-    name: 'Bulut Depo', secure: true,
+    name: 'Google Drive', secure: true,
     render(path, q, ctx) {
+      const data = cloud(ctx.desk);
+      const user = ctx.desk.settings?.user || 'Öğrenci';
+      const head = `<header class="gd-head">
+        <a class="gd-brand" data-href="drive.google.com">${APP_ICONS.bulut}<span>Google Drive</span></a>
+        <div class="gd-search">🔍 Drive’da arayın</div>
+        <div class="gd-user"><span>${esc(user[0] || 'Ö')}</span></div>
+      </header>`;
+      const wrap = (t, h) => ({ title: t, html: `<div class="wp bdw gd">${head}${h}</div>` });
+      if (path === '/' || path === '') {
+        const files = (data.files || []).filter((x) => !x.trash);
+        const usedKb = Math.max(12, Math.round(files.reduce((s, x) => s + (x.size || 24000), 0) / 1024));
+        const rows = files.length
+          ? files.map((x) => `<div class="gd-row">
+              <span class="gd-ic">${fileIcon(x.name)}</span>
+              <span class="gd-name">${x.share ? `<a data-href="drive.google.com/s/${x.key}">${esc(x.name)}</a>` : esc(x.name)}</span>
+              <span class="gd-own">${esc(user)}</span>
+              <span class="gd-sz">${fmtSize(x.size)}</span>
+              <span class="gd-sh">${x.share ? '🔗 Paylaşıldı' : 'Yalnızca siz'}</span>
+            </div>`).join('')
+          : `<div class="gd-empty"><b>Drive’ınız boş</b><p>Masaüstündeki Bulut Depo uygulamasından dosya yükleyip bağlantı paylaşabilirsiniz.</p></div>`;
+        return wrap('Drive’ım - Google Drive', `<div class="gd-layout">
+          <aside class="gd-side">
+            <div class="gd-new">＋ Yeni</div>
+            <nav><span class="on">📁 Drive’ım</span><span>👥 Benimle paylaşılanlar</span><span>🕒 Son kullanılanlar</span><span>⭐ Yıldızlı</span><span>🗑 Çöp kutusu</span></nav>
+            <div class="gd-quota"><small>Depolama alanı</small><div class="gd-bar"><i style="width:14%"></i></div><small>15 GB’ın ${usedKb} KB’ı kullanılıyor</small></div>
+          </aside>
+          <section class="gd-main">
+            <div class="gd-toolbar"><h1>Drive’ım</h1><span>${files.length} öğe</span></div>
+            <div class="gd-table">
+              <div class="gd-row gd-th"><span></span><span>Ad</span><span>Sahibi</span><span>Dosya boyutu</span><span>Paylaşım</span></div>
+              ${rows}
+            </div>
+          </section>
+        </div>`);
+      }
       const key = path.match(/^\/s\/(\w+)/)?.[1];
-      const f = key && cloud(ctx.desk).files.find((x) => x.key === key);
-      const head = `<header class="bd-head">${APP_ICONS.bulut} Bulut Depo</header>`;
-      const wrap = (t, h) => ({ title: t, html: `<div class="wp bdw">${head}${h}</div>` });
-      if (!f || f.trash || !f.share) return wrap('Dosya bulunamadı', '<h1>Bu bağlantı çalışmıyor</h1><p>Dosya silinmiş ya da paylaşımı kapatılmış olabilir.</p>');
-      return wrap(f.name, `<div class="bdw-file">${isImage(f.name) || f.content?.video ? `<img src="${pictureURL(f.content)}" alt="">` : `<div class="bdw-ic">${fileIcon(f.name)}</div>`}<h1>${esc(f.name)}</h1><p>${fmtSize(f.size)} · Paylaşan: ${esc(ctx.desk.settings.user)}</p>${f.share === 'people' ? `<p class="ed-note">${MONO.lock} Bu dosyayı yalnızca ${f.people.map(esc).join(', ')} açabilir. Siz dosyanın sahibi olduğunuz için görüyorsunuz; bağlantı başkasının eline geçse bile o açamaz.</p>` : `<p class="ed-note">${SYS_ICONS.globe} Bu bağlantıyı bilen herkes dosyayı açabilir.</p>`}
-        <button type="button" class="ed-btn" data-act="dl">${ic('download')} İndir</button></div>`);
+      const f = key && data.files.find((x) => x.key === key);
+      if (!f || f.trash || !f.share) {
+        return wrap('Dosya bulunamadı - Google Drive', `<div class="gd-err"><h1>Bu bağlantı çalışmıyor</h1><p>Dosya silinmiş ya da paylaşımı kapatılmış olabilir.</p><p><a class="ed-btn small" data-href="drive.google.com">Drive’ıma dön</a></p></div>`);
+      }
+      return wrap(f.name + ' - Google Drive', `<div class="gd-sharebar">
+          <div class="gd-sinfo"><span class="gd-sic">${fileIcon(f.name)}</span><div><b>${esc(f.name)}</b><small>${fmtSize(f.size)} · Paylaşan: ${esc(user)}</small></div></div>
+          <button type="button" class="ed-btn" data-act="dl">${ic('download')} İndir</button>
+        </div>
+        <div class="bdw-file gd-preview">
+          ${isImage(f.name) || f.content?.video ? `<img src="${pictureURL(f.content)}" alt="">` : `<div class="bdw-ic">${fileIcon(f.name)}</div>`}
+          <h1>${esc(f.name)}</h1>
+          <p>${fmtSize(f.size)} · Paylaşan: ${esc(user)}</p>
+          ${f.share === 'people' ? `<p class="ed-note">${MONO.lock} Bu dosyayı yalnızca ${f.people.map(esc).join(', ')} açabilir. Siz dosyanın sahibi olduğunuz için görüyorsunuz; bağlantı başkasının eline geçse bile o açamaz.</p>` : `<p class="ed-note">${SYS_ICONS.globe} Bu bağlantıyı bilen herkes dosyayı açabilir.</p>`}
+          <button type="button" class="ed-btn" data-act="dl">${ic('download')} İndir</button>
+        </div>`);
     },
     act(a, v, ctx) {
       const key = ctx.loc.path.match(/^\/s\/(\w+)/)?.[1];
