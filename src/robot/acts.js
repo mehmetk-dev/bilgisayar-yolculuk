@@ -528,7 +528,7 @@ function mountXYLab(host, storyEl) {
     <button type="button" class="xy-skip prev" aria-label="Önceki sahne">‹</button>
     <div class="xyv-dots" role="group" aria-label="Sahneler">${sceneDotsHTML}</div>
     <button type="button" class="xy-skip next" aria-label="Sonraki sahne">›</button>
-    <button type="button" class="xy-voice" aria-pressed="false" title="Türkçe anlatım · Ahmet">Yapay zekâ sesini aç</button>
+    <button type="button" class="xy-voice" aria-pressed="false" title="Türkçe anlatım · Microsoft Emel">Yapay zekâ sesini aç</button>
   </div>
 
   <div class="xylab-cards" data-mode-only="play" hidden>
