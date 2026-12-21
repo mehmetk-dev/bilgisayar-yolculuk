@@ -49,6 +49,28 @@ export function createWorld(setup, progs, opt = {}) {
   const bbox = (sp, k = 1) => { const [bw, bh] = dims(sp); return { l: sp.x - bw / 2 * k, r: sp.x + bw / 2 * k, b: sp.y - bh / 2 * k, t: sp.y + bh / 2 * k }; };
   const overlap = (a, b) => a.l < b.r && a.r > b.l && a.b < b.t && a.t > b.b;
 
+  // 25. bölümde ok blokları duvarı geçemez. Başa dönme kuralı öğrenciye ait.
+  function mazeMouse(sp) {
+    return w.backdrop === 'labirent2' && sp.name === 'Fare';
+  }
+
+  function moveAxis(sp, axis, delta) {
+    let next = sp[axis] + delta;
+    const horizontal = axis === 'x';
+    if (mazeMouse(sp)) {
+      const box = bbox(sp);
+      for (const [l, b, r, t] of BACKDROPS[w.backdrop].walls) {
+        if (horizontal ? box.t <= b || box.b >= t : box.r <= l || box.l >= r) continue;
+        // En yakın yüzeyde dur, büyük adımlarda bile duvarı atlama.
+        const gap = delta > 0 ? (horizontal ? l - box.r : b - box.t)
+                              : (horizontal ? r - box.l : t - box.b);
+        if (delta > 0 && gap >= 0) next = Math.min(next, sp[axis] + gap);
+        if (delta < 0 && gap <= 0) next = Math.max(next, sp[axis] + gap);
+      }
+    }
+    setPos(sp, horizontal ? next : sp.x, horizontal ? sp.y : next);
+  }
+
   function setPos(sp, x, y) {
     x = clamp(x, -W, W);
     y = clamp(y, -H, H);
@@ -71,6 +93,11 @@ export function createWorld(setup, progs, opt = {}) {
   function touching0(sp, o) {
     if (!sp.visible) return false;
     if (o === 'kenar') { const b = bbox(sp); return b.l <= -W || b.r >= W || b.b <= -H || b.t >= H; }
+    if (o === 'duvar' && mazeMouse(sp)) {
+      const box = bbox(sp);
+      return BACKDROPS[w.backdrop].walls.some(([l, b, r, t]) =>
+        box.l <= r && box.r >= l && box.b <= t && box.t >= b);
+    }
     if (o === 'duvar') { const b = bbox(sp, 0.8); return (BACKDROPS[w.backdrop].walls || []).some(([x1, y1, x2, y2]) => overlap(b, { l: x1, b: y1, r: x2, t: y2 })); }
     if (o === 'fare') { const b = bbox(sp); return w.mouse.x >= b.l && w.mouse.x <= b.r && w.mouse.y >= b.b && w.mouse.y <= b.t; }
     // Aynı adlı bütün kuklalar (klonlar dahil) denenir
@@ -208,9 +235,9 @@ export function createWorld(setup, progs, opt = {}) {
         break;
       }
       case 'point': sp.dir = normDir(N('d')); break;
-      case 'chx': setPos(sp, sp.x + N('n'), sp.y); break;
+      case 'chx': moveAxis(sp, 'x', N('n')); break;
       case 'setx': setPos(sp, N('n'), sp.y); break;
-      case 'chy': setPos(sp, sp.x, sp.y + N('n')); break;
+      case 'chy': moveAxis(sp, 'y', N('n')); break;
       case 'sety': setPos(sp, sp.x, N('n')); break;
       case 'bounce': bounce(sp); break;
       case 'gotoT': {

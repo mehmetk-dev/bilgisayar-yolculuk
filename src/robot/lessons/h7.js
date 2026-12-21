@@ -18,7 +18,7 @@ const GHOST = ['if', touch('Hayalet'), [['sound', 'boing'], ['goto', ...START]]]
 const fare = (...ifs) => [[['flag'], ['goto', ...START], ['forever', [...MOVE4, ...ifs]]]];
 const TIMER = [[['flag'], ['setv', 'süre', 0], ['forever', [['wait', 1], ['chv', 'süre', 1]]]]];
 const MAZE_BLOCKS = ['flag', 'forever', 'if', 'chx', 'chy', 'goto', 'sound', 'sayFor', 'stop', 'setv', 'chv', 'wait', 'glide'];
-const teleport = (name, x, y) => (w) => { const s = w.sprite(name); s.x = x; s.y = y; };
+
 
 export const b25 = {
   icon: '🧀', color: '#5b6ee1', title: 'Oyun 1: Labirent', concept: 'Oyun tasarımı',
@@ -37,7 +37,7 @@ export const b25 = {
       sol: { Fare: [[['flag'], ['goto', ...START], ['forever', [MOVE4[0]]]]] },
       play: [['hold', 'right', 0.5, 1.5]] },
     { type: 'scratch', title: '2. adım: Yukarı ve aşağı git',
-      text: `<p>Sağ ve sol hazır. Döngünün içine iki yeni <b>eğer</b> ekle. Yukarı ok için <b>y’yi 4 değiştir</b>, aşağı ok için <b>y’yi -4 değiştir</b> koy. Bayrağa bas ve dört oku dene.</p>`,
+      text: `<p>Sağ ve sol hazır. Döngünün içine iki yeni <b>eğer</b> ekle. Yukarı ok için <b>y’yi 4 değiştir</b>, aşağı ok için <b>y’yi -4 değiştir</b> koy. Bayrağa bas ve dört oku dene. Fare duvarda durur. Geçmek için duvarın ucundaki açıklığı bul.</p>`,
       hint: `Her yeni yön için “sürekli tekrarla” yazısına tıkla. Kırmızı çizgi önceki “eğer”in dışında, büyük döngünün içinde olmalı. Yukarı için Y artar, aşağı için azalır.`,
       setup: MAZE_SETUP(), blocks: MAZE_BLOCKS, conds: ['key', 'touch'], condDefault: key('right'), edit: 'Fare', keep: true,
       goals: [{ t: 'Dört yön için dört “eğer”', f: (a) => MOVE4.every(([,c,[[op,n]]]) => a.sp('Fare').scripts.some(sc => sc.some(b => b.body?.some(rule => rule.op === 'if' && rule.args.c?.key === c.key && rule.body.some(m => m.op === op && +m.args.n === n))))) }, { t: 'Fare sağa gitsin', f: (a) => a.sp('Fare').x > -120 }],
@@ -56,7 +56,10 @@ export const b25 = {
       setup: MAZE_SETUP(), blocks: MAZE_BLOCKS, conds: ['key', 'touch'], condDefault: touch('Peynir'), edit: 'Fare', keep: true,
       goals: [{ t: 'Peynir kuralı yaz', f: (a) => has(a, 'Fare', '"o":"Peynir"') }, { t: 'Peynire ulaşınca “Kazandım!” desin', f: (a) => a.said('kazand', 'Fare') }],
       sol: { Fare: fare(WALL, WIN) },
-      play: [['fn', 1, teleport('Fare', -150, 130)], ['hold', 'left', 1.1, 2]] },
+      play: [['hold', 'right', 0.2, 3.5], ['hold', 'up', 3.6, 4.33],
+        ['hold', 'left', 4.5, 7.77], ['hold', 'up', 7.9, 8.63],
+        ['hold', 'right', 8.8, 12.07], ['hold', 'up', 12.2, 12.93],
+        ['hold', 'left', 13.1, 16.4]] },
     { type: 'story', anim: 'dance', title: 'Oyunun hazır! 🏆',
       text: '<p>Tebrikler, ilk oyununu yaptın! Şimdi bir arkadaşına oynat ve izle:</p><ol class="tips"><li>Oyunu kolay mı buldu, zor mu?</li><li>Hayaleti hızlandırmak ister misin? (⭐ Bonus adımlarında süre ve hayalet var; süzülme süresini kısaltabilirsin!)</li><li>Duvara çarptığında fare doğru yere döndü mü?</li></ol><p>Oyunu değiştirmek için önceki adımlara dönebilirsin.</p>' },
     { type: 'scratch', title: '⭐ Bonus: Süre tut',
