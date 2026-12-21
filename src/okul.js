@@ -47,8 +47,8 @@ function status(msg) {
   if (!badge.isConnected) document.body.append(badge);
 }
 
-async function request(islem, bilgi = {}) {
-  const body = JSON.stringify({ anahtar: '', islem, bilgi });
+async function request(islem, bilgi = {}, anahtar = '') {
+  const body = JSON.stringify({ anahtar, islem, bilgi });
   const res = await fetch(api, {
     method: 'POST',
     headers: { apikey, 'Content-Type': 'application/json' },
@@ -57,8 +57,32 @@ async function request(islem, bilgi = {}) {
     keepalive: body.length < 60000,
     signal: AbortSignal.timeout(10000),
   });
-  if (!res.ok) throw Error('Kayıt isteği başarısız (' + res.status + ').');
+  if (!res.ok) {
+    let errText = '';
+    try { errText = (await res.json())?.message || ''; } catch { /* yoksay */ }
+    throw Error(errText || 'Kayıt isteği başarısız (' + res.status + ').');
+  }
   return res.json();
+}
+
+export async function adminVerify(pass) {
+  return request('yetki', {}, pass);
+}
+
+export async function adminAddStudent(sinif, ad, pass) {
+  return request('yonetici_ekle', { sinif: clean(sinif), ad: clean(ad) }, pass);
+}
+
+export async function adminUpdateStudent(id, sinif, ad, pass) {
+  return request('guncelle', { id, sinif: clean(sinif), ad: clean(ad) }, pass);
+}
+
+export async function adminDeleteStudent(id, pass) {
+  return request('sil', { id }, pass);
+}
+
+export async function adminChangePassword(pass, newPass) {
+  return request('parola_degistir', { yeni: String(newPass ?? '').trim() }, pass);
 }
 
 export const fetchOzet = () => request('ozet').then((r) => r.ozet || []);
@@ -414,18 +438,40 @@ export function school(box, robo, local, before = () => {}) {
   }
   const open = () => school(box, robo, local, before);
 
+  const homeKey = prefix + 'ev-modu';
+  let homeMode = !!read(homeKey, false);
+
+  function scheduleDefaults(now = new Date()) {
+    const day = now.getDay(); // 1 = Pazartesi, 2 = Salı
+    const hour = now.getHours();
+    const autoShift = hour < 13 ? 'Sabah' : 'Öğlen';
+    const autoCourse = robo ? 'robo' : day === 1 ? 'robo' : 'pc';
+    const note =
+      day === 1
+        ? `📅 Pazartesi · Robotik Kodlama (${autoShift}) otomatik açıldı`
+        : day === 2
+          ? `📅 Salı · ${hour < 13 ? '13.00’e kadar Sabah' : '13.00 sonrası Öğlen'} grubu otomatik açıldı`
+          : `📅 ${hour < 13 ? '13.00’e kadar Sabah' : '13.00 sonrası Öğlen'} grubu otomatik açıldı`;
+    return { autoCourse, autoShift, note };
+  }
+
+  const sched = scheduleDefaults();
   let courseId = student?.sinif?.startsWith('Robotik')
     ? 'robo'
     : student?.sinif?.startsWith('Bilgisayar')
       ? 'pc'
-      : robo
-        ? 'robo'
-        : 'pc';
+      : homeMode
+        ? robo
+          ? 'robo'
+          : 'pc'
+        : sched.autoCourse;
   let shift = student?.sinif?.includes('Öğlen')
     ? 'Öğlen'
     : student?.sinif?.includes('Sabah')
       ? 'Sabah'
-      : read(prefix + 'seans') || (new Date().getHours() < 13 ? 'Sabah' : 'Öğlen');
+      : homeMode
+        ? read(prefix + 'seans') || sched.autoShift
+        : sched.autoShift;
   let customClass = student?.sinif && !STD_CLASSES.includes(student.sinif) ? student.sinif : '';
 
   const activeCourse = () => COURSES.find((c) => c.id === courseId) || COURSES[0];
@@ -459,12 +505,18 @@ export function school(box, robo, local, before = () => {}) {
   .school .mrow select{flex:1 1 200px;margin:0;padding:.45em .6em;font-size:.92em}
   .school .mrow button{margin:0;padding:.45em .8em;font-size:.92em}
   .school .mok{color:#136f3a;font-size:.84em;font-weight:600}
+  .school .sbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:4px 0 8px;padding:6px 10px;background:#f3f8ff;border:1px solid #d2e3f5;border-radius:10px;font-size:.86em;color:#27496d}
+  .school .sbar button{margin:0;padding:.3em .7em;font-size:.92em;border-radius:8px}
   .school p.smsg{margin:6px 0;color:#2c4c6b;overflow-wrap:anywhere}
   .school [hidden]{display:none!important}
  </style>
  <h2>☁ Sınıf Girişi</h2>
  <p class="smsg" role="status">Öğrenci listesi yükleniyor…</p>
  <div class="list" hidden>
+  <div class="sbar">
+   <span class="snote"></span>
+   <button type="button" class="modebtn"></button>
+  </div>
   <div class="tabs courses" role="tablist" aria-label="Kurs seçimi"></div>
   <div class="tabs shifts" role="tablist" aria-label="Sabah veya öğlen grubu"></div>
   <div class="names"></div>
@@ -485,6 +537,8 @@ export function school(box, robo, local, before = () => {}) {
 
   const q = (s) => box.querySelector(s),
     msg = q('.smsg'),
+    sNote = q('.snote'),
+    modeBtn = q('.modebtn'),
     coursesEl = q('.courses'),
     shiftsEl = q('.shifts'),
     names = q('.names'),
@@ -699,6 +753,30 @@ export function school(box, robo, local, before = () => {}) {
   function draw(list) {
     allStudents = list;
     q('.list').hidden = false;
+
+    const curSched = scheduleDefaults();
+    sNote.textContent = homeMode
+      ? '🏠 Eski düzen (ev modu) — kurs ve seans serbestçe seçilir'
+      : curSched.note;
+    modeBtn.textContent = homeMode ? '🏫 Ders saatine göre seç' : '🏠 Eski hâline dön (Ev)';
+    modeBtn.onclick = () => {
+      homeMode = !homeMode;
+      try {
+        localStorage.setItem(homeKey, JSON.stringify(homeMode));
+      } catch {
+        /* yoksay */
+      }
+      customClass = '';
+      if (homeMode) {
+        courseId = robo ? 'robo' : 'pc';
+        shift = read(prefix + 'seans') || curSched.autoShift;
+      } else {
+        const s = scheduleDefaults();
+        courseId = s.autoCourse;
+        shift = s.autoShift;
+      }
+      draw(allStudents);
+    };
 
     coursesEl.replaceChildren();
     for (const c of COURSES) {

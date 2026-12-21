@@ -85,8 +85,11 @@ function exploreAxis(axis) {
   const scripts = keys.map(arrowScript);
   return {
     type: 'scratch', explore: true, draftId: 'kesfet-' + axis, noFlag: true, pad: keys, hideMouseCoords: true,
-    title: horizontal ? 'X ile sağa ve sola' : 'Y ile yukarı ve aşağı',
-    text: `<p>Kod hazır. Sahnenin altındaki <b>${horizontal ? '→' : '↑'}</b> okuna iki kez bas. Şimdi ters oka basarak ortadan geç ve öbür uca git.</p><p>Hangi sayı hep 0 kaldı? Fazla gidersen ters oka bas.</p>`,
+    hud: (a) => { const k = a.sp('Kedi'); return `🐱 Kedi →  x (sağ-sol): ${k.x}  |  y (yukarı-aşağı): ${k.y}`; },
+    title: horizontal ? 'x: Sağ ve Sol' : 'y: Yukarı ve Aşağı',
+    text: horizontal
+      ? `<p><b>→</b> ile sağa, <b>←</b> ile sola git.</p><p>Mavi <span class="xy-x">x</span> değişirken turuncu <span class="xy-y">y</span> neden hep <b>0</b>?</p>`
+      : `<p><b>↑</b> ile yukarı, <b>↓</b> ile aşağı git.</p><p>Turuncu <span class="xy-y">y</span> değişirken mavi <span class="xy-x">x</span> neden hep <b>0</b>?</p>`,
     setup: { backdrop: 'ilkAdres', sprites: [sp('Kedi', 'kedi', 0, 0, { size: 65, scripts })] },
     blocks: ['key', horizontal ? 'chx' : 'chy'],
     goals: [distance, -distance].map(n => ({ t: axis + ' = ' + n + (horizontal ? (n > 0 ? ' (sağ)' : ' (sol)') : (n > 0 ? ' (yukarı)' : ' (aşağı)')), f: a => a.sp('Kedi')[axis] === n })),
@@ -120,6 +123,7 @@ function arrowTask(title, text, keys, ready, x, y) {
 function adres(title, x, y, text, hint, start = [0, 0]) {
   return {
     type: 'scratch', title, draftId: `harita-${x}-${y}`, hideMouseCoords: true, hint,
+    hud: (a) => { const k = a.sp('Kedi'); return `🐱 Kedi →  x (sağ-sol): ${k.x}  |  y (yukarı-aşağı): ${k.y}`; },
     text: `<p>${text}</p><p>Denemek için sahnenin üstündeki <b>🏁</b> düğmesine bas.</p>`,
     setup: { backdrop: 'ilkAdres', sprites: [
       sp('Yıldız', 'yildiz', x, y, { size: 65, locked: true }),
@@ -133,11 +137,11 @@ function adres(title, x, y, text, hint, start = [0, 0]) {
     retryFeedback: (a) => {
       const kedi = a.sp('Kedi');
       if (kedi.x !== x) return kedi.x === -x
-        ? 'Kedi öbür tarafta. x kutusundaki sayının önünü kontrol et.'
-        : 'Önce yatay çizgiye bak. Yıldız hangi x sayısının hizasında?';
+        ? 'Yanlış taraf! x sayısının başındaki eksi (−) işaretine bak.'
+        : 'Önce x sayısını (sağ / sol) kontrol et.';
       if (kedi.y !== y) return kedi.y === -y
-        ? 'Kedi öbür yükseklikte. y kutusundaki sayının önünü kontrol et.'
-        : 'x doğru. Şimdi yıldızın yüksekliğine bakıp y kutusunu düzelt.';
+        ? 'Yanlış yön! y sayısının başındaki eksi (−) işaretine bak.'
+        : 'x doğru! Şimdi y sayısını (yukarı / aşağı) düzelt.';
       return '';
     },
     sol: { Kedi: [[['flag'], ['goto', x, y]]] },
@@ -146,32 +150,36 @@ function adres(title, x, y, text, hint, start = [0, 0]) {
 
 export const b14 = {
   icon: '🧭', color: '#2f6fd6', title: 'Hareket ve Koordinatlar', concept: 'x ve y',
-  desc: 'Kedinin haritasını oku. İki sayı kutusunu kullanarak kediyi yıldıza götür.',
-  learned: ['x kutusu kedinin sağda mı solda mı olacağını gösterir.', 'y kutusu kedinin yüksekliğini gösterir.', 'İki kutuya da 0 yazınca kedi ortaya gelir.'],
-  teacher: '<b>Başlarken:</b> Tahtada ortayı gösterin. Çocuklar önce parmaklarıyla yatay çizgiyi, sonra dik çizgiyi izlesin. İlk kutuyu siz değiştirin. Bayrağa basmadan önce herkes kedinin gideceği yeri göstersin. <b>Takıldıklarında:</b> 100 yerine 1000 yazan öğrenciye sayıyı seçip yeniden yazmayı gösterin. Kedi soldaki yıldızın karşısında kaldıysa “Hangi kutu doğru? Hangi işaret eksik?” diye sorun. <b>Çıkış sorusu:</b> “Yıldız kedinin tam altında olsa hangi kutuyu değiştirirdin? Diğer kutu neden aynı kalır?” Bonusları erken bitirenler yapabilir.',
+  desc: 'x (Sağ / Sol) ve y (Yukarı / Aşağı) ile yıldızı yakala!',
+  learned: [
+    'Mavi <b>x</b>: Sağ (+), Sol (−).',
+    'Turuncu <b>y</b>: Yukarı (+), Aşağı (−).',
+    '<b>0, 0</b>: Orta.',
+  ],
+  teacher: '<b>Başlarken:</b> Tahtaya sadece 4 yön çizin: mavi <b>x</b> (sağ +, sol −), turuncu <b>y</b> (yukarı +, aşağı −), tam orta <b>0, 0</b>. İlk adımdaki animasyonu birlikte izletin, sonra <b>Dene</b> sekmesinde yıldız yakalasınlar. <b>Takıldıklarında:</b> Kedi yanlış yöne gittiyse “x mi (sağ/sol), y mi (yukarı/aşağı)? Eksi (−) var mı?” diye sorun. <b>Çıkış sorusu:</b> “Yıldız kedinin tam altındaysa x mi değişir, y mi?”',
   steps: [
-    { type: 'story', anim: 'think', title: 'Parmağınla ortayı bul',
-      text: `<p>İki çizginin buluştuğu yere parmağını koy. Kedi burada başlar. İki kutusunda da <b>0</b> yazar.</p>${bdPic('ilkAdres', 320)}<p>Parmağını <b>sağ</b> yazısına doğru kaydır. Hangi sayının yanından geçtin?</p>` },
+    { type: 'story', anim: 'wave', xyLab: true, title: 'Robo ile x ve y',
+      text: '' },
     exploreAxis('x'),
-    adres('Kediyi sağa götür', 100, 0, 'Sarı bloğun altındaki mavi bloğu bul. <b>x</b> yanındaki <b>0</b>’a tıkla ve <b>100</b> yaz. <b>y</b> kutusunda 0 kalsın.', 'Kutuda fazladan rakam mı var? Sayıya çift tıkla, sonra 100 yaz.'),
-    adres('Karşıdaki yıldıza geç', -100, 0, 'Bu kez yıldız solda. Haritada sol tarafta <b>-100</b> yazıyor. İlk kutuya önce klavyedeki <b>-</b> tuşuyla eksi işaretini, sonra <b>100</b> yaz.', 'Sol ve sağ yıldız ortaya eşit uzaklıkta. Soldaki adresin başında eksi var. y yine 0.'),
-    { type: 'quiz', title: 'Çalıştırmadan tahmin et',
+    adres('Sağa git', 100, 0, 'Mavi <span class="xy-x">x</span> kutusuna <b>100</b> yaz. <span class="xy-y">y</span> = <b>0</b> kalsın.', '<span class="xy-x">x</span> = <b>100</b>, <span class="xy-y">y</span> = <b>0</b>.'),
+    adres('Sola git', -100, 0, 'Yıldız solda! <span class="xy-x">x</span> kutusuna <b>-100</b> yaz. <span class="xy-y">y</span> = <b>0</b> kalsın.', 'Sol eksiyle başlar: <span class="xy-x">x</span> = <b>-100</b>, <span class="xy-y">y</span> = <b>0</b>.'),
+    { type: 'quiz', title: 'Tahmin et',
       q: `Kedi ortada. ${blk('motion', 'x: -100 y: 0 konumuna git')} çalışınca nerede durur?`,
       opts: ['Ortanın altında', 'Ortanın solunda', 'Ortanın sağında'], a: 1,
-      no: 'y sıfır, yani kedi aynı yükseklikte kalacak. Yatay çizgide -100 hangi taraftaydı?',
-      ok: 'Solda! x kutusundaki -100 kedinin yerini, y kutusundaki 0 ortayla aynı yükseklikte olduğunu söylüyor.' },
+      no: '<span class="xy-y">y</span> sıfır! Mavi <span class="xy-x">x</span> = -100 hangi taraf?',
+      ok: 'Solda! <span class="xy-x">x</span> = -100 (sol), <span class="xy-y">y</span> = 0 (orta).' },
     exploreAxis('y'),
-    adres('Kediyi yukarı götür', 0, 80, 'Ortadan yukarı doğru bak. Yıldız <b>80</b> hizasında. İlk kutuda 0 kalsın. Bu kez <b>y</b> yanındaki 0’a tıkla ve <b>80</b> yaz.', 'Kedi sağa gittiyse 80’i ilk kutuya yazmış olabilirsin. x = 0, y = 80 olmalı.'),
-    adres('Aşağıdaki yıldızı bul', 0, -80, 'Ortadan aşağıya doğru çizgiyi izle. Yıldızın yanındaki sayıyı oku. Hangi kutuya yazacaksın?', 'Yüksekliği y belirler. Aşağıdaki çizgide -80 yazıyor. x kutusunda 0 kalsın.'),
-    { type: 'quiz', title: 'Bir arkadaşına yardım et',
-      q: 'Kedi sağ üstte. Yıldız kedinin tam altında. Yıldızla aynı hizaya inmek için hangi kutuyu değiştirirsin?',
+    adres('Yukarı git', 0, 80, 'Turuncu <span class="xy-y">y</span> kutusuna <b>80</b> yaz. <span class="xy-x">x</span> = <b>0</b> kalsın.', '<span class="xy-x">x</span> = <b>0</b>, <span class="xy-y">y</span> = <b>80</b>.'),
+    adres('Aşağı git', 0, -80, 'Yıldız aşağıda! Turuncu <span class="xy-y">y</span> kutusuna <b>-80</b> yaz. <span class="xy-x">x</span> = <b>0</b> kalsın.', 'Aşağı eksiyle başlar: <span class="xy-x">x</span> = <b>0</b>, <span class="xy-y">y</span> = <b>-80</b>.'),
+    { type: 'quiz', title: 'Arkadaşına yardım et',
+      q: 'Kedi sağ üstte. Yıldız tam altında. Hangi kutuyu değiştirirsin?',
       opts: ['Yalnız x', 'İkisini de', 'Yalnız y'], a: 2,
-      no: 'Parmağını dümdüz aşağı indir. Sağa ya da sola kaydın mı? Hangi kutu yüksekliği gösteriyordu?',
-      ok: 'Yalnız y değişir. Kedi ve yıldız zaten aynı dik çizgide.' },
-    adres('İki kutuyu birlikte kullan', 100, 80, 'Yıldız sağ üstte. Yıldızdan aşağı doğru parmağınla in ve x sayısını bul. Sonra yıldızdan sola doğru git ve y sayısını bul. İkisini mavi bloğa yaz.', 'Yıldız sağdaki 100 ile yukarıdaki 80 hizasında. Önce x, sonra y kutusunu doldur.'),
-    adres('⭐ Solda ve yukarıda', -100, 80, 'Sol üstteki yıldızın adresini kendin bul. Bayrağa basmadan önce iki kutuyu sesli oku.', 'Yatay çizgide soldaki sayı -100. Üstteki yükseklik 80.'),
-    adres('⭐ Bir yanlışı düzelt', 100, -80, 'Bir arkadaşın sağ alttaki yıldıza gitmek için kod yazdı. Bayrağa bas ve sonucu gör. Hangi kutu zaten doğru? Yalnız öbür kutuyu düzelt.', 'Kedi sağa ulaştı. x doğru. Alt çizgideki -80 sayısını y kutusuna yaz.', [100, 80]),
-    adres('⭐ Son adresi sen bul', -100, -80, 'Yıldız sol altta. Haritayı oku ve kediyi oraya gönder. Arkadaşına iki sayının da neden eksiyle başladığını anlat.', 'Sol çizgide x = -100. Alt çizgide y = -80.'),
+      no: 'Kedi sadece aşağı iniyor. Yukarı / aşağı hangi kutu?',
+      ok: 'Yalnız <span class="xy-y">y</span> değişir! <span class="xy-x">x</span> aynı kalır.' },
+    adres('Sağ ve yukarı', 100, 80, 'Yıldız sağ üstte! <span class="xy-x">x</span> ve <span class="xy-y">y</span> kutularını doldur.', 'Sağ <span class="xy-x">x</span> = <b>100</b>, yukarı <span class="xy-y">y</span> = <b>80</b>.'),
+    adres('⭐ Sol ve yukarı', -100, 80, 'Yıldız sol üstte! Önce <span class="xy-x">x</span>, sonra <span class="xy-y">y</span> sayısını yaz.', 'Sol <span class="xy-x">x</span> = <b>-100</b>, yukarı <span class="xy-y">y</span> = <b>80</b>.'),
+    adres('⭐ Yanlışı düzelt', 100, -80, 'Kedi sağ üstte kaldı, yıldız sağ altta! Önce 🏁 ile gör, yanlış kutuyu düzelt.', '<span class="xy-x">x</span> doğru (100). Aşağı için <span class="xy-y">y</span> = <b>-80</b>.', [100, 80]),
+    adres('⭐ Sol ve aşağı', -100, -80, 'Yıldız sol altta! <span class="xy-x">x</span> ve <span class="xy-y">y</span> sayılarını bul ve yaz.', 'Sol <span class="xy-x">x</span> = <b>-100</b>, aşağı <span class="xy-y">y</span> = <b>-80</b>.'),
   ],
 };
 

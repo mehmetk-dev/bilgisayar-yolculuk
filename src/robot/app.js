@@ -125,7 +125,7 @@ function showMap() {
   const node = (l) => {
     const r = rec(l.no);
     const req = reqIdx(l);
-    const n = req.filter((k) => r.steps[k]).length;
+    const n = r.done ? req.length : req.filter((k) => r.steps[k]).length;
     const st = Object.values(r.score).reduce((a, b) => a + b, 0);
     return `<li class="node${l.game ? ' game' : ''}${r.done ? ' done' : ''}" style="--c:${l.color}" data-steps="${l.steps.length}"><a href="#b${l.no}">
   <span class="nnum">${r.done ? '✓' : l.label}</span>

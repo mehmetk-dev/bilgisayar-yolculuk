@@ -28,9 +28,22 @@ export const internetKesildi = {
     },
     {
       title: 'Sağ alttaki simgeye bakın',
-      html: '<p>Sağ alt köşede, saatin solundaki <b>küçük kırmızı ünlemli Wi-Fi simgesine</b> tıklayın. Açılan panelde mavi Wi-Fi kutusunun altındaki bağlantı durumunu okuyun.</p>',
+      setup: c => {
+        if (!c.d.modem) {
+          desktopReady(c);
+          modemPanel(c.d);
+          br(c, 'www.gunun-haberleri.com.tr');
+        }
+      },
+      html: '<p>Sağ alt köşede, saatin solundaki <b>küçük kırmızı ünlemli Wi-Fi simgesine</b> tıklayın. Panelde <b>EvAğı · İnternet yok</b> yazısını bulun. EvAğı, bilgisayarın modeme bağlı olduğunu gösterir. İnternet yok, modemin dışarıya ulaşamadığını anlatır.</p>',
       mouse: '🖱 Saatin yanındaki ağ ve ses düğmesi',
-      on: (ev) => ev.type === 'quick' && ev.open,
+      on: (ev, c) => {
+        if (ev.type === 'start-context') c.warn('Başlat menüsü açıldı. Boş bir yere tıklayıp kapatın. Sağ altta saatin yanındaki ağ simgesine sol tıklayın.');
+        if (ev.type !== 'quick' || !ev.open || !ev.fromNetwork) return false;
+        if (ev.status === 'EvAğı · İnternet yok') return true;
+        c.warn('Wi-Fi açık ve EvAğı seçili olmalı. Bağlantıyı kontrol edip ağ simgesine tekrar tıklayın.');
+        return false;
+      },
       done: '“EvAğı · İnternet yok”: bilgisayar modeme bağlı, ama modemin interneti yok. Sorunu modemde arayacağız.',
     },
     {
@@ -48,7 +61,7 @@ export const internetKesildi = {
     },
     rehberSoru({
       title: 'Hangi ışık sorunlu?',
-      html: '<p>Modemdeki ışıklara bakın. Hangisi sorunu gösteriyor?</p>',
+      html: '<p>Power ve DSL yeşil. Şimdi <b>Internet</b> ışığının rengine bakın. Hangi ışık sorunu gösteriyor?</p>',
       opts: ['Power: elektrik', 'Internet: kırmızı yanıyor', 'WLAN: yanıp sönüyor'], ok: 1,
       wrong: 'Bu ışık normal görünüyor. Rengi farklı olana bakın.',
       why: 'Doğru: Internet ışığı kırmızı. Modemin elektriği ve hattı var ama internete bağlanamamış. En sık çözüm: modemi yeniden başlatmak.',

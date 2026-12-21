@@ -152,7 +152,7 @@ export function tarayiciSahnesi(el, ctx, { baslangic, markalariGoster = false, y
     }
     if (event.key === 'F5' && !event.ctrlKey && !event.shiftKey) {
       event.preventDefault();
-      pencere.querySelector('[data-web="reload"]')?.click();
+      if (marka && etkinSayfa().adres) haber('reload', { f5: true }, 'F5 ile yenilendi: ' + etkinSayfa().baslik, '[data-web="reload"]');
     }
   };
 
@@ -202,6 +202,7 @@ export function tarayiciSahnesi(el, ctx, { baslangic, markalariGoster = false, y
         ${btn('close',`${i+1}. sekmeyi kapat`,'close',`data-tab="${t.id}" ${sekmeler.length===1?'disabled':''}`)}
       </div>`;
     }).join('')}${mac?'':side?dugme('new','Yeni sekme',icon('new')+' Yeni sekme'):add}</div>`;
+    const reloadKey = dugme('f5','Sanal F5 ile yenile','F5',s.adres?'':'disabled');
     const reload=btn('reload','Yenile','reload',s.adres?'':'disabled');
     const star=dugme('bookmark',imli?'Yer imini kaldır':'Yer imi ekle',icon('star',imli),`aria-pressed="${imli}" ${s.adres&&!s.hata?'':'disabled'}`);
     const menu=dugme('menu','Tarayıcı menüsü',mac?'Dosya':icon(marka.id),`aria-expanded="${panel==='menu'}"`);
@@ -210,12 +211,12 @@ export function tarayiciSahnesi(el, ctx, { baslangic, markalariGoster = false, y
       ${edge?btn('vertical',side?'Yatay sekmelere geç':'Dikey sekmelere geç','vertical',`aria-pressed="${side}"`):''}
       ${btn('back','Geri',mac?'left':'back',etkin.sira?'':'disabled')}
       ${btn('forward','İleri',mac?'right':'forward',etkin.sira+1<etkin.gecmis.length?'':'disabled')}
-      ${mac?'':reload}
+      ${mac?'':reload + reloadKey}
       <form class="tb-address" aria-label="Adrese git veya ara">
         ${!s.adres ? icon('search') : ff ? icon('shield')+icon('lock') : icon(edge||mac?'lock':'controls')}
         <input name="adres" aria-label="Adres çubuğu" type="text" enterkeyhint="go" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${mac?'Ara veya web sitesi adı gir':'Adres veya arama yazın'}" value="${esc(s.adres)}">
         <button type="submit" aria-label="Git" title="Git">${icon('forward')}</button>
-        ${mac?reload:star}
+        ${mac?reload + reloadKey:star}
       </form>
       ${ff||mac||indirmeler.length ? btn('downloads','İndirilenler'):''}
       ${mac ? btn('share','Paylaş')+add : (ff?'':'<span class="tb-avatar" aria-hidden="true">M</span>')+menu}
@@ -314,12 +315,12 @@ export function tarayiciSahnesi(el, ctx, { baslangic, markalariGoster = false, y
         sekmeler.splice(sira, 1);
         if (t === etkin) etkin = sekmeler[Math.min(sira, sekmeler.length - 1)];
       }
-      haber(eylem, { tiklananSekmeSirasi: sira + 1 }, eylem === 'close' ? 'Sekme kapatıldı.' : 'Sekme değişti.', `[data-web="tab"][data-tab="${etkin.id}"]`);
+      haber(eylem, { closedAddress: t.gecmis[t.sira].adres, tiklananSekmeSirasi: sira + 1 }, eylem === 'close' ? 'Sekme kapatıldı.' : 'Sekme değişti.', `[data-web="tab"][data-tab="${etkin.id}"]`);
     } else if (eylem === 'back' || eylem === 'forward') {
       etkin.sira += eylem === 'back' ? -1 : 1;
       haber(eylem, {}, etkinSayfa().baslik + ' gösteriliyor.', '.tb-page');
-    } else if (eylem === 'reload') {
-      haber('reload', {}, 'Sayfa yenilendi: ' + etkinSayfa().baslik, '[data-web="reload"]');
+    } else if (eylem === 'reload' || eylem === 'f5') {
+      haber('reload', { f5: eylem === 'f5' }, 'Sayfa yenilendi: ' + etkinSayfa().baslik, '[data-web="reload"]');
     } else if (eylem === 'bookmark') {
       const s = etkinSayfa();
       panel = '';

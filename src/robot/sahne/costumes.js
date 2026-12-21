@@ -79,11 +79,23 @@ const dice = (n) => {
   return svg('0 0 50 50', `<rect x="2" y="2" width="46" height="46" rx="10" fill="#fff" stroke="#2b2340" stroke-width="3"/>${P[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.6" fill="${n === 1 ? '#e0457b' : '#2b2340'}"/>`).join('')}`);
 };
 
+const racer = color => svg('0 0 80 44', `
+  <path stroke="#121928" stroke-width="10" stroke-linecap="round" d="M14 6h13M14 38h13M55 6h10M55 38h10"/>
+  <rect x="4" y="6" width="72" height="32" rx="11" fill="${color}" stroke="#101c35" stroke-width="2"/>
+  <path stroke="white" stroke-width="5" d="M6 22H75"/>
+  <path fill="#14263e" stroke="#9ce6ff" stroke-width="2" d="M23 11H50Q61 22 50 33H23Z"/>
+  <path stroke="${color}" stroke-width="13" d="M36 11V33"/>
+  <path stroke="#fff6ad" stroke-width="5" d="M72 11v6M72 27v6"/>
+  <rect x="2" y="4" width="6" height="36" rx="2" fill="#152339"/>
+`);
+
 export const COSTUMES = {
   kedi: { name: 'Kedi', w: 95, h: 78, frames: [catBody([[26, 66], [58, 66]], 'M20 52 Q4 40 10 18'), catBody([[20, 64], [64, 64]], 'M20 52 Q2 46 4 24')] },
   kopek: { name: 'Köpek', w: 95, h: 78, frames: [dogBody([[24, 66], [58, 66]]), dogBody([[18, 64], [64, 64]])] },
   robo: { name: 'Robo', w: 66, h: 70, frames: [roboArms(0), roboArms(-60)] },
   balik: { name: 'Balık', w: 80, h: 52, frames: [fish(0), fish(8)] },
+  maviAraba: { name: 'Mavi yarış arabası', w: 58, h: 32, frames: [racer('#137afa')] },
+  kirmiziAraba: { name: 'Kırmızı yarış arabası', w: 58, h: 32, frames: [racer('#f33343')] },
   ari: { name: 'Arı', w: 64, h: 50, frames: [bee(0), bee(6)] },
   kus: { name: 'Kuş', w: 68, h: 53, frames: [bird(true), bird(false)] },
   roket: { name: 'Roket', w: 88, h: 40, frames: [rocket(false), rocket(true)] },
@@ -139,14 +151,43 @@ export const BACKDROPS = {
   beyaz: { name: 'Beyaz', svg: bd('<rect width="480" height="360" fill="#fff"/>') },
   ilkAdres: { name: 'Kedinin haritası', svg: bd(`
     <rect width="480" height="360" fill="#fffdf6"/>
-    <g fill="none" stroke-width="3">
-      <path d="M24 180H456 M33 173l-9 7 9 7 M447 173l9 7-9 7 M140 173v14 M340 173v14" stroke="#235e91"/>
-      <path d="M240 22V338 M233 32l7-10 7 10 M233 328l7 10 7-10 M233 100h14 M233 260h14" stroke="#805027"/>
+    <g fill="none" stroke-dasharray="7 6" stroke-width="2" opacity="0.28">
+      <line x1="140" y1="24" x2="140" y2="336" stroke="#2f6fd6"/>
+      <line x1="340" y1="24" x2="340" y2="336" stroke="#2f6fd6"/>
+      <line x1="26" y1="100" x2="454" y2="100" stroke="#e07016"/>
+      <line x1="26" y1="260" x2="454" y2="260" stroke="#e07016"/>
     </g>
-    <g font-family="sans-serif" font-size="18" font-weight="bold">
-      <g fill="#235e91"><text x="18" y="160">sol</text><text x="407" y="160">sağ</text><text x="117" y="213">-100</text><text x="326" y="213">100</text><text x="429" y="204">x</text></g>
-      <g fill="#805027"><text x="258" y="34">yukarı</text><text x="258" y="339">aşağı</text><text x="261" y="105">80</text><text x="261" y="266">-80</text><text x="218" y="35">y</text></g>
-      <circle cx="240" cy="180" r="5" fill="#292f38"/><text x="194" y="209" fill="#292f38">orta</text>
+    <g fill="#fffdf6" stroke-width="2" opacity="0.6">
+      <circle cx="140" cy="100" r="4" stroke="#7c8798"/>
+      <circle cx="340" cy="100" r="4" stroke="#7c8798"/>
+      <circle cx="140" cy="260" r="4" stroke="#7c8798"/>
+      <circle cx="340" cy="260" r="4" stroke="#7c8798"/>
+    </g>
+    <g fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M24 180H456 M34 172l-10 8 10 8 M446 172l10 8-10 8 M140 172v16 M340 172v16" stroke="#2f6fd6"/>
+      <path d="M240 22V338 M232 32l8-10 8 10 M232 328l8 10 8-10 M232 100h16 M232 260h16" stroke="#e07016"/>
+    </g>
+    <g font-family="UISymM, sans-serif" font-weight="bold">
+      <g fill="#2f6fd6">
+        <text x="16" y="162" font-size="16" stroke="#fffdf6" stroke-width="4" paint-order="stroke">← SOL</text>
+        <text x="464" y="162" font-size="16" text-anchor="end" stroke="#fffdf6" stroke-width="4" paint-order="stroke">SAĞ →</text>
+        <text x="140" y="213" font-size="18" text-anchor="middle" stroke="#fffdf6" stroke-width="5" paint-order="stroke">-100</text>
+        <text x="340" y="213" font-size="18" text-anchor="middle" stroke="#fffdf6" stroke-width="5" paint-order="stroke">+100</text>
+        <rect x="434" y="191" width="28" height="24" rx="8" fill="#2f6fd6"/>
+        <text x="448" y="209" font-size="16" text-anchor="middle" fill="#fff">X</text>
+      </g>
+      <g fill="#e07016">
+        <text x="256" y="34" font-size="15" stroke="#fffdf6" stroke-width="4" paint-order="stroke">↑ YUKARI</text>
+        <text x="256" y="338" font-size="15" stroke="#fffdf6" stroke-width="4" paint-order="stroke">↓ AŞAĞI</text>
+        <text x="260" y="106" font-size="18" stroke="#fffdf6" stroke-width="5" paint-order="stroke">+80</text>
+        <text x="260" y="266" font-size="18" stroke="#fffdf6" stroke-width="5" paint-order="stroke">-80</text>
+        <rect x="198" y="16" width="28" height="24" rx="8" fill="#e07016"/>
+        <text x="212" y="34" font-size="16" text-anchor="middle" fill="#fff">Y</text>
+      </g>
+      <circle cx="240" cy="180" r="6" fill="#2b2340" stroke="#fffdf6" stroke-width="2"/>
+      <rect x="176" y="192" width="56" height="32" rx="10" fill="#fffdf6" stroke="#d5cab4" stroke-width="1.5" opacity="0.96"/>
+      <text x="204" y="207" font-size="13.5" text-anchor="middle" fill="#2b2340">0, 0</text>
+      <text x="204" y="220" font-size="10.5" text-anchor="middle" fill="#6b6380">(Orta)</text>
     </g>`) },
   koordinat: { name: 'Koordinat', svg: bd(`<rect width="480" height="360" fill="#fff"/>${Array.from({ length: 11 }, (_, i) => `<line x1="${i * 48}" y1="0" x2="${i * 48}" y2="360" stroke="#e4e9f0"/>`).join('')}${Array.from({ length: 8 }, (_, i) => `<line x1="0" y1="${i * 45 + 22.5}" x2="480" y2="${i * 45 + 22.5}" stroke="#e4e9f0"/>`).join('')}<line x1="0" y1="180" x2="480" y2="180" stroke="#8a93a3" stroke-width="2"/><line x1="240" y1="0" x2="240" y2="360" stroke="#8a93a3" stroke-width="2"/><g font-family="sans-serif" font-size="13" font-weight="700" fill="#5a6676"><text x="462" y="174">x</text><text x="248" y="16">y</text><text x="244" y="196">0</text><text x="440" y="196">240</text><text x="4" y="196">-240</text><text x="246" y="34">180</text><text x="246" y="352">-180</text></g>`) },
   cayir: { name: 'Çayır', svg: bd(`<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8ff"/><stop offset="1" stop-color="#d9f1ff"/></linearGradient></defs><rect width="480" height="360" fill="url(#g1)"/><circle cx="410" cy="60" r="34" fill="#ffe14d"/><g fill="#fff" opacity="0.9"><ellipse cx="90" cy="60" rx="40" ry="16"/><ellipse cx="120" cy="50" rx="28" ry="18"/><ellipse cx="270" cy="90" rx="34" ry="12"/></g><path d="M0 250 Q120 190 240 240 Q360 290 480 220 V360 H0 Z" fill="#7ccf5e"/><path d="M0 290 Q160 250 300 290 Q400 315 480 290 V360 H0 Z" fill="#5db544"/>`) },
@@ -158,4 +199,17 @@ export const BACKDROPS = {
   labirent1: { name: 'Labirent 1', walls: MAZE1, svg: bd(`<rect width="480" height="360" fill="#eaf7e4"/>${wallSVG(MAZE1, '#2f9e57', '#1d6b39')}`) },
   labirent2: { name: 'Labirent 2', walls: MAZE2, svg: bd(`<rect width="480" height="360" fill="#eef1ff"/>${wallSVG(MAZE2, '#5b6ee1', '#2d3aa0')}`) },
   ...GAME_SCENES,
+  sprint: { name: 'Sprint pisti', svg: bd(`
+    <rect width="480" height="360" fill="#168658"/>
+    <path stroke="#f9fafb" stroke-width="252" d="M0 180H480"/>
+    <path stroke="#ec4747" stroke-width="252" stroke-dasharray="24 24" d="M0 180H480"/>
+    <path stroke="#303a50" stroke-width="228" d="M0 180H480"/>
+    <path stroke="#b7c5da" stroke-width="3" stroke-dasharray="17 13" d="M0 180H480"/>
+    <path stroke="white" stroke-width="3" d="M60 66V294"/>
+    <rect x="411" y="66" width="18" height="228" fill="white"/>
+    <path stroke="#111827" stroke-width="9" stroke-dasharray="9 9" d="M415.5 66V294M424.5 75V294"/>
+    <g fill="white" font-family="sans-serif" font-weight="bold" font-size="17" text-anchor="middle">
+      <text x="60" y="35">START</text><text x="420" y="35">BİTİŞ</text>
+      <text x="240" y="338">−180　 →　 0　 →　 +180</text>
+    </g>`) },
 };

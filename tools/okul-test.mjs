@@ -7,7 +7,8 @@ let db = {},
   list = [],
   errors = [],
   offline = false,
-  nextId = 1;
+  nextId = 1,
+  adminPw = crypto.randomUUID();
 let ls = {},
   ss = {};
 
@@ -18,7 +19,7 @@ vc.on('jsdomError', (e) => {
   console.log(e.message.slice(0, 120), e.cause?.stack?.slice(0, 300));
 });
 
-function page(name, hash = '') {
+function page(name, hash = '', at = null) {
   const html = fs.readFileSync((process.argv[2] || '.') + '/dist/' + name + '.html', 'utf8');
   const dom = new JSDOM(html.slice(0, html.lastIndexOf('<script>')).replace(/<style>[\s\S]*?<\/style>/g, ''), {
     runScripts: 'outside-only',
@@ -26,6 +27,9 @@ function page(name, hash = '') {
     pretendToBeVisual: true,
     virtualConsole: vc,
     beforeParse(w) {
+      if (at) w.Date = class extends Date {
+        constructor(...args) { super(...(args.length ? args : [at.getTime()])); }
+      };
       Object.assign(w.localStorage, ls);
       Object.assign(w.sessionStorage, ss);
       w.structuredClone = structuredClone;
@@ -46,7 +50,25 @@ function page(name, hash = '') {
       w.fetch = async (url, opt) => {
         if (offline) throw Error('offline');
         const send = (x) => ({ ok: true, json: async () => structuredClone(x) });
-        const { islem: a, bilgi: d } = JSON.parse(opt.body);
+        const failRes = (m) => ({ ok: false, status: 400, json: async () => ({ message: m }) });
+        const { anahtar: pw, islem: a, bilgi: d } = JSON.parse(opt.body);
+        if (['yonetici_ekle', 'yetki', 'guncelle', 'sil', 'parola_degistir'].includes(a)) {
+          if (pw !== adminPw) return failRes('yetki');
+          if (a === 'yetki') return send({ ok: true });
+          if (a === 'parola_degistir') { adminPw = d.yeni; return send({ ok: true }); }
+          if (a === 'sil') {
+            list = list.filter((x) => x.id !== d.id);
+            delete db[d.id];
+            return send({ ok: true });
+          }
+          if (a === 'guncelle') {
+            const row = list.find((x) => x.id === d.id);
+            if (!row) return failRes('ad');
+            row.ad = d.ad;
+            row.sinif = d.sinif;
+            return send({ ok: true, id: row.id, ad: row.ad, sinif: row.sinif });
+          }
+        }
         if (a === 'liste') return send({ liste: list });
         if (a === 'ozet') {
           return send({
@@ -59,7 +81,7 @@ function page(name, hash = '') {
             })),
           });
         }
-        if (a === 'ekle') {
+        if (a === 'ekle' || a === 'yonetici_ekle') {
           let row = list.find((x) => x.sinif === d.sinif && x.ad.toLocaleLowerCase('tr') === d.ad.toLocaleLowerCase('tr'));
           if (!row) {
             row = { id: 'stu-' + nextId++, sinif: d.sinif, ad: d.ad };
@@ -91,6 +113,27 @@ function page(name, hash = '') {
     },
   };
 }
+
+if (process.argv.includes('--dersler')) {
+  const {runLessons} = await import('./ders-akisi-test.mjs');
+  await runLessons({page,wait,errors});
+  process.exit(0);
+}
+
+for (const [day, hour, course, shift] of [[5,10,'Robotik','Sabah'], [6,12,'Bilgisayar','Sabah'], [6,13,'Bilgisayar','Öğlen']]) {
+  ls = {}; ss = {};
+  const test = page('index', '', new Date(2026,0,day,hour));
+  await wait(90);
+  assert.ok(test.q('.courses .active').textContent.includes(course));
+  assert.ok(test.q('.shifts .active').textContent.includes(shift));
+  test.qa('.shifts button')[1].click();
+  assert.match(test.q('.shifts .active').textContent,/Öğlen/);
+  test.q('.modebtn').click();
+  assert.match(test.q('.snote').textContent,/ev modu/);
+  await wait(100);
+  test.close();
+}
+console.log('Pazartesi, Salı, grup seçimi ve ev modu geçti.');
 
 // 1. Cihaz onayı olmadan doğrudan Sabah/Öğlen ve Bilgisayar/Robotik seçimi + ikinci tarayıcıdan geri yükleme
 for (let i = 0; i < 2; i++) {
@@ -245,12 +288,33 @@ assert.equal(db['stu-ahmet'].pc.v.logs.hiz[0].wpm, 24, 'Yazma hızı geçmişi k
 console.log('legacy local + cloud lossless merge passed');
 mergePage.close();
 
-// 3. Öğretmen canlı ilerleme özeti (#ozet): giriş penceresi üstünü kapatmadan açılmalı ve hem Bilgisayar hem Robotik gruplarını göstermeli
+// 3. Öğretmen canlı ilerleme özeti (#ozet): giriş penceresi üstünü kapatmadan açılmalı; parola ile admin CRUD açılmalı
 ss = {};
 let oz = page('index', '#ozet');
 await wait(120);
 assert.equal(oz.q('#pick').hidden, true, '#ozet açıldığında giriş penceresi üstünü kapatmamalı');
 assert.match(oz.q('#ozet').textContent, /Ahmet/);
+// Parola girilmeden düzenleme/silme düğmeleri görünmemeli
+assert.equal(oz.q('[data-ozedit="stu-ahmet"]'), null, 'Parolasız düzenleme kapalı olmalı');
+assert.equal(oz.q('#ozAddStu'), null);
+assert.ok(oz.q('#ozAdminIn'), 'Eğitmen girişi düğmesi görünmeli');
+oz.q('#ozAdminIn').click();
+await wait(20);
+oz.q('.oz-admform input[name="pw"]').value = adminPw;
+oz.q('.oz-admform button[type="submit"]').click();
+await wait(120);
+assert.ok(oz.q('#ozAddStu'), 'Giriş sonrası Öğrenci Ekle açılmalı');
+assert.ok(oz.q('[data-ozedit="stu-ahmet"]'), 'Giriş sonrası hafta düzenleme açılmalı');
+
+// İsim düzeltme (CRUD update)
+oz.q('[data-ozstu="stu-ahmet"]').click();
+await wait(20);
+oz.q('.oz-crudform input[name="ad"]').value = 'Ahmet Yılmaz';
+oz.q('.oz-crudform button[type="submit"]').click();
+await wait(150);
+assert.match(oz.q('#ozet').textContent, /Ahmet Yılmaz/);
+
+// Hafta düzenleme
 oz.q('[data-ozedit="stu-ahmet"]').click();
 await wait(20);
 assert.ok(oz.q('.oz-dlg'), 'Hafta düzenleme penceresi açılmalı');
@@ -258,8 +322,27 @@ assert.ok(oz.q('.oz-dlg'), 'Hafta düzenleme penceresi açılmalı');
 oz.q('.oz-dlg [data-upto="2"]').click();
 await wait(120);
 assert.ok(db['stu-ahmet'].pc.v.lessons.fare?.done);
-assert.ok(oz.q('.oz-dlg .oz-row.done'));
+assert.equal(oz.qa('.oz-dlg .oz-row.done').length, 3);
+for (const n of [1,2,3]) {
+  assert.equal(db['stu-ahmet'].pc.v.lessons['uygulama-'+n].done,true);
+  assert.ok(!db['stu-ahmet'].pc.v.logs?.['uygulama-'+n]?.some(a=>a.teacher));
+}
+oz.qa('.oz-dlg [data-upto]').at(-1).click();
+await wait(180);
+assert.equal(oz.qa('.oz-dlg .oz-row.done').length,20);
 oz.q('.oz-dlg .oz-close').click();
+
+// Yeni öğrenci ekle ve sil (CRUD create + delete)
+oz.q('#ozAddStu').click();
+await wait(20);
+oz.q('.oz-crudform input[name="ad"]').value = 'Geçici Öğrenci';
+oz.q('.oz-crudform button[type="submit"]').click();
+await wait(150);
+const tempStu = list.find((x) => x.ad === 'Geçici Öğrenci');
+assert.ok(tempStu, 'Yeni öğrenci eklenmeli');
+oz.q(`[data-ozdel="${tempStu.id}"]`).click();
+await wait(150);
+assert.equal(list.find((x) => x.id === tempStu.id), undefined, 'Öğrenci silinmeli');
 
 oz.q('[data-ozf="Robotik · Sabah"]').click();
 await wait(30);
@@ -271,7 +354,7 @@ oz.q('.oz-dlg [data-upto="1"]').click();
 await wait(120);
 assert.equal(db['stu-1']['robo-ilerleme-v2'].v[8]?.done, true, 'Robotik 2. hafta (8. bölüm) tamamlanmalı');
 oz.q('.oz-dlg .oz-close').click();
-console.log('live teacher summary (#ozet) + week editor passed');
+console.log('live teacher summary (#ozet) + admin CRUD + week editor passed');
 oz.close();
 
 // 4. Oturumu kapat: bekleyen kayıt önce sunucuya gider; girişte başka öğrencinin eşitlenmiş kaydı silinir

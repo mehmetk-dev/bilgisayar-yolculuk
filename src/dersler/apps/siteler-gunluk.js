@@ -15,6 +15,10 @@ const errOf = (st, k) => (st.err?.[k] ? `<small class="wf-err">⚠ ${st.err[k]}<
 const errTop = (st) => (st.err && Object.keys(st.err).length ? '<div class="wf-errtop">⚠ Lütfen kırmızıyla işaretli alanları düzeltin.</div>' : '');
 const val = (st, k) => esc(st.form?.[k] ?? '');
 
+// Satır içi SVG ikon yardımcısı (tümü çevrimdışı)
+const ic = (d, cls = '', vb = '0 0 24 24', fill = 'none', sw = 1.9) =>
+  `<svg class="${cls}" viewBox="${vb}" fill="${fill}" stroke="${fill === 'none' ? 'currentColor' : 'none'}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+
 export const KURS_TC = '12345678950';
 export const KURS_SIFRE = 'Kurs2026';
 // “İlk e-Devlet şifrenizi alın” dersi: state.ilk varken yalnızca zarftaki geçici şifre geçer, ardından yeni şifre istenir
@@ -42,6 +46,50 @@ const SERVICES = [
   { id: 'hat', name: 'Mobil Hat Sorgulama (Adıma Kayıtlı Hatlar)', kurum: 'Bilgi Teknolojileri ve İletişim Kurumu', keys: ['hat', 'telefon', 'gsm', 'numara', 'operatör'] },
   { id: 'sirket', name: 'Şirket Ortaklık Bilgileri (Adıma Kayıtlı Şirketler)', kurum: 'Ticaret Bakanlığı', keys: ['şirket', 'sirket', 'ortak', 'ticaret'] },
 ];
+
+const ED_ICONS = {
+  yerlesim: ic('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/>'),
+  sgk: ic('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>'),
+  adli: ic('<path d="M12 3v18"/><path d="M5 7h14"/><path d="M6 7l-2.5 5.5a3 3 0 0 0 5 0z"/><path d="M18 7l-2.5 5.5a3 3 0 0 0 5 0z"/><path d="M8 21h8"/>'),
+  recete: ic('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 8v6M9 11h6"/><path d="M8 17h8"/>'),
+  arac: ic('<path d="M5 11l2-5h10l2 5"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>'),
+  emekli: ic('<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/>'),
+  hat: ic('<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/><path d="M10 7.5a3 3 0 0 1 4 0"/>'),
+  sirket: ic('<path d="M3 21h18"/><path d="M5 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16"/><path d="M15 9h3a1 1 0 0 1 1 1v11"/><path d="M8.5 8h.01M11.5 8h.01M8.5 12h.01M11.5 12h.01M8.5 16h.01M11.5 16h.01"/>'),
+  dogrula: ic('<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 8v8M11 8v8M14 8v8M16 8v8"/>'),
+};
+
+const ED_LOGO_SVG = `<svg class="ed-emblem" viewBox="0 0 44 44" aria-hidden="true">
+  <rect x="2" y="2" width="40" height="40" rx="11" fill="#c8102e"/>
+  <rect x="4.5" y="4.5" width="35" height="35" rx="8.5" fill="none" stroke="#ffffff55" stroke-width="1"/>
+  <path d="M26.5 14.5a9.2 9.2 0 1 0 0 15 7.4 7.4 0 1 1 0-15z" fill="#fff"/>
+  <path d="m28.5 18.6.9 2.6 2.7.1-2.1 1.6.7 2.6-2.2-1.5-2.2 1.5.7-2.6-2.1-1.6 2.7-.1z" fill="#fff"/>
+  <path d="M14 33.5h16" stroke="#ffffffcc" stroke-width="1.6" stroke-linecap="round"/>
+</svg>`;
+
+const ED_PHONE_IC = ic('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>', 'ed-ico-xs');
+const ED_SEARCH_IC = ic('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', 'ed-ico-sm');
+const ED_LOCK_IC = ic('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', 'ed-ico-sm');
+const ED_CHEV_IC = ic('<path d="m9 18 6-6-6-6"/>', 'ed-chev');
+const ED_HERO_PATTERN = `<svg class="ed-hero-pat" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1.2">
+    <circle cx="680" cy="70" r="140"/><circle cx="680" cy="70" r="210"/><circle cx="680" cy="70" r="280"/>
+    <path d="M0 290 Q200 180 400 260 T800 200"/>
+    <path d="M0 320 Q220 220 440 290 T800 240"/>
+    <path d="M90 320V160a45 45 0 0 1 90 0v160"/>
+    <path d="M210 320V190a38 38 0 0 1 76 0v130"/>
+    <rect x="615" y="130" width="130" height="130" rx="24" transform="rotate(22 680 195)"/>
+  </g>
+</svg>`;
+
+const ED_QUICK = [
+  ['İkametgâh', 'www.turkiye.gov.tr/hizmet/yerlesim'],
+  ['SGK Hizmet Dökümü', 'www.turkiye.gov.tr/hizmet/sgk'],
+  ['Adli Sicil', 'www.turkiye.gov.tr/hizmet/adli'],
+  ['Emekli Aylığı', 'www.turkiye.gov.tr/hizmet/emekli'],
+  ['Mobil Hat', 'www.turkiye.gov.tr/hizmet/hat'],
+];
+
 // Belge vermeyen, bilgi gösteren hizmetler (14. hafta: emekli aylığı, kayıtlı hatlar, şirket ortaklığı)
 const INFO = {
   emekli: `<table class="nb-tbl"><tr><th>Dönem</th><th>Aylık</th><th>Kesinti</th><th>Ödenen</th><th>Ödeme günü</th></tr>
@@ -55,11 +103,38 @@ const INFO = {
   sirket: '<div class="ed-ok">✅ Adınıza kayıtlı bir şirket ya da şirket ortaklığı bulunmamaktadır.</div><p class="ed-note">Kimlik bilgileriniz ele geçirilirse adınıza şirket kurulup borç çıkarılabilir. Yılda bir kez bu sayfaya bakmak iyi bir alışkanlıktır.</p>',
 };
 const AMAC = ['Resmî kuruma verilecek', 'Bankaya verilecek', 'İşverene verilecek', 'Okula verilecek'];
-const edHead = (st) => `<div class="ed-topbar"><span>T.C. Cumhurbaşkanlığı Dijital Dönüşüm Ofisi</span><span>☎ e-Devlet Çağrı Merkezi: 160</span></div>
-  <header class="ed-head"><a class="ed-brand" data-href="www.turkiye.gov.tr">🇹🇷 <span><b>e-Devlet Kapısı</b><small>turkiye.gov.tr</small></span></a><nav><a data-href="www.turkiye.gov.tr">Ana Sayfa</a><a data-href="www.turkiye.gov.tr/dogrula">Belge Doğrulama</a>
-  ${st.user ? `<span class="ed-user">👤 ${esc(st.userName)}</span><button type="button" class="ed-out" data-act="logout">⏻ Çıkış</button>` : '<a class="ed-girisbtn" data-href="www.turkiye.gov.tr/giris">Giriş Yap</a>'}</nav></header>`;
-const edFoot = '<footer class="ed-foot"><span>© 2026 T.C. e-Devlet Kapısı · Tüm hakları saklıdır.</span><span>Alo 160 · Gizlilik ve Güvenlik</span></footer>';
-const searchBox = (q = '') => `<form class="ed-search" data-act="search"><input name="q" value="${esc(q)}" placeholder="Merhaba, size nasıl yardım edebilirim? (ör. ikametgâh)" autocomplete="off"><button>🔍 Ara</button></form>`;
+
+const edHead = (st) => `<div class="ed-topbar"><span>T.C. Cumhurbaşkanlığı Dijital Dönüşüm Ofisi · Resmî Hizmet Kapısı</span><span class="ed-call">${ED_PHONE_IC} e-Devlet Çağrı Merkezi: <b>160</b></span></div>
+  <header class="ed-head">
+    <a class="ed-brand" data-href="www.turkiye.gov.tr">${ED_LOGO_SVG}<span><b>e-Devlet Kapısı</b><small>turkiye.gov.tr</small></span></a>
+    <nav>
+      <a data-href="www.turkiye.gov.tr">Ana Sayfa</a>
+      <a data-href="www.turkiye.gov.tr/dogrula">Belge Doğrulama</a>
+      ${st.user ? `<span class="ed-user"><i class="ed-uav">${esc((st.userName || 'K')[0].toUpperCase())}</i>${esc(st.userName)}</span><button type="button" class="ed-out" data-act="logout">Çıkış</button>` : '<a class="ed-girisbtn" data-href="www.turkiye.gov.tr/giris">Giriş Yap</a>'}
+    </nav>
+  </header>`;
+
+const edCrumb = (label, mid = '') => `<nav class="ed-crumb" aria-label="Sayfa yolu"><a data-href="www.turkiye.gov.tr">Ana Sayfa</a><span>›</span>${mid ? `<span>${esc(mid)}</span><span>›</span>` : ''}<strong>${esc(label)}</strong></nav>`;
+
+const edFoot = `<footer class="ed-foot">
+  <div class="ed-foot-grid">
+    <div>
+      <div class="ed-fbrand">${ED_LOGO_SVG}<span><b>e-Devlet Kapısı</b><small>Bilgi ve İletişim Teknolojileri Kurumsal Platformu</small></span></div>
+      <p>Kamu hizmetlerine güvenli, hızlı ve tek noktadan erişim sağlamak amacıyla hazırlanmış alıştırma benzetimidir.</p>
+    </div>
+    <div>
+      <b>Yardım ve Destek</b>
+      <ul><li>Alo 160 Çağrı Merkezi (7/24)</li><li>Erişilebilirlik Özellikleri</li><li>Sıkça Sorulan Sorular</li></ul>
+    </div>
+    <div>
+      <b>Güvenlik ve Gizlilik</b>
+      <ul><li>Gizlilik ve Güvenlik Bildirimi</li><li>Kullanım Şartları</li><li>Kişisel Verilerin Korunması</li></ul>
+    </div>
+  </div>
+  <div class="ed-foot-bot"><span>© 2026 T.C. e-Devlet Kapısı · Tüm hakları saklıdır.</span><span>Alo 160 · Erişilebilirlik · Gizlilik</span></div>
+</footer>`;
+
+const searchBox = (q = '') => `<form class="ed-search" data-act="search">${ED_SEARCH_IC}<input name="q" value="${esc(q)}" placeholder="Merhaba, size nasıl yardım edebilirim?" autocomplete="off" aria-label="Hizmet ara"><button type="submit">Ara</button></form>`;
 
 const BARKOD_SVG = '<svg width="180" height="36" viewBox="0 0 180 36" aria-hidden="true"><g fill="#111"><rect x="4" y="2" width="3" height="32"/><rect x="9" y="2" width="1.5" height="32"/><rect x="13" y="2" width="4" height="32"/><rect x="20" y="2" width="2" height="32"/><rect x="25" y="2" width="1.5" height="32"/><rect x="29" y="2" width="3.5" height="32"/><rect x="36" y="2" width="2" height="32"/><rect x="41" y="2" width="4" height="32"/><rect x="48" y="2" width="1.5" height="32"/><rect x="52" y="2" width="3" height="32"/><rect x="58" y="2" width="2" height="32"/><rect x="63" y="2" width="4" height="32"/><rect x="70" y="2" width="1.5" height="32"/><rect x="74" y="2" width="3" height="32"/><rect x="80" y="2" width="2" height="32"/><rect x="85" y="2" width="3.5" height="32"/><rect x="92" y="2" width="1.5" height="32"/><rect x="96" y="2" width="4" height="32"/><rect x="103" y="2" width="2" height="32"/><rect x="108" y="2" width="3" height="32"/><rect x="114" y="2" width="1.5" height="32"/><rect x="118" y="2" width="4" height="32"/><rect x="125" y="2" width="2" height="32"/><rect x="130" y="2" width="3.5" height="32"/><rect x="137" y="2" width="1.5" height="32"/><rect x="141" y="2" width="3" height="32"/><rect x="147" y="2" width="2" height="32"/><rect x="152" y="2" width="4" height="32"/><rect x="159" y="2" width="1.5" height="32"/><rect x="163" y="2" width="3" height="32"/><rect x="169" y="2" width="3" height="32"/></g></svg>';
 
@@ -78,82 +153,140 @@ const EDEVLET = {
   name: 'e-Devlet Kapısı', secure: true,
   render(path, q, ctx) {
     const st = ctx.state, head = edHead(st);
+    const edPage = (title, body) => page(title, `${head}${body}${edFoot}`, 'ed-site');
     // En son bakılan hizmet ya da arama: üstteki “Giriş yap”la girilirse oraya dönülür
     if (path !== '/giris' && path !== '/onay') st.came = /^\/(ara|hizmet\/)/.test(path) ? [path, q] : null;
     if (st.mustChange) {
-      return page('e-Devlet Kapısı: Yeni şifre', `${head}<form class="ed-login" data-act="newpass"><h1>🔑 Yeni şifrenizi belirleyin</h1>
-        <p>Zarftaki şifre <b>geçicidir</b>. Devam etmek için yalnızca sizin bileceğiniz yeni bir şifre belirleyin.</p>
-        <ul class="ed-small"><li>En az 8 karakter, harf ve rakam birlikte (12 ve üzeri daha iyi)</li><li>Doğum tarihiniz, T.C. numaranız, 1234 gibi kolay şeyler olmasın</li><li>Zarftaki şifreyle aynı olmasın</li></ul>
-        ${st.err?.yeni ? `<div class="wf-errtop">⚠ ${st.err.yeni}</div>` : ''}
-        <label>Yeni şifre<input name="s1" type="password" autocomplete="off"></label>
-        <label>Yeni şifre (tekrar)<input name="s2" type="password" autocomplete="off"></label>
-        <button class="ed-btn">Şifremi Değiştir</button><p class="ed-small">Alıştırma kuralları. Gerçek sitede kurallar bu ekranda yazar; onlara uyun.</p></form>`);
+      return edPage('e-Devlet Kapısı: Yeni şifre', `<div class="ed ed-login-wrap">${edCrumb('Yeni Şifre Belirleme', 'Kimlik Doğrulama')}<form class="ed-login" data-act="newpass">
+        <div class="ed-login-stripe"></div>
+        <div class="ed-login-body">
+          <div class="ed-login-head">${ED_LOGO_SVG}<div><h1>Yeni şifrenizi belirleyin</h1><small>İlk giriş güvenlik adımı</small></div></div>
+          <p>Zarftaki şifre <b>geçicidir</b>. Devam etmek için yalnızca sizin bileceğiniz yeni bir şifre belirleyin.</p>
+          <ul class="ed-pass-rules"><li>En az 8 karakter, harf ve rakam birlikte (12 ve üzeri daha iyi)</li><li>Doğum tarihiniz, T.C. numaranız, 1234 gibi kolay şeyler olmasın</li><li>Zarftaki şifreyle aynı olmasın</li></ul>
+          ${st.err?.yeni ? `<div class="wf-errtop">⚠ ${st.err.yeni}</div>` : ''}
+          <label>Yeni şifre<input name="s1" type="password" autocomplete="off"></label>
+          <label>Yeni şifre (tekrar)<input name="s2" type="password" autocomplete="off"></label>
+          <button class="ed-btn">Şifremi Değiştir</button>
+          <p class="ed-small">Alıştırma kuralları. Gerçek sitede kurallar bu ekranda yazar; onlara uyun.</p>
+        </div>
+      </form></div>`);
     }
     if (path === '/onay') {
-      if (!st.user || st.back !== 'enabiz') return page('e-Devlet Kapısı', `${head}<div class="ed"><h1>Bekleyen bir istek yok</h1><p>Başka bir uygulamadan gelen bir giriş isteği görünmüyor.</p></div>`);
-      return page('e-Devlet Kapısı: Onay', `${head}<div class="ed"><h1>🩺 e-Nabız kimliğinizi öğrenmek istiyor</h1><p>e-Nabız uygulamasına giriş yapabilmeniz için aşağıdaki bilgileriniz <b>e-Devlet</b> tarafından e-Nabız'a aktarılacak:</p>
-        <ul><li>T.C. Kimlik Numarası</li><li>Ad ve soyad</li></ul><p class="ed-note">Şifreniz e-Nabız'a <b>verilmez</b>. Yalnızca beklediğiniz bir uygulamaysa onaylayın.</p>
-        <p><button type="button" class="ed-btn" data-act="consent">Onayla ve e-Nabız'a dön</button><button type="button" class="ed-btn ghost" data-act="consentNo">Vazgeç</button></p></div>`);
+      if (!st.user || st.back !== 'enabiz') return edPage('e-Devlet Kapısı', `<div class="ed">${edCrumb('Uygulama Onayı')}<div class="ed-panel"><h1>Bekleyen bir istek yok</h1><p>Başka bir uygulamadan gelen bir giriş isteği görünmüyor.</p><a class="ed-btn ghost" data-href="www.turkiye.gov.tr">Ana sayfaya dön</a></div></div>`);
+      return edPage('e-Devlet Kapısı: Onay', `<div class="ed">${edCrumb('e-Nabız Giriş Onayı', 'Kimlik Doğrulama')}<div class="ed-panel">
+        <div class="ed-phead"><span class="ed-icbox">${ED_LOCK_IC}</span><div><h1>e-Nabız kimliğinizi öğrenmek istiyor</h1><p class="ed-kurum">T.C. Sağlık Bakanlığı · Güvenli kimlik aktarımı</p></div></div>
+        <p>e-Nabız uygulamasına giriş yapabilmeniz için aşağıdaki bilgileriniz <b>e-Devlet</b> tarafından e-Nabız'a aktarılacak:</p>
+        <ul class="ed-sharelist"><li>T.C. Kimlik Numarası</li><li>Ad ve soyad</li></ul>
+        <p class="ed-note">Şifreniz e-Nabız'a <b>verilmez</b>. Yalnızca beklediğiniz bir uygulamaysa onaylayın.</p>
+        <div class="ed-actions"><button type="button" class="ed-btn" data-act="consent">Onayla ve e-Nabız'a dön</button><button type="button" class="ed-btn ghost" data-act="consentNo">Vazgeç</button></div>
+      </div></div>`);
     }
     if (path === '/giris') {
       const geldi = st.back === 'enabiz' ? '<div class="ed-note">🩺 <b>e-Nabız</b> sizi buraya yönlendirdi. Kimliğinizi yalnızca e-Devlet doğrular; şifrenizi e-Nabız görmez. Adres çubuğunda <b>turkiye.gov.tr</b> yazdığına dikkat edin.</div>' : '';
-      return page('e-Devlet Kapısı: Giriş', `${head}<form class="ed-login" data-act="login">${geldi}<h1>Kimliğinizi doğrulayın</h1><p class="ed-tabs"><b>🔑 e-Devlet Şifresi</b> <span>📱 Mobil İmza</span> <span>💳 e-İmza</span></p>
-        ${errTop(st)}<label>T.C. Kimlik No<input name="tc" inputmode="numeric" maxlength="11" autocomplete="off" value="${val(st, 'tc')}"></label>${errOf(st, 'tc')}
-        <label>e-Devlet Şifresi<input name="sifre" type="password" autocomplete="off"></label>${errOf(st, 'sifre')}
-        <button class="ed-btn">Giriş Yap</button>${st.flash ? `<div class="ed-ok">${st.flash}</div>` : ''}<p class="ed-small">Şifreniz yoksa kimliğinizle PTT\'den alabilirsiniz. Şifrenizi kimseyle paylaşmayın.</p></form>`);
+      return edPage('e-Devlet Kapısı: Giriş', `<div class="ed ed-login-wrap">
+        <form class="ed-login" data-act="login">
+          <div class="ed-login-stripe"></div>
+          <div class="ed-login-head">${ED_LOGO_SVG}<div><h1>Kimlik Doğrulama Sistemi</h1><small>giris.turkiye.gov.tr · Güvenli Giriş</small></div></div>
+          <div class="ed-tabs" role="tablist" aria-label="Doğrulama yöntemleri">
+            <b role="tab" aria-selected="true" class="on">e-Devlet Şifresi</b>
+            <span role="tab" aria-selected="false">Mobil İmza</span>
+            <span role="tab" aria-selected="false">e-İmza</span>
+            <span role="tab" aria-selected="false">T.C. Kimlik Kartı</span>
+            <span role="tab" aria-selected="false">İnternet Bankacılığı</span>
+          </div>
+          <div class="ed-login-body">
+            ${geldi}
+            <div class="ed-secbox">${ED_LOCK_IC}<div><b>Güvenlik Uyarısı:</b> Adres çubuğunda <b>turkiye.gov.tr</b> yazdığından emin olun. Resmî e-Devlet Kapısı sizden e-posta veya telefonla şifre istemez.</div></div>
+            ${errTop(st)}
+            <label>T.C. Kimlik No<input name="tc" inputmode="numeric" maxlength="11" placeholder="11 haneli T.C. Kimlik Numaranız" autocomplete="off" value="${val(st, 'tc')}"></label>${errOf(st, 'tc')}
+            <label>e-Devlet Şifresi<input name="sifre" type="password" placeholder="e-Devlet şifreniz" autocomplete="off"></label>${errOf(st, 'sifre')}
+            <button class="ed-btn">Giriş Yap</button>
+            ${st.flash ? `<div class="ed-ok">${st.flash}</div>` : ''}
+            <p class="ed-small">e-Devlet şifreniz yoksa kimliğinizle PTT şubelerinden alabilirsiniz. Şifrenizi kimseyle paylaşmayın.</p>
+          </div>
+        </form>
+      </div>`);
     }
-    if (path === '/cikis') return page('e-Devlet Kapısı', `${head}<div class="ed"><h1>✅ Güvenli çıkış yaptınız</h1><p>Ortak kullanılan bilgisayarlarda işiniz bitince her zaman <b>Çıkış</b> yapın.</p></div>`);
+    if (path === '/cikis') return edPage('e-Devlet Kapısı', `<div class="ed">${edCrumb('Güvenli Çıkış')}<div class="ed-panel ed-exit">
+      <div class="ed-ok"><b>Güvenli çıkış yaptınız.</b><br>Oturumunuz başarıyla sonlandırıldı.</div>
+      <p>Ortak kullanılan bilgisayarlarda işiniz bitince her zaman <b>Çıkış</b> yapın ve tarayıcı sekmesini kapatın.</p>
+      <div class="ed-actions"><a class="ed-btn" data-href="www.turkiye.gov.tr">Ana Sayfaya Dön</a><a class="ed-btn ghost" data-href="www.turkiye.gov.tr/giris">Yeniden Giriş Yap</a></div>
+    </div></div>`);
     if (path === '/ara') {
       const t = q.toLocaleLowerCase('tr');
       const hits = SERVICES.filter((s) => s.keys.some((k) => t.includes(k) || k.includes(t)) || s.name.toLocaleLowerCase('tr').includes(t));
-      return page(`${q} - e-Devlet`, `${head}<div class="ed">${searchBox(q)}<h2>“${esc(q)}” için ${hits.length} hizmet</h2>
-        ${hits.map((s) => `<a class="ed-row" data-href="www.turkiye.gov.tr/hizmet/${s.id}"><b>${esc(s.name)}</b><small>${esc(s.kurum)}</small></a>`).join('') || '<p>Hizmet bulunamadı. Başka bir kelimeyle arayın.</p>'}</div>`);
+      return edPage(`${q} - e-Devlet`, `<div class="ed">${edCrumb(`Arama: ${q}`, 'e-Hizmetler')}
+        <div class="ed-phead ed-phead-search"><h1>Arama Sonuçları</h1>${searchBox(q)}<p class="ed-kurum">“${esc(q)}” için <b>${hits.length}</b> hizmet bulundu</p></div>
+        <div class="ed-rows">${hits.map((s) => `<a class="ed-row" data-href="www.turkiye.gov.tr/hizmet/${s.id}"><span class="ed-icbox">${ED_ICONS[s.id]}</span><span class="ed-rtxt"><b>${esc(s.name)}</b><small>${esc(s.kurum)}</small></span>${ED_CHEV_IC}</a>`).join('') || '<div class="ed-panel"><p>Hizmet bulunamadı. “ikametgâh”, “sgk” veya “adli sicil” gibi başka bir kelimeyle arayın.</p></div>'}</div></div>`);
     }
     const m = path.match(/^\/hizmet\/(\w+)/);
     if (m) {
       const svc = SERVICES.find((s) => s.id === m[1]);
-      if (!svc) return page('Sayfa bulunamadı', `${head}<div class="ed"><h1>404 · Sayfa bulunamadı</h1></div>`);
+      if (!svc) return edPage('Sayfa bulunamadı', `<div class="ed">${edCrumb('404')}<div class="ed-panel"><h1>404 · Sayfa bulunamadı</h1><a class="ed-btn ghost" data-href="www.turkiye.gov.tr">Ana sayfaya dön</a></div></div>`);
+      const phead = `<div class="ed-phead"><span class="ed-icbox">${ED_ICONS[svc.id]}</span><div><h1>${esc(svc.name)}</h1><p class="ed-kurum">${esc(svc.kurum)}</p></div></div>`;
       if (!st.user) {
-        return page(svc.name, `${head}<div class="ed"><h1>${esc(svc.name)}</h1><p class="ed-kurum">${esc(svc.kurum)}</p><div class="ed-note">🔒 Bu hizmeti kullanmak için <b>giriş yapmalısınız</b>.</div>
-          <button type="button" class="ed-btn" data-act="needLogin" data-next="${path}">Giriş Yap</button></div>`);
+        return edPage(svc.name, `<div class="ed">${edCrumb(svc.name, svc.kurum)}<div class="ed-panel">${phead}
+          <div class="ed-secbox">${ED_LOCK_IC}<div>Bu hizmeti kullanabilmek için kimliğinizi doğrulamanız ve <b>giriş yapmanız</b> gerekmektedir.</div></div>
+          <div class="ed-actions"><button type="button" class="ed-btn" data-act="needLogin" data-next="${path}">Giriş Yap</button><a class="ed-btn ghost" data-href="www.turkiye.gov.tr">Ana sayfaya dön</a></div></div></div>`);
       }
       const doc = st.docs?.[svc.id];
       if (!svc.belge) {
         if (INFO[svc.id]) setTimeout(() => ctx.emit('edevlet-view', { svc: svc.id }), 0);
-        return page(svc.name, `${head}<div class="ed"><h1>${esc(svc.name)}</h1><p class="ed-kurum">${esc(svc.kurum)}</p>${INFO[svc.id] || '<p>Bu hizmette kayıtlı bilgi bulunmamaktadır.</p>'}</div>`);
+        return edPage(svc.name, `<div class="ed">${edCrumb(svc.name, svc.kurum)}<div class="ed-panel">${phead}${INFO[svc.id] || '<p>Bu hizmette kayıtlı bilgi bulunmamaktadır.</p>'}</div></div>`);
       }
-      return page(svc.name, `${head}<div class="ed"><h1>${esc(svc.name)}</h1><p class="ed-kurum">${esc(svc.kurum)}</p>
-        ${doc ? `<div class="ed-ok">✅ Belgeniz oluşturuldu.<br>Barkod numarası: <b>${doc.barkod}</b></div>
-          <p><button type="button" class="ed-btn" data-act="dl" data-svc="${svc.id}">📄 Belgeyi indir (PDF)</button>
-          <a class="ed-btn ghost" data-href="www.turkiye.gov.tr/belge/${svc.id}">👁 Belgeyi görüntüle</a></p>
+      return edPage(svc.name, `<div class="ed">${edCrumb(svc.name, svc.kurum)}<div class="ed-panel">${phead}
+        ${doc ? `<div class="ed-ok"><b>✅ Belgeniz oluşturuldu.</b><br>Barkod numarası: <b>${doc.barkod}</b></div>
+          <div class="ed-actions"><button type="button" class="ed-btn" data-act="dl" data-svc="${svc.id}">📄 Belgeyi indir (PDF)</button>
+          <a class="ed-btn ghost" data-href="www.turkiye.gov.tr/belge/${svc.id}">👁 Belgeyi görüntüle</a></div>
           <p class="ed-small">Belgeyi yazdırıp götürebilir ya da e-postayla gönderebilirsiniz. Alan kurum barkoddan doğruluğunu kontrol eder.</p>`
         : `<form class="ed-form" data-act="make" data-svc="${svc.id}">${errTop(st)}<fieldset><legend>Belge kimin için?</legend><label><input type="radio" name="kim" value="kendim" checked> Kendim</label><label><input type="radio" name="kim" value="hane"> Hane halkımdan biri</label></fieldset>
           <label>Belge nereye verilecek?<select name="amac"><option value="">Seçiniz</option>${AMAC.map((a) => `<option>${a}</option>`).join('')}</select></label>${errOf(st, 'amac')}
-          <button class="ed-btn">Belge Oluştur</button></form>`}</div>`);
+          <button class="ed-btn">Belge Oluştur</button></form>`}</div></div>`);
     }
     const bm = path.match(/^\/belge\/(\w+)/);
     if (bm) {
       // Belge önizlemesi: hizmet sayfasından ayrı ekran; indirilen PDF'nin birebir görünümü
       const svc = SERVICES.find((s) => s.id === bm[1]);
       const doc = svc && st.docs?.[svc.id];
-      if (!doc) return page('Belge bulunamadı', `${head}<div class="ed"><h1>Belge bulunamadı</h1><p class="ed-note">Önce hizmeti açıp <b>Belge Oluştur</b>'a basın; oluşturulan belgeyi buradan görüntüleyebilirsiniz.</p></div>`);
+      if (!doc) return edPage('Belge bulunamadı', `<div class="ed">${edCrumb('Belge Önizleme')}<div class="ed-panel"><h1>Belge bulunamadı</h1><p class="ed-note">Önce hizmeti açıp <b>Belge Oluştur</b>'a basın; oluşturulan belgeyi buradan görüntüleyebilirsiniz.</p></div></div>`);
       setTimeout(() => ctx.emit('edevlet-doc-view', { svc: svc.id }), 0);
-      return page(`${svc.name} (önizleme)`, `${head}<div class="ed"><h1>${esc(svc.name.replace(/ Sorgulama$/, ''))} Belgesi</h1>
-        <p class="ed-kurum">${esc(svc.kurum)} · belge önizlemesi</p>
+      return edPage(`${svc.name} (önizleme)`, `<div class="ed">${edCrumb('Belge Önizleme', svc.kurum)}<div class="ed-panel">
+        <div class="ed-phead"><span class="ed-icbox">${ED_ICONS[svc.id]}</span><div><h1>${esc(svc.name.replace(/ Sorgulama$/, ''))} Belgesi</h1><p class="ed-kurum">${esc(svc.kurum)} · Barkodlu belge önizlemesi</p></div></div>
         <div class="pdf-doc ed-prev">${belgeHtml(svc, st, ctx.desk, doc.barkod, doc.amac)}</div>
-        <p><button type="button" class="ed-btn" data-act="dl" data-svc="${svc.id}">📄 Belgeyi indir (PDF)</button>
-        <a class="ed-btn ghost" data-href="www.turkiye.gov.tr/hizmet/${svc.id}">Hizmet sayfasına dön</a></p>
-        <p class="ed-small">Önizleme yazdırılacak belgenin aynısıdır: adı soyadı, kurum, amaç ve barkod numarası belgede yazar.</p></div>`);
+        <div class="ed-actions"><button type="button" class="ed-btn" data-act="dl" data-svc="${svc.id}">📄 Belgeyi indir (PDF)</button>
+        <a class="ed-btn ghost" data-href="www.turkiye.gov.tr/hizmet/${svc.id}">Hizmet sayfasına dön</a></div>
+        <p class="ed-small">Önizleme yazdırılacak belgenin aynısıdır: adı soyadı, kurum, amaç ve barkod numarası belgede yazar.</p></div></div>`);
     }
     if (path === '/dogrula') {
       const r = st.verify;
-      return page('Barkodlu Belge Doğrulama', `${head}<div class="ed"><h1>Barkodlu Belge Doğrulama</h1><form class="ed-form" data-act="verify"><label>Barkod numarası<input name="barkod" autocomplete="off" placeholder="NVI-0000-0000" value="${esc(r?.barkod || '')}"></label><button class="ed-btn">Doğrula</button></form>
-        ${r ? (r.ok ? `<div class="ed-ok">✅ Bu belge gerçektir: ${esc(r.name)}</div>` : '<div class="ed-bad">❌ Bu barkodla bir belge bulunamadı. Belge sahte olabilir.</div>') : ''}</div>`);
+      return edPage('Barkodlu Belge Doğrulama', `<div class="ed">${edCrumb('Barkodlu Belge Doğrulama')}<div class="ed-panel">
+        <div class="ed-phead"><span class="ed-icbox">${ED_ICONS.dogrula}</span><div><h1>Barkodlu Belge Doğrulama</h1><p class="ed-kurum">Size verilen bir e-Devlet belgesinin gerçek olup olmadığını kontrol edin</p></div></div>
+        <form class="ed-form" data-act="verify"><label>Barkod numarası<input name="barkod" autocomplete="off" placeholder="NVI-0000-0000" value="${esc(r?.barkod || '')}"></label><button class="ed-btn">Doğrula</button></form>
+        ${r ? (r.ok ? `<div class="ed-ok">✅ Bu belge gerçektir: ${esc(r.name)}</div>` : '<div class="ed-bad">❌ Bu barkodla bir belge bulunamadı. Belge sahte olabilir.</div>') : ''}</div></div>`);
     }
-    return page('e-Devlet Kapısı', `${head}<section class="ed-hero"><div class="ed-hero-in">${st.user ? `<h1>Hoş geldiniz, ${esc(st.userName)}</h1>` : '<h1>Kamu Hizmetlerine Tek Noktadan Erişim</h1>'}${searchBox()}</div></section>
-      <div class="ed"><h2>En Çok Kullanılan Hizmetler</h2>
-      <div class="ed-grid">${SERVICES.map((s) => `<a class="ed-card" data-href="www.turkiye.gov.tr/hizmet/${s.id}">${esc(s.name)}<small>${esc(s.kurum)}</small></a>`).join('')}<a class="ed-card" data-href="www.turkiye.gov.tr/dogrula">🔎 Barkodlu Belge Doğrulama<small>Size verilen bir belgenin gerçek olup olmadığını kontrol edin</small></a></div>
-      ${st.user ? '' : '<p class="ed-note">Hizmetlerin çoğu için <b>Giriş yap</b> gerekir. e-Devlet şifrenizi PTT’den alabilirsiniz.</p>'}</div>${edFoot}`);
+    return edPage('e-Devlet Kapısı', `<section class="ed-hero">${ED_HERO_PATTERN}<div class="ed-hero-in">
+        ${st.user ? `<h1>Hoş geldiniz, ${esc(st.userName)}</h1><p class="ed-hero-sub">Kamu hizmetlerinize güvenle ve tek noktadan ulaşın.</p>` : '<h1>Merhaba, size nasıl yardım edebilirim?</h1><p class="ed-hero-sub">Kamu hizmetlerine hızlı, güvenli ve tek noktadan erişim.</p>'}
+        ${searchBox()}
+        <div class="ed-quick"><span>Sık arananlar:</span>${ED_QUICK.map(([lbl, href]) => `<a data-href="${href}">${lbl}</a>`).join('')}</div>
+      </div></section>
+      <div class="ed-catbar"><div class="ed-catbar-in">
+        <a class="ed-ctab on" data-href="www.turkiye.gov.tr">e-Hizmetler</a>
+        <span class="ed-ctab">Kurumlar</span>
+        <span class="ed-ctab">Belediyeler</span>
+        <span class="ed-ctab">Firmalar</span>
+        <span class="ed-ctab">Üniversiteler</span>
+      </div></div>
+      <div class="ed">
+        <div class="ed-sec-head"><h2>En Çok Kullanılan Hizmetler</h2><small>${SERVICES.length + 1} popüler işlem</small></div>
+        <div class="ed-grid">${SERVICES.map((s) => `<a class="ed-card" data-href="www.turkiye.gov.tr/hizmet/${s.id}"><span class="ed-icbox">${ED_ICONS[s.id]}</span><span class="ed-ctxt"><b>${esc(s.name)}</b><small>${esc(s.kurum)}</small></span>${ED_CHEV_IC}</a>`).join('')}<a class="ed-card" data-href="www.turkiye.gov.tr/dogrula"><span class="ed-icbox dogrula">${ED_ICONS.dogrula}</span><span class="ed-ctxt"><b>Barkodlu Belge Doğrulama</b><small>Size verilen bir belgenin gerçek olup olmadığını kontrol edin</small></span>${ED_CHEV_IC}</a></div>
+        ${st.user ? '' : '<div class="ed-note ed-home-note">Hizmetlerin çoğu için <b>Giriş Yap</b> gerekir. e-Devlet şifrenizi kimliğinizle PTT şubelerinden alabilirsiniz.</div>'}
+        <div class="ed-stats">
+          <div><strong>65+ Milyon</strong><span>Kullanıcı</span></div>
+          <div><strong>8.000+</strong><span>Hizmet</span></div>
+          <div><strong>1.000+</strong><span>Kurum</span></div>
+          <div><strong>7/24</strong><span>Kesintisiz Erişim</span></div>
+        </div>
+      </div>`);
   },
   act(a, v, ctx, el) {
     const st = ctx.state;
@@ -238,40 +371,90 @@ function days(desk) {
 }
 const dayLabel = (d) => d.toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'long' });
 
+const MH_LOGO_SVG = `<svg class="mh-logo" viewBox="0 0 44 44" aria-hidden="true">
+  <rect x="2" y="2" width="40" height="40" rx="12" fill="#00897b"/>
+  <path d="M15 11v8a7 7 0 0 0 14 0v-8" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"/>
+  <path d="M22 26v4a4 4 0 0 0 8 0v-2" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="30" cy="25" r="3" fill="#fff"/>
+  <circle cx="15" cy="11" r="2" fill="#fff"/><circle cx="29" cy="11" r="2" fill="#fff"/>
+  <circle cx="36" cy="8" r="5" fill="#d32f2f" stroke="#fff" stroke-width="1.5"/>
+</svg>`;
+const MH_CAL_IC = ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 14h3M13 14h3M8 17h3"/>');
+const MH_LIST_IC = ic('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/>');
+const MH_PULSE_IC = ic('<path d="M3 12h4l2.5-6 4 12 2.5-6h5"/>');
+const MH_INFO_IC = ic('<circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7h.01"/>');
+
 const MHRS = {
   name: 'Merkezi Hekim Randevu Sistemi', secure: true,
   render(path, q, ctx) {
     const st = ctx.state, f = st.form || {};
-    const head = `<div class="mh-topbar"><span>T.C. Sağlık Bakanlığı</span><span>☎ ALO 182 · Randevu Hattı</span></div>
-      <header class="mh-head"><a class="mh-brand" data-href="www.mhrs.gov.tr">🏥 <span><b>MHRS</b><small>Merkezi Hekim Randevu Sistemi</small></span></a><nav><a data-href="www.mhrs.gov.tr" class="${path === '/' ? 'on' : ''}">Ana Sayfa</a><a data-href="www.mhrs.gov.tr/randevu" class="${path === '/randevu' ? 'on' : ''}">Randevu Al</a><a data-href="www.mhrs.gov.tr/randevularim" class="${path === '/randevularim' ? 'on' : ''}">Randevularım</a></nav></header>`;
-    const foot = '<footer class="mh-foot"><span>© 2026 T.C. Sağlık Bakanlığı · Merkezi Hekim Randevu Sistemi</span><span>ALO 182 · KVKK Aydınlatma Metni</span></footer>';
+    const head = `<div class="mh-topbar"><span><i class="mh-reddot"></i>T.C. Sağlık Bakanlığı</span><span class="mh-alo-top">${ED_PHONE_IC} ALO 182 · 7/24 Randevu Hattı</span></div>
+      <header class="mh-head">
+        <a class="mh-brand" data-href="www.mhrs.gov.tr">${MH_LOGO_SVG}<span><b>MHRS</b><small>Merkezi Hekim Randevu Sistemi</small></span></a>
+        <nav><a data-href="www.mhrs.gov.tr" class="${path === '/' ? 'on' : ''}">Ana Sayfa</a><a data-href="www.mhrs.gov.tr/randevu" class="${path === '/randevu' ? 'on' : ''}">Randevu Al</a><a data-href="www.mhrs.gov.tr/randevularim" class="${path === '/randevularim' ? 'on' : ''}">Randevularım</a></nav>
+      </header>`;
+    const foot = `<footer class="mh-foot">
+      <div class="mh-foot-grid">
+        <div><div class="mh-fbrand">${MH_LOGO_SVG}<span><b>MHRS</b><small>T.C. Sağlık Bakanlığı</small></span></div><p>Hastane ve aile hekimi randevularınızı güvenle planlayın.</p></div>
+        <div><b>Hızlı Erişim</b><ul><li>Hastane Randevusu Al</li><li>Aile Hekimi Randevusu</li><li>e-Nabız Sağlık Sistemi</li></ul></div>
+        <div><b>İletişim ve Bilgi</b><ul><li>ALO 182 Randevu Hattı</li><li>KVKK Aydınlatma Metni</li><li>Erişilebilirlik Desteği</li></ul></div>
+      </div>
+      <div class="mh-foot-bot"><span>© 2026 T.C. Sağlık Bakanlığı · Merkezi Hekim Randevu Sistemi</span><span>ALO 182 · KVKK</span></div>
+    </footer>`;
+    const mhCrumb = (lbl) => `<nav class="mh-crumb" aria-label="Sayfa yolu"><a data-href="www.mhrs.gov.tr">Ana Sayfa</a><span>›</span><strong>${esc(lbl)}</strong></nav>`;
     if (path === '/randevu') {
       const dd = days(ctx.desk);
       const sel = (name, list) => `<select name="${name}"><option value="">Seçiniz</option>${list.map((x) => `<option ${f[name] === x ? 'selected' : ''}>${x}</option>`).join('')}</select>`;
-      return page('Randevu al - MHRS', `${head}<form class="wf" data-act="book"><h1>Hastane Randevusu Al</h1><p class="wf-req">* işaretli alanların doldurulması zorunludur.</p>${errTop(st)}
-        <label>T.C. Kimlik No *<input name="tc" maxlength="11" inputmode="numeric" autocomplete="off" value="${val(st, 'tc')}"></label>${errOf(st, 'tc')}
-        <label>Cep telefonu *<input name="tel" placeholder="05XX XXX XX XX" autocomplete="off" value="${val(st, 'tel')}"></label>${errOf(st, 'tel')}
-        <label>Klinik (bölüm) *${sel('klinik', KLINIK)}</label>${errOf(st, 'klinik')}
-        <label>Hastane *${sel('hastane', HASTANE)}</label>${errOf(st, 'hastane')}
+      return page('Randevu al - MHRS', `${head}<div class="ed">${mhCrumb('Randevu Al')}<form class="wf" data-act="book">
+        <div class="mh-fhead"><span class="mh-icbox">${MH_CAL_IC}</span><div><h1>Hastane Randevusu Al</h1><p class="wf-req">* işaretli alanların doldurulması zorunludur.</p></div></div>
+        ${errTop(st)}
+        <div class="mh-fgrid">
+          <div><label>T.C. Kimlik No *<input name="tc" maxlength="11" inputmode="numeric" placeholder="11 haneli T.C. no" autocomplete="off" value="${val(st, 'tc')}"></label>${errOf(st, 'tc')}</div>
+          <div><label>Cep telefonu *<input name="tel" placeholder="05XX XXX XX XX" autocomplete="off" value="${val(st, 'tel')}"></label>${errOf(st, 'tel')}</div>
+        </div>
+        <div class="mh-fgrid">
+          <div><label>Klinik (bölüm) *${sel('klinik', KLINIK)}</label>${errOf(st, 'klinik')}</div>
+          <div><label>Hastane *${sel('hastane', HASTANE)}</label>${errOf(st, 'hastane')}</div>
+        </div>
         <fieldset><legend>Gün *</legend><div class="wf-days">${dd.map((d, i) => `<label class="wf-chip"><input type="radio" name="gun" value="${i}" ${f.gun === String(i) ? 'checked' : ''}><span>${dayLabel(d)}</span></label>`).join('')}</div></fieldset>${errOf(st, 'gun')}
-        <fieldset><legend>Saat * <small>(gri olanlar dolu)</small></legend><div class="wf-days">${SAAT.map(([s, free]) => `<label class="wf-chip ${free ? '' : 'full'}"><input type="radio" name="saat" value="${s}" ${free ? '' : 'disabled'} ${f.saat === s ? 'checked' : ''}><span>${s}</span></label>`).join('')}</div></fieldset>${errOf(st, 'saat')}
+        <fieldset><legend>Saat * <small>(gri olanlar dolu)</small></legend><div class="wf-days">${SAAT.map(([s, free]) => `<label class="wf-chip ${free ? 'free' : 'full'}"><input type="radio" name="saat" value="${s}" ${free ? '' : 'disabled'} ${f.saat === s ? 'checked' : ''}><span>${s}</span></label>`).join('')}</div></fieldset>${errOf(st, 'saat')}
         <label class="wf-check"><input type="checkbox" name="kvkk" ${f.kvkk ? 'checked' : ''}> <span><u>Kişisel verilerin korunması aydınlatma metnini</u> okudum. *</span></label>${errOf(st, 'kvkk')}
-        <button class="ed-btn">Randevuyu onayla</button></form>${foot}`, 'mh');
+        <button class="ed-btn">Randevuyu onayla</button></form></div>${foot}`, 'mh mh-site');
     }
     if (path === '/onay' && st.last) {
       const r = st.last;
-      return page('Randevunuz alındı - MHRS', `${head}<div class="ed"><div class="ed-ok">✅ Randevunuz alındı.</div><dl class="mh-dl"><dt>Randevu kodu</dt><dd>${r.kod}</dd><dt>Hastane</dt><dd>${esc(r.hastane)}</dd><dt>Klinik</dt><dd>${esc(r.klinik)}</dd><dt>Tarih</dt><dd>${esc(r.gun)} · ${r.saat}</dd></dl>
+      return page('Randevunuz alındı - MHRS', `${head}<div class="ed">${mhCrumb('Randevu Onayı')}<div class="mh-slip">
+        <div class="ed-ok"><b>✅ Randevunuz alındı.</b><br>SMS bilgilendirmesi telefonunuza iletildi.</div>
+        <div class="mh-kodbox"><small>Randevu kodu</small><strong>${r.kod}</strong></div>
+        <dl class="mh-dl"><dt>Hastane</dt><dd>${esc(r.hastane)}</dd><dt>Klinik</dt><dd>${esc(r.klinik)}</dd><dt>Tarih ve saat</dt><dd>${esc(r.gun)} · ${r.saat}</dd></dl>
         <p class="ed-note">Randevu saatinden 15 dakika önce hastanede olun. Gidemeyecekseniz <b>Randevularım</b>’dan iptal edin; başka biri o saati kullanabilir.</p>
-        <p><button type="button" class="ed-btn small" data-act="pdf">⬇ Randevu belgesini indir (PDF)</button></p></div>${foot}`, 'mh');
+        <div class="mh-actions"><button type="button" class="ed-btn small" data-act="pdf">⬇ Randevu belgesini indir (PDF)</button><a class="ed-btn ghost small" data-href="www.mhrs.gov.tr/randevularim">Randevularıma Git</a></div>
+      </div></div>${foot}`, 'mh mh-site');
     }
     if (path === '/randevularim') {
       const list = st.list || [];
-      return page('Randevularım - MHRS', `${head}<div class="ed"><h1>Randevularım</h1>${list.length ? list.map((r, i) => `<div class="mh-row ${r.iptal ? 'off' : ''}"><div><b>${esc(r.gun)} · ${r.saat}</b><small>${esc(r.klinik)} · ${esc(r.hastane)}</small></div>${r.iptal ? '<span>İptal edildi</span>' : `<button type="button" class="ed-btn small" data-act="cancel" data-i="${i}">İptal et</button>`}</div>`).join('') : '<p>Aktif randevunuz bulunmamaktadır.</p>'}
-        <p><a class="ed-btn small" data-href="www.mhrs.gov.tr/randevu">＋ Yeni randevu al</a></p></div>${foot}`, 'mh');
+      return page('Randevularım - MHRS', `${head}<div class="ed">${mhCrumb('Randevularım')}<div class="mh-fhead"><span class="mh-icbox">${MH_LIST_IC}</span><div><h1>Randevularım</h1><p class="wf-req">Aldığınız randevuları buradan takip edebilir veya iptal edebilirsiniz.</p></div></div>
+        ${list.length ? `<div class="mh-list">${list.map((r, i) => `<div class="mh-row ${r.iptal ? 'off' : ''}"><div><b>${esc(r.gun)} · ${r.saat}</b><small>${esc(r.klinik)} · ${esc(r.hastane)}</small><em class="mh-rcode">Kod: ${r.kod}</em></div>${r.iptal ? '<span class="mh-badge-off">İptal edildi</span>' : `<button type="button" class="ed-btn small ghost-red" data-act="cancel" data-i="${i}">İptal et</button>`}</div>`).join('')}</div>` : '<div class="mh-empty"><p>Aktif randevunuz bulunmamaktadır.</p></div>'}
+        <p class="mh-actions"><a class="ed-btn small" data-href="www.mhrs.gov.tr/randevu">＋ Yeni randevu al</a></p></div>${foot}`, 'mh mh-site');
     }
-    return page('MHRS', `${head}<section class="mh-hero"><div class="mh-hero-in"><span class="mh-pill">T.C. Sağlık Bakanlığı</span><h1>Hastane ve Aile Hekimi Randevusu</h1><p>Sağlık Bakanlığı’na bağlı hastanelerden ve aile hekimlerinden hızlıca randevu alın ya da <b>ALO 182</b>’yi arayın.</p><a class="ed-btn" data-href="www.mhrs.gov.tr/randevu">📅 Hemen Randevu Al →</a></div></section>
-      <div class="ed"><div class="ed-grid"><a class="ed-card" data-href="www.mhrs.gov.tr/randevu">📅 Randevu Al<small>Hastane, bölüm, gün ve saat seçin</small></a><a class="ed-card" data-href="www.mhrs.gov.tr/randevularim">🗂 Randevularım<small>Aldığınız randevuları görüntüleyin veya iptal edin</small></a><a class="ed-card" data-href="enabiz.gov.tr">🩺 e-Nabız’a Git<small>Reçete ve tahlil sonuçlarınızı inceleyin</small></a></div>
-      <div class="mh-info"><b>ℹ Bilgilendirme:</b> Gidemeyeceğiniz randevuları en geç 1 saat öncesinden iptal etmeniz diğer hastaların sıra bulmasına yardımcı olur.</div></div>${foot}`, 'mh');
+    return page('MHRS', `${head}<section class="mh-hero"><div class="mh-hero-in">
+        <div class="mh-hero-txt">
+          <span class="mh-pill"><i class="mh-reddot"></i> T.C. Sağlık Bakanlığı · ALO 182</span>
+          <h1>Hastane ve Aile Hekimi Randevusu</h1>
+          <p>Sağlık Bakanlığı’na bağlı hastanelerden ve aile hekimlerinden hızlıca randevu alın ya da <b>ALO 182</b>’yi arayın.</p>
+          <div class="mh-hero-btns"><a class="ed-btn" data-href="www.mhrs.gov.tr/randevu">Hemen Randevu Al →</a><a class="mh-hbtn-alt" data-href="www.mhrs.gov.tr/randevularim">Randevularım</a></div>
+        </div>
+        <div class="mh-hero-card">
+          <div class="mh-alo-big">${ED_PHONE_IC}<div><small>Randevu Hattı</small><strong>ALO 182</strong></div></div>
+          <ol class="mh-mini-steps"><li><b>1</b> Hastane ve klinik seçin</li><li><b>2</b> Uygun gün ve saati belirleyin</li><li><b>3</b> Randevunuzu onaylayın</li></ol>
+        </div>
+      </div></section>
+      <div class="ed"><div class="ed-grid">
+        <a class="ed-card" data-href="www.mhrs.gov.tr/randevu"><span class="mh-icbox">${MH_CAL_IC}</span><b>Randevu Al</b><small>Hastane, bölüm, gün ve saat seçin</small></a>
+        <a class="ed-card" data-href="www.mhrs.gov.tr/randevularim"><span class="mh-icbox">${MH_LIST_IC}</span><b>Randevularım</b><small>Aldığınız randevuları görüntüleyin veya iptal edin</small></a>
+        <a class="ed-card" data-href="enabiz.gov.tr"><span class="mh-icbox blue">${MH_PULSE_IC}</span><b>e-Nabız’a Git</b><small>Reçete ve tahlil sonuçlarınızı inceleyin</small></a>
+      </div>
+      <div class="mh-info">${MH_INFO_IC}<div><b>Bilgilendirme:</b> Gidemeyeceğiniz randevuları en geç 1 saat öncesinden iptal etmeniz diğer hastaların sıra bulmasına yardımcı olur.</div></div></div>${foot}`, 'mh mh-site');
   },
   act(a, v, ctx, el) {
     const st = ctx.state;
@@ -330,22 +513,48 @@ const cargo = (st) => (total(st) >= BEDAVA ? 0 : KARGO);
 const count = (st) => (st.cart || []).reduce((s, c) => s + c.n, 0);
 const STAGES = ['Sipariş alındı', 'Hazırlanıyor', 'Kargoya verildi', 'Dağıtımda', 'Teslim edildi'];
 
+const FP_LOGO_SVG = `<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="2" y="2" width="32" height="32" rx="9" fill="#6d28d9"/><path fill="#fde68a" d="M9 13h18l1.6 15H7.4z"/><path stroke="#fff" fill="none" stroke-width="2.4" stroke-linecap="round" d="M13 13v-2a5 5 0 0 1 10 0v2"/><path stroke="#4c1d95" fill="none" stroke-width="2.2" stroke-linecap="round" d="M13 19q5 7 10 0"/></svg>`;
+const FP_CART_IC = ic('<circle cx="9" cy="20" r="1.5" fill="currentColor" stroke="none"/><circle cx="18" cy="20" r="1.5" fill="currentColor" stroke="none"/><path d="M2 3h3l2.6 11.5a2 2 0 0 0 2 1.5h8.9a2 2 0 0 0 2-1.5L22 7H6"/>', 'fp-ico-sm');
+const FP_TRUCK_IC = ic('<path d="M2 18V5h13v13H2zM15 9h4l3 4v5h-7"/><circle cx="6.5" cy="18.5" r="2.2"/><circle cx="18" cy="18.5" r="2.2"/>', 'fp-ico-sm');
+const FP_SHIELD_IC = ic('<path d="M12 2 4 6v6c0 5 3.4 9.5 8 10 4.6-.5 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/>', 'fp-ico-sm');
+const fpStars = (s) => `<span class="fp-stars" aria-label="${String(s).replace('.', ',')} yıldız">★ ${String(s).replace('.', ',')}</span>`;
+
 const SHOP = {
   name: 'Fırsat Pazarı', secure: true, askNotify: true,
   render(path, q, ctx) {
     const st = ctx.state, f = st.form || {};
-    const head = `<header class="pi-head fp-head"><a class="fp-logo" data-href="www.firsat-pazari.com.tr"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#ffe49a" d="M5 11h26l2 22H3z"/><path stroke="#fff" fill="none" stroke-width="3" d="M11 12V9a7 7 0 0 1 14 0v3"/><path stroke="#542478" fill="none" stroke-width="2.5" d="M11 19q7 10 14 0"/></svg>Fırsat Pazarı</a><nav><a data-href="www.firsat-pazari.com.tr">Ürünler</a> <a data-href="www.firsat-pazari.com.tr/siparisler">Siparişlerim</a> <a data-href="www.firsat-pazari.com.tr/sepet" class="fp-cart">🛒 Sepetim <b>${count(st)}</b></a></nav></header>`;
-    const steps = (i) => `<ol class="fp-steps">${['Sepet', 'Adres', 'Ödeme', 'Onay'].map((s, j) => `<li class="${j <= i ? 'on' : ''}">${s}</li>`).join('')}</ol>`;
-    const sum = () => `<div class="fp-sum"><div><span>Ürünler</span><b>${tl(total(st))}</b></div><div><span>Kargo</span><b>${cargo(st) ? tl(cargo(st)) : 'Bedava'}</b></div>${st.pay === 'kapida' ? `<div><span>Kapıda ödeme hizmet bedeli</span><b>${tl(KAPIDA)}</b></div>` : ''}<div class="fp-tot"><span>Toplam</span><b>${tl(total(st) + cargo(st) + (st.pay === 'kapida' ? KAPIDA : 0))}</b></div></div>`;
+    const promo = `<div class="fp-promo"><span>${FP_TRUCK_IC} <b>${BEDAVA} ₺</b> ve üzeri kargo bedava</span><span>14 gün ücretsiz iade</span><span>${FP_SHIELD_IC} Güvenli alışveriş</span></div>`;
+    const head = `${promo}<header class="pi-head fp-head">
+      <a class="fp-logo" data-href="www.firsat-pazari.com.tr">${FP_LOGO_SVG}<span><b>Fırsat Pazarı</b><small>Ev & Mutfak Mağazası</small></span></a>
+      <nav>
+        <a data-href="www.firsat-pazari.com.tr">Ürünler</a>
+        <a data-href="www.firsat-pazari.com.tr/siparisler">Siparişlerim</a>
+        <a data-href="www.firsat-pazari.com.tr/sepet" class="fp-cart">${FP_CART_IC} Sepetim <b>${count(st)}</b></a>
+      </nav>
+    </header>`;
+    const foot = `<footer class="fp-foot">
+      <div class="fp-foot-grid">
+        <div><div class="fp-fbrand">${FP_LOGO_SVG}<b>Fırsat Pazarı</b></div><p>Alıştırma amaçlı örnek mağazadır; gerçek ödeme alınmaz ve kişisel veri saklanmaz.</p></div>
+        <div><b>Müşteri Hizmetleri</b><ul><li>Sipariş Takibi</li><li>Kolay İade ve Değişim</li><li>Kargo ve Teslimat</li></ul></div>
+        <div><b>Güvenli Alışveriş</b><ul><li>3D Secure Doğrulama</li><li>256-bit SSL Bağlantı</li><li>Mesafeli Satış Sözleşmesi</li></ul></div>
+      </div>
+      <div class="fp-foot-bot"><span>© 2026 Fırsat Pazarı · Örnek E-Ticaret Sitesi</span><span>Güvenli Ödeme</span></div>
+    </footer>`;
+    const fpPage = (title, body, extra = '') => page(title, `${head}${body}${foot}`, `fp-site ${extra}`);
+    const steps = (i) => `<ol class="fp-steps">${['Sepet', 'Adres', 'Ödeme', 'Onay'].map((s, j) => `<li class="${j <= i ? 'on' : ''}${j < i ? ' done' : ''}"><i>${j + 1}</i><span>${s}</span></li>`).join('')}</ol>`;
+    const sum = () => `<div class="fp-sum"><h3>Sipariş Özeti</h3><div><span>Ürünler</span><b>${tl(total(st))}</b></div><div><span>Kargo</span><b>${cargo(st) ? tl(cargo(st)) : 'Bedava'}</b></div>${st.pay === 'kapida' ? `<div><span>Kapıda ödeme hizmet bedeli</span><b>${tl(KAPIDA)}</b></div>` : ''}<div class="fp-tot"><span>Toplam</span><b>${tl(total(st) + cargo(st) + (st.pay === 'kapida' ? KAPIDA : 0))}</b></div></div>`;
     if (path === '/sepet') {
       const cart = st.cart || [];
-      return page('Sepetim - Fırsat Pazarı', `${head}<div class="pi">${steps(0)}<h1>Sepetim</h1>${cart.length ? `${cart.map((c) => { const u = URUNLER.find((x) => x.id === c.id); return `<div class="fp-line"><img class="fp-limg" src="${FOTOLAR[u.img].src}" alt=""><b>${esc(u.name)}</b>
-          <span class="fp-qty"><button type="button" data-act="dec" data-id="${u.id}" title="Azalt">−</button>${c.n}<button type="button" data-act="inc" data-id="${u.id}" title="Artır">+</button></span><b>${tl(u.price * c.n)}</b><button type="button" class="fp-del" data-act="del" data-id="${u.id}" title="Sepetten çıkar">🗑</button></div>`; }).join('')}
-        ${cargo(st) ? `<p class="fp-hint">🚚 ${tl(BEDAVA - total(st))} daha alışveriş yaparsanız kargo bedava.</p>` : '<p class="fp-hint ok">🚚 Kargo bedava!</p>'}${sum()}<button type="button" class="ed-btn" data-act="toAddr">Alışverişi tamamla ›</button>`
-        : '<p>Sepetiniz boş. <a data-href="www.firsat-pazari.com.tr">Ürünlere göz atın</a></p>'}</div>`);
+      return fpPage('Sepetim - Fırsat Pazarı', `<div class="pi fp-wrap">${steps(0)}<h1>Sepetim (${count(st)} ürün)</h1><a class="fp-continue" data-href="www.firsat-pazari.com.tr">← Ürünlere dön</a>${cart.length ? `<div class="fp-cart-grid">
+        <div class="fp-cart-lines">${cart.map((c) => { const u = URUNLER.find((x) => x.id === c.id); return `<div class="fp-line"><img class="fp-limg" src="${FOTOLAR[u.img].src}" alt=""><div class="fp-lname"><b>${esc(u.name)}</b><small>${esc(u.cat)} · Hızlı Kargo</small></div>
+          <span class="fp-qty"><button type="button" data-act="dec" data-id="${u.id}" title="Azalt" aria-label="${esc(u.name)} adedini azalt" ${c.n === 1 ? 'disabled' : ''}>−</button><span>${c.n}</span><button type="button" data-act="inc" data-id="${u.id}" title="Artır" aria-label="${esc(u.name)} adedini artır">+</button></span><strong class="fp-ltot">${tl(u.price * c.n)}</strong><button type="button" class="fp-del" data-act="del" data-id="${u.id}" title="Sepetten çıkar" aria-label="${esc(u.name)} ürününü sepetten çıkar">🗑</button></div>`; }).join('')}
+        ${cargo(st) ? `<p class="fp-hint">${FP_TRUCK_IC} <span><b>${tl(BEDAVA - total(st))}</b> daha alışveriş yaparsanız kargo bedava.</span></p>` : `<p class="fp-hint ok">${FP_TRUCK_IC} <span><b>Kargo bedava!</b> Siparişiniz ücretsiz teslim edilir.</span></p>`}</div>
+        <div class="fp-cart-aside">${sum()}<button type="button" class="ed-btn fp-cta-full" data-act="toAddr">Alışverişi tamamla ›</button></div>
+      </div>`
+        : '<div class="fp-empty"><p>Sepetiniz şu an boş.</p><a class="ed-btn" data-href="www.firsat-pazari.com.tr">Ürünlere göz atın</a></div>'}</div>`);
     }
     if (path === '/adres') {
-      return page('Teslimat adresi - Fırsat Pazarı', `${head}<form class="wf" data-act="addr"><small class="fp-practice">Alıştırma mağazası · Yalnızca örnek bilgiler kullanın.</small>${steps(1)}<h1>Teslimat adresi</h1>${errTop(st)}
+      return fpPage('Teslimat adresi - Fırsat Pazarı', `<form class="wf" data-act="addr"><small class="fp-practice">Alıştırma mağazası · Yalnızca örnek bilgiler kullanın.</small>${steps(1)}<h1>Teslimat adresi</h1>${errTop(st)}
         <label>Ad Soyad *<input name="ad" value="${val(st, 'ad')}" autocomplete="off"></label>${errOf(st, 'ad')}
         <label>Cep telefonu *<input name="tel" placeholder="05XX XXX XX XX" value="${val(st, 'tel')}" autocomplete="off"></label>${errOf(st, 'tel')}
         <label>İl *<select name="il"><option value="">Seçiniz</option>${['Ankara', 'İstanbul', 'İzmir', 'Bursa', 'Konya'].map((x) => `<option ${f.il === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>${errOf(st, 'il')}
@@ -353,7 +562,7 @@ const SHOP = {
         <button class="ed-btn">Kaydet ve devam et ›</button></form>`);
     }
     if (path === '/odeme') {
-      return page('Ödeme - Fırsat Pazarı', `${head}<form class="wf" data-act="pay"><small class="fp-practice">Alıştırma mağazası · Gerçek kart bilgilerinizi girmeyin.</small>${steps(2)}<h1>Ödeme</h1>${errTop(st)}
+      return fpPage('Ödeme - Fırsat Pazarı', `<form class="wf" data-act="pay"><small class="fp-practice">Alıştırma mağazası · Gerçek kart bilgilerinizi girmeyin.</small>${steps(2)}<h1>Ödeme</h1>${errTop(st)}
         <fieldset><legend>Ödeme yöntemi *</legend><label><input type="radio" name="yontem" value="kart" ${f.yontem !== 'kapida' ? 'checked' : ''}> 💳 Kart ile öde</label><label><input type="radio" name="yontem" value="kapida" ${f.yontem === 'kapida' ? 'checked' : ''}> 🚪 Kapıda nakit/kartla öde (+${tl(KAPIDA)})</label></fieldset>
         <div class="fp-card"><label>Kart numarası<input name="kart" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000" autocomplete="off" value="${val(st, 'kart')}"></label>${errOf(st, 'kart')}
           <label>Kart üzerindeki ad<input name="kartad" autocomplete="off" value="${val(st, 'kartad')}"></label>${errOf(st, 'kartad')}
@@ -365,72 +574,87 @@ const SHOP = {
     if (path === '/3d') {
       return page('Bankam 3D Secure', `<div class="bk3"><header class="bk-head">🏦 Bankam · Güvenli Ödeme</header><form class="wf" data-act="verify3d"><p>Üye işyeri: <b>Fırsat Pazarı</b></p><p>Tutar: <b>${tl(st.order.tutar)}</b></p><p>Kart: **** **** **** ${st.order.son4}</p>
         <label>Telefonunuza SMS ile gelen <b>6 haneli doğrulama kodunu</b> girin<input name="kod" maxlength="6" inputmode="numeric" autocomplete="off"></label>${errOf(st, 'kod')}
-        <button class="ed-btn">Onayla</button><button type="button" class="ed-btn ghost" data-act="cancel3d">İptal</button> <button type="button" class="ed-btn ghost" data-act="resend3d">💬 Kodu yeniden gönder</button>
-        <p class="ed-small">Bu kod yalnızca bu ödeme içindir. <b>Kodu kimseye söylemeyin</b>; banka sizi arayıp bu kodu sormaz.</p></form></div>`, 'bk3-bg');
+        <div class="fp-3dbtns"><button class="ed-btn">Onayla</button><button type="button" class="ed-btn ghost" data-act="cancel3d">İptal</button><button type="button" class="ed-btn ghost" data-act="resend3d">💬 Kodu yeniden gönder</button></div>
+        <p class="ed-small">Bu kod yalnızca bu ödeme içindir. <b>Kodu kimseye söylemeyin</b>; banka sizi arayıp bu kodu sormaz.</p></form></div>`, 'fp-site bk3-bg');
     }
     if (path === '/tamam' && st.last) {
-      return page('Siparişiniz alındı - Fırsat Pazarı', `${head}<div class="pi">${steps(3)}<div class="ed-ok">✅ Siparişiniz alındı. Sipariş no: <b>${st.last.no}</b></div><p>Sipariş özeti e-posta ve SMS ile gönderildi. Kargonun nerede olduğunu <a data-href="www.firsat-pazari.com.tr/siparisler">Siparişlerim</a>\'den takip edebilirsiniz.</p></div>`);
+      return fpPage('Siparişiniz alındı - Fırsat Pazarı', `<div class="pi fp-wrap">${steps(3)}<div class="fp-done-box"><div class="ed-ok">✅ Siparişiniz alındı. Sipariş no: <b>${st.last.no}</b></div><p>Sipariş özeti e-posta ve SMS ile gönderildi. Kargonun nerede olduğunu <a data-href="www.firsat-pazari.com.tr/siparisler">Siparişlerim</a>’den takip edebilirsiniz.</p><div class="fp-done-acts"><a class="ed-btn" data-href="www.firsat-pazari.com.tr/siparisler">Siparişlerimi Takip Et</a><a class="ed-btn ghost" data-href="www.firsat-pazari.com.tr">Alışverişe Dön</a></div></div></div>`);
     }
     if (path === '/siparisler') {
       const list = st.orders || [];
-      return page('Siparişlerim - Fırsat Pazarı', `${head}<div class="pi"><h1>Siparişlerim</h1>${list.length ? list.map((o) => `<div class="fp-order"><div><b>Sipariş ${o.no}</b> · ${tl(o.tutar)} · ${o.yontem === 'kapida' ? 'Kapıda ödeme' : 'Kart'}</div>
-          <ol class="fp-track">${STAGES.map((s, i) => `<li class="${i <= o.stage ? 'on' : ''}">${s}</li>`).join('')}</ol><small>Kargo takip no: ${o.kargo}</small></div>`).join('') : '<p>Henüz siparişiniz yok.</p>'}</div>`);
+      return fpPage('Siparişlerim - Fırsat Pazarı', `<div class="pi fp-wrap"><h1>Siparişlerim</h1>${list.length ? list.map((o) => `<div class="fp-order"><div class="fp-order-top"><b>Sipariş ${o.no}</b><span class="fp-oprice">${tl(o.tutar)}</span><span class="fp-omethod">${o.yontem === 'kapida' ? 'Kapıda ödeme' : 'Kart'}</span></div>
+          <ol class="fp-track">${STAGES.map((s, i) => `<li class="${i <= o.stage ? 'on' : ''}"><span>${s}</span></li>`).join('')}</ol><small class="fp-kargo">${FP_TRUCK_IC} Kargo takip no: <b>${o.kargo}</b></small></div>`).join('') : '<div class="fp-empty"><p>Henüz siparişiniz yok.</p><a class="ed-btn" data-href="www.firsat-pazari.com.tr">Ürünlere göz atın</a></div>'}</div>`);
     }
     if (path.startsWith('/urun/')) {
       const u = URUNLER.find((x) => x.id === path.slice(6));
       if (u) {
         const inCart = (st.cart || []).find((c) => c.id === u.id)?.n || 0;
-        return page(`${u.name} - Fırsat Pazarı`, `${head}<div class="pi fp-detail">
-          <div class="fp-dimg"><img src="${FOTOLAR[u.img].src}" alt="${esc(u.name)}"></div>
-          <div class="fp-dinfo"><a data-href="www.firsat-pazari.com.tr">‹ Ürünlere dön</a><h1>${esc(u.name)}</h1><small class="fp-stars">★ ${String(u.stars).replace('.', ',')} · ${(u.stars * 431 | 0)} değerlendirme</small>
-          <p class="fp-dprice">${tl(u.price)} <small>KDV dahil</small></p>
-          <p>${esc(u.desc)}</p><ul class="fp-doz">${u.oz.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>
-          <p><button type="button" class="ed-btn" data-act="add" data-id="${u.id}">🛒 Sepete ekle</button>${inCart ? ` <span class="fp-incart">Sepette ${inCart} adet</span>` : ''} <a class="ed-btn ghost" data-href="www.firsat-pazari.com.tr/sepet">Sepete git</a></p>
-          <p class="ed-small">🚚 Yarın kargoda · 14 gün içinde ücretsiz iade · Satıcı: Fırsat Pazarı (alıştırma mağazası; gerçek ödeme alınmaz)</p></div></div>`);
+        return fpPage(`${u.name} - Fırsat Pazarı`, `<div class="pi fp-wrap">
+          <nav class="fp-crumb"><a data-href="www.firsat-pazari.com.tr">Ürünler</a><span>›</span><span>${esc(u.cat)}</span><span>›</span><strong>${esc(u.name)}</strong></nav>
+          <div class="fp-detail">
+            <div class="fp-dimg"><span class="fp-fast-badge">Hızlı Kargo</span><img src="${FOTOLAR[u.img].src}" alt="${esc(u.name)}"></div>
+            <div class="fp-dinfo">
+              <span class="fp-dcat">${esc(u.cat)}</span>
+              <h1>${esc(u.name)}</h1>
+              <div class="fp-drate">${fpStars(u.stars)} <span>· ${(u.stars * 431 | 0)} değerlendirme</span></div>
+              <p class="fp-dprice">${tl(u.price)} <small>KDV dahil</small></p>
+              <p class="fp-ddesc">${esc(u.desc)}</p>
+              <ul class="fp-doz">${u.oz.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>
+              <div class="fp-dacts"><button type="button" class="ed-btn" data-act="add" data-id="${u.id}">${FP_CART_IC} Sepete ekle</button>${inCart ? `<span class="fp-incart">Sepette ${inCart} adet</span>` : ''}<a class="ed-btn ghost" data-href="www.firsat-pazari.com.tr/sepet">Sepete git</a></div>
+              <div class="fp-trust">
+                <span>${FP_TRUCK_IC} Yarın kargoda</span>
+                <span>${FP_SHIELD_IC} 14 gün ücretsiz iade</span>
+                <span>Satıcı: Fırsat Pazarı (alıştırma mağazası)</span>
+              </div>
+            </div>
+          </div>
+        </div>`);
       }
     }
     const cats = ['Tümü', ...new Set(URUNLER.map((u) => u.cat))];
     const pcat = st.pcat || 'Tümü';
-    const fold = s => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g,'i');
+    const fold = s => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
     const pq = fold(st.pq || '').trim();
     const plist = URUNLER.filter((u) => (pcat === 'Tümü' || u.cat === pcat) && (!pq || fold(u.name).includes(pq)));
     const sorts = { default: 'Önerilen', low: 'En düşük fiyat', high: 'En yüksek fiyat', rating: 'En yüksek puan' };
-    if (st.sort === 'low') plist.sort((a,b) => a.price-b.price);
-    if (st.sort === 'high') plist.sort((a,b) => b.price-a.price);
-    if (st.sort === 'rating') plist.sort((a,b) => b.stars-a.stars);
+    if (st.sort === 'low') plist.sort((a, b) => a.price - b.price);
+    if (st.sort === 'high') plist.sort((a, b) => b.price - a.price);
+    if (st.sort === 'rating') plist.sort((a, b) => b.stars - a.stars);
     const cards = plist.map(u => {
       const link = 'www.firsat-pazari.com.tr/urun/' + u.id;
       const n = st.cart?.find(c => c.id === u.id)?.n;
       return `<article class="fp-card">
-        <a class="fp-cimg" data-href="${link}"><img src="${FOTOLAR[u.img].src}" alt="${esc(u.name)}">${n ? `<em>Sepette ${n} adet</em>` : ''}</a>
-        <div class="fp-meta">${u.cat}<small class="fp-stars">★ ${String(u.stars).replace('.', ',')}</small></div>
+        <a class="fp-cimg" data-href="${link}"><span class="fp-fast-badge">Hızlı Kargo</span><img src="${FOTOLAR[u.img].src}" alt="${esc(u.name)}">${n ? `<em>Sepette ${n} adet</em>` : ''}</a>
+        <div class="fp-meta"><span>${u.cat}</span>${fpStars(u.stars)}</div>
         <a class="fp-name" data-href="${link}">${esc(u.name)}</a>
+        <small class="fp-ship-note">Yarın kargoda</small>
         <strong class="fp-price">${tl(u.price)}</strong>
         <div class="fp-cbtns"><button type="button" class="ed-btn small" data-act="add" data-id="${u.id}">Sepete ekle</button><a class="ed-btn ghost small" data-href="${link}">İncele</a></div>
       </article>`;
     }).join('');
-    return page('Fırsat Pazarı', `${head}<main class="pi fp-catalog">
-      <div class="fp-top"><h1>Günün fırsatları</h1>
-        <form class="fp-search" data-act="psearch"><input name="q" value="${esc(st.pq || '')}" placeholder="Ürün ara (ör. tava)" autocomplete="off" aria-label="Ürün ara"><button type="submit">Ara</button></form>
+    return fpPage('Fırsat Pazarı', `<main class="pi fp-catalog">
+      <div class="fp-top">
+        <div class="fp-titlebox"><h1>Günün fırsatları</h1><small>Seçili ev ve mutfak ürünlerinde hızlı teslimat</small></div>
+        <form class="fp-search" data-act="psearch">${ED_SEARCH_IC}<input name="q" value="${esc(st.pq || '')}" placeholder="Aradığınız ürün, kategori (ör. tava)" autocomplete="off" aria-label="Ürün ara"><button type="submit">Ara</button></form>
       </div>
-      <div class="fp-shipping"><svg aria-hidden="true" viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M2 23V4h26v19H14m14-14h9l8 9v5h-4m-13 0h5M12 11H1m13 5H5"/><circle cx="10" cy="24" r="4"/><circle cx="37" cy="24" r="4"/></svg>
-        <b>${!count(st) ? BEDAVA+' ₺ ve üzeri kargo bedava' : cargo(st) ? 'Ücretsiz kargoya '+tl(BEDAVA-total(st))+' kaldı' : 'Kargo bedava!'}</b>
-        <progress max="${BEDAVA}" value="${Math.min(BEDAVA,total(st))}" aria-label="Ücretsiz kargo hedefi"></progress>
+      <div class="fp-shipping">${FP_TRUCK_IC}
+        <b>${!count(st) ? BEDAVA + ' ₺ ve üzeri kargo bedava' : cargo(st) ? 'Ücretsiz kargoya ' + tl(BEDAVA - total(st)) + ' kaldı' : 'Kargo bedava!'}</b>
+        <progress max="${BEDAVA}" value="${Math.min(BEDAVA, total(st))}" aria-label="Ücretsiz kargo hedefi"></progress>
         <a data-href="www.firsat-pazari.com.tr/sepet">Sepet · ${tl(total(st))} ›</a>
       </div>
       <div class="fp-tools">
-        <div class="fp-cats">${cats.map(k=>`<button type="button" class="${pcat===k?'on':''}" aria-pressed="${pcat===k}" data-act="pcat" data-v="${k}">${k}</button>`).join('')}</div>
+        <div class="fp-cats">${cats.map(k => `<button type="button" class="${pcat === k ? 'on' : ''}" aria-pressed="${pcat === k}" data-act="pcat" data-v="${k}">${k}</button>`).join('')}</div>
         <small>${plist.length} ürün</small>
-        <label>Sırala <select data-shop-sort>${Object.entries(sorts).map(([k,label])=>`<option value="${k}" ${st.sort===k?'selected':''}>${label}</option>`).join('')}</select></label>
-        ${pq || pcat!=='Tümü' ? '<button type="button" data-act="clearProducts">Filtreleri temizle</button>' : ''}
+        <label>Sırala <select data-shop-sort>${Object.entries(sorts).map(([k, label]) => `<option value="${k}" ${st.sort === k ? 'selected' : ''}>${label}</option>`).join('')}</select></label>
+        ${pq || pcat !== 'Tümü' ? '<button type="button" data-act="clearProducts">Filtreleri temizle</button>' : ''}
       </div>
-      <div class="fp-grid">${cards || '<p>Ürün bulunamadı. Aramayı veya kategoriyi değiştirin.</p>'}</div></main>`);
+      <div class="fp-grid">${cards || '<div class="fp-empty"><p>Ürün bulunamadı. Aramayı veya kategoriyi değiştirin.</p></div>'}</div></main>`);
   },
-  mount(root,ctx) {
-    root.querySelector('[data-shop-sort]')?.addEventListener('change',e=>{
-      ctx.state.sort=e.target.value;
+  mount(root, ctx) {
+    root.querySelector('[data-shop-sort]')?.addEventListener('change', e => {
+      ctx.state.sort = e.target.value;
       ctx.refresh();
-      root.querySelector('[data-shop-sort]')?.focus({preventScroll:true});
+      root.querySelector('[data-shop-sort]')?.focus({ preventScroll: true });
     });
   },
   act(a, v, ctx, el) {
@@ -452,6 +676,7 @@ const SHOP = {
       return;
     }
     if (a === 'inc' || a === 'dec' || a === 'del') {
+      if (!line || (a === 'dec' && line.n <= 1)) return;
       if (a === 'inc') line.n++;
       else if (a === 'dec' && line.n > 1) line.n--;
       else st.cart = cart.filter((c) => c !== line);
@@ -519,6 +744,25 @@ const SHOP = {
 
 // ======================================================================= Görüntülü görüşme
 const PEOPLE = [['Elif', '#7c3aed', 'Torununuz'], ['Ahmet', '#0284c7', 'Kardeşiniz']];
+
+const MT_LOGO_SVG = `<svg class="mt-logo" viewBox="0 0 36 28" aria-hidden="true">
+  <path d="M21 8.5 27.5 3.5a1.5 1.5 0 0 1 2.5 1.1v18.8a1.5 1.5 0 0 1-2.5 1.1L21 19.5z" fill="#00ac47"/>
+  <rect x="2" y="3" width="20" height="22" rx="4" fill="#00832d"/>
+  <path d="M2 8.5h11v11H2z" fill="#0066da"/>
+  <path d="M13 3h5a4 4 0 0 1 4 4v6.5h-9z" fill="#ffba00"/>
+  <path d="M2 8.5 9.5 3H13v5.5z" fill="#e94235"/>
+  <path d="M13 13.5h9V21a4 4 0 0 1-4 4h-5z" fill="#00ac47"/>
+</svg>`;
+const MT_MIC_ON = ic('<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 10.5a7 7 0 0 0 14 0M12 17.5V21M8.5 21h7"/>');
+const MT_MIC_OFF = ic('<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 10.5a7 7 0 0 0 14 0M12 17.5V21M8.5 21h7M3 3l18 18"/>');
+const MT_CAM_ON = ic('<rect x="2.5" y="6" width="14" height="12" rx="2.5"/><path d="m16.5 10 5-3v10l-5-3z"/>');
+const MT_CAM_OFF = ic('<rect x="2.5" y="6" width="14" height="12" rx="2.5"/><path d="m16.5 10 5-3v10l-5-3zM2.5 2.5l19 19"/>');
+const MT_HAND = ic('<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0v6.5M17 11V8.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1.5a6.5 6.5 0 0 1-5.8-3.6L3.6 13a1.5 1.5 0 0 1 2.4-1.7L8 13"/>');
+const MT_CHAT = ic('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>');
+const MT_LEAVE = ic('<path d="M3.5 14.5c4.8-4.2 12.2-4.2 17 0l1.2 1.2a1.5 1.5 0 0 1-.2 2.3l-2.3 1.4a1.5 1.5 0 0 1-2-.4l-1.3-1.8a11 11 0 0 0-7.8 0L6.8 19a1.5 1.5 0 0 1-2 .4l-2.3-1.4a1.5 1.5 0 0 1-.2-2.3z"/>', '', '0 0 24 24', 'currentColor', 0);
+const MT_SEND = ic('<path d="m3 20 18-8L3 4v6l11 2-11 2z"/>', '', '0 0 24 24', 'currentColor', 0);
+const MT_MUTE_BADGE = ic('<path d="M9 3a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10a7 7 0 0 0 14 0M3 3l18 18"/>', 'mt-mbadge');
+
 const MEET = {
   name: 'Google Meet', secure: true,
   render(path, q, ctx) {
@@ -528,20 +772,27 @@ const MEET = {
     const camP = ctx.perm('camera'), micP = ctx.perm('mic');
     const blocked = camP === 'block' || micP === 'block';
     const micOn = st.mic && micP === 'allow', camOn = st.cam && camP === 'allow';
-    const mhead = '<header class="mt-top"><div class="mt-brand">📹 <b>Google Meet</b></div><span class="mt-code">aile-toplantisi · 10:15</span></header>';
+    const mhead = `<header class="mt-top"><div class="mt-brand">${MT_LOGO_SVG}<span>Google <b>Meet</b></span></div><span class="mt-code">aile-toplantisi · 10:15</span></header>`;
     const av = (name, bg) => `<div class="mt-avc" style="background:${bg}">${esc((name || '?')[0].toUpperCase())}</div>`;
-    const me = (big) => `<div class="mt-tile me ${big ? 'big' : ''}">${camOn ? `<div class="mt-cam">${av(st.name || ctx.desk.settings?.user || 'S', '#059669')}<small class="mt-live">● Kamera açık</small></div>` : `<div class="mt-av">${esc((st.name || ctx.desk.settings?.user || '?')[0])}</div>`}<span>${esc(st.name || 'Siz')} (siz) ${micOn ? '' : '🔇'}</span>${!big && st.hand ? '<div class="mt-handnote" style="font-size:0.8em">✋ Elinizi kaldırdınız</div>' : ''}</div>`;
-    const bar = (inCall) => `<div class="mt-bar"><button type="button" data-act="mic" class="${micOn ? '' : 'off'}" title="Mikrofon (sessize al)">${micOn ? '🎤' : '🔇'}<small>${micOn ? 'Sessize al' : 'Sesi aç'}</small></button>
-      <button type="button" data-act="cam" class="${camOn ? '' : 'off'}" title="Kamera">${camOn ? '📷' : '🚫'}<small>${camOn ? 'Kamerayı kapat' : 'Kamerayı aç'}</small></button>
-      ${inCall ? `<button type="button" data-act="hand" class="${st.hand ? 'on' : ''}">✋<small>${st.hand ? 'Elinizi indirin' : 'El kaldır'}</small></button><button type="button" data-act="chatT" class="${st.chatOpen ? 'on' : ''}">💬<small>Sohbet</small></button><button type="button" data-act="leave" class="mt-leave">📞<small>Ayrıl</small></button>` : ''}</div>`;
-    if (st.phase === 'left') return page('Görüşmeden ayrıldınız', `${mhead}<div class="mt mt-pre"><h1>Görüşmeden ayrıldınız</h1><p>Görüşme bağlantısını kapatmak için sekmeyi kapatabilirsiniz.</p><button type="button" class="ed-btn" data-act="rejoin">Yeniden katıl</button></div>`, 'mt-bg');
+    const me = (big) => `<div class="mt-tile me ${big ? 'big' : ''}">${camOn ? `<div class="mt-cam">${av(st.name || ctx.desk.settings?.user || 'S', '#059669')}<small class="mt-live">● Kamera açık</small></div>` : `<div class="mt-av">${esc((st.name || ctx.desk.settings?.user || '?')[0])}</div>`}<span>${esc(st.name || 'Siz')} (siz) ${micOn ? '' : MT_MUTE_BADGE}</span>${!big && st.hand ? '<div class="mt-handnote">✋ Elinizi kaldırdınız</div>' : ''}</div>`;
+    const bar = (inCall) => `<div class="mt-bar">${inCall ? '<div class="mt-bar-info"><b>10:15</b><span>|</span><span>aile-toplantisi</span></div>' : ''}<div class="mt-bar-btns">
+      <button type="button" data-act="mic" class="${micOn ? '' : 'off'}" title="Mikrofon (sessize al)"><i>${micOn ? MT_MIC_ON : MT_MIC_OFF}</i><small>${micOn ? 'Sessize al' : 'Sesi aç'}</small></button>
+      <button type="button" data-act="cam" class="${camOn ? '' : 'off'}" title="Kamera"><i>${camOn ? MT_CAM_ON : MT_CAM_OFF}</i><small>${camOn ? 'Kamerayı kapat' : 'Kamerayı aç'}</small></button>
+      ${inCall ? `<button type="button" data-act="hand" class="${st.hand ? 'on' : ''}"><i>${MT_HAND}</i><small>${st.hand ? 'Elinizi indirin' : 'El kaldır'}</small></button><button type="button" data-act="chatT" class="${st.chatOpen ? 'on' : ''}"><i>${MT_CHAT}</i><small>Sohbet</small></button><button type="button" data-act="leave" class="mt-leave"><i>${MT_LEAVE}</i><small>Ayrıl</small></button>` : ''}</div>${inCall ? '<div class="mt-bar-spacer"></div>' : ''}</div>`;
+    if (st.phase === 'left') return page('Görüşmeden ayrıldınız', `${mhead}<div class="mt mt-left"><div class="mt-left-card">${MT_LOGO_SVG}<h1>Görüşmeden ayrıldınız</h1><p>Görüşme bağlantısını kapatmak için sekmeyi kapatabilirsiniz.</p><button type="button" class="ed-btn" data-act="rejoin">Yeniden katıl</button></div></div>`, 'mt-bg mt-site');
     if (st.phase === 'pre') {
-      return page('Aile toplantısı - Google Meet', `${mhead}<div class="mt mt-pre"><h1>Aile toplantısı</h1><p>Elif ve Ahmet şu an görüşmede.</p>
-        ${blocked ? '<div class="ed-bad">🚫 Kamera ya da mikrofon <b>engellendi</b>. Adres çubuğundaki 🔒 kilide tıklayın, <b>Kamera</b> ve <b>Mikrofon</b>’u “İzin ver” yapın, sonra sayfayı yenileyin (⟳).</div>' : !camP || !micP ? '<div class="ed-note">Tarayıcı kamera ve mikrofon için izin soruyor (yukarıda). Görüntülü görüşme için <b>İzin ver</b> deyin.</div>' : ''}
-        ${me(true)}${bar(false)}<form class="mt-join" data-act="join"><label>Adınız<input name="ad" value="${esc(st.name || '')}" autocomplete="off" placeholder="Görüşmede görünecek adınız"></label>${errOf(st, 'ad')}<button class="ed-btn">Şimdi katıl</button></form></div>`, 'mt-bg');
+      return page('Aile toplantısı - Google Meet', `${mhead}<div class="mt mt-pre"><div class="mt-lobby">
+        <div class="mt-lobby-cam">${me(true)}${bar(false)}</div>
+        <div class="mt-lobby-info">
+          <h1>Aile toplantısı</h1>
+          <div class="mt-who"><i style="background:#7c3aed">E</i><i style="background:#0284c7">A</i><span>Elif ve Ahmet şu an görüşmede.</span></div>
+          ${blocked ? '<div class="ed-bad">🚫 Kamera ya da mikrofon <b>engellendi</b>. Adres çubuğundaki 🔒 kilide tıklayın, <b>Kamera</b> ve <b>Mikrofon</b>’u “İzin ver” yapın, sonra sayfayı yenileyin (⟳).</div>' : !camP || !micP ? '<div class="ed-note">Tarayıcı kamera ve mikrofon için izin soruyor (yukarıda). Görüntülü görüşme için <b>İzin ver</b> deyin.</div>' : ''}
+          <form class="mt-join" data-act="join"><label>Adınız<input name="ad" value="${esc(st.name || '')}" autocomplete="off" placeholder="Görüşmede görünecek adınız"></label>${errOf(st, 'ad')}<button class="ed-btn">Şimdi katıl</button></form>
+        </div>
+      </div></div>`, 'mt-bg mt-site');
     }
-    return page('Aile toplantısı - Google Meet', `${mhead}<div class="mt mt-in"><div class="mt-main"><div class="mt-grid">${PEOPLE.map(([n, bg, w], i) => `<div class="mt-tile ${i === 0 && st.talk ? 'talk' : ''}"><div class="mt-cam">${av(n, bg)}</div><span>${n} · ${w} ${i === 1 ? '🔇' : ''}</span></div>`).join('')}${me(false)}</div>${bar(true)}</div>
-      ${st.chatOpen ? `<aside class="mt-chat"><b>Toplantı içi mesajlar</b><div class="mt-msgs">${st.chat.map((m) => `<p><b>${esc(m.who)}:</b> ${esc(m.text)}</p>`).join('')}</div><form data-act="send"><input name="msg" placeholder="Mesaj yazın" autocomplete="off"><button>➤</button></form></aside>` : ''}</div>`, 'mt-bg');
+    return page('Aile toplantısı - Google Meet', `${mhead}<div class="mt mt-in"><div class="mt-main"><div class="mt-grid">${PEOPLE.map(([n, bg, w], i) => `<div class="mt-tile ${i === 0 && st.talk ? 'talk' : ''}"><div class="mt-cam">${av(n, bg)}</div><span>${n} · ${w} ${i === 1 ? MT_MUTE_BADGE : ''}</span></div>`).join('')}${me(false)}</div>${bar(true)}</div>
+      ${st.chatOpen ? `<aside class="mt-chat"><div class="mt-chat-head"><b>Toplantı içi mesajlar</b><button type="button" data-act="chatT" aria-label="Sohbeti kapat">×</button></div><div class="mt-msgs">${st.chat.map((m) => `<p><b>${esc(m.who)}:</b> ${esc(m.text)}</p>`).join('')}</div><form data-act="send"><input name="msg" placeholder="Mesaj yazın" autocomplete="off"><button aria-label="Gönder">${MT_SEND}</button></form></aside>` : ''}</div>`, 'mt-bg mt-site');
   },
   mount(el, ctx) {
     const st = ctx.state;

@@ -9,7 +9,7 @@ const usesRand = (a) => JSON.stringify(a.w.sprites.map((s) => s.scripts)).includ
 const FOLLOW = [[['flag'], ['forever', [['gotoMouse']]]]];
 const LR = [[['key', 'right'], ['chx', 10]], [['key', 'left'], ['chx', -10]], [['key', 'up'], ['chy', 10]], [['key', 'down'], ['chy', -10]]];
 const toSprite = (name) => (w) => { const s = w.sprite(name); w.mouse.x = s.x; w.mouse.y = s.y; };
-const ALL = ['flag', 'click', 'key', 'recv', 'bcast', 'bcastw', 'move', 'turnR', 'turnL', 'goto', 'glide', 'point', 'chx', 'chy', 'bounce', 'sayFor', 'thinkFor', 'next', 'backdrop', 'size', 'chsize', 'color', 'show', 'hide', 'sound', 'soundW', 'note', 'wait', 'repeat', 'forever', 'if', 'ife', 'waitUntil', 'stop', 'setv', 'chv'];
+const ALL = ['flag', 'click', 'key', 'move', 'turnR', 'turnL', 'goto', 'glide', 'point', 'chx', 'chy', 'bounce', 'sayFor', 'thinkFor', 'next', 'backdrop', 'size', 'chsize', 'color', 'show', 'hide', 'sound', 'soundW', 'note', 'wait', 'repeat', 'forever', 'if', 'ife', 'waitUntil', 'stop', 'setv', 'chv'];
 
 export const b21 = {
   icon: '🗃️', color: '#ff8c1a', title: 'Değişkenler: Skor Tutma', concept: 'Değişken',
@@ -59,12 +59,22 @@ export const b21 = {
       blocks: ['flag', 'forever', 'if', 'setv', 'chv', 'goto', 'sayFor', 'wait', 'stop', 'sound', 'key', 'chx', 'chy'], conds: ['touch', 'cmp'], condDefault: touch('Hayalet'), edit: 'Kedi', testTime: 25,
       goals: [{ t: 'Hayalete değince can azalsın', f: (a) => a.vars.can < 3 }, { t: 'Can bitince “Oyun bitti” desin', f: (a) => a.said('oyun bitti') }],
       sol: { Kedi: [...LR, [['flag'], ['setv', 'can', 3], ['goto', -200, -60], ['forever', [['if', touch('Hayalet'), [['chv', 'can', -1], ['sound', 'boing'], ['goto', -200, -60], ['wait', 1]]], ['if', cmp(V('can'), '=', 0), [['sayFor', 'Oyun bitti!', 1], ['stop']]]]]]] } },
-    { type: 'scratch', title: '⭐ Kendi puan oyunun',
-      text: '<p>Kendi oyununu yap: neye tıklanınca ya da neye dokununca puan kazanılsın? Skoru 🏁 ile sıfırlamayı unutma. Hazır olunca ✔ Bitirdim.</p>',
+    { type: 'scratch', draftId: 'puan-haber', title: 'Bir tıkla haber gönder',
+      text: '<p>Uğur böceğini seç. <b>Bu kukla tıklanınca</b> altına <b>puan haberini sal</b> ekle. Kediye geç. <b>puan haberini aldığımda</b> başlığının altına <b>skor değişkenini 1 değiştir</b> koy. 🏁 ile başlatıp böceğe tıkla.</p>',
+      hint: 'İki sarı blokta da aynı haber adı olmalı. Böcek haber verir, kedi sayar.',
+      setup: { backdrop: 'orman', vars: { skor: 0 }, sprites: [
+        sp('Uğur böceği','boc',100,0,{ scripts: [[['click']]] }), sp('Kedi','kedi',-100,0)] },
+      edit: 'Uğur böceği', blocks: ['click','bcast','recv','chv'], msgs: ['puan'],
+      goals: [{ t: 'Böceğe tıklayınca puan haberi gitsin', f: a => a.clicks('Uğur böceği') > 0 && a.bcast('puan') },
+        { t: 'Kedi haberi alınca skor artsın', f: a => a.hats('recv','Kedi') > 0 && a.vars.skor > 0 }],
+      sol: { 'Uğur böceği': [[['click'],['bcast','puan']]], Kedi: [[['recv','puan'],['chv','skor',1]]] },
+      play: [['click','Uğur böceği',.5]] },
+    { type: 'scratch', draftId: 'puan-oyunu', title: '⭐ Kendi puan oyunun',
+      text: '<p>1. 🏁 altına <b>skor değişkenini 0 yap</b> ekle.</p><p>2. Böceğe tıklanınca <b>puan</b> haberini gönder.</p><p>3. <b>puan haberini aldığımda</b> altında skoru 1 artır, sonra rastgele bir konuma git.</p><p>4. Bayrağa basıp üç kez böceği yakala. Sonra ✔ Bitirdim.</p>',
       setup: { backdrop: 'orman', vars: { skor: 0 }, sprites: [sp('Uğur böceği', 'boc', 0, 0)] },
-      blocks: ALL.concat(['gotoRand', 'gotoMouse']), conds: ['touch', 'key', 'cmp'], reporters: ['var', 'rand'], library: true, free: true,
+      blocks: ALL.concat(['gotoRand', 'gotoMouse','bcast','recv']), msgs: ['puan'], conds: ['touch', 'key', 'cmp'], reporters: ['var'], library: true, free: true,
       goals: [{ t: 'Skoru sıfırla (… yap)', use: 'setv' }, { t: 'Skoru artır (… değiştir)', use: 'chv' }],
-      sol: { 'Uğur böceği': [[['flag'], ['setv', 'skor', 0]], [['click'], ['chv', 'skor', 1], ['gotoRand']]] } },
+      sol: { 'Uğur böceği': [[['flag'], ['setv', 'skor', 0]], [['click'], ['bcast','puan']], [['recv','puan'], ['chv', 'skor', 1], ['gotoRand']]] } },
   ],
 };
 
@@ -134,10 +144,18 @@ export const b23 = {
   teacher: '<b>Okul zili:</b> Zil çaldığında (haber) herkes kendi işini yapar: öğrenciler sınıfa girer, öğretmen yoklama alır, nöbetçi kapıyı kapatır. Zili çalan kişi kimin ne yapacağını tek tek söylemez! Sınıfta bir “haber” seçin (ör. 🔔) ve her gruba farklı bir görev verin.',
   steps: [
     { type: 'story', anim: 'think', title: 'Kuklalar arası mesaj 📣',
-      text: `<p>Kuklalar birbirine <b>haber</b> gönderebilir! Okul zili gibi: zil çalınca herkes ne yapacağını bilir. 🔔 <b>haber sal</b> bloğu kuklalara zil çalar, <b>haberini aldığımda</b> bloğu zil çalınca çalışır.</p><p>${blk('events', 'sıra sende haberini sal')} → herkese duyurur<br>${blk('events', 'sıra sende haberini aldığımda', 1)} → o haber gelince çalışır</p><p>Böylece konuşmaları ve olayları doğru sıraya koyarız.</p>`,
+      text: `<p>Sahnede iki kukla (örneğin Kedi ve Köpek) olsun. İkisine de 🏁 <b>bayrak tıklandığında</b> konuş dersen ikisi <b>aynı anda</b> konuşur ve sözler birbirine karışır!</p><p>Peki Kedi sözünü bitirince Köpek’e “şimdi sıra sende!” nasıl der? <b>Haber salma</b> ile! Okul zili gibi düşün: zil çalınca herkes sırasının geldiğini anlar.</p><p>${blk('events', 'sıra sende haberini sal')} → Kedi bu blokla sahnedeki herkese gizli bir sinyal gönderir.<br>${blk('events', 'sıra sende haberini aldığımda', 1)} → Köpek bu blokla o sinyali bekler.</p>`,
       pics: ['🔔', '📣', '👂', '🎬'] },
+    { type: 'story', anim: 'talk', title: '“Haberini aldığımda” ne demek? 👂',
+      text: `<p>${blk('events', 'sıra sende haberini aldığımda', 1)} tıpkı 🏁 <b>tıklandığında</b> gibi bir <b>başlatıcı (şapka) bloğudur</b>; her zaman bir kod dizisinin <b>en üstüne</b> konur.</p><ol class="tips"><li><b>Bekler:</b> Bayrağa basıldığında bu bloğun altındaki kodlar <b>hemen çalışmaz</b>, o haberin gelmesini bekler.</li><li><b>Haber gelince çalışır:</b> Başka bir kukla aynı isimle <b>haberini sal</b> bloğunu çalıştırdığı anda, bu bloğun <b>altına ne koyduysan</b> (konuş, ses çal, yürü, görün…) sırayla çalışır!</li><li><b>İsimler aynı olmalı:</b> Gönderilen haberin adı <b>“çal”</b> ise, dinleyen blok da <b>“çal haberini aldığımda”</b> olmalıdır.</li><li><b>Herkes duyabilir:</b> Bir kukla haber saldığında, aynı haberi dinleyen <b>birden fazla kukla</b> aynı anda harekete geçebilir.</li></ol>`,
+      pics: ['🎩', '⏳', '⚡', '🤝'] },
+    { type: 'quiz', title: 'Haberi ne zaman çalıştırır?',
+      q: 'Köpek kuklasında “başla haberini aldığımda → 10 adım git” kodu var. Köpek ne zaman yürür?',
+      opts: ['Bayrağa basar basmaz hemen yürür', 'Bir kukla “başla haberini sal” bloğunu çalıştırdığında yürür', 'Hiçbir zaman yürümez'], a: 1,
+      no: '“haberini aldığımda” bloğu bayrakla değil, yalnızca kendi adını taşıyan haber geldiğinde çalışır.',
+      ok: 'Aynen öyle! “… haberini aldığımda” o haber gelene kadar bekler; haber salındığı anda altındaki blokları çalıştırır.' },
     { type: 'scratch', title: 'Sıra sende',
-      text: `<p>Kedinin konuşmasının altına <b>sıra sende haberini sal</b> ekle. Sonra <b>Köpek</b> sekmesine geç. Sarı bloğun altına bir cevap yaz. Bayrağa bas. Kim önce konuştu?</p>`,
+      text: `<p>Şimdi iki kuklayı sırayla konuşturalım:</p><ol class="tips"><li><b>Kedi</b> sekmesindesin: konuşma bloğunun altına <b>sıra sende haberini sal</b> ekle.</li><li><b>Köpek</b> sekmesine geç: hazır bekleyen <b>sıra sende haberini aldığımda</b> bloğunun altına bir <b>2 saniye de</b> bloğu tak (ör. “Merhaba!”).</li><li>Bayrağa bas ve önce Kedi’nin, sonra Köpek’in konuştuğunu izle!</li></ol>`,
       setup: { backdrop: 'cayir', sprites: [sp('Kedi', 'kedi', -120, -60, { scripts: [[['flag'],['sayFor','Merhaba!',1]]] }), sp('Köpek', 'kopek', 120, -60, { dir: -90, scripts: [[["recv","sıra sende"]]] })] },
       blocks: ['flag', 'recv', 'bcast', 'bcastw', 'sayFor', 'wait'], msgs: ['sıra sende'],
       hint: 'Kedi\'ye: konuşmadan sonra <b>“sıra sende” haberini sal</b> ekle. Köpek\'e: <b>“sıra sende” haberini aldığımda</b> koy, altına <b>de</b> bloğunu ekle.',
@@ -247,8 +265,9 @@ prepare(b22, {
 });
 
 prepare(b23, {
-  1: [{ type: 'scratch', draftId: 'haber', title: 'Zili kim duydu?',
-    text: '<p>Kedi bayrağa basınca <b>çal</b> haberini gönderiyor. Zilin sarı bloğu bu haberi bekliyor. Altına ses bloğu ekle ve <b>zil</b> seç. Bayrağa bas.</p>',
+  2: [{ type: 'scratch', draftId: 'haber', title: 'Zili kim duydu?',
+    text: '<p>Kedi kuklası bayrağa basınca <b>çal haberini sal</b> bloğuyla gizli bir mesaj gönderiyor. Şimdi <b>Zil</b> kuklasındasın: üstteki sarı <b>çal haberini aldığımda</b> bloğu bu mesajı dinliyor.</p><p>Bu sarı bloğun <b>altına</b> ses bloğunu ekle ve <b>zil</b> seç. Bayrağa bas: Kedi haberi gönderdiği anda Zil’in çaldığını gör!</p>',
+    hint: 'Soldan ses bloğunu seçip sarı “çal haberini aldığımda” bloğunun hemen altına tak; ses olarak “zil” seçili olsun.',
     setup: { backdrop: 'sahne', sprites: [sp('Kedi','kedi',-100,0,{ locked:true, scripts: [[['flag'],['bcast','çal']]] }), sp('Zil','zil',100,0,{ scripts: [[['recv','çal']]] })] },
     edit: 'Zil', msgs: ['çal'], blocks: ['recv','sound'],
     goals: [{ t: 'Haberi alan zil çalsın', f: a => a.hats('recv','Zil') && a.sounds('zil','Zil') > 0 }],
@@ -290,7 +309,7 @@ addPractice(b22, {
 });
 
 addPractice(b23, {
-  4: [{ type: 'scratch', draftId: 'bekle', title: 'Zil susunca konuş',
+  7: [{ type: 'scratch', draftId: 'bekle', title: 'Zil susunca konuş',
     text: '<p>Kedi “çal” haberini verince zil bir süre çalıyor. Kedi zilin bitmesini beklesin. Bayrağın altına <b>çal haberini sal ve bekle</b> ekle. Altına <b>Bitti de</b> koy.</p><p>Bayrağa bas. Önce sesi mi duydun, yazıyı mı gördün?</p>',
     setup: { backdrop: 'sahne', sprites: [
       sp('Kedi', 'kedi', -100, 0, { scripts: [[['flag']]] }),

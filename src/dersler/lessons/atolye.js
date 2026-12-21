@@ -33,6 +33,12 @@ export function task(title, instructions, note, fields, hint, done, mount) {
         const values = controls.map(x => clean(x.value));
         const bad = fields.findIndex(({answer},i) => typeof answer === 'function' ? !answer(values[i]) : fold(values[i]) !== fold(answer));
         const error = bad >= 0 ? fields[bad].error : check?.();
+        if (error?.next) {
+          alert.textContent = '';
+          c.note(error.next);
+          (form.querySelector('.at-extra select') || form.querySelector('[type=submit]')).focus();
+          return;
+        }
         if (error) {
           alert.textContent = error;
           c.warn(error);

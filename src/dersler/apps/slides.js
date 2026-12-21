@@ -707,7 +707,7 @@ export function slides({ desk, body, args, emit, setTitle }) {
       sh.innerHTML = '<div class="pp-end">Slayt gösterisinin sonu. Çıkmak için tıklayın ya da Esc.</div>';
       showAt = deck.slides.length; seq = null;
       syncMusic();
-      emit('ppt-show-end', { seen: true });
+      emit('ppt-show-end', { seen: true, from: showFrom, allSeen: showSeen.size === deck.slides.length, finished: true });
       return;
     }
     showAt = Math.max(0, i);
@@ -810,6 +810,7 @@ export function slides({ desk, body, args, emit, setTitle }) {
   // E: bu slayttaki bütün çizimleri siler
   function clearInk(how) {
     if (showAt < 0 || showAt >= deck.slides.length) return;
+    if (stroke) endStroke();
     const had = ink[showAt].length;
     ink[showAt] = [];
     if (had) inkDirty = true;
@@ -922,7 +923,7 @@ export function slides({ desk, body, args, emit, setTitle }) {
   $('.pp-show').addEventListener('pointercancel', endStroke);
   function inkShortcut(e) {
     if ($('.pp-show').hidden || e.altKey) return false;
-    const key = e.key.toLowerCase();
+    const key = (e.key || '').toLowerCase();
     if (e.ctrlKey || e.metaKey) {
       if (key !== 'p' && key !== 'a') return false;
       closeMenu();

@@ -19,12 +19,35 @@ export const advancedSearch = lab('arama-operatorleri', '🔎', 'Aramayı daralt
   ]);
 
 export const rules = lab('posta-kurallari', '✉', 'Gelen kutusuna otomatik filtre kurun', 'Düzenli gelen iletileri etiketleyin ve yanlış eşleşmeleri ayıklayın.', [
-  task('Gönderene göre etiket', 'Bir filtre, yeni ileti kurala uyduğunda seçilen işlemi uygular. Yalnızca eğitmenin postaları Kurs etiketi alsın.',
+  task('Gönderene göre etiket', 'Bir filtre, yeni ileti kurala uyduğunda seçilen işlemi uygular. Gönderen koşulunu seçin. Eğitmenin adresine Kurs etiketi ekleyen filtreyi kaydedin. Örnek postaları getirip hangisinin etiketlendiğini kontrol edin.',
     'Eğitmen · ders@ornek.test<br>Danışma · bilgi@ornek.test', [
       pick('Koşul', 'Konu|Gönderen|Alıcı', 'Gönderen', 'Kimden geldiğini denetleyin.'),
       fill('Eşleşen adres', 'ders@ornek.test', 'Eğitmenin tam adresini girin.'),
       pick('İşlem', 'Arşivle|Kurs etiketi ekle|Sil', 'Kurs etiketi ekle', 'İletiyi gelen kutusunda tutun.'),
-    ], 'Gönderen alanına ders@ornek.test yazın.', 'Etiket, iletiyi silmeden gruplar.'),
+    ], 'Gönderen alanına ders@ornek.test yazın.', 'Etiket, iletiyi silmeden gruplar.', (extra, controls, form) => {
+      const submit = form.querySelector('[type=submit]');
+      submit.textContent = 'Filtreyi kaydet';
+      const [condition, address, action] = controls;
+      let rule;
+      return () => {
+        if (!rule) {
+          rule = { from: address.value.trim().toLowerCase(), label: action.value.split(' ')[0] };
+          for (const input of controls) input.disabled = true;
+          extra.innerHTML = '<p role="status">✓ Filtre kaydedildi. Şimdi iki örnek posta alın.</p>';
+          submit.textContent = 'Örnek postaları getir';
+          return { next: 'Filtre hazır. Örnek postaları getir düğmesine basın.' };
+        }
+        if (!extra.querySelector('select')) {
+          const messages = ['ders@ornek.test','bilgi@ornek.test'];
+          extra.innerHTML = '<div class="at-not"><b>Gelen kutusu</b>' + messages.map(from =>
+            '<p>' + from + ' · Yeni program ' + (from === rule.from ? '<b>[' + rule.label + ']</b>' : '') + '</p>').join('') +
+            '</div><label>Hangi ileti Kurs etiketi aldı?<select><option value="">Seçin…</option><option>bilgi@ornek.test</option><option>ders@ornek.test</option></select></label>';
+          submit.textContent = 'Sonucu doğrula';
+          return { next: 'İki iletiye bakın. Etiketin hangi gönderene eklendiğini seçin.' };
+        }
+        if (extra.querySelector('select').value !== rule.from) return 'Kurs etiketi olan satırdaki adresi seçin.';
+      };
+    }),
   task('İki koşulu birlikte sınayın', 'Kuralı denemek için doğru satır numarasını girin. Gönderen mağaza olmalı ve konu “Fatura” içermeli.',
     '1 · Mağaza / İndirim<br>2 · Mağaza / Fatura 45<br>3 · Kurs / Fatura 19', [
       fill('Eşleşen satır', '2', 'İki koşulun da aynı satırda sağlanması gerekiyor.'),

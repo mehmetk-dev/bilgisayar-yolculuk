@@ -15,9 +15,20 @@ create table if not exists public.kayitlar (
   primary key (ogrenci, alan)
 );
 
+create table if not exists public.okul_ayar (
+  anahtar text primary key,
+  deger text not null
+);
+
 alter table public.ogrenciler enable row level security;
 alter table public.kayitlar enable row level security;
-revoke all on table public.ogrenciler, public.kayitlar from anon, authenticated;
+alter table public.okul_ayar enable row level security;
+revoke all on table public.ogrenciler, public.kayitlar, public.okul_ayar from anon, authenticated;
+
+insert into public.okul_ayar (anahtar, deger)
+-- Yeni kurulumun ilk parolasını yalnızca veritabanı yöneticisi okul_ayar tablosundan alır.
+values ('admin_parola', gen_random_uuid()::text)
+on conflict (anahtar) do nothing;
 
 create or replace function public.okul(
   anahtar text default ''::text,
@@ -36,6 +47,7 @@ declare
   n text;
   g text;
   v jsonb;
+  admin_pw text;
 begin
   if islem = 'liste' then
     return jsonb_build_object(
@@ -68,7 +80,52 @@ begin
     );
   end if;
 
-  if islem = 'ekle' then
+  if islem in ('yonetici_ekle', 'yetki', 'guncelle', 'sil', 'parola_degistir') then
+    select deger into admin_pw from public.okul_ayar where okul_ayar.anahtar = 'admin_parola';
+    if admin_pw is null or coalesce(anahtar, '') <> admin_pw then
+      raise exception 'yetki';
+    end if;
+
+    if islem = 'yetki' then
+      return jsonb_build_object('ok', true);
+    end if;
+
+    if islem = 'parola_degistir' then
+      n := trim(bilgi->>'yeni');
+      if length(n) between 4 and 40 and n !~ '[[:cntrl:]]' then
+        update public.okul_ayar set deger = n where okul_ayar.anahtar = 'admin_parola';
+        return jsonb_build_object('ok', true);
+      end if;
+      raise exception 'parola';
+    end if;
+
+    sid := (bilgi->>'id')::uuid;
+
+    if islem = 'sil' then
+      delete from public.ogrenciler where id = sid;
+      return jsonb_build_object('ok', true);
+    end if;
+
+    if islem = 'guncelle' then
+      n := trim(bilgi->>'ad');
+      g := trim(bilgi->>'sinif');
+      if length(n) between 1 and 40 and length(g) between 1 and 40
+         and n !~ '[<>":]' and g !~ '[<>":]'
+         and n !~ '[[:cntrl:]]' and g !~ '[[:cntrl:]]' then
+        if exists (
+          select 1 from public.ogrenciler o
+          where o.id <> sid and o.sinif = g and lower(o.ad) = lower(n)
+        ) then
+          raise exception 'var';
+        end if;
+        update public.ogrenciler set ad = n, sinif = g where id = sid;
+        return jsonb_build_object('ok', true, 'id', sid, 'ad', n, 'sinif', g);
+      end if;
+      raise exception 'ad';
+    end if;
+  end if;
+
+  if islem in ('ekle', 'yonetici_ekle') then
     n := trim(bilgi->>'ad');
     g := trim(bilgi->>'sinif');
     if length(n) between 1 and 40 and length(g) between 1 and 40

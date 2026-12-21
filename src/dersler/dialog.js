@@ -181,7 +181,8 @@ export class Dialogs {
     if (photo) pvHtml = `<div class="pz-pv"><div class="pz-pg"></div><div class="dlg-pvnote ok pz-note"></div></div>`;
     const pv = preview ? `<div class="dlg-pv"><div class="dlg-pvbox ${preview.orient === 'yatay' ? 'yatay' : ''}"><div class="wd-page dlg-pvp ${preview.border === 'kutu' ? 'bordered' : preview.border === 'cift' ? 'bordered2' : ''} ${preview.orient === 'yatay' ? 'yatay' : ''}" data-wm="${esc(preview.wm || '')}" style="padding:${preview.padding}">${preview.html}</div></div>
         <div class="dlg-pvnote ${preview.pages > 1 ? 'bad' : 'ok'}">${preview.pages > 1 ? `${SYS_ICONS.warn} Belge <b>${preview.pages} sayfa</b>; her sayfa ayrı kâğıda çıkar. Tek kâğıda sığdırmak için yazı boyutunu ya da kenar boşluklarını küçültün.` : `${SYS_ICONS.ok} Belge <b>tek kâğıda</b> sığıyor.`}<br><small>Kâğıt: A4, ${preview.orient === 'yatay' ? 'yatay' : 'dikey'}</small></div></div>` : '';
-    const inner = `${pvHtml ? `<div class="dlg-pv">${pvHtml}</div>` : pv}<div class="dlg-pr">
+    const hasPv = !!(pvHtml || pv);
+    const inner = `${hasPv ? '<div class="dlg-pgrid">' : ''}${pvHtml ? `<div class="dlg-pv">${pvHtml}</div>` : pv}<div class="dlg-pr">
         <label class="dlg-row"><span>Yazıcı:</span><select class="dlg-printer">${printers.map((p) => `<option>${esc(p)}</option>`).join('')}</select></label>
         <label class="dlg-row"><span>Kopya sayısı:</span><input class="dlg-copies" type="number" min="1" max="9" value="1"></label>
         ${pages ? `<label class="dlg-row"><span>Sayfalar:</span><select class="dlg-range"><option value="all">Tümü (1–${pages})</option><option value="current">Geçerli sayfa (${current})</option><option value="custom">Aralık yaz…</option></select></label>
@@ -192,9 +193,9 @@ export class Dialogs {
         ${photo ? `<label class="dlg-row"><span>Kâğıt:</span><select class="pz-paper"><option value="a4">A4 (normal kâğıt boyu)</option><option value="k10">10 × 15 cm fotoğraf kâğıdı</option></select></label>
         <label class="dlg-row pz-size-row"><span>Fotoğraf boyutu:</span><select class="pz-size">${PH_SIZES.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
         <label class="dlg-row"><span>Kâğıt türü:</span><select class="pz-kind"><option value="duz">Düz kâğıt</option><option value="parlak">Parlak fotoğraf kâğıdı</option></select></label>` : ''}
-        <div class="dlg-row"><span>Belge:</span><b>${esc(doc)}</b></div></div>
+        <div class="dlg-row"><span>Belge:</span><b>${esc(doc)}</b></div></div>${hasPv ? '</div>' : ''}
       <div class="dlg-btns"><button type="button" class="dlg-ok">${SYS_ICONS.printer} Yazdır</button><button type="button" class="dlg-cancel">İptal</button></div>`;
-    const p = this.shell('dlg-print', 'Yazdır', inner, 'print');
+    const p = this.shell(hasPv ? 'dlg-print has-pv' : 'dlg-print', 'Yazdır', inner, 'print');
     const back = this._last;
     if (pvWide) back.querySelector('.dlg').style.width = 'min(62em, 100%)'; // geniş önizleme (Hesap Tablosu): yazı okunsun
     const q = (x) => back.querySelector(x);

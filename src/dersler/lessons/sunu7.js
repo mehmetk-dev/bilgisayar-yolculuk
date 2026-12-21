@@ -115,13 +115,13 @@ export const sunuSinav = {
     },
     {
       title: '13. Gösteri', html: '<p>Slayt gösterisini <b>baştan</b> başlatın, sonuna kadar izleyin ve çıkın.</p>',
-      hint: `${K('F5')} baştan başlatır (dizüstünde Fn + F5 gerekebilir). Tıklayarak ya da → ile ilerleyin; animasyonlu resim için fazladan bir kez tıklamanız gerekebilir. Son slaytta ${K('Esc')} ile çıkın. Gerçek PowerPoint\'te: Slayt Gösterisi → Baştan Başla.`,
+      hint: `Üstten <b>Slayt Gösterisi</b> sekmesine geçip <b>▶ Baştan başla</b> düğmesine tıklayın (veya sunuya tıklayıp ${K('F5')} tuşuna basın). Tıklayarak ya da → tuşuyla tüm slaytları gezin (4. slayttaki animasyonlu resim için fazladan bir kez tıklayın). Son slayttan sonra → tuşuna bir kez daha basın. Siyah ekran geldiğinde görev tamamlanır. Belgeye dönmek için ekrana tıklayın ya da ${K('Esc')} ile çıkın.`,
       on: (ev, c) => {
-        if (ev.type !== 'ppt-show-exit') return false;
+        if (!['ppt-show-end','ppt-show-exit'].includes(ev.type)) return false;
         const d = info(c);
-        if (!readyForShow(d, c)) return false;
-        if (ev.from === 0 && !ev.rehearse && ev.allSeen && (ev.finished || ev.at === d.slides.length - 1)) return true;
-        c.note('F5 ile yeniden başlatın. Beş slaydın hepsini gösterin ve son slaytta Esc ile çıkın.');
+        if (d.slides.length < 5) { c.note('Önce beş slaytı hazırlayın.'); return false; }
+        if (ev.from === 0 && ev.allSeen && (ev.finished || ev.at >= d.slides.length - 1)) return true;
+        c.note('Slayt Gösterisi → ▶ Baştan başla ile ilk slayttan başlayın; tüm slaytları sonuna kadar izleyip çıkın.');
         return false;
       },
     },

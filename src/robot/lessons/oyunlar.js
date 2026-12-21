@@ -286,3 +286,49 @@ export const b50 = {
         `🗝️ ${a.vars.anahtar}/3  ·  ${a.w.asking ? a.vars.a + ' + ' + a.vars.b + ' = ?' : 'Yeni kilit geliyor…'}` },
   ],
 };
+
+// 16A — Tuş olayı ve süzülme ile iki şeritli yarış
+const gas = [[['key', 'right'], ['chx', 40]]];
+const rival = [[['flag'], ['glide', 8, 180, -60]]];
+const sprint = {
+  type: 'scratch', pad: ['right'], blocks: ['key','chx','flag','glide'],
+  setup: { backdrop: 'sprint', sprites: [
+    sp('Mavi', 'maviAraba', -180, 60), sp('Kırmızı', 'kirmiziAraba', -180, -60),
+  ] },
+};
+const hasGas = a => a.sp('Mavi').scripts.some(([k,m]) =>
+  k.op === 'key' && k.args.key === 'right' && m?.op === 'chx' && +m.args.n === 40);
+const raceCode = { Mavi: gas, Kırmızı: rival };
+const finish = a => a.sp('Mavi').x >= 180 && a.sp('Mavi').y === 60;
+export const b51 = {
+  no: 51, icon: '🏎️', color: '#185fc2', title: 'Araba Yarışı', concept: 'Tuşlar ve süzülme',
+  desc: 'Mavi arabaya gaz pedalı ekle, kırmızı rakibini kodla ve piste çık!',
+  learned: ['Sağ okla x değerini artırdım.', 'Aynı yolu daha kısa sürede süzülen araba daha hızlı gider.'],
+  teacher: 'Yarıştan sonra kırmızı arabanın süresini 8 yerine 5 saniye yapın. Hangi araba hızlandı?',
+  steps: [
+    { ...sprint, noFlag: true, edit: 'Mavi', title: 'Gaz pedalını yap',
+      text: '<p>Mavi arabada <b>sağ ok tuşuna basılınca</b> bloğunun altına <b>x’i 40 değiştir</b> ekle. Sağ oka 9 kez basıp bitişe ulaş.</p>',
+      hint: 'Başlangıç −180, bitiş +180. Her basışta 40 birim ilerle.',
+      goals: [{ t: 'Sağ ok 40 birim ilerletsin', f: hasGas }, { t: 'Mavi bitişe ulaşsın', f: finish }],
+      sol: { Mavi: gas }, play: taps(Array(9).fill('right')) },
+    { ...sprint, keep: true, edit: 'Kırmızı', title: 'Rakibini kodla',
+      text: '<p>Kırmızı arabada <b>bayrağa tıklanınca</b> bloğunun altına <b>8 saniyede x: 180 y: −60 konumuna süzül</b> ekle. 🏁 ile dene.</p>',
+      hint: 'Alt şeritte kalmak için y değerini −60 yap. Bitişe kadar bekle.',
+      goals: [{ t: 'Kırmızı 8 saniyede bitişe gelsin', f: a => a.sp('Kırmızı').scripts.some(([h,g]) =>
+        h.op === 'flag' && g?.op === 'glide' && +g.args.s === 8 && +g.args.x === 180 && +g.args.y === -60) &&
+        a.t >= 7.99 && near(a.sp('Kırmızı'), 180, -60) }],
+      sol: raceCode },
+    { ...sprint, ...round, edit: 'Mavi', title: 'Büyük yarış',
+      text: '<p>🏁 Oyna’ya bas. Kırmızı araba bitişe gelmeden <b>sağ oka 9 kez</b> bas!</p>',
+      hint: 'Ekrandaki sağ oku da kullanabilirsin. Yeni yarış için 🏁 Oyna’ya bas.',
+      goals: [{ t: 'Mavi önce bitirsin', f: a => {
+        if (!a.flagged()) return false;
+        if (a.t >= 8 || a.sp('Kırmızı').x >= 180) a.mem.lost = true;
+        if (!a.mem.lost && finish(a) && hasGas(a)) a.mem.win ??= a.t.toFixed(1);
+        return !!a.mem.win;
+      } }],
+      hud: a => a.mem.win ? '🏆 Kazandın! ' + a.mem.win + ' sn' : a.mem.lost ? 'Kırmızı kazandı · 🏁 Tekrar dene' :
+        '→ Gaz  ·  ' + Math.max(0, Math.ceil((180 - a.sp('Mavi').x) / 40)) + ' basış kaldı',
+      sol: raceCode, play: taps(Array(9).fill('right')) },
+  ],
+};

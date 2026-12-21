@@ -225,7 +225,8 @@ export function word({ desk, body, args, emit, setTitle }) {
   let markup = 'simple'; // Görüntülenecek İşaretleme: Word gibi Basit İşaretleme ile başlar
   const cmtBox = $('.wd-cmts');
 
-  const title = () => setTitle(`${dirty ? '*' : ''}${fileName || 'Belge1'} - Kelime İşlemci`);
+  const readOnly = () => !!args.readOnlySource && fileName === args.readOnlySource && folder === 'docs';
+  const title = () => setTitle(`${readOnly() ? '[Salt okunur] ' : ''}${dirty ? '*' : ''}${fileName || 'Belge1'} - Kelime İşlemci`);
   const countWords = () => { const t = page.innerText.trim(); return t ? t.split(/\s+/).length : 0; };
   // Sayfa sayısı: yazının yüksekliği A4 kâğıdın boyuna göre (yatayda eni boyundan büyüktür) + sayfa sonları
   const pageCount = () => {
@@ -661,7 +662,7 @@ export function word({ desk, body, args, emit, setTitle }) {
   const fsApi = desk.fs.dialogApi();
   async function save(asNew) {
     if (desk.dialogs.busy) return false;
-    if (fileName && !asNew) {
+    if (fileName && !asNew && !readOnly()) {
       desk.fs.write(folder, fileName, content());
       dirty = false; title();
       emit('doc-save', { name: fileName, folder, quick: true });
@@ -671,6 +672,10 @@ export function word({ desk, body, args, emit, setTitle }) {
     const r = await desk.dialogs.file({ mode: 'save', fs: fsApi, folder, name: fileName || 'Belge1.docx', ext: '.docx', typeLabel: 'Word Belgesi (*.docx)' });
     page.focus();
     if (!r) return false;
+    if (args.readOnlySource && r.folder === 'docs' && r.name.toLocaleLowerCase('tr') === args.readOnlySource.toLocaleLowerCase('tr')) {
+      desk.toast('Salt okunur', 'Asıl belge korunuyor. Farklı bir ad seçin.');
+      return false;
+    }
     desk.fs.write(r.folder, r.name, content());
     fileName = r.name; folder = r.folder; dirty = false; title();
     emit('doc-save', { name: r.name, folder: r.folder, quick: false });
@@ -743,12 +748,20 @@ export function word({ desk, body, args, emit, setTitle }) {
       const wide = pvp.classList.contains('yatay');
       note.className = 'dlg-pvnote wd-prnav';
       note.innerHTML = `<button type="button" data-pg="-1" title="Önceki sayfa">◀\uFE0E</button><span><b class="wd-prn">1</b> / ${pages}</span><button type="button" data-pg="1" title="Sonraki sayfa">▶\uFE0E</button>`;
+      const updatePreview = () => {
+        q('[data-pg="-1"]').disabled = cur <= 1;
+        q('[data-pg="1"]').disabled = cur >= pages;
+        q('.wd-prn').textContent = cur;
+        const scale = pvp.parentElement.clientWidth / pvp.offsetWidth || (wide ? 0.258 : 0.262);
+        const height = pvp.offsetWidth * (wide ? 0.707 : 1.414);
+        pvp.style.transform = `scale(${scale}) translateY(${-(cur - 1) * height}px)`;
+      };
+      updatePreview();
       note.onclick = (e) => {
         const d = +e.target.closest('[data-pg]')?.dataset.pg;
         if (!d) return;
         cur = Math.min(pages, Math.max(1, cur + d));
-        pvp.style.transform = `scale(${wide ? 0.258 : 0.262}) translateY(${-(cur - 1) * pvp.offsetWidth * (wide ? 0.707 : 1.414)}px)`;
-        q('.wd-prn').textContent = cur;
+        updatePreview();
       };
     }
     // Word'deki adlar: Kopya, Tüm Sayfaları Yazdır, Geçerli Sayfayı Yazdır, Özel Yazdırma, Sayfalar
@@ -2005,14 +2018,21 @@ export function word({ desk, body, args, emit, setTitle }) {
       const blocks = tops.map((b) => {
         const texts = [];
         const walk = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
-        while (walk.nextNode()) if (walk.currentNode.textContent.trim()) texts.push(walk.currentNode.parentElement);
+        let boldText = '';
+        while (walk.nextNode()) {
+          const node = walk.currentNode;
+          if (!node.textContent.replace(/[\u200b-\u200d\ufeff]/g,'').trim()) continue;
+          texts.push(node.parentElement);
+          const weight = getComputedStyle(node.parentElement).fontWeight;
+          if (weight === 'bold' || +weight >= 600) boldText += node.textContent + ' ';
+        }
         const cs = (el) => getComputedStyle(el);
         const al = cs(b.tagName === 'UL' || b.tagName === 'OL' ? b.querySelector('li') || b : b).textAlign;
         const sizes = [...new Set(texts.map((el) => parseFloat(cs(el).fontSize) * 0.75))];
         return {
           tag: b.tagName, text: b.innerText.trim(),
           align: al === 'start' ? 'left' : al,
-          bold: texts.length > 0 && texts.every((el) => +cs(el).fontWeight >= 600),
+          boldText, bold: texts.length > 0 && texts.every((el) => cs(el).fontWeight === 'bold' || +cs(el).fontWeight >= 600),
           italic: texts.length > 0 && texts.every((el) => cs(el).fontStyle === 'italic'),
           underline: texts.length > 0 && texts.every((el) => { for (let x = el; x && x !== page; x = x.parentElement) if (cs(x).textDecorationLine.includes('underline')) return true; return false; }),
           size: sizes.length ? Math.round(Math.max(...sizes)) : 0,

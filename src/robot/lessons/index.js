@@ -14,7 +14,7 @@ import { b39, b40 } from './ek4.js';
 import { b41, b42 } from './ek5.js';
 import { b43, b44 } from './ek6.js';
 
-import { b45, b46, b47, b48, b49, b50 } from './oyunlar.js';
+import { b45, b46, b47, b48, b49, b50, b51 } from './oyunlar.js';
 
 export const WEEKS = [
   { title: 'Algoritma ve yönler', lessons: [b1, b2, b3, b4] },
@@ -34,7 +34,7 @@ export const isBonus = (s) => s.bonus ?? /^⭐/.test(s.title);
 
 // Kayıt ve bağlantı numaraları sabit kalır. Sunumlarda haftanın dört ana dersi,
 // haritada ve kılavuzda ise aralarına oyunların girdiği sıra kullanılır.
-const games = new Map([[15, b45], [18, b46], [22, b47], [23, b48], [26, b49], [30, b50]]);
+const games = new Map([[15, b45], [16, b51], [18, b46], [22, b47], [23, b48], [26, b49], [30, b50]]);
 let number = 0;
 export const LESSONS = WEEKS.flatMap((w, wi) => {
   w.route = w.lessons.flatMap(l => {

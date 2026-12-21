@@ -33,7 +33,11 @@ export const cerezler = {
       title: 'Çerez penceresi',
       html: `<p><b>İnternet</b>\'i açıp <b>www.lezzetli-tarifler.com.tr</b> adresine gidin. Sayfanın üstünde bir <b>çerez penceresi</b> çıkacak. <b>Yalnızca gerekli olanlar</b>\'a tıklayın.</p>
         <p class="mut">Dikkat: siteler “Tümünü kabul et” düğmesini bilerek büyük ve renkli yapar. Düğmenin rengine değil, yazısına bakarak seçin.</p>`,
-      setup: br,
+      setup: (c) => {
+        if (c.d.cookies) c.d.cookies = c.d.cookies.filter((k) => !(k.site === 'lezzetli-tarifler.com.tr' && k.name === 'tercihler'));
+        if (c.d.settings) c.d.settings.blockThird = false;
+        br(c).api.refresh();
+      },
       hint: 'Pencerede iki düğme var: Tümünü kabul et ve Yalnızca gerekli olanlar. İkincisini seçin.',
       on: (ev, c) => {
         if (ev.type !== 'cookie-choice') return false;

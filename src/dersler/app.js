@@ -1,4 +1,7 @@
-import { student, get, put, school, fetchOzet, flush, updateRemoteField } from '../okul.js';
+import {
+  student, get, put, school, fetchOzet, flush, updateRemoteField,
+  adminVerify, adminAddStudent, adminUpdateStudent, adminDeleteStudent, adminChangePassword,
+} from '../okul.js';
 import { examResult } from './lessons/uygulama.js';
 // Dersler sayfası: ders listesi, adım adım yönlendirme, ilerlemenin ve adım sürelerinin kaydı.
 // Üç tür sahne vardır: 'notepad' (tek Not Defteri + klavye), 'desktop' (benzetim Windows), 'scene' (etkinlik).
@@ -116,20 +119,31 @@ function formatSeen(ts) {
   return Number.isNaN(d.getTime()) ? '–' : d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
-function pcOzetTable(items) {
+const ADMIN_SS_KEY = 'okul-admin-pass';
+const getAdminPass = () => { try { return sessionStorage.getItem(ADMIN_SS_KEY) || ''; } catch { return ''; } };
+const setAdminPass = (p) => { try { if (p) sessionStorage.setItem(ADMIN_SS_KEY, p); else sessionStorage.removeItem(ADMIN_SS_KEY); } catch { /* yoksay */ } };
+
+function rowAdminBtns(id, ad, isAdmin) {
+  if (!id || !isAdmin) return '';
+  return `<button type="button" class="oz-ed" data-ozedit="${esc(id)}" title="Hafta hafta ilerlemeyi düzenle" aria-label="${esc(ad)} ilerlemesini düzenle">✏️</button>`
+    + `<button type="button" class="oz-ed" data-ozstu="${esc(id)}" title="İsim veya sınıfı düzelt" aria-label="${esc(ad)} bilgilerini düzenle">📝</button>`
+    + `<button type="button" class="oz-ed" data-ozdel="${esc(id)}" title="Öğrenciyi sil" aria-label="${esc(ad)} kaydını sil">🗑️</button>`;
+}
+
+function pcOzetTable(items, isAdmin = false) {
   if (!items.length) return '';
   const weeks = WEEKS.filter((w) => w.no);
   const allCore = LESSONS.filter((l) => !l.link && !l.optional);
   const cell = (w, st) => {
     const ls = w.lessons.filter((l) => !l.link && !l.optional);
     const n = ls.filter((l) => isDone(l, st)).length;
-    const attempts = st.logs?.[ls.find((l) => l.exam)?.id] || [];
+    const attempts = (st.logs?.[ls.find((l) => l.exam)?.id] || []).filter(a => !a.teacher);
     const last = attempts.at(-1);
     const practice = last
       ? `<small>Uygulama ${last.score}/100</small><small>${last.completed}/${last.count} görev · ${last.hints} ipucu</small><small>${attempts.length} deneme · En iyi ${Math.max(...attempts.map((a) => a.score))}</small>`
       : '';
     const t = ls.find((l) => l.test);
-    const sc = t && st.lessons?.[t.id]?.done ? testScore(t, st) : null;
+    const sc = t && st.lessons?.[t.id]?.done && Object.keys(st.lessons[t.id].stats || {}).length ? testScore(t, st) : null;
     const cls = n === ls.length ? 'full' : n ? 'part' : '';
     return `<td class="${cls}">${n ? `${n} / ${ls.length}` : '–'}${sc ? `<small>Test ${sc.right}/${sc.total}</small>` : ''}${practice}</td>`;
   };
@@ -146,13 +160,13 @@ function pcOzetTable(items) {
         const doneCount = allCore.filter((l) => isDone(l, st)).length;
         const cls = doneCount === allCore.length ? 'full' : doneCount ? 'part' : '';
         const pct = allCore.length ? Math.round((doneCount / allCore.length) * 100) : 0;
-        const editBtn = id ? `<button type="button" class="oz-ed" data-ozedit="${esc(id)}" title="Hafta hafta ilerlemeyi düzenle" aria-label="${esc(ad)} ilerlemesini düzenle">✏️</button>` : '';
+        const editBtn = rowAdminBtns(id, ad, isAdmin);
         return `<tr><td><b>${esc(ad)}</b>${editBtn}${sinif ? `<small>${esc(sinif)}</small>` : ''}</td><td class="${cls}">${doneCount} / ${allCore.length}<div class="oz-pbar"><i style="width:${pct}%"></i></div></td>${weeks.map((w) => cell(w, st)).join('')}${hizCell(st)}<td>${formatSeen(zaman || st.seen)}</td></tr>`;
       })
       .join('')}</tbody></table>`;
 }
 
-function roboOzetTable(items) {
+function roboOzetTable(items, isAdmin = false) {
   if (!items.length) return '';
   return `<table class="oz-t"><thead><tr><th>Öğrenci</th><th>Toplam (32 bölüm)</th>${ROBO_WEEK_TITLES.map((t, i) => `<th title="${esc(t)}">${i + 1}. hafta</th>`).join('')}<th>Ek bölüm</th><th>Son çalışma</th></tr></thead>
     <tbody>${items
@@ -177,7 +191,7 @@ function roboOzetTable(items) {
         const starTxt = totalStars ? `<small>⭐ ${totalStars}</small>` : '';
         const totCls = totalDone === 32 ? 'full' : totalDone || rb.last?.no ? 'part' : '';
         const pct = Math.round((totalDone / 32) * 100);
-        const editBtn = id ? `<button type="button" class="oz-ed" data-ozedit="${esc(id)}" title="Hafta hafta ilerlemeyi düzenle" aria-label="${esc(ad)} ilerlemesini düzenle">✏️</button>` : '';
+        const editBtn = rowAdminBtns(id, ad, isAdmin);
         return `<tr><td><b>${esc(ad)}</b>${editBtn}<small>${esc(sinif || '')}${maskot ? ` · 🤖 ${esc(maskot)}` : ''}</small></td><td class="${totCls}">${totalDone} / 32<div class="oz-pbar"><i style="width:${pct}%"></i></div>${starTxt}${lastTxt}</td>${weekCells}<td class="${extraDone ? 'part' : ''}">${extraDone || '–'}</td><td>${formatSeen(zaman)}</td></tr>`;
       })
       .join('')}</tbody></table>`;
@@ -195,9 +209,7 @@ function setPcWeekDone(st, w, on) {
   for (const l of w.lessons.filter((x) => !x.link && !x.optional)) {
     if (on) {
       st.lessons[l.id] = { ...(st.lessons[l.id] || {}), done: true };
-      if (l.exam && !st.logs?.[l.id]?.some((a) => a.score >= 70)) {
-        ((st.logs ||= {})[l.id] ||= []).push({ at: Date.now(), score: 100, completed: 1, count: 1, hints: 0, teacher: true });
-      }
+      // Öğretmen onayı bir sınav denemesi veya puan oluşturmaz.
     } else {
       if (st.lessons[l.id]) delete st.lessons[l.id].done;
       if (l.exam && st.logs?.[l.id]) {
@@ -322,6 +334,151 @@ function openOzetEditor(item, isRobo, onUpdate) {
   dlg.showModal();
 }
 
+const STD_SINIFLAR = ['Bilgisayar · Sabah', 'Bilgisayar · Öğlen', 'Robotik · Sabah', 'Robotik · Öğlen'];
+
+function openAdminLogin(onOk) {
+  document.querySelector('.oz-dlg')?.remove();
+  const dlg = document.createElement('dialog');
+  dlg.className = 'oz-dlg';
+  dlg.style.cssText = 'border:0;border-radius:16px;padding:18px 20px;max-width:400px;width:92vw;margin:auto;box-shadow:0 18px 48px #0004;font:inherit';
+  dlg.innerHTML = `<form class="oz-admform">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h2 style="margin:0;font-size:1.15em">🔒 Eğitmen Girişi</h2>
+      <button type="button" class="btn oz-close">✕</button>
+    </div>
+    <p class="mut" style="margin:0 0 10px;font-size:.9em">Öğrenci ekleme, isim düzeltme, silme ve hafta işaretleme için eğitmen parolasını girin.</p>
+    <input type="password" name="pw" required autocomplete="current-password" placeholder="Eğitmen parolası" style="width:100%;box-sizing:border-box;padding:.6em .8em;border:1px solid #9eb5cc;border-radius:10px;font:inherit;margin-bottom:8px">
+    <p class="oz-st mut" style="margin:0 0 10px;font-size:.88em;color:#b91c1c"></p>
+    <div style="display:flex;justify-content:flex-end;gap:6px">
+      <button type="button" class="btn oz-close">İptal</button>
+      <button type="submit" class="btn primary">Giriş yap</button>
+    </div>
+  </form>`;
+  document.body.append(dlg);
+  dlg.querySelectorAll('.oz-close').forEach((b) => (b.onclick = () => dlg.close()));
+  dlg.onclose = () => dlg.remove();
+  const form = dlg.querySelector('form'), stEl = dlg.querySelector('.oz-st'), inp = form.elements.pw;
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const pw = inp.value.trim();
+    if (!pw) return;
+    stEl.textContent = 'Doğrulanıyor…';
+    stEl.style.color = '#334155';
+    form.querySelector('button[type="submit"]').disabled = true;
+    try {
+      await adminVerify(pw);
+      setAdminPass(pw);
+      dlg.close();
+      onOk();
+    } catch (err) {
+      stEl.style.color = '#b91c1c';
+      stEl.textContent = err?.message === 'yetki' ? 'Parola hatalı.' : 'Sunucuya ulaşılamadı. Tekrar deneyin.';
+      form.querySelector('button[type="submit"]').disabled = false;
+      inp.select();
+    }
+  };
+  dlg.showModal();
+  inp.focus();
+}
+
+function openStudentCrudDialog(item, defaultSinif, onDone) {
+  document.querySelector('.oz-dlg')?.remove();
+  const dlg = document.createElement('dialog');
+  dlg.className = 'oz-dlg';
+  dlg.style.cssText = 'border:0;border-radius:16px;padding:18px 20px;max-width:440px;width:92vw;margin:auto;box-shadow:0 18px 48px #0004;font:inherit';
+  const curSinif = item?.sinif || (STD_SINIFLAR.includes(defaultSinif) ? defaultSinif : STD_SINIFLAR[0]);
+  const opts = STD_SINIFLAR.includes(curSinif) ? STD_SINIFLAR : [curSinif, ...STD_SINIFLAR];
+  dlg.innerHTML = `<form class="oz-crudform">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h2 style="margin:0;font-size:1.15em">${item ? '📝 Öğrenciyi Düzenle' : '➕ Yeni Öğrenci Ekle'}</h2>
+      <button type="button" class="btn oz-close">✕</button>
+    </div>
+    <label style="display:block;text-align:left;margin-bottom:8px;font-size:.92em"><b>Ad Soyad</b>
+      <input type="text" name="ad" required maxlength="40" value="${esc(item?.ad || '')}" placeholder="Örn. Ayşe Yılmaz" style="width:100%;box-sizing:border-box;padding:.55em .8em;border:1px solid #9eb5cc;border-radius:10px;font:inherit;margin-top:4px">
+    </label>
+    <label style="display:block;text-align:left;margin-bottom:10px;font-size:.92em"><b>Sınıf / Grup</b>
+      <select name="sinif" style="width:100%;box-sizing:border-box;padding:.55em .8em;border:1px solid #9eb5cc;border-radius:10px;font:inherit;margin-top:4px">
+        ${opts.map((s) => `<option value="${esc(s)}"${s === curSinif ? ' selected' : ''}>${esc(s)}</option>`).join('')}
+      </select>
+    </label>
+    <p class="oz-st mut" style="margin:0 0 10px;font-size:.88em;color:#b91c1c"></p>
+    <div style="display:flex;justify-content:flex-end;gap:6px">
+      <button type="button" class="btn oz-close">İptal</button>
+      <button type="submit" class="btn primary">${item ? 'Kaydet' : 'Ekle'}</button>
+    </div>
+  </form>`;
+  document.body.append(dlg);
+  dlg.querySelectorAll('.oz-close').forEach((b) => (b.onclick = () => dlg.close()));
+  dlg.onclose = () => dlg.remove();
+  const form = dlg.querySelector('form'), stEl = dlg.querySelector('.oz-st'), adIn = form.elements.ad;
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const ad = adIn.value.trim(), sinif = form.elements.sinif.value;
+    if (!ad) return;
+    const pass = getAdminPass();
+    stEl.style.color = '#334155';
+    stEl.textContent = 'Kaydediliyor…';
+    form.querySelector('button[type="submit"]').disabled = true;
+    try {
+      if (item) await adminUpdateStudent(item.id, sinif, ad, pass);
+      else await adminAddStudent(sinif, ad, pass);
+      dlg.close();
+      onDone();
+    } catch (err) {
+      stEl.style.color = '#b91c1c';
+      stEl.textContent =
+        err?.message === 'var'
+          ? 'Bu sınıfta aynı isimde başka bir öğrenci var.'
+          : err?.message === 'yetki'
+            ? 'Eğitmen oturumu geçersiz. Tekrar giriş yapın.'
+            : 'İşlem tamamlanamadı. İsim ve bağlantıyı kontrol edin.';
+      form.querySelector('button[type="submit"]').disabled = false;
+    }
+  };
+  dlg.showModal();
+  adIn.focus();
+}
+
+function openAdminPasswordDialog() {
+  document.querySelector('.oz-dlg')?.remove();
+  const dlg = document.createElement('dialog');
+  dlg.className = 'oz-dlg';
+  dlg.style.cssText = 'border:0;border-radius:16px;padding:18px 20px;max-width:400px;width:92vw;margin:auto;box-shadow:0 18px 48px #0004;font:inherit';
+  dlg.innerHTML = `<form class="oz-pwform">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h2 style="margin:0;font-size:1.15em">🔑 Eğitmen Parolasını Değiştir</h2>
+      <button type="button" class="btn oz-close">✕</button>
+    </div>
+    <input type="password" name="yeni" required minlength="4" maxlength="40" placeholder="Yeni parola (en az 4 karakter)" style="width:100%;box-sizing:border-box;padding:.55em .8em;border:1px solid #9eb5cc;border-radius:10px;font:inherit;margin-bottom:8px">
+    <p class="oz-st mut" style="margin:0 0 10px;font-size:.88em"></p>
+    <div style="display:flex;justify-content:flex-end;gap:6px">
+      <button type="button" class="btn oz-close">İptal</button>
+      <button type="submit" class="btn primary">Güncelle</button>
+    </div>
+  </form>`;
+  document.body.append(dlg);
+  dlg.querySelectorAll('.oz-close').forEach((b) => (b.onclick = () => dlg.close()));
+  dlg.onclose = () => dlg.remove();
+  const form = dlg.querySelector('form'), stEl = dlg.querySelector('.oz-st'), inp = form.elements.yeni;
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const yeni = inp.value.trim();
+    if (yeni.length < 4) { stEl.style.color = '#b91c1c'; stEl.textContent = 'En az 4 karakter girin.'; return; }
+    stEl.style.color = '#334155';
+    stEl.textContent = 'Güncelleniyor…';
+    try {
+      await adminChangePassword(getAdminPass(), yeni);
+      setAdminPass(yeni);
+      dlg.close();
+    } catch (err) {
+      stEl.style.color = '#b91c1c';
+      stEl.textContent = err?.message === 'yetki' ? 'Eğitmen parolası doğrulanamadı.' : 'Parola güncellenemedi.';
+    }
+  };
+  dlg.showModal();
+  inp.focus();
+}
+
 let ozetFilter = '';
 async function showOzet() {
   if (lesson) saveProgress();
@@ -393,16 +550,19 @@ async function showOzet() {
     const avgPct = counts.length ? Math.round((counts.reduce((a, b) => a + b, 0) / (counts.length * totalGoal)) * 100) : 0;
     const maxDone = counts.length ? Math.max(...counts) : 0;
 
-    const tableHtml = isRobo ? roboOzetTable(list) : pcOzetTable(list);
+    const isAdmin = !!cloud && !!getAdminPass();
+    const tableHtml = isRobo ? roboOzetTable(list, isAdmin) : pcOzetTable(list, isAdmin);
     const filterTitle = filters.find(([id]) => id === ozetFilter)?.[1] || ozetFilter;
 
     $('#ozet').innerHTML = `<div class="oz">
       <div class="oz-head">
         <div class="oz-title">
-          <h1>📊 Sınıf İlerleme Özeti <span class="oz-badge${cloud ? '' : ' off'}">${cloud ? '🟢 Canlı Supabase' : '⚠️ Yerel Kayıt'}</span></h1>
-          <p class="mut" style="margin:0">Öğrencilerin tüm bilgisayarlardaki ilerlemesini görüntüle veya ismin yanındaki <b>✏️</b> düğmesiyle hafta hafta işaretle.</p>
+          <h1>📊 Sınıf İlerleme Özeti <span class="oz-badge${cloud ? '' : ' off'}">${cloud ? '🟢 Canlı Supabase' : '⚠️ Yerel Kayıt'}</span>${isAdmin ? ' <span class="oz-badge">🔓 Eğitmen Modu</span>' : ''}</h1>
+          <p class="mut" style="margin:0">${isAdmin ? 'Öğrenci ekleyebilir, isim/sınıf düzeltebilir (📝), silebilir (🗑️) veya hafta hafta işaretleyebilirsiniz (✏️).' : 'Sınıf ilerlemesini görüntüleyin. Düzenleme, isim düzeltme ve silme için <b>🔒 Eğitmen Girişi</b> yapın.'}</p>
         </div>
         <div class="oz-btns">
+          ${cloud && !isAdmin ? '<button type="button" class="btn primary" id="ozAdminIn">🔒 Eğitmen Girişi</button>' : ''}
+          ${isAdmin ? '<button type="button" class="btn primary" id="ozAddStu">➕ Öğrenci Ekle</button><button type="button" class="btn" id="ozPass">🔑 Parola</button><button type="button" class="btn" id="ozAdminOut">🔓 Çıkış</button>' : ''}
           <button type="button" class="btn" id="ozReload">🔄 Yenile</button>
           ${tableHtml ? '<button type="button" class="btn" id="ozPrint">🖨 Yazdır</button>' : ''}
           <a class="btn" href="#">💻 Bilgisayar</a>
@@ -466,10 +626,46 @@ async function showOzet() {
         render();
       };
     });
+    const admIn = $('#ozAdminIn');
+    if (admIn) admIn.onclick = () => openAdminLogin(() => render());
+    const admOut = $('#ozAdminOut');
+    if (admOut) admOut.onclick = () => { setAdminPass(''); render(); };
+    const addBtn = $('#ozAddStu');
+    if (addBtn) {
+      addBtn.onclick = () => {
+        const defCls = ozetFilter === 'robo-all' ? 'Robotik · Sabah' : ozetFilter === 'pc-all' ? 'Bilgisayar · Sabah' : ozetFilter;
+        openStudentCrudDialog(null, defCls, () => showOzet());
+      };
+    }
+    const pwBtn = $('#ozPass');
+    if (pwBtn) pwBtn.onclick = () => openAdminPasswordDialog();
+
     $('#ozet').querySelectorAll('[data-ozedit]').forEach((b) => {
       b.onclick = () => {
+        if (!getAdminPass()) return openAdminLogin(() => render());
         const item = cloud?.find((x) => x.id === b.dataset.ozedit);
         if (item) openOzetEditor(item, isRobo, () => render());
+      };
+    });
+    $('#ozet').querySelectorAll('[data-ozstu]').forEach((b) => {
+      b.onclick = () => {
+        if (!getAdminPass()) return openAdminLogin(() => render());
+        const item = cloud?.find((x) => x.id === b.dataset.ozstu);
+        if (item) openStudentCrudDialog(item, item.sinif, () => showOzet());
+      };
+    });
+    $('#ozet').querySelectorAll('[data-ozdel]').forEach((b) => {
+      b.onclick = async () => {
+        if (!getAdminPass()) return openAdminLogin(() => render());
+        const item = cloud?.find((x) => x.id === b.dataset.ozdel);
+        if (!item) return;
+        if (!confirm(`“${item.ad}” (${item.sinif}) kaydını ve tüm ilerlemesini kalıcı olarak silmek istiyor musunuz?`)) return;
+        try {
+          await adminDeleteStudent(item.id, getAdminPass());
+          showOzet();
+        } catch (err) {
+          alert(err?.message === 'yetki' ? 'Eğitmen parolası geçersiz. Tekrar giriş yapın.' : 'Silme işlemi başarısız oldu.');
+        }
       };
     });
     $('#ozReload').onclick = () => showOzet();
@@ -502,7 +698,7 @@ const WEEK_HUES = [210, 265, 330, 25, 200, 45, 300, 175, 230, 220, 140, 15, 190,
 const weekIcon = (w) => weekIcons[w.no];
 const weekHue = (w) => (w.no ? WEEK_HUES[(w.no - 1) % WEEK_HUES.length] : 50);
 const realLessons = (w) => w.lessons.filter((l) => !l.link && !l.optional);
-const isDone = (l, st=store) => l.exam ? !!st.logs?.[l.id]?.some(a=>a.score>=70) : !!st.lessons?.[l.id]?.done;
+const isDone = (l, st=store) => !!st.lessons?.[l.id]?.done || !!(l.exam && st.logs?.[l.id]?.some(a=>a.score>=70));
 const weekOf = (l) => WEEKS.findIndex((w) => w.lessons.includes(l));
 const weekName = (w) => (w.no ? `${w.no}. hafta` : 'Ek dersler');
 
@@ -545,7 +741,7 @@ function lessonItem(l, no) {
   if (l.link) return `<article class="li link">${head}<div class="li-alt"><span class="tag">3B gezinti</span><a class="btn" href="${l.link}">Aç</a></div></article>`;
   const p = store.lessons[l.id];
   const total = l.steps.length;
-  const sc = l.test && testScore(l);
+  const sc = l.test && Object.keys(p?.stats || {}).length && testScore(l);
   let status = `<span class="tag">~${l.minutes} dk</span>`;
   let btn = `<a class="btn primary" href="#ders/${l.id}">Başla</a>`;
   const last = store.logs?.[l.id]?.at(-1);
@@ -726,6 +922,11 @@ function openLesson(l) {
   if (step && ctx) { try { step.leave?.(ctx); } catch (err) { console.error(err); } }
   step = null;
   ctx = null;
+  const oldScene = $('#scene');
+  oldScene.replaceChildren();
+  oldScene.className = '';
+  delete oldScene.dataset.mode;
+  delete oldScene.dataset.camera;
   lesson = l;
   late = [];
   if (l.exam) {
@@ -1243,6 +1444,11 @@ document.addEventListener('keydown', (e) => {
 });
 // Masaüstü derslerinde Ctrl+S/O/P gibi kısayollar tarayıcının kendi pencerelerini açmasın
 document.addEventListener('keydown', (e) => {
+  if (lesson?.id === 'tarayicilar' && e.key === 'F5' && !e.ctrlKey && !e.shiftKey && !e.defaultPrevented) {
+    e.preventDefault();
+    $('#scene [data-web="f5"]')?.click();
+    return;
+  }
   if (lesson?.stage === 'desktop' && !desk?.dialogs.busy && desk?.active?.api?.inkShortcut?.(e)) {
     e.preventDefault();
     return;
@@ -1267,13 +1473,17 @@ function setLayout(kind) {
   if (kind) el.innerHTML = LAYOUT_MSG[kind] + ' <button type="button" class="kb-x" data-kbclose="layout" title="Uyarıyı kapat" aria-label="Uyarıyı kapat">✕</button>';
   el.hidden = !kind;
 }
-const setCaps = (on) => { $('#capsAlert').hidden = !on; };
+let capsDismissed = false;
+const setCaps = (on) => {
+  if (!on) capsDismissed = false;
+  $('#capsAlert').hidden = !on || capsDismissed;
+};
 // Uyarılar rehberin üstüne yapışır ve içeriğin üzerini örter; ✕ ile kapatılabilir
 $('#kbAlerts').addEventListener('click', (e) => {
   const b = e.target.closest('[data-kbclose]');
   if (!b) return;
   if (b.dataset.kbclose === 'layout') setLayout('');
-  else setCaps(false);
+  else { capsDismissed = true; $('#capsAlert').hidden = true; }
 });
 addEventListener('keydown', (e) => {
   if (!lesson) return;

@@ -5,7 +5,8 @@ import { CANVA_HOST } from '../apps/siteler-canva.js';
 import { test } from './testler.js';
 
 const br = (c, url) => { const w = maxed(c, 'browser'); if (url) w.api.go(url, 'link'); return w; };
-const fold = (s) => norm(s).replace(/ı/g, 'i');
+const TR_MAP = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' };
+const fold = (s) => norm(s).replace(/[çğıöşü]/g, (c) => TR_MAP[c]);
 
 export const canvaGiris = {
   id: 'canva-giris',
@@ -144,7 +145,7 @@ export const canvaAfis = {
       on: (ev, c) => {
         if (ev.type !== 'canva-download') return false;
         if (ev.ext !== 'pdf') { c.warn('Baskı için dosya türünü PDF Baskı seçin.'); return false; }
-        if (!fold(ev.name).includes('kitap-takasi')) { c.warn('Dosya adını Kitap-Takasi-Afis olarak yazıp indirin.'); return false; }
+        if (fold(ev.name).replace(/\.pdf$/i, '').replace(/\s+/g, '') !== 'kitaptakasiafis') { c.warn('Dosya adını Kitap-Takasi-Afis olarak yazıp indirin.'); return false; }
         return true;
       },
       done: 'PDF baskı dosyası İndirilenler klasörüne indi.',
@@ -153,7 +154,7 @@ export const canvaAfis = {
       title: 'Baskı öncesi PDF’yi açıp kontrol edin',
       html: '<p>Matbaaya ya da yazıcıya göndermeden önce PDF’yi mutlaka açıp bakın. <b>Dosya Gezgini → İndirilenler</b> içinde <b>Kitap-Takasi-Afis.pdf</b> dosyasına çift tıklayın.</p>',
       hint: 'Dosya Gezgini’ni açın, İndirilenler’e gidin ve Kitap-Takasi-Afis.pdf dosyasına çift tıklayın.',
-      on: (ev) => ev.type === 'app-open' && ev.app === 'pdf',
+      on: (ev, c) => ev.type === 'app-open' && ev.app === 'pdf' && fold(c.d.fs.get(ev.args?.node)?.name || '').replace(/\s+/g, '') === 'kitaptakasiafis.pdf',
       done: 'Afişiniz PDF Okuyucu’da net bir şekilde açıldı. Yazılar kesilmemiş, renkler okunaklı.',
     },
     { final: true, title: 'Harika iş! 🎉', html: '<p>Artık baskıya hazır A4 afiş tasarlayıp PDF kontrolü yapabiliyorsunuz.</p>' },

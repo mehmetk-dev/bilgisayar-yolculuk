@@ -1,4 +1,4 @@
-#scene.lp-studio { display:flex; flex-direction:column; color:#eaf2f6; background:#19232c; overflow:hidden; }
+body[data-stage="scene"] #scene.lp-studio { display:flex; flex-direction:column; color:#eaf2f6; background:#19232c; overflow:hidden; }
 .lp-view { flex:1; min-height:150px; display:grid; place-items:center; container-type:size; background:radial-gradient(ellipse at 50% 43%,#4c5c67 0,#364550 40%,#202d38 78%,#19252e); }
 .lp-frame { width:min(99cqw,120cqh,1080px); aspect-ratio:1.5; container-type:inline-size; position:relative; }
 .lp-space3d { position:absolute; inset:0; perspective:155em; font-size:1cqw; }

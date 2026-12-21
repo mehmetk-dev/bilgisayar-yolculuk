@@ -263,3 +263,12 @@
 .wp .fp-head + .wf .wf-check input { flex-shrink: 0; }
 .fp-catalog .fp-card .fp-cbtns .ed-btn { min-width: 0; max-width: 100%; }
 .fp-catalog .fp-card .fp-cbtns .ed-btn:active { transform: translateY(1px); }
+
+/* Ders yönergesini görünür tutarak sanal ekranı doldur. */
+.win.br-full { inset: 0 !important; width: 100% !important; height: 100% !important; transform: none !important; border-radius: 0; }
+.win.br-full > :not(.win-body), .br-full .br > :is(.br-tabs,.br-bar,.br-bmbar,.br-toolbar) { display: none !important; }
+.br-full .br-leave-full { align-self: flex-end; padding: .4em 1em; background: #173456; color: white; border: 0; cursor: pointer; }
+.br-page > .wp { min-height: 100%; box-sizing: border-box; }
+.br-page :is(.fp-continue,.gh-back-list,.wx-today) { display:inline-block; padding:.55em .85em; margin:.4em 0 .8em; border:1px solid #c2d4e6; background:white; color:#154673; border-radius:9px; font-weight:650; }
+.br-page .fp-qty button:disabled { opacity:.45; cursor:default; }
+.br-page .gh-cats button[aria-pressed=true] { box-shadow:inset 0 -3px currentColor; }

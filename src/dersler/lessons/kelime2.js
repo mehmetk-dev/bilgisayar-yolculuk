@@ -152,6 +152,8 @@ ${[
   'On ikinci madde: kış aylarında kazan dairesinin çalışma saatleri sabah altı ile gece on arasında olarak yeniden düzenlenmiştir.',
   'On üçüncü madde, apartman girişine konulacak yeni zil panelinin renkli ve numaralı olmasıdır. Fiyat araştırması komşulardan biri tarafından yapılacaktır.',
   'On dördüncü madde olarak komşuların birbirini haberdar etmesi için apartman girişine bir duyuru panosu asılmasına karar verilmiştir.',
+  'On beşinci madde gereği bakım giderleri panoda ilan edilecektir.',
+  'Kararların bir kopyası toplantıya katılamayan daire sahiplerine de teslim edilecektir.',
   'Başka söz alan olmadığından, bir sonraki toplantı Kasım ayının ilk pazar günü yapılmak üzere toplantıya son verilmiştir.',
   'Saygılarımızla,',
   'Yönetim Kurulu',
@@ -170,12 +172,16 @@ export const sayfaDuzeni = {
     ['Ctrl + P', 'Yazdırmadan önce hep önizlemeye bakın; ← ya da Esc ile belgeye dönün'],
     ['Özel Yazdırma', 'Sayfalar kutusuna 2 yazınca yalnızca 2. sayfa basılır'],
   ],
+  setup: c => {
+    desktopReady(c);
+    c.d.closeAll();
+    openDoc(c, 'toplantı tutanağı.docx', TUTANAK);
+  },
   steps: [
     {
       title: 'Taşan son satırlar',
       html: `<p>Yazdırınca <b>son iki satır</b> ikinci kâğıda geçip kâğıt israfına yol açıyor mu? Ya da bir çizelge dikey kâğıda sığmıyor mu? Bunlar <b>sayfa düzeniyle</b> çözülür.</p>
         <p>Önce sorunu görelim: bir toplantı tutanağı açtık.</p>`,
-      setup: (c) => { desktopReady(c); c.d.closeAll(); openDoc(c, 'toplantı tutanağı.docx', TUTANAK); },
     },
     {
       title: 'Önizlemeye bakın',

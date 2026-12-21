@@ -5,7 +5,8 @@ import { GFORMS_HOST } from '../apps/siteler-gforms.js';
 import { test } from './testler.js';
 
 const br = (c, url) => { const w = maxed(c, 'browser'); if (url) w.api.go(url, 'link'); return w; };
-const fold = (s) => norm(s).replace(/ı/g, 'i');
+const TR_MAP = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' };
+const fold = (s) => norm(s).replace(/[çğıöşü]/g, (c) => TR_MAP[c]);
 
 export const gformsKur = {
   id: 'gforms-kur',

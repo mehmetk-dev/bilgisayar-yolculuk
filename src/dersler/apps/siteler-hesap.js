@@ -4,16 +4,38 @@
 import { esc } from './util.js';
 import { strength } from '../lessons/scenes.js';
 
-const page = (title, html, cls = '') => ({ title, html: `<div class="wp ${cls}">${html}</div>` });
+const IC = {
+  logo: '<svg class="eh-logo-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#1a73e8"/><path d="M18 6l10 4v7.5c0 6.2-4.3 11.4-10 12.8-5.7-1.4-10-6.6-10-12.8V10l10-4z" fill="#fff" fill-opacity=".95"/><circle cx="18" cy="15.5" r="3" fill="#1a73e8"/><path d="M16.5 17.5h3l.6 5h-4.2l.6-5z" fill="#1a73e8"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>',
+  checkCircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.8-5"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>',
+  device: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"/></svg>',
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>',
+  logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  eyeOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.8 21.8 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 5c7 0 11 7 11 7a21.8 21.8 0 0 1-2.16 3.19M1 1l22 22"/></svg>',
+  key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M13.5 9.5l2.5 2.5"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
+};
+
+const page = (title, html, cls = '') => ({ title, html: `<div class="wp eh ${cls}">${html}</div>` });
 export const HESAP_MAIL = 'ogrenci@ornek.com';
 export const HESAP_ESKI = 'Kedi2019';
-const head = '<header class="eh-head"><a class="eh-brand" data-href="www.e-hesabim.com.tr"><span class="eh-logo">🔐</span><b>E-Hesabım</b><small>Kişisel Hesap &amp; E-Posta</small></a><nav><a data-href="www.e-hesabim.com.tr">Giriş</a><a data-href="www.e-hesabim.com.tr/kayit">Hesap Oluştur</a></nav></header>';
-const err = (st, k) => (st.err?.[k] ? `<small class="wf-err">⚠ ${st.err[k]}</small>` : '');
+const head = `<header class="eh-head"><a class="eh-brand" data-href="www.e-hesabim.com.tr">${IC.logo}<span class="eh-brand-txt"><b>E-Hesabım</b><small>Kişisel Hesap &amp; E-Posta</small></span></a><nav><a data-href="www.e-hesabim.com.tr">Giriş</a><a class="eh-nav-cta" data-href="www.e-hesabim.com.tr/kayit">Hesap Oluştur</a></nav></header>`;
+const foot = '<footer class="eh-foot"><span>© 2026 E-Hesabım · Gizlilik ve Şartlar</span><span>Türkçe (Türkiye) · Yardım Merkezi</span></footer>';
+const err = (st, k) => (st.err?.[k] ? `<small class="wf-err eh-err">${IC.warn}<span>${st.err[k]}</span></small>` : '');
 
 // ---- Hesap oluşturma (/kayit…): gerçek e-posta sitelerindeki adımların genel hali ----
 export const HESAP_ALAN = 'ornek.com';
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const KAYIT = ['/kayit', '/kayit/adres', '/kayit/sifre', '/kayit/telefon', '/kayit/kod', '/kayit/sartlar'];
+const KAYIT_ETIKET = ['Ad', 'Adres', 'Şifre', 'Telefon', 'Kod', 'Şartlar'];
 const DERS_ADI = 'ayse.yilmaz1958@ornek.com';
 const DERS_SIFRE = 'MaviKedi!Yol47';
 // app.js masaüstünü sıfırlayıp kaydedilen ders adımını açtığında, site state'i de sıfırdır.
@@ -58,52 +80,61 @@ const oneriler = (st) => {
   const a = sade(st.f?.ad), s = sade(st.f?.soyad), y = yilOf(st);
   return [`${a}.${s}${y}`, `${a}.${s}.${y.slice(2)}`, `${a}${s}${y}`];
 };
-const adim = (n) => `<p class="ed-small">Adım ${n} / 6</p>`;
+const stepper = (n, labels = KAYIT_ETIKET) => `<div class="eh-stepper" aria-label="Adım ${n} / ${labels.length}">
+  <ol>${labels.map((lbl, i) => {
+    const k = i + 1, cls = k < n ? 'done' : k === n ? 'cur' : '';
+    return `<li class="${cls}"><span class="eh-dot">${k < n ? IC.check : k}</span><small>${lbl}</small></li>`;
+  }).join('')}</ol>
+  <p class="eh-step-txt">Adım ${n} / ${labels.length}</p>
+</div>`;
+const adim = (n) => stepper(n, KAYIT_ETIKET);
 const val = (st, k) => esc(st.f?.[k] ?? '');
 const kayitSayfa = (path, st) => {
   const sira = KAYIT.indexOf(path);
-  if (sira < 0) return page('Sayfa yok', `${head}<div class="ed"><h1>Sayfa bulunamadı</h1><p><a data-href="www.e-hesabim.com.tr">Ana sayfaya dönün</a></p></div>`);
-  if (sira > (st.ks || 0)) return page('Önce önceki adımlar', `${head}<div class="ed"><h1>Önce bir önceki adımı bitirin</h1><p><a data-href="www.e-hesabim.com.tr/kayit">Hesap oluşturmaya baştan başlayın</a></p></div>`);
+  if (sira < 0) return page('Sayfa yok', `${head}<div class="eh-wrap"><div class="eh-cardbox eh-center"><h1>Sayfa bulunamadı</h1><p><a class="eh-link" data-href="www.e-hesabim.com.tr">Ana sayfaya dönün</a></p></div></div>${foot}`);
+  if (sira > (st.ks || 0)) return page('Önce önceki adımlar', `${head}<div class="eh-wrap"><div class="eh-cardbox eh-center"><h1>Önce bir önceki adımı bitirin</h1><p><a class="eh-btn-link" data-href="www.e-hesabim.com.tr/kayit">Hesap oluşturmaya baştan başlayın</a></p></div></div>${foot}`);
   if (path === '/kayit') {
     const gun = val(st, 'gun'), yil = val(st, 'yil');
-    return page('Hesap oluştur', `${head}<form class="ed-login" data-act="k-ad">${adim(1)}<h1>Hesap oluşturun</h1><div class="ed-note"><b>Alıştırma:</b> Ders kartındaki örnek bilgileri kullanın. Gerçek adınızı, doğum tarihinizi veya telefon numaranızı girmeyin.</div>
-      <label>Ad<input name="ad" autocomplete="off" value="${val(st, 'ad')}"></label>${err(st, 'ad')}<label>Soyad<input name="soyad" autocomplete="off" value="${val(st, 'soyad')}"></label>${err(st, 'soyad')}
-      <div style="display:flex;gap:0.6em;align-items:flex-end"><label>Gün<input name="gun" maxlength="2" inputmode="numeric" autocomplete="off" style="width:4em" value="${gun}"></label>
-      <label>Ay<select name="ay"><option value="">Seçin</option>${AYLAR.map((m, i) => `<option value="${i + 1}"${String(st.f?.ay) === String(i + 1) ? ' selected' : ''}>${m}</option>`).join('')}</select></label>
-      <label>Yıl<input name="yil" maxlength="4" inputmode="numeric" autocomplete="off" style="width:5em" value="${yil}"></label></div>${err(st, 'dogum')}
-      <button class="ed-btn">Sonraki</button></form>`);
+    return page('Hesap oluştur', `${head}<div class="eh-wrap"><form class="ed-login eh-cardbox" data-act="k-ad">${adim(1)}<h1>Hesap oluşturun</h1><p class="eh-sub">E-Hesabım kimliğinizi oluşturmak için bilgilerinizi girin.</p>
+      <div class="ed-note eh-note">${IC.info}<span><b>Alıştırma:</b> Ders kartındaki örnek bilgileri kullanın. Gerçek adınızı, doğum tarihinizi veya telefon numaranızı girmeyin.</span></div>
+      <div class="eh-row2"><label>Ad<input name="ad" autocomplete="off" value="${val(st, 'ad')}"></label><label>Soyad<input name="soyad" autocomplete="off" value="${val(st, 'soyad')}"></label></div>${err(st, 'ad')}${err(st, 'soyad')}
+      <div class="eh-dob"><label>Gün<input name="gun" maxlength="2" inputmode="numeric" autocomplete="off" placeholder="GG" value="${gun}"></label>
+      <label class="eh-dob-ay">Ay<select name="ay"><option value="">Seçin</option>${AYLAR.map((m, i) => `<option value="${i + 1}"${String(st.f?.ay) === String(i + 1) ? ' selected' : ''}>${m}</option>`).join('')}</select></label>
+      <label>Yıl<input name="yil" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="YYYY" value="${yil}"></label></div>${err(st, 'dogum')}
+      <div class="eh-actions"><a class="eh-link" data-href="www.e-hesabim.com.tr">Giriş yap</a><button class="ed-btn">Sonraki</button></div></form></div>${foot}`);
   }
   if (path === '/kayit/adres') {
-    const sug = st.sug?.length ? `<div class="ed-note">Bu ad alınmış. Şunlardan birini seçebilirsiniz:<div style="display:flex;flex-direction:column;align-items:flex-start;gap:0.3em;margin-top:0.4em">${st.sug.map((u) => `<button type="button" class="ed-btn ghost small" style="margin-left:0" data-act="k-pick" data-user="${esc(u)}">${esc(u)}@${HESAP_ALAN}</button>`).join('')}</div></div>` : '';
-    return page('Kullanıcı adı', `${head}<form class="ed-login" data-act="k-adres">${adim(2)}<h1>E-posta adresiniz ne olsun?</h1><p>Adresiniz <b>kullanıcı adı@${HESAP_ALAN}</b> biçiminde olur. Yalnızca <b>küçük harf (a-z), rakam ve nokta</b> kullanın; Türkçe harf (ç, ğ, ı, ö, ş, ü) ve boşluk olmaz. Okunması ve söylenmesi kolay olsun.</p>
-      <label>Kullanıcı adı<span style="display:flex;align-items:center;gap:0.4em"><input name="user" autocomplete="off" spellcheck="false" style="flex:1;min-width:0" value="${val(st, 'user')}"><span>@${HESAP_ALAN}</span></span></label>${err(st, 'user')}${sug}
-      <button class="ed-btn">Sonraki</button></form>`);
+    const sug = st.sug?.length ? `<div class="ed-note eh-note eh-sug"><div><b>Bu ad alınmış.</b> Şunlardan birini seçebilirsiniz:<div class="eh-sug-list">${st.sug.map((u) => `<button type="button" class="ed-btn ghost small" data-act="k-pick" data-user="${esc(u)}">${esc(u)}@${HESAP_ALAN}</button>`).join('')}</div></div></div>` : '';
+    return page('Kullanıcı adı', `${head}<div class="eh-wrap"><form class="ed-login eh-cardbox" data-act="k-adres">${adim(2)}<h1>E-posta adresiniz ne olsun?</h1><p class="eh-sub">Adresiniz <b>kullanıcı adı@${HESAP_ALAN}</b> biçiminde olur. Yalnızca <b>küçük harf (a-z), rakam ve nokta</b> kullanın; Türkçe harf (ç, ğ, ı, ö, ş, ü) ve boşluk olmaz.</p>
+      <label>Kullanıcı adı<span class="eh-mail-inp"><input name="user" autocomplete="off" spellcheck="false" placeholder="ornek.ad1960" value="${val(st, 'user')}"><span>@${HESAP_ALAN}</span></span></label>${err(st, 'user')}${sug}
+      <div class="eh-actions"><span></span><button class="ed-btn">Sonraki</button></div></form></div>${foot}`);
   }
   if (path === '/kayit/sifre') {
     const p1 = st.f?.p1 || '', s = p1 ? strength(p1) : -1, tip = st.show ? 'text' : 'password';
-    const metre = p1 && st.sifreDenendi ? `<div class="pw-meter"><i data-s="${Math.max(s, 0)}" style="width:${(Math.max(s, 0) + 1) * 20}%"></i></div><small>${['Çok zayıf', 'Zayıf', 'Orta', 'İyi', 'Çok güçlü'][Math.max(s, 0)]}</small>` : '';
-    return page('Şifre', `${head}<form class="ed-login" data-act="k-sifre">${adim(3)}<h1>Bir şifre belirleyin</h1><p>Bu alıştırmada <b>en az 12 karakter</b> gerekiyor. Üç dört kelimelik uzun bir cümle uydurun. Başka bir yerde kullandığınız şifreyi yazmayın.</p>
+    const metre = p1 && st.sifreDenendi ? `<div class="eh-metre"><div class="pw-meter"><i data-s="${Math.max(s, 0)}" style="width:${(Math.max(s, 0) + 1) * 20}%"></i></div><small>${['Çok zayıf', 'Zayıf', 'Orta', 'İyi', 'Çok güçlü'][Math.max(s, 0)]}</small></div>` : '';
+    return page('Şifre', `${head}<div class="eh-wrap"><form class="ed-login eh-cardbox" data-act="k-sifre">${adim(3)}<h1>Bir şifre belirleyin</h1><p class="eh-sub">Bu alıştırmada <b>en az 12 karakter</b> gerekiyor. Üç dört kelimelik uzun bir cümle uydurun. Başka bir yerde kullandığınız şifreyi yazmayın.</p>
       <label>Şifre<input name="p1" type="${tip}" autocomplete="off" value="${esc(p1)}"></label>${err(st, 'p1')}${metre}<label>Şifre (tekrar)<input name="p2" type="${tip}" autocomplete="off" value="${val(st, 'p2')}"></label>${err(st, 'p2')}
-      <p><button type="button" class="ed-btn ghost small" style="margin-left:0" data-act="k-goster">👁 ${st.show ? 'Şifreyi gizle' : 'Şifreyi göster'}</button></p><button class="ed-btn">Sonraki</button></form>`);
+      <button type="button" class="ed-btn ghost small eh-eye" data-act="k-goster">${st.show ? IC.eyeOff : IC.eye}<span>${st.show ? 'Şifreyi gizle' : 'Şifreyi göster'}</span></button>
+      <div class="eh-actions"><span></span><button class="ed-btn">Sonraki</button></div></form></div>${foot}`);
   }
   if (path === '/kayit/telefon') {
-    return page('Telefon', `${head}<form class="ed-login" data-act="k-telefon">${adim(4)}<h1>Kurtarma telefonu</h1><p>Karttaki örnek numarayı kullanın. Alıştırma kodu, ekranın köşesinde görünür.</p>
+    return page('Telefon', `${head}<div class="eh-wrap"><form class="ed-login eh-cardbox" data-act="k-telefon">${adim(4)}<h1>Kurtarma telefonu</h1><p class="eh-sub">Karttaki örnek numarayı kullanın. Alıştırma kodu, ekranın köşesinde görünür.</p>
       <label>Cep telefonu<input name="tel" inputmode="tel" autocomplete="off" placeholder="05xx xxx xx xx" value="${val(st, 'tel')}"></label>${err(st, 'tel')}
-      <label>Kurtarma e-postası <small>(isteğe bağlı)</small><input name="kurt" autocomplete="off" spellcheck="false" value="${val(st, 'kurt')}"></label>${err(st, 'kurt')}
-      <p class="ed-small">Kurtarma e-postası, başka bir adresiniz varsa yardımcı olur. Yoksa boş bırakabilirsiniz.</p><button class="ed-btn">Kod gönder</button>
-      <p class="ed-small"><a data-href="www.e-hesabim.com.tr/kayit/sifre">← Şifreyi değiştir</a></p></form>`);
+      <label>Kurtarma e-postası <small>(isteğe bağlı)</small><input name="kurt" autocomplete="off" spellcheck="false" placeholder="istegebagli@ornek.com" value="${val(st, 'kurt')}"></label>${err(st, 'kurt')}
+      <p class="ed-small">Kurtarma e-postası, başka bir adresiniz varsa yardımcı olur. Yoksa boş bırakabilirsiniz.</p>
+      <div class="eh-actions"><a class="eh-link-back" data-href="www.e-hesabim.com.tr/kayit/sifre">${IC.back} Şifreyi değiştir</a><button class="ed-btn">Kod gönder</button></div></form></div>${foot}`);
   }
   if (path === '/kayit/kod') {
-    return page('Telefon doğrulama', `${head}<form class="ed-login" data-act="k-kod">${adim(5)}<h1>Telefonunuzu doğrulayın</h1><p>Telefonunuza bir <b>SMS</b> gönderdik (ekranın sağ altında görünür). İçindeki <b>6 haneli kodu</b> yazın.</p>
-      <label>Doğrulama kodu<input name="kod" maxlength="6" inputmode="numeric" autocomplete="off"></label>${err(st, 'kod')}<button class="ed-btn">Doğrula</button>
-      <p class="ed-small">Kod gelmedi mi? <button type="button" class="ed-btn ghost small" data-act="k-tekrar">Yeniden gönder</button></p>
-      <p class="ed-small">⚠ Bu kodu <b>yalnızca bu sayfaya</b> yazın. Kimse sizi arayıp kodu istemez; isterse dolandırıcıdır.</p>
-      <p class="ed-small"><a data-href="www.e-hesabim.com.tr/kayit/telefon">← Telefon bilgisini gözden geçir</a></p></form>`);
+    return page('Telefon doğrulama', `${head}<div class="eh-wrap"><form class="ed-login eh-cardbox" data-act="k-kod">${adim(5)}<h1>Telefonunuzu doğrulayın</h1><p class="eh-sub">Telefonunuza bir <b>SMS</b> gönderdik (ekranın sağ altında görünür). İçindeki <b>6 haneli kodu</b> yazın.</p>
+      <label>Doğrulama kodu<input name="kod" class="eh-code-inp" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="••••••"></label>${err(st, 'kod')}
+      <div class="eh-resend"><span>Kod gelmedi mi?</span><button type="button" class="ed-btn ghost small" data-act="k-tekrar">Yeniden gönder</button></div>
+      <div class="ed-note eh-note warn">${IC.shield}<span>Bu kodu <b>yalnızca bu sayfaya</b> yazın. Kimse sizi arayıp kodu istemez; isterse dolandırıcıdır.</span></div>
+      <div class="eh-actions"><a class="eh-link-back" data-href="www.e-hesabim.com.tr/kayit/telefon">${IC.back} Telefon bilgisini gözden geçir</a><button class="ed-btn">Doğrula</button></div></form></div>${foot}`);
   }
-  return page('Şartlar', `${head}<form class="ed-login" data-act="k-sartlar">${adim(6)}<h1>Gizlilik ve şartlar</h1><p>Hesabı açmadan önce hizmet şartlarını kabul etmeniz gerekir. Metni aşağı kaydırarak okuyabilirsiniz.</p>
-    <div style="max-height:9em;overflow:auto;border:1px solid #bbb;border-radius:6px;padding:0.5em 0.8em;background:#fafafa;font-size:0.9em"><p><b>Kullanım şartları (özet)</b></p><p>1. Hesabınızın şifresinden siz sorumlusunuz; şifrenizi başkalarıyla paylaşmayın.</p><p>2. Hesabı yasalara aykırı iş için kullanmayın.</p><p>3. Bilgileriniz, hizmeti sunmak ve hesabınızı korumak için işlenir.</p><p>4. Hesabınızı istediğiniz zaman kapatabilirsiniz.</p><p>5. Hizmet reklam gösterebilir.</p></div>
-    <label style="flex-direction:row;align-items:center;gap:0.5em;font-weight:600"><input type="checkbox" name="kabul"> Şartları okudum ve kabul ediyorum</label>${err(st, 'kabul')}<button class="ed-btn">Hesabı oluştur</button>
-    <p class="ed-small"><a data-href="www.e-hesabim.com.tr/kayit/kod">← Telefon doğrulamaya dön</a></p></form>`);
+  return page('Şartlar', `${head}<div class="eh-wrap"><form class="ed-login eh-cardbox" data-act="k-sartlar">${adim(6)}<h1>Gizlilik ve şartlar</h1><p class="eh-sub">Hesabı açmadan önce hizmet şartlarını kabul etmeniz gerekir. Metni aşağı kaydırarak okuyabilirsiniz.</p>
+    <div class="eh-terms"><p><b>Kullanım şartları (özet)</b></p><p>1. Hesabınızın şifresinden siz sorumlusunuz; şifrenizi başkalarıyla paylaşmayın.</p><p>2. Hesabı yasalara aykırı iş için kullanmayın.</p><p>3. Bilgileriniz, hizmeti sunmak ve hesabınızı korumak için işlenir.</p><p>4. Hesabınızı istediğiniz zaman kapatabilirsiniz.</p><p>5. Hizmet reklam gösterebilir.</p></div>
+    <label class="eh-chk"><input type="checkbox" name="kabul"><span>Şartları okudum ve kabul ediyorum</span></label>${err(st, 'kabul')}
+    <div class="eh-actions"><a class="eh-link-back" data-href="www.e-hesabim.com.tr/kayit/kod">${IC.back} Telefon doğrulamaya dön</a><button class="ed-btn">Hesabı oluştur</button></div></form></div>${foot}`);
 };
 
 const kayitAct = (a, v, ctx, el, sms) => {
@@ -205,45 +236,93 @@ const HESAP = {
     st.pass ||= HESAP_ESKI;
     if (path === '/kayit/tamam') {
       if (!st.acct) return kayitSayfa('/kayit/sartlar', st);
-      return page('Hesabınız hazır', `${head}<div class="ed"><h1>✅ Hesabınız hazır</h1><p>Yeni e-posta adresiniz:</p><p style="font-size:1.5em;font-weight:800;color:#c62828">${esc(st.acct.mail)}</p>
-        ${st.acct.demo ? `<div class="ed-note">Bu yeniden başlatılmış alıştırmanın örnek giriş bilgileri:<br>E-posta: <b>${esc(st.acct.mail)}</b><br>Uydurma şifre: <b>${esc(st.acct.pass)}</b>. Yalnızca bu benzetimde kullanılır.</div>` : ''}
-        <div class="ed-note">Bu yalnızca bir benzetim hesabıdır. Gerçek adres veya şifre girmeyin; alıştırma bilgilerini kaydetmeyin ya da paylaşmayın.</div>
-        <p>Hazır olunca <a data-href="www.e-hesabim.com.tr">giriş sayfasına</a> gidip yeni adresinizle girin.</p></div>`);
+      return page('Hesabınız hazır', `${head}<div class="eh-wrap"><div class="eh-cardbox eh-center">
+        <div class="eh-done-ic">${IC.checkCircle}</div>
+        <h1>Hesabınız hazır</h1>
+        <p class="eh-sub">Yeni e-posta adresiniz başarıyla oluşturuldu:</p>
+        <div class="eh-mail-pill">${esc(st.acct.mail)}</div>
+        ${st.acct.demo ? `<div class="ed-note eh-note"><span>Bu yeniden başlatılmış alıştırmanın örnek giriş bilgileri:<br>E-posta: <b>${esc(st.acct.mail)}</b><br>Uydurma şifre: <b>${esc(st.acct.pass)}</b>. Yalnızca bu benzetimde kullanılır.</span></div>` : ''}
+        <div class="ed-note eh-note warn">${IC.info}<span>Bu yalnızca bir benzetim hesabıdır. Gerçek adres veya şifre girmeyin; alıştırma bilgilerini kaydetmeyin ya da paylaşmayın.</span></div>
+        <a class="eh-btn-link" data-href="www.e-hesabim.com.tr">Giriş sayfasına git</a>
+      </div></div>${foot}`);
     }
     if (path === '/kayit' || path.startsWith('/kayit/')) return kayitSayfa(path, st);
     if (path === '/sifirla') {
-      return page('Şifremi unuttum', `${head}<form class="ed-login" data-act="send"><h1>Şifrenizi sıfırlayalım</h1><p>Hesabınıza bağlı e-posta adresini yazın. Telefonunuza <b>6 haneli bir doğrulama kodu</b> (SMS) göndereceğiz.</p>
-        <label>E-posta adresi<input name="mail" autocomplete="off" value="${esc(st.form?.mail ?? '')}" spellcheck="false"></label>${err(st, 'mail')}<button class="ed-btn">Kod gönder</button></form>`);
+      return page('Şifremi unuttum', `${head}<div class="eh-wrap"><form class="ed-login eh-cardbox" data-act="send">
+        ${stepper(1, ['E-posta', 'Doğrulama', 'Yeni şifre'])}
+        <div class="eh-top-ic">${IC.key}</div>
+        <h1>Şifrenizi sıfırlayalım</h1><p class="eh-sub">Hesabınıza bağlı e-posta adresini yazın. Telefonunuza <b>6 haneli bir doğrulama kodu</b> (SMS) göndereceğiz.</p>
+        <label>E-posta adresi<input name="mail" autocomplete="off" value="${esc(st.form?.mail ?? '')}" placeholder="${HESAP_MAIL}" spellcheck="false"></label>${err(st, 'mail')}
+        <div class="eh-actions"><a class="eh-link" data-href="www.e-hesabim.com.tr">Girişe dön</a><button class="ed-btn">Kod gönder</button></div></form></div>${foot}`);
     }
     if (path === '/kod') {
-      return page('Doğrulama kodu', `${head}<form class="ed-login" data-act="verify"><h1>Doğrulama kodunu girin</h1><p>Kayıtlı telefonunuza bir <b>SMS</b> gönderdik (ekranın sağ altında görünür). İçindeki <b>6 haneli kodu</b> yazın.</p>
-        <label>Doğrulama kodu<input name="kod" maxlength="6" inputmode="numeric" autocomplete="off"></label>${err(st, 'kod')}<button class="ed-btn">Doğrula</button>
-        <p class="ed-small">Kod gelmedi mi? <button type="button" class="ed-btn ghost small" data-act="resend">Yeniden gönder</button></p>
-        <p class="ed-small">⚠ Bu kodu <b>yalnızca bu sayfaya</b> yazın. Kimse sizi arayıp kodu okumanızı isteyemez; isterse dolandırıcıdır.</p></form>`);
+      return page('Doğrulama kodu', `${head}<div class="eh-wrap"><form class="ed-login eh-cardbox" data-act="verify">
+        ${stepper(2, ['E-posta', 'Doğrulama', 'Yeni şifre'])}
+        <div class="eh-top-ic">${IC.phone}</div>
+        <h1>Doğrulama kodunu girin</h1><p class="eh-sub">Kayıtlı telefonunuza bir <b>SMS</b> gönderdik (ekranın sağ altında görünür). İçindeki <b>6 haneli kodu</b> yazın.</p>
+        <label>Doğrulama kodu<input name="kod" class="eh-code-inp" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="••••••"></label>${err(st, 'kod')}
+        <div class="eh-resend"><span>Kod gelmedi mi?</span><button type="button" class="ed-btn ghost small" data-act="resend">Yeniden gönder</button></div>
+        <div class="ed-note eh-note warn">${IC.shield}<span>Bu kodu <b>yalnızca bu sayfaya</b> yazın. Kimse sizi arayıp kodu okumanızı isteyemez; isterse dolandırıcıdır.</span></div>
+        <div class="eh-actions"><span></span><button class="ed-btn">Doğrula</button></div></form></div>${foot}`);
     }
     if (path === '/yeni') {
-      if (!st.verified) return page('Doğrulama gerekli', `${head}<div class="ed"><h1>Önce kimliğinizi doğrulayın</h1><a data-href="www.e-hesabim.com.tr/sifirla">Şifremi unuttum</a></div>`);
-      const s = st.draft ? strength(st.draft) : -1;
-      return page('Yeni şifre', `${head}<form class="ed-login" data-act="newpass"><h1>Yeni şifre belirleyin</h1><p>En az <b>8 karakter</b>, <b>büyük ve küçük harf</b>, bir <b>rakam</b> kullanın. Adınız, doğum yılınız olmasın. Eski şifrenizi yazmayın.</p>
-        <label>Yeni şifre<input name="p1" type="password" autocomplete="off"></label>${err(st, 'p1')}<label>Yeni şifre (tekrar)<input name="p2" type="password" autocomplete="off"></label>${err(st, 'p2')}<button class="ed-btn">Şifreyi kaydet</button></form>`);
+      if (!st.verified) return page('Doğrulama gerekli', `${head}<div class="eh-wrap"><div class="eh-cardbox eh-center"><h1>Önce kimliğinizi doğrulayın</h1><a class="eh-btn-link" data-href="www.e-hesabim.com.tr/sifirla">Şifremi unuttum</a></div></div>${foot}`);
+      return page('Yeni şifre', `${head}<div class="eh-wrap"><form class="ed-login eh-cardbox" data-act="newpass">
+        ${stepper(3, ['E-posta', 'Doğrulama', 'Yeni şifre'])}
+        <div class="eh-top-ic">${IC.shield}</div>
+        <h1>Yeni şifre belirleyin</h1><p class="eh-sub">En az <b>8 karakter</b>, <b>büyük ve küçük harf</b>, bir <b>rakam</b> kullanın. Adınız, doğum yılınız olmasın. Eski şifrenizi yazmayın.</p>
+        <label>Yeni şifre<input name="p1" type="password" autocomplete="off"></label>${err(st, 'p1')}<label>Yeni şifre (tekrar)<input name="p2" type="password" autocomplete="off"></label>${err(st, 'p2')}
+        <div class="eh-actions"><span></span><button class="ed-btn">Şifreyi kaydet</button></div></form></div>${foot}`);
     }
     if (path === '/tamam') {
-      return page('Şifre değişti', `${head}<div class="ed"><h1>✅ Şifreniz değişti</h1><p>Artık yeni şifrenizle <a data-href="www.e-hesabim.com.tr">giriş yapabilirsiniz</a>.</p>
-        <div class="ed-note">📒 <b>Yeni şifrenizi</b> evde güvenli bir yerde duran bir deftere yazın. Başka bir sitede kullandığınız şifreyi tekrar kullanmayın.</div></div>`);
+      return page('Şifre değişti', `${head}<div class="eh-wrap"><div class="eh-cardbox eh-center">
+        <div class="eh-done-ic">${IC.checkCircle}</div>
+        <h1>Şifreniz değişti</h1><p class="eh-sub">Artık yeni şifrenizle hesabınıza giriş yapabilirsiniz.</p>
+        <div class="ed-note eh-note">${IC.book}<span><b>Yeni şifrenizi</b> evde güvenli bir yerde duran bir deftere yazın. Başka bir sitede kullandığınız şifreyi tekrar kullanmayın.</span></div>
+        <a class="eh-btn-link" data-href="www.e-hesabim.com.tr">Giriş yap</a>
+      </div></div>${foot}`);
     }
     if (path === '/hesap') {
-      return page('Hesabım', `${head}<div class="ed eh-dash">
-        <div class="eh-prof"><div class="eh-av">${esc((st.who || 'Ö')[0].toUpperCase())}</div><div><h1>Hoş geldiniz</h1><p><b>${esc(st.who || HESAP_MAIL)}</b> · Hesap durumu: <span class="eh-ok">● Korunuyor</span></p></div><button type="button" class="ed-btn small" data-act="logout">⏻ Çıkış</button></div>
-        <div class="eh-grid">
-          <div class="eh-card"><b>🛡 Güvenlik Özeti</b><p>Şifreniz güçlü ve kurtarma telefonunuz tanımlı. Son giriş: bugün, bu bilgisayar.</p></div>
-          <div class="eh-card"><b>✉ E-Posta Kutusu</b><p>Gelen kutunuz hazır. Yeni mesajlarınızı masaüstündeki E-Posta uygulamasından okuyabilirsiniz.</p></div>
-        </div>
-      </div><footer class="eh-foot"><span>© 2026 E-Hesabım · Gizlilik ve Şartlar</span><span>Yardım Merkezi</span></footer>`);
+      const mail = st.who || HESAP_MAIL;
+      const ini = esc((mail || 'Ö')[0].toUpperCase());
+      return page('Hesabım', `${head}<div class="eh-dash-wrap">
+        <aside class="eh-side">
+          <div class="eh-side-user"><div class="eh-av sm">${ini}</div><div><b>E-Hesabım</b><small>${esc(mail)}</small></div></div>
+          <ul class="eh-menu" aria-label="Hesap menüsü">
+            <li class="on">${IC.home}<span>Ana Sayfa</span></li>
+            <li>${IC.shield}<span>Güvenlik</span></li>
+            <li>${IC.mail}<span>E-Posta Kutusu</span></li>
+            <li>${IC.user}<span>Kişisel Bilgiler</span></li>
+            <li>${IC.device}<span>Cihazlarım</span></li>
+          </ul>
+          <button type="button" class="eh-side-out" data-act="logout">${IC.logout}<span>Çıkış yap</span></button>
+        </aside>
+        <section class="eh-content">
+          <div class="eh-prof">
+            <div class="eh-av">${ini}</div>
+            <div><h1>Hoş geldiniz</h1><p><b>${esc(mail)}</b> · <span class="eh-ok">${IC.checkCircle} Korunuyor</span></p></div>
+            <button type="button" class="ed-btn ghost small" data-act="logout">${IC.logout}<span>Çıkış</span></button>
+          </div>
+          <div class="eh-grid">
+            <div class="eh-card"><span class="eh-cic c-green">${IC.shield}</span><div><b>Güvenlik Özeti</b><p>Şifreniz güncel ve kurtarma telefonunuz tanımlı. Son giriş: bugün, bu bilgisayar.</p></div></div>
+            <div class="eh-card"><span class="eh-cic c-blue">${IC.mail}</span><div><b>E-Posta Kutusu</b><p>Gelen kutunuz hazır. Yeni mesajlarınızı masaüstündeki E-Posta uygulamasından okuyabilirsiniz.</p></div></div>
+            <div class="eh-card"><span class="eh-cic c-indigo">${IC.phone}</span><div><b>Kurtarma Seçenekleri</b><p>Kayıtlı telefon numaranız doğrulandı. Şifrenizi unutursanız SMS ile sıfırlayabilirsiniz.</p></div></div>
+            <div class="eh-card"><span class="eh-cic c-slate">${IC.device}</span><div><b>Aktif Oturum</b><p>Bu bilgisayar (Windows · Tarayıcı). Ortak cihazlarda işiniz bitince çıkış yapmayı unutmayın.</p></div></div>
+          </div>
+        </section>
+      </div>${foot}`);
     }
-    return page('E-Hesabım: Giriş', `${head}<div class="eh-wrap"><form class="ed-login eh-cardbox" data-act="login"><h1>Hesabınıza giriş yapın</h1><div class="ed-note">Yeni bir e-posta adresi mi istiyorsunuz? <button type="button" class="ed-btn small" data-href="www.e-hesabim.com.tr/kayit">Hesap oluştur</button></div>
-      <p class="mut">Kayıtlı hesap: <b>${HESAP_MAIL}</b> · şifre <b>${st.pass === HESAP_ESKI ? 'unuttuğunuzu varsayın' : 'yeni şifreniz'}</b></p>
-      ${st.err?.top ? `<div class="wf-errtop">⚠ ${st.err.top}</div>` : ''}<label>E-posta<input name="mail" autocomplete="off" spellcheck="false" value="${esc(st.form?.mail ?? '')}"></label><label>Şifre<input name="pw" type="password" autocomplete="off"></label>
-      <button class="ed-btn">Giriş yap</button><p class="ed-small"><a data-href="www.e-hesabim.com.tr/sifirla">Şifremi unuttum</a></p></form></div><footer class="eh-foot"><span>© 2026 E-Hesabım · Gizlilik ve Şartlar</span><span>Türkçe (Türkiye)</span></footer>`);
+    return page('E-Hesabım: Giriş', `${head}<div class="eh-wrap"><form class="ed-login eh-cardbox eh-login-card" data-act="login">
+      <div class="eh-top-ic">${IC.logo}</div>
+      <h1>Hesabınıza giriş yapın</h1>
+      <p class="eh-sub">E-Hesabım hesabınızla devam edin</p>
+      <div class="ed-note eh-note eh-create-strip"><span>Yeni bir e-posta adresi mi istiyorsunuz?</span><button type="button" class="ed-btn ghost small" data-href="www.e-hesabim.com.tr/kayit">Hesap oluştur</button></div>
+      <p class="mut eh-hint">Kayıtlı hesap: <b>${HESAP_MAIL}</b> · şifre <b>${st.pass === HESAP_ESKI ? 'unuttuğunuzu varsayın' : 'yeni şifreniz'}</b></p>
+      ${st.err?.top ? `<div class="wf-errtop eh-errtop">${IC.warn}<span>${st.err.top}</span></div>` : ''}
+      <label>E-posta<input name="mail" autocomplete="off" spellcheck="false" placeholder="ornek@ornek.com" value="${esc(st.form?.mail ?? '')}"></label>
+      <label>Şifre<input name="pw" type="password" autocomplete="off" placeholder="Şifreniz"></label>
+      <div class="eh-actions"><a class="eh-link" data-href="www.e-hesabim.com.tr/sifirla">Şifremi unuttum</a><button class="ed-btn">Giriş yap</button></div>
+    </form></div>${foot}`);
   },
   act(a, v, ctx, el) {
     const st = ctx.state;

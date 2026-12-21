@@ -88,6 +88,18 @@ try{
   key(p('.pp-thumbs'),'Delete',false);
   assert.equal(ppt.info().music,null);
   assert.equal(ppt.info().slides[0].links.length,0);
+  ppt.show();
+  const show = p('.pp-show');
+  assert(!show.hidden);
+  key(show,'p');
+  assert(show.classList.contains('pp-pen'));
+  for (const type of ['pointerdown','pointermove','pointerup'])
+    show.dispatchEvent(new w.MouseEvent(type,{bubbles:true,clientX:30,clientY:50}));
+  assert(p('.pp-ink-live polyline'));
+  key(show,'e',false);
+  assert(!p('.pp-ink-live polyline'));
+  key(show,'Escape',false);
+  console.log('PowerPoint · Gösteride Ctrl+P, çizim ve E geçti.');
   console.log('PowerPoint · Ctrl+M, silme, bağlantı ve ses testleri geçti.');
 
   const [xl,x]=app(sheet,{data:{sheets:[{name:'Özet',cells:{A1:'=TOPLA(Ocak!B1:B2)'}},{name:'Ocak',cells:{B1:'20',B2:'10'}}]}});

@@ -572,7 +572,8 @@ export class Desktop {
 
   renderIcons() {
     const items = this.desktopItems();
-    const rows = Math.max(3, Math.floor((this.iconsEl.clientHeight || 400) / (CELL_H * this.emPx())));
+    const rows = Math.max(1, Math.floor(((this.iconsEl.clientHeight || 400) / this.emPx() - 0.8) / CELL_H));
+    for (const [id, pos] of Object.entries(this.iconPos)) if (pos.r >= rows) delete this.iconPos[id];
     const used = new Set();
     for (const it of items) if (this.iconPos[it.id]) used.add(this.iconPos[it.id].c + ',' + this.iconPos[it.id].r);
     for (const it of items) {
@@ -695,7 +696,7 @@ export class Desktop {
   }
 
   placeIcon(id, { c, r }) {
-    const rows = Math.max(3, Math.floor(this.iconsEl.clientHeight / (CELL_H * this.emPx())));
+    const rows = Math.max(1, Math.floor((this.iconsEl.clientHeight / this.emPx() - 0.8) / CELL_H));
     const cols = Math.max(3, Math.floor(this.iconsEl.clientWidth / (CELL_W * this.emPx())));
     r = Math.min(r, rows - 1); c = Math.min(c, cols - 1);
     const taken = (cc, rr) => Object.entries(this.iconPos).some(([k, p]) => k !== id && p.c === cc && p.r === rr);
@@ -971,11 +972,11 @@ export class Desktop {
       if (!e.target.closest('.dk-layouts, .wb-max')) this.hideLayouts();
     });
     $('.tb-start').onclick = () => this.toggleStart();
-    $('.tb-start').oncontextmenu = (e) => { e.preventDefault(); this.winxMenu(); };
+    $('.tb-start').oncontextmenu = (e) => { e.preventDefault(); this.winxMenu(); this.emit('start-context'); };
     $('.tb-search').onclick = () => this.toggleStart(true, true);
     $('.tb-tv').onclick = () => this.taskView();
     $('.tb-showdesk').onclick = () => this.toggleDesktop();
-    $('.tb-net').onclick = () => this.toggleQuick();
+    $('.tb-net').onclick = () => this.toggleQuick(true);
     // ^ (gizli simgeler): Windows 11'deki gibi küçük bir tepsi açılır
     $('.tb-hid').onclick = () => {
       if (this.screen.querySelector('.dk-ctx .tb-hidden')) { this.closeMenus(); return; }
@@ -1233,7 +1234,7 @@ export class Desktop {
     document.execCommand('insertText', false, ch);
   }
 
-  toggleQuick() {
+  toggleQuick(fromNetwork = false) {
     const q = this.root.querySelector('.dk-quick');
     if (!q.hidden) { q.hidden = true; return; }
     this.closeMenus();
@@ -1246,7 +1247,7 @@ export class Desktop {
       <label class="qk-sl"><button type="button" class="qk-mute" title="Sesi kapat/aç" aria-label="Sessize al" aria-pressed="${s.muted}">${volumeIcon(s)}</button><input type="range" class="qk-vol" aria-label="Ses düzeyi" min="0" max="100" value="${s.volume}"><b class="qk-vv">${s.volume}</b></label>
       <button type="button" class="qk-all">${MONO.gear} Tüm ayarlar</button>`;
     q.hidden = false;
-    this.emit('quick', { open: true });
+    this.emit('quick', { open: true, fromNetwork, status: q.querySelector('.qk-wifi span').textContent });
     q.querySelector('.qk-wifi').onclick = () => { this.setSetting('wifi', !s.wifi); if (!s.wifi) this.settings.network = null; else this.settings.network = this.settings.knownNetworks[0] || null; this.applySettings(); q.hidden = true; this.toggleQuick(); };
     q.querySelector('.qk-bt').onclick = () => { this.setSetting('bluetooth', !s.bluetooth); if (!s.bluetooth) this.settings.btDevices = []; this.emit('toggle', { key: 'bluetooth', on: s.bluetooth }); q.hidden = true; this.toggleQuick(); };
     q.querySelector('.qk-air').onclick = () => { this.setAirplane(!s.airplane); q.hidden = true; this.toggleQuick(); };

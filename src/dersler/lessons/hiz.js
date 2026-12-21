@@ -1,5 +1,5 @@
-// Türkçedeki I/ı ve İ/i eşleşmelerini koru. Noktalama ve simgeleri puanlama.
-const sade = s => s.normalize('NFC').toLocaleLowerCase('tr').replace(/[\p{P}\p{S}]/gu, '');
+// Harf büyüklüğü, Türkçe işaretler ve noktalama puanı etkilemesin.
+const sade = s => s.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i').replace(/[\p{P}\p{S}]/gu, '');
 const havuz = {
   kolay: 'ev su yol el ay çay bal gül kuş top taş süt kar göz saç gün yüz yer göl yaz kış kap cam dal kol ip un iç ses tuz at kum sol sağ oda kapı elma kedi kuzu masa okul mavi oyun ağaç karpuz çiğ ışık saat ayak altın açık ince uçak gemi dere fındık',
   orta: 'kalem defter kitap deniz yeşil araba güneş şehir bahçe çanta müzik köprü bulut ekran dosya fare belge klavye pencere çiçek yıldız sandalye orman sabah akşam sokak rüzgar market yağmur resim sinema tiyatro ekmek peynir durak limon meyve hafta takvim öğrenci arkadaş mutfak spor insan doğa toprak yaprak gölge çocuk bardak çizgi',
@@ -75,7 +75,7 @@ function test(el,c) {
     input.focus({preventScroll:true});
   }
   function isle(w) {
-    const ok=w===hedef[index];
+    const ok=w===sade(hedef[index]);
     liste.children[index].className=ok?'ok':'bad';
     if(ok) dogru++; else yanlis++;
     $('[data-ok]').textContent=dogru;
@@ -94,7 +94,7 @@ function test(el,c) {
     durdur();
     bitti=true;
     // Süre dolarken tam yazılmış son kelimeyi boşluk beklemeden say.
-    if(sade(input.value).trim()===hedef[index]) isle(hedef[index]);
+    if(sade(input.value).trim()===sade(hedef[index])) isle(hedef[index]);
     input.disabled=$('button').disabled=true;
     mesaj.textContent='Süre doldu. Sonuçlarınız için Devam düğmesine basın.';
     c.emit('hiz-bitti',{dogru,yanlis,level});
@@ -116,7 +116,7 @@ function test(el,c) {
       parcalar.forEach(isle);
       input.value=son;
     }
-    liste.children[index].className=hedef[index].startsWith(son)?'cur':'cur bad';
+    liste.children[index].className=sade(hedef[index]).startsWith(son)?'cur':'cur bad';
   }
   input.oninput=e=>{ if(!e.isComposing) yaz(); };
   input.oncompositionend=yaz;

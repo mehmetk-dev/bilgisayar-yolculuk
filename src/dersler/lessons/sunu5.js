@@ -39,13 +39,17 @@ export const sunuProva = {
     ['Yazdır → Dinleyici Notları: 3 Slayt', 'İzleyiciye dağıtılır: slaytların yanında not alma çizgileri'],
     ['Yazdır → Not Sayfaları', 'Sizin içindir: her slaydın altında konuşmacı notunuz'],
   ],
+  setup: c => {
+    desktopReady(c);
+    c.d.closeAll();
+    maxed(c, 'slides', { data: SEMINER });
+  },
   steps: [
     {
       title: 'Sunum provası',
       html: `<p>Derneğin <b>Sağlıklı Yaşam Semineri</b> için 5 slaytlık sunu hazır. Sunumdan önce iyi bir konuşmacı şunları yapar:</p>
         <ul><li>Notlarını gözden geçirir ve <b>kâğıda</b> döker,</li><li>sunuyu baştan sona bir kez <b>okur</b>,</li><li>gösteride önemli yerleri <b>kalemle</b> göstermeyi dener,</li><li>ne kadar süreceğini <b>ölçer</b>,</li><li>dinleyicilere dağıtmak için <b>çıktı</b> alır.</li></ul>
         <p>Bu derste hepsini sırayla yapacağız.</p>`,
-      setup: (c) => { desktopReady(c); c.d.closeAll(); maxed(c, 'slides', { data: SEMINER }); },
     },
     {
       title: 'Not Sayfası',

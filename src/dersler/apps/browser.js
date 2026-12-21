@@ -31,7 +31,7 @@ export function browser({ desk, body, args, emit, setTitle }) {
   body.classList.add('br');
   const who = (desk.settings.user || 'K').charAt(0).toLocaleUpperCase('tr');
   body.innerHTML = `
-    <div class="br-tabs"><div class="br-tablist"></div><button type="button" class="br-newtab" title="Yeni sekme" aria-label="Yeni sekme">${ic('add', 18)}</button></div>
+    <button type="button" class="br-leave-full" hidden>Tam ekrandan çık (Esc)</button><div class="br-tabs"><div class="br-tablist"></div><button type="button" class="br-newtab" title="Yeni sekme" aria-label="Yeni sekme">${ic('add', 18)}</button></div>
     <div class="br-bar">
       <button type="button" class="br-back" title="Geri" aria-label="Geri">${ic('back', 20)}</button><button type="button" class="br-fwd" title="İleri" aria-label="İleri">${ic('fwd', 20)}</button><button type="button" class="br-reload" title="Bu sayfayı yeniden yükle" aria-label="Yenile">${ic('reload', 20)}</button><button type="button" class="br-home" title="Ana sayfa" aria-label="Ana sayfa">${ic('home', 20)}</button>
       <div class="br-addr"><button type="button" class="br-lock" title="Site bilgilerini görüntüle"></button><input class="br-url" spellcheck="false" autocomplete="off" aria-label="Adres çubuğu" placeholder="Google'da arayın ya da bir URL yazın"><button type="button" class="br-zoomlbl" hidden title="Yakınlaştırmayı sıfırla (Ctrl + 0)"></button><button type="button" class="br-star" title="Bu sayfayı yer işaretlerine ekle (Ctrl + D)" aria-label="Yer işareti ekle"></button></div>
@@ -527,7 +527,25 @@ export function browser({ desk, body, args, emit, setTitle }) {
 
   // ---- Açılır menüler: ⋮ (Google Chrome'u özelleştir ve yönet) ve uzantılar (bulmaca simgesi) ----
   const menu = $('.br-menu');
-  const mzHtml = () => `<button type="button" data-z="-10" title="Uzaklaştır" aria-label="Uzaklaştır">${ic('add', 16).replace('M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z', 'M19 13H5v-2h14v2z')}</button><b>%${zoom}</b><button type="button" data-z="10" title="Yakınlaştır" aria-label="Yakınlaştır">${ic('add', 16)}</button><span class="br-mzf">${ic('expand', 16)}</span>`;
+  function fullScreen(on) {
+    menu.hidden = true;
+    body.closest('.win')?.classList.toggle('br-full', on);
+    $('.br-leave-full').hidden = !on;
+    pageEl.focus();
+  }
+  $('.br-leave-full').onclick = () => fullScreen(false);
+  menu.addEventListener('click', e => {
+    if (e.target.closest('.br-mzf')) { e.stopPropagation(); fullScreen(true); }
+  });
+  body.addEventListener('keydown', e => {
+    const active = !$('.br-leave-full').hidden;
+    if (e.key === 'F11' || (active && e.key === 'Escape' && menu.hidden && $('.br-find').hidden)) {
+      e.preventDefault();
+      e.stopPropagation();
+      fullScreen(!active);
+    }
+  });
+  const mzHtml = () => `<button type="button" data-z="-10" title="Uzaklaştır" aria-label="Uzaklaştır">${ic('add', 16).replace('M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z', 'M19 13H5v-2h14v2z')}</button><b>%${zoom}</b><button type="button" data-z="10" title="Yakınlaştır" aria-label="Yakınlaştır">${ic('add', 16)}</button><button type="button" class="br-mzf" title="Tam ekran (F11)" aria-label="Tam ekran">${ic('expand', 16)}</button>`;
   function openMenu(kind) {
     if (!menu.hidden && menu.dataset.kind === kind) { menu.hidden = true; return; }
     menu.dataset.kind = kind;

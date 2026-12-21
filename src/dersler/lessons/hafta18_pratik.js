@@ -3,7 +3,8 @@ import { K, desktopReady, maxed, put, norm } from './common.js';
 import { rehberSoru } from './kalip.js';
 import { test } from './testler.js';
 
-const fold = (s) => norm(s).replace(/ı/g, 'i');
+const TR_MAP = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' };
+const fold = (s) => norm(s).replace(/[çğıöşü]/g, (c) => TR_MAP[c]);
 const cell = (c, key) => c.d.find('sheet')?.api?.cell(key) || {};
 const teklifFolder = (c) => c.d.fs.children('docs').find((n) => n.type === 'folder' && fold(n.name) === 'teklifler');
 
@@ -65,13 +66,14 @@ export const dosyaProgramSorun = {
       setup: (c) => {
         const w = c.d.find('word');
         if (w) c.d.destroy(w);
-        maxed(c, 'word', { html: '<p>Haftalık Toplantı Tutanağı</p><p>Son teslim günü: ___</p>' });
+        const original = put(c, 'docs', 'Tutanak.docx', 'file', { html: '<p>Haftalık Toplantı Tutanağı</p><p>Son teslim günü: ___</p>' });
+        maxed(c, 'word', { node: original.id, readOnlySource: original.name });
       },
       on: (ev, c) => {
         if (ev.type !== 'doc-save') return false;
         const txt = fold(c.d.find('word')?.api?.info().text || '');
-        if (!txt.includes('cuma')) { c.warn('Kaydetmeden önce ___ yerine Cuma yazın.'); return false; }
-        if (ev.folder !== 'docs' || !fold(ev.name).startsWith('tutanak-notlar')) { c.warn('Belgeler içine Tutanak-notlar adıyla kaydedin.'); return false; }
+        if (!/son teslim gunu\s+cuma\b/.test(txt) || c.d.find('word').api.info().text.includes('___')) { c.warn('Kaydetmeden önce ___ yerine Cuma yazın.'); return false; }
+        if (ev.folder !== 'docs' || ev.quick || fold(ev.name).replace(/\.docx$/, '').replace(/\s+/g, '') !== 'tutanaknotlar') { c.warn('Belgeler içine Tutanak-notlar adıyla kaydedin.'); return false; }
         return true;
       },
       done: 'Asıl belgeyi bozmadan kendi kopyanızı güvenle oluşturdunuz.',

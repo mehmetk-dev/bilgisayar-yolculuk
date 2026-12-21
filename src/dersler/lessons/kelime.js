@@ -5,7 +5,12 @@ import { K, desktopReady, maxed, norm } from './common.js';
 
 const W = (c) => c.d.find('word')?.api;
 const info = (c) => W(c)?.info() || { blocks: [], text: '', tables: 0, images: 0 };
-const block = (c, word) => info(c).blocks.find((b) => norm(b.text).includes(norm(word)));
+const plainWords = s => norm(s.normalize('NFC').replace(/[\u200b-\u200d\ufeff]/g,'')).replace(/[.]/g,'').replace(/ı/g,'i').trim();
+const block = (c, word) => info(c).blocks.find(b => plainWords(b.text).includes(plainWords(word)));
+const headingBold = c => {
+  const b = block(c, 'muhtarlığına');
+  return !!b && (b.bold || plainWords(b.boldText || '').replace(/\s/g,'').includes('çiçekmahallesimuhtarliğina'));
+};
 const wordOpen = (c) => maxed(c, 'word');
 // Biçim adımları: belge her değiştiğinde koşula bakılır
 const formatEvents = ['doc-format', 'doc-input', 'doc-shortcut', 'doc-insert', 'doc-cell'];
@@ -15,9 +20,8 @@ const today = () => new Date().toLocaleDateString('tr-TR');
 const GOVDE = 'Mahallemizdeki parkın aydınlatma lambaları bir aydır yanmamaktadır. Akşamları park karanlık olduğu için kimse parkı kullanamamaktadır.';
 const KAPANIS = 'Gereğinin yapılmasını saygılarımla arz ederim.';
 const dilekceParagraflari = (doc) => {
-  const blocks = doc.blocks.filter((b) => b.text);
-  return blocks.length >= 3 && blocks[0].text.toLocaleLowerCase('tr').includes('muhtarlığına') &&
-    norm(blocks[1].text) === norm(GOVDE) && norm(blocks[2].text) === norm(KAPANIS);
+  const lines = doc.blocks.flatMap(b => b.text.split(/\r?\n/)).map(plainWords).filter(Boolean);
+  return lines[0]?.includes('muhtarliğina') && lines[1] === plainWords(GOVDE) && lines[2] === plainWords(KAPANIS);
 };
 
 export function wordOutput(type, name, source) {
@@ -80,7 +84,8 @@ export const dilekce = {
       setup: wordOpen,
       hint: 'Büyük İ, Ş\'nin yanındaki tuştur. Ğ için P\'nin sağındaki tuş.',
       // Belge iki boş paragrafla açılır: başlık hangisine yazılırsa yazılsın, altında yeni bir paragraf (Enter) olması yeter
-      on: when((c) => { const b = info(c).blocks, i = b.findIndex((x) => norm(x.text).includes('muhtarlığına')); return i >= 0 && b.length > i + 1; }),
+      check: c => !!block(c, 'muhtarlığına'),
+      on: when(c => !!block(c, 'muhtarlığına')),
       done: 'Başlık yazıldı. Şimdi onu biçimlendireceğiz.',
     },
     {
@@ -88,8 +93,8 @@ export const dilekce = {
       html: `<ol class="steps"><li>Başlığın başından son harfine kadar fareyle sürükleyin. Klavyeyle de seçebilirsiniz: başlığa tıklayın, ${K('Home')} ile başa gidin ve ${K('Shift', 'End')} ile satırı seçin.</li><li>Şeritteki <b>K</b> düğmesine tıklayın ya da ${K('Ctrl', 'B')}. Yanlış yeri değiştirdiyseniz ${K('Ctrl', 'Z')} ile geri alın.</li></ol>`,
       combo: ['Ctrl', 'KeyB'],
       hint: 'Seçili yazı mavi görünür. İsterseniz paragrafı üzerine art arda üç kez tıklayarak da seçebilirsiniz.',
-      check: (c) => block(c, 'muhtarlığına')?.bold,
-      on: when((c) => block(c, 'muhtarlığına')?.bold),
+      check: headingBold,
+      on: when(headingBold),
       done: 'Kalın yazı, başlıkların ve önemli kelimelerin göze çarpmasını sağlar. Word\'de bu düğme <b>B</b> harfiyle de görünebilir.',
     },
     {

@@ -111,6 +111,14 @@ export function bulut({ desk, body, args, emit, dialogs }) {
 }
 
 // Paylaşım bağlantısının ve Google Drive ana sayfasının açıldığı web arayüzü
+const gdSvg = (d, sz = 16) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const GD_PLUS = `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M12 4v8h8" fill="none" stroke="#ea4335" stroke-width="3" stroke-linecap="round"/>
+  <path d="M12 12v8" fill="none" stroke="#34a853" stroke-width="3" stroke-linecap="round"/>
+  <path d="M4 12h8" fill="none" stroke="#fbbc04" stroke-width="3" stroke-linecap="round"/>
+  <path d="M12 12h8" fill="none" stroke="#4285f4" stroke-width="3" stroke-linecap="round"/>
+  <path d="M12 4v8" fill="none" stroke="#ea4335" stroke-width="3" stroke-linecap="round"/>
+</svg>`;
 export const BULUT_SITE = {
   'drive.google.com': {
     name: 'Google Drive', secure: true,
@@ -119,7 +127,16 @@ export const BULUT_SITE = {
       const user = ctx.desk.settings?.user || 'Öğrenci';
       const head = `<header class="gd-head">
         <a class="gd-brand" data-href="drive.google.com">${APP_ICONS.bulut}<span>Google Drive</span></a>
-        <div class="gd-search">🔍 Drive’da arayın</div>
+        <div class="gd-search">
+          <span class="gd-sic-l">${gdSvg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', 17)}</span>
+          <span class="gd-splaceholder">Drive’da arayın</span>
+          <span class="gd-sic-r" title="Arama filtreleri">${gdSvg('<path d="M4 6h16M7 12h10M10 18h4"/>', 16)}</span>
+        </div>
+        <div class="gd-hicons" aria-hidden="true">
+          <span>${gdSvg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3.5M12 16.5h.01"/>', 18)}</span>
+          <span>${gdSvg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>', 18)}</span>
+          <span>${gdSvg('<circle cx="5" cy="5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="5" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="5" r="1.4" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="5" cy="19" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="19" r="1.4" fill="currentColor" stroke="none"/>', 18)}</span>
+        </div>
         <div class="gd-user"><span>${esc(user[0] || 'Ö')}</span></div>
       </header>`;
       const wrap = (t, h) => ({ title: t, html: `<div class="wp bdw gd">${head}${h}</div>` });
@@ -130,21 +147,37 @@ export const BULUT_SITE = {
           ? files.map((x) => `<div class="gd-row">
               <span class="gd-ic">${fileIcon(x.name)}</span>
               <span class="gd-name">${x.share ? `<a data-href="drive.google.com/s/${x.key}">${esc(x.name)}</a>` : esc(x.name)}</span>
-              <span class="gd-own">${esc(user)}</span>
+              <span class="gd-own"><i class="gd-oav">${esc(user[0] || 'Ö')}</i>${esc(user)}</span>
               <span class="gd-sz">${fmtSize(x.size)}</span>
-              <span class="gd-sh">${x.share ? '🔗 Paylaşıldı' : 'Yalnızca siz'}</span>
+              <span class="gd-sh">${x.share ? `<em class="gd-sh-pill shared">${gdSvg('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>', 13)} Paylaşıldı</em>` : `<em class="gd-sh-pill">${gdSvg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', 12)} Yalnızca siz</em>`}</span>
             </div>`).join('')
-          : `<div class="gd-empty"><b>Drive’ınız boş</b><p>Masaüstündeki Bulut Depo uygulamasından dosya yükleyip bağlantı paylaşabilirsiniz.</p></div>`;
+          : `<div class="gd-empty"><div class="gd-emp-ic">${gdSvg('<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/>', 42)}</div><b>Drive’ınız boş</b><p>Masaüstündeki Bulut Depo uygulamasından dosya yükleyip bağlantı paylaşabilirsiniz.</p></div>`;
         return wrap('Drive’ım - Google Drive', `<div class="gd-layout">
           <aside class="gd-side">
-            <div class="gd-new">＋ Yeni</div>
-            <nav><span class="on">📁 Drive’ım</span><span>👥 Benimle paylaşılanlar</span><span>🕒 Son kullanılanlar</span><span>⭐ Yıldızlı</span><span>🗑 Çöp kutusu</span></nav>
-            <div class="gd-quota"><small>Depolama alanı</small><div class="gd-bar"><i style="width:14%"></i></div><small>15 GB’ın ${usedKb} KB’ı kullanılıyor</small></div>
+            <div class="gd-new">${GD_PLUS}<span>Yeni</span></div>
+            <nav>
+              <span class="on">${gdSvg('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>', 17)}<em>Drive’ım</em></span>
+              <span>${gdSvg('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>', 17)}<em>Benimle paylaşılanlar</em></span>
+              <span>${gdSvg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 17)}<em>Son kullanılanlar</em></span>
+              <span>${gdSvg('<polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/>', 17)}<em>Yıldızlı</em></span>
+              <span>${gdSvg('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>', 17)}<em>Çöp kutusu</em></span>
+            </nav>
+            <div class="gd-quota"><small class="gd-qhead">${gdSvg('<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/>', 15)} Depolama alanı</small><div class="gd-bar"><i style="width:14%"></i></div><small>15 GB’ın ${usedKb} KB’ı kullanılıyor</small></div>
           </aside>
           <section class="gd-main">
-            <div class="gd-toolbar"><h1>Drive’ım</h1><span>${files.length} öğe</span></div>
+            <div class="gd-toolbar">
+              <h1>Drive’ım ${gdSvg('<path d="m6 9 6 6 6-6"/>', 16)}</h1>
+              <div class="gd-tbar-r">
+                <span class="gd-cnt">${files.length} öğe</span>
+                <div class="gd-view" aria-hidden="true">
+                  <span class="on">${gdSvg('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', 15)}</span>
+                  <span>${gdSvg('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>', 15)}</span>
+                </div>
+                <span class="gd-info" aria-hidden="true">${gdSvg('<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>', 16)}</span>
+              </div>
+            </div>
             <div class="gd-table">
-              <div class="gd-row gd-th"><span></span><span>Ad</span><span>Sahibi</span><span>Dosya boyutu</span><span>Paylaşım</span></div>
+              <div class="gd-row gd-th"><span></span><span class="gd-sort">Ad ${gdSvg('<path d="M12 5v14M7 10l5-5 5 5"/>', 13)}</span><span>Sahibi</span><span>Dosya boyutu</span><span>Paylaşım</span></div>
               ${rows}
             </div>
           </section>
