@@ -528,7 +528,7 @@ function mountXYLab(host, storyEl) {
     <button type="button" class="xy-skip prev" aria-label="Önceki sahne">‹</button>
     <div class="xyv-dots" role="group" aria-label="Sahneler">${sceneDotsHTML}</div>
     <button type="button" class="xy-skip next" aria-label="Sonraki sahne">›</button>
-    <button type="button" class="xy-voice" aria-pressed="false">Ses aç</button>
+    <button type="button" class="xy-voice" aria-pressed="false" title="Seslen · Zeynep">Yapay zekâ sesini aç</button>
   </div>
 
   <div class="xylab-cards" data-mode-only="play" hidden>
@@ -715,7 +715,7 @@ function mountXYLab(host, storyEl) {
   }
   voiceBtn.onclick = () => {
     voice = !voice;
-    voiceBtn.textContent = voice ? 'Ses kapat' : 'Ses aç';
+    voiceBtn.textContent = voice ? 'Yapay zekâ sesini kapat' : 'Yapay zekâ sesini aç';
     voiceBtn.setAttribute('aria-pressed', String(voice));
     speakLine();
   };
