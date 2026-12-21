@@ -1,3 +1,25 @@
+import xyVoice0 from './voice/xy-0.mp3';
+import xyVoice1 from './voice/xy-1.mp3';
+import xyVoice2 from './voice/xy-2.mp3';
+import xyVoice3 from './voice/xy-3.mp3';
+import xyVoice4 from './voice/xy-4.mp3';
+import xyVoice5 from './voice/xy-5.mp3';
+import xyVoice6 from './voice/xy-6.mp3';
+import xyVoice7 from './voice/xy-7.mp3';
+import xyVoice8 from './voice/xy-8.mp3';
+import xyVoice9 from './voice/xy-9.mp3';
+import xyVoice10 from './voice/xy-10.mp3';
+import xyVoice11 from './voice/xy-11.mp3';
+import xyVoice12 from './voice/xy-12.mp3';
+import xyVoice13 from './voice/xy-13.mp3';
+import xyVoice14 from './voice/xy-14.mp3';
+import xyVoice15 from './voice/xy-15.mp3';
+import xyVoice16 from './voice/xy-16.mp3';
+import xyVoice17 from './voice/xy-17.mp3';
+import xyVoice18 from './voice/xy-18.mp3';
+import xyVoice19 from './voice/xy-19.mp3';
+import xyVoice20 from './voice/xy-20.mp3';
+import xyVoice21 from './voice/xy-21.mp3';
 // Hikâye, sıralama ve soru adımları
 import { roboSVG, play, confetti } from './robo.js';
 
@@ -62,8 +84,8 @@ const XY_SCENES = [
   {
     duration: 9000,
     narration: [
-      [0, 'Merhaba, ben Robo! Tam ortadayım.'],
-      [4200, 'Burası başlangıç noktam. Hem x hem y sıfır.'],
+      [0, 'Merhaba, ben Robo! Tam ortadayım.', xyVoice0],
+      [4200, 'Burası başlangıç noktam. Hem x hem y sıfır.', xyVoice1],
     ],
     cues: [
       {
@@ -82,11 +104,11 @@ const XY_SCENES = [
     ],
   },
   {
-    duration: 13000,
+    duration: 14000,
     narration: [
-      [0, 'x bana sağımı ve solumu gösterir.'],
-      [4200, 'Ortadan 100 adım sağa gidiyorum.'],
-      [8200, 'Sağdayım! x artı 100 oldu. y hâlâ 0.'],
+      [0, 'x bana sağımı ve solumu gösterir.', xyVoice2],
+      [4200, 'Ortadan 100 adım sağa gidiyorum.', xyVoice3],
+      [8200, 'Sağdayım! x artı 100 oldu. y hâlâ 0.', xyVoice4],
     ],
     cues: [
       {
@@ -115,11 +137,11 @@ const XY_SCENES = [
     ],
   },
   {
-    duration: 13000,
+    duration: 14000,
     narration: [
-      [0, 'Yine ortadayım. Mavi x kutusuna bak.'],
-      [4200, '100 adım sola gidiyorum.'],
-      [8200, 'Soldayım! x eksi 100 oldu. y yine 0.'],
+      [0, 'Yine ortadayım. Mavi x kutusuna bak.', xyVoice5],
+      [4200, '100 adım sola gidiyorum.', xyVoice6],
+      [8200, 'Soldayım! x eksi 100 oldu. y yine 0.', xyVoice7],
     ],
     cues: [
       {
@@ -150,11 +172,11 @@ const XY_SCENES = [
     ],
   },
   {
-    duration: 13000,
+    duration: 14000,
     narration: [
-      [0, 'Şimdi y ile yukarı ve aşağı gideceğim.'],
-      [4200, 'Ortadan 80 adım yukarı çıkıyorum.'],
-      [8200, 'Yukarıdayım! y artı 80 oldu. x hâlâ 0.'],
+      [0, 'Şimdi y ile yukarı ve aşağı gideceğim.', xyVoice8],
+      [4200, 'Ortadan 80 adım yukarı çıkıyorum.', xyVoice9],
+      [8200, 'Yukarıdayım! y artı 80 oldu. x hâlâ 0.', xyVoice10],
     ],
     cues: [
       {
@@ -187,11 +209,11 @@ const XY_SCENES = [
     ],
   },
   {
-    duration: 13000,
+    duration: 14000,
     narration: [
-      [0, 'Ortaya döndüm. Turuncu y kutusuna bak.'],
-      [4200, '80 adım aşağı iniyorum.'],
-      [8200, 'Aşağıdayım! y eksi 80 oldu. x yine 0.'],
+      [0, 'Ortaya döndüm. Turuncu y kutusuna bak.', xyVoice11],
+      [4200, '80 adım aşağı iniyorum.', xyVoice12],
+      [8200, 'Aşağıdayım! y eksi 80 oldu. x yine 0.', xyVoice13],
     ],
     cues: [
       {
@@ -226,12 +248,12 @@ const XY_SCENES = [
     ],
   },
   {
-    duration: 17000,
+    duration: 17500,
     narration: [
-      [0, 'Yıldızı gördün mü? İki hareketle alacağım.'],
-      [4200, 'Önce 100 adım sağa gidiyorum.'],
-      [8200, 'Şimdi 80 adım yukarı çıkıyorum.'],
-      [12200, 'Yakaladım! x artı 100, y artı 80.'],
+      [0, 'Yıldızı gördün mü? İki hareketle alacağım.', xyVoice14],
+      [4200, 'Önce 100 adım sağa gidiyorum.', xyVoice15],
+      [8200, 'Şimdi 80 adım yukarı çıkıyorum.', xyVoice16],
+      [12200, 'Yakaladım! x artı 100, y artı 80.', xyVoice17],
     ],
     cues: [
       {
@@ -292,12 +314,12 @@ const XY_SCENES = [
     ],
   },
   {
-    duration: 17000,
+    duration: 17500,
     narration: [
-      [0, 'Bu kez yıldız sol altta. Nasıl giderim?'],
-      [4200, 'Önce 100 adım sola gidiyorum.'],
-      [8200, 'Sonra 80 adım aşağı iniyorum.'],
-      [12200, 'x eksi 100, y eksi 80. Şimdi Dene’ye bas!'],
+      [0, 'Bu kez yıldız sol altta. Nasıl giderim?', xyVoice18],
+      [4200, 'Önce 100 adım sola gidiyorum.', xyVoice19],
+      [8200, 'Sonra 80 adım aşağı iniyorum.', xyVoice20],
+      [12200, 'x eksi 100, y eksi 80. Şimdi Dene’ye bas!', xyVoice21],
     ],
     cues: [
       {
@@ -421,16 +443,16 @@ function mountXYLab(host, storyEl) {
             <text x="564" y="165" font-size="16" text-anchor="start" fill="#1d56a8">SAĞ</text>
             <g class="xyv-tick-p100">
               <line x1="430" y1="150" x2="430" y2="170" stroke="#2f6fd6" stroke-width="3.5" stroke-linecap="round"/>
-              <rect class="xyv-hl-pill" x="401" y="176" width="58" height="25" rx="12.5" fill="#2f6fd6"/>
-              <text x="430" y="194" font-size="15" text-anchor="middle" fill="#1d56a8" stroke="#fffdf6" stroke-width="4" paint-order="stroke">+100</text>
+              <rect class="xyv-hl-pill" x="466" y="184" width="58" height="25" rx="12.5" fill="#2f6fd6"/>
+              <text x="495" y="202" font-size="15" text-anchor="middle" fill="#1d56a8" stroke="#fffdf6" stroke-width="4" paint-order="stroke">+100</text>
             </g>
           </g>
           <g class="xyv-lbl-l">
             <text x="76" y="165" font-size="16" text-anchor="end" fill="#1d56a8">SOL</text>
             <g class="xyv-tick-n100">
               <line x1="210" y1="150" x2="210" y2="170" stroke="#2f6fd6" stroke-width="3.5" stroke-linecap="round"/>
-              <rect class="xyv-hl-pill" x="181" y="176" width="58" height="25" rx="12.5" fill="#2f6fd6"/>
-              <text x="210" y="194" font-size="15" text-anchor="middle" fill="#1d56a8" stroke="#fffdf6" stroke-width="4" paint-order="stroke">−100</text>
+              <rect class="xyv-hl-pill" x="116" y="184" width="58" height="25" rx="12.5" fill="#2f6fd6"/>
+              <text x="145" y="202" font-size="15" text-anchor="middle" fill="#1d56a8" stroke="#fffdf6" stroke-width="4" paint-order="stroke">−100</text>
             </g>
           </g>
         </g>
@@ -445,16 +467,16 @@ function mountXYLab(host, storyEl) {
             <text x="320" y="29" font-size="15" text-anchor="middle" fill="#b45309">YUKARI</text>
             <g class="xyv-tick-p80">
               <line x1="310" y1="80" x2="330" y2="80" stroke="#e07016" stroke-width="3.5" stroke-linecap="round"/>
-              <rect class="xyv-hl-pill" x="338" y="67" width="54" height="26" rx="13" fill="#e07016"/>
-              <text x="365" y="85" font-size="15" text-anchor="middle" fill="#b45309" stroke="#fffdf6" stroke-width="4" paint-order="stroke">+80</text>
+              <rect class="xyv-hl-pill" x="220" y="67" width="54" height="26" rx="13" fill="#e07016"/>
+              <text x="247" y="85" font-size="15" text-anchor="middle" fill="#b45309" stroke="#fffdf6" stroke-width="4" paint-order="stroke">+80</text>
             </g>
           </g>
           <g class="xyv-lbl-d">
             <text x="320" y="303" font-size="15" text-anchor="middle" fill="#b45309">AŞAĞI</text>
             <g class="xyv-tick-n80">
               <line x1="310" y1="240" x2="330" y2="240" stroke="#e07016" stroke-width="3.5" stroke-linecap="round"/>
-              <rect class="xyv-hl-pill" x="338" y="227" width="54" height="26" rx="13" fill="#e07016"/>
-              <text x="365" y="245" font-size="15" text-anchor="middle" fill="#b45309" stroke="#fffdf6" stroke-width="4" paint-order="stroke">−80</text>
+              <rect class="xyv-hl-pill" x="366" y="227" width="54" height="26" rx="13" fill="#e07016"/>
+              <text x="393" y="245" font-size="15" text-anchor="middle" fill="#b45309" stroke="#fffdf6" stroke-width="4" paint-order="stroke">−80</text>
             </g>
           </g>
         </g>
@@ -539,8 +561,8 @@ function mountXYLab(host, storyEl) {
           <g fill="#2f6fd6">
             <text x="16" y="121" font-size="11.5" stroke="#fffdf6" stroke-width="3.5" paint-order="stroke">← SOL</text>
             <text x="344" y="121" font-size="11.5" text-anchor="end" stroke="#fffdf6" stroke-width="3.5" paint-order="stroke">SAĞ →</text>
-            <text x="70" y="160" font-size="13" text-anchor="middle" stroke="#fffdf6" stroke-width="4" paint-order="stroke">−100</text>
-            <text x="290" y="160" font-size="13" text-anchor="middle" stroke="#fffdf6" stroke-width="4" paint-order="stroke">+100</text>
+            <text x="30" y="188" font-size="13" text-anchor="middle" stroke="#fffdf6" stroke-width="4" paint-order="stroke">−100</text>
+            <text x="330" y="188" font-size="13" text-anchor="middle" stroke="#fffdf6" stroke-width="4" paint-order="stroke">+100</text>
             <rect x="320" y="144" width="22" height="19" rx="6" fill="#2f6fd6"/>
             <text x="331" y="158" font-size="12" text-anchor="middle" fill="#fff">x</text>
           </g>
@@ -631,8 +653,11 @@ function mountXYLab(host, storyEl) {
   const synth = window.speechSynthesis;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let voice = false, utterance = null, currentLine = '';
-  voiceBtn.hidden = !synth;
+  let clip = null, recording = '';
+  voiceBtn.hidden = false;
   function silence() {
+    clip?.pause();
+    clip = null;
     if (!utterance) return;
     utterance = null;
     synth.cancel();
@@ -640,6 +665,20 @@ function mountXYLab(host, storyEl) {
   function speakLine() {
     silence();
     if (!voice || !playing || mode !== 'watch') return;
+    const audio = clip = new Audio(recording);
+    audio.play().catch(() => {
+      if (clip !== audio) return;
+      clip = null;
+      if (synth) speakFallback();
+      else disableVoice();
+    });
+  }
+  function disableVoice() {
+    voice = false;
+    voiceBtn.textContent = 'Ses yok';
+    voiceBtn.setAttribute('aria-pressed', 'false');
+  }
+  function speakFallback() {
     const msg = new SpeechSynthesisUtterance(currentLine.replace(/\bx\b/g, 'iks').replace(/\by\b/g, 'ye'));
     msg.lang = 'tr-TR';
     msg.voice = synth.getVoices().find(v => /^tr/i.test(v.lang)) || null;
@@ -648,15 +687,14 @@ function mountXYLab(host, storyEl) {
     msg.onerror = () => {
       if (utterance !== msg) return;
       utterance = null;
-      voice = false;
-      voiceBtn.textContent = 'Ses yok';
-      voiceBtn.setAttribute('aria-pressed', 'false');
+      disableVoice();
     };
     synth.speak(msg);
   }
   function narrate() {
-    const [at, line] = XY_SCENES[sceneIdx].narration.filter(([t]) => t <= curElapsed).pop();
+    const [at, line, src] = XY_SCENES[sceneIdx].narration.filter(([t]) => t <= curElapsed).pop();
     if (line !== currentLine) {
+      recording = src;
       currentLine = reader.textContent = line;
       speakLine();
     }

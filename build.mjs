@@ -18,7 +18,7 @@ async function page(entry, htmlFile, outFiles, cssDir) {
   const res = await esbuild.build({
     entryPoints: [entry],
     bundle: true,
-    loader: { '.webp': 'dataurl' },
+    loader: { '.webp': 'dataurl', '.mp3': 'dataurl' },
     format: 'iife',
     minify: !dev,
     write: false,
