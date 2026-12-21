@@ -84,8 +84,8 @@ const XY_SCENES = [
   {
     duration: 9000,
     narration: [
-      [0, 'Merhaba, ben Robo! Tam ortadayım.', xyVoice0],
-      [4200, 'Burası başlangıç noktam. Hem x hem y sıfır.', xyVoice1],
+      [0, 'Merhaba! Ben Robo. Hadi, birlikte oynayalım!', xyVoice0],
+      [4200, 'Tam ortadayım. x sıfır, y sıfır.', xyVoice1],
     ],
     cues: [
       {
@@ -106,9 +106,9 @@ const XY_SCENES = [
   {
     duration: 14000,
     narration: [
-      [0, 'x bana sağımı ve solumu gösterir.', xyVoice2],
-      [4200, 'Ortadan 100 adım sağa gidiyorum.', xyVoice3],
-      [8200, 'Sağdayım! x artı 100 oldu. y hâlâ 0.', xyVoice4],
+      [0, 'Sağa mı, sola mı? Bunu x gösterir.', xyVoice2],
+      [4200, 'Şimdi 100 adım sağa gidiyorum.', xyVoice3],
+      [8200, 'Sağdayım! x artı 100, y yine sıfır.', xyVoice4],
     ],
     cues: [
       {
@@ -140,8 +140,8 @@ const XY_SCENES = [
     duration: 14000,
     narration: [
       [0, 'Yine ortadayım. Mavi x kutusuna bak.', xyVoice5],
-      [4200, '100 adım sola gidiyorum.', xyVoice6],
-      [8200, 'Soldayım! x eksi 100 oldu. y yine 0.', xyVoice7],
+      [4200, 'Bu kez 100 adım sola gidiyorum.', xyVoice6],
+      [8200, 'Soldayım! x eksi 100, y yine sıfır.', xyVoice7],
     ],
     cues: [
       {
@@ -174,9 +174,9 @@ const XY_SCENES = [
   {
     duration: 14000,
     narration: [
-      [0, 'Şimdi y ile yukarı ve aşağı gideceğim.', xyVoice8],
-      [4200, 'Ortadan 80 adım yukarı çıkıyorum.', xyVoice9],
-      [8200, 'Yukarıdayım! y artı 80 oldu. x hâlâ 0.', xyVoice10],
+      [0, 'Yukarı mı, aşağı mı? Bunu da y gösterir.', xyVoice8],
+      [4200, 'Şimdi 80 adım yukarı çıkıyorum.', xyVoice9],
+      [8200, 'İşte! y artı 80 oldu. x hâlâ sıfır.', xyVoice10],
     ],
     cues: [
       {
@@ -212,8 +212,8 @@ const XY_SCENES = [
     duration: 14000,
     narration: [
       [0, 'Ortaya döndüm. Turuncu y kutusuna bak.', xyVoice11],
-      [4200, '80 adım aşağı iniyorum.', xyVoice12],
-      [8200, 'Aşağıdayım! y eksi 80 oldu. x yine 0.', xyVoice13],
+      [4200, 'Şimdi 80 adım aşağı iniyorum.', xyVoice12],
+      [8200, 'Aşağıdayım! y eksi 80, x yine sıfır.', xyVoice13],
     ],
     cues: [
       {
@@ -250,9 +250,9 @@ const XY_SCENES = [
   {
     duration: 17500,
     narration: [
-      [0, 'Yıldızı gördün mü? İki hareketle alacağım.', xyVoice14],
+      [0, 'Yıldızı gördün mü? Hadi, yakalayalım!', xyVoice14],
       [4200, 'Önce 100 adım sağa gidiyorum.', xyVoice15],
-      [8200, 'Şimdi 80 adım yukarı çıkıyorum.', xyVoice16],
+      [8200, 'Sonra 80 adım yukarı çıkıyorum.', xyVoice16],
       [12200, 'Yakaladım! x artı 100, y artı 80.', xyVoice17],
     ],
     cues: [
@@ -316,10 +316,10 @@ const XY_SCENES = [
   {
     duration: 17500,
     narration: [
-      [0, 'Bu kez yıldız sol altta. Nasıl giderim?', xyVoice18],
+      [0, 'Bu kez yıldız sol altta. Sence nasıl giderim?', xyVoice18],
       [4200, 'Önce 100 adım sola gidiyorum.', xyVoice19],
       [8200, 'Sonra 80 adım aşağı iniyorum.', xyVoice20],
-      [12200, 'x eksi 100, y eksi 80. Şimdi Dene’ye bas!', xyVoice21],
+      [12200, 'x eksi 100, y eksi 80. Şimdi Dene tuşuna bas!', xyVoice21],
     ],
     cues: [
       {
@@ -528,7 +528,7 @@ function mountXYLab(host, storyEl) {
     <button type="button" class="xy-skip prev" aria-label="Önceki sahne">‹</button>
     <div class="xyv-dots" role="group" aria-label="Sahneler">${sceneDotsHTML}</div>
     <button type="button" class="xy-skip next" aria-label="Sonraki sahne">›</button>
-    <button type="button" class="xy-voice" aria-pressed="false" title="Seslen · Zeynep">Yapay zekâ sesini aç</button>
+    <button type="button" class="xy-voice" aria-pressed="false" title="Türkçe anlatım · Ahmet">Yapay zekâ sesini aç</button>
   </div>
 
   <div class="xylab-cards" data-mode-only="play" hidden>
