@@ -562,9 +562,9 @@
 .cv-canvas-wrap {
   flex: 1;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 18px;
+  container-type: size;
+  min-height: 0;
+  padding: 10px;
   overflow: auto;
 }
 
@@ -572,7 +572,10 @@
   position: relative;
   border-radius: 6px;
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
-  padding: 34px 28px;
+  margin: auto;
+  flex: none;
+  box-sizing: border-box;
+  padding: 30px 24px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -582,18 +585,39 @@
 }
 
 .cv-canvas.cv-kare {
-  width: 290px;
-  min-height: 290px;
+  width: min(100cqw, clamp(340px, 100cqh, 620px));
+  aspect-ratio: 1;
 }
 
 .cv-canvas.cv-afis {
-  width: 280px;
-  min-height: 370px;
+  width: min(100cqw, clamp(320px, 75cqh, 510px));
+  aspect-ratio: 3 / 4;
 }
 
 .cv-canvas.cv-hikaye {
-  width: 230px;
-  min-height: 390px;
+  width: min(100cqw, clamp(260px, 56.25cqh, 405px));
+  aspect-ratio: 9 / 16;
+}
+
+.cv-canvas-wrap .cv-canvas {
+  zoom: var(--zoom);
+  min-height: min-content;
+}
+
+.cv-group {
+  display: flex;
+  gap: 4px;
+}
+
+.cv-group svg {
+  display: block;
+  pointer-events: none;
+}
+
+.cv-view {
+  justify-content: center;
+  padding: 5px;
+  background: white;
 }
 
 .cv-safe {

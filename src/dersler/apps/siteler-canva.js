@@ -157,19 +157,21 @@ function defaultState() {
     shareOpen: false,
     exportType: 'png',
     notice: '',
-    history: [],
+    history: [], redo: [], zoom: 100, panelHidden: false,
+    italic: false, underline: false,
   };
 }
 
 function snapshot(st) {
   return {
-    format: st.format, bg: st.bg, title: st.title, sub: st.sub, detail: st.detail,
+    templateId: st.templateId, format: st.format, bg: st.bg, title: st.title, sub: st.sub, detail: st.detail,
     titleColor: st.titleColor, subColor: st.subColor, titleSize: st.titleSize,
-    align: st.align, bold: st.bold, badge: st.badge,
+    align: st.align, bold: st.bold, italic: st.italic, underline: st.underline, badge: st.badge,
   };
 }
 
 function pushHistory(st) {
+  st.redo = [];
   st.history = [...(st.history || []).slice(-12), snapshot(st)];
 }
 
@@ -187,7 +189,7 @@ function renderSvgDataUrl(st) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
     <rect width="${w}" height="${h}" fill="${st.bg}"/>
     <rect x="28" y="28" width="${w - 56}" height="${h - 56}" rx="18" fill="none" stroke="${st.titleColor}" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="8 6"/>
-    <text x="${x}" y="${Math.round(h * 0.36)}" text-anchor="${anchor}" font-family="sans-serif" font-size="${Math.round(st.titleSize * 1.45)}" font-weight="${st.bold ? 800 : 500}" fill="${st.titleColor}">${esc(st.title)}</text>
+    <text x="${x}" y="${Math.round(h * 0.36)}" text-anchor="${anchor}" font-family="sans-serif" font-size="${Math.round(st.titleSize * 1.45)}" font-style="${st.italic ? "italic" : "normal"}" text-decoration="${st.underline ? "underline" : "none"}" font-weight="${st.bold ? 800 : 500}" fill="${st.titleColor}">${esc(st.title)}</text>
     <text x="${x}" y="${Math.round(h * 0.50)}" text-anchor="${anchor}" font-family="sans-serif" font-size="24" fill="${st.subColor}">${esc(st.sub)}</text>
     <text x="${x}" y="${Math.round(h * 0.64)}" text-anchor="${anchor}" font-family="sans-serif" font-size="20" fill="${st.subColor}">${esc(st.detail)}</text>
     ${badgeSvg}
@@ -202,7 +204,7 @@ function pdfContent(st) {
     format: 'pdf',
     pages: [
       `<div style="background:${st.bg};color:${st.titleColor};padding:34px 28px;border-radius:12px;text-align:${st.align};min-height:320px;display:flex;flex-direction:column;justify-content:center;gap:14px;border:1px solid rgba(0,0,0,.12)">
-        <div style="font-size:${st.titleSize}px;font-weight:${st.bold ? 800 : 500};line-height:1.15">${esc(st.title)}</div>
+        <div style="font-size:${st.titleSize}px;font-style:${st.italic ? "italic" : "normal"};text-decoration:${st.underline ? "underline" : "none"};font-weight:${st.bold ? 800 : 500};line-height:1.15">${esc(st.title)}</div>
         <div style="font-size:17px;color:${st.subColor}">${esc(st.sub)}</div>
         <div style="font-size:14px;color:${st.subColor};opacity:.9">${esc(st.detail)}</div>
         ${badgeObj ? `<div style="margin-top:10px"><span style="display:inline-block;background:${badgeObj.bg};color:${badgeObj.fg};padding:6px 14px;border-radius:99px;font-weight:700;font-size:13px">${esc(badgeObj.label)}</span></div>` : ''}
@@ -307,6 +309,7 @@ const CANVA = {
           </div>
           <div class="cv-top-r">
             <button type="button" class="cv-tbtn" data-act="undo" ${st.history.length ? '' : 'disabled'} title="Geri al">↶ Geri al</button>
+            <button type="button" class="cv-tbtn" data-act="redo" ${st.redo.length ? '' : 'disabled'} title="Yinele" aria-label="Yinele">↷</button>
             <button type="button" class="cv-share-btn" data-act="toggle-share">Paylaş / İndir</button>
             ${shareMenu}
           </div>
@@ -325,7 +328,7 @@ const CANVA = {
               </button>`).join('')}
           </nav>
 
-          <aside class="cv-panel">${renderLeftPanel(st)}</aside>
+          <aside class="cv-panel" ${st.panelHidden ? 'hidden' : ''}>${renderLeftPanel(st)}</aside>
 
           <section class="cv-stage">
             <div class="cv-ctx">
@@ -339,18 +342,24 @@ const CANVA = {
                 <button type="button" class="cv-dot ${st.titleColor === c.hex ? 'on' : ''}" data-act="tcolor" data-hex="${c.hex}" title="${esc(c.name)}" style="background:${c.hex}"></button>`).join('')}</div>
               <span class="cv-csep"></span>
               <button type="button" class="cv-cbtn ${st.bold ? 'on' : ''}" data-act="bold" title="Kalın"><b>B</b></button>
-              ${[['left', '⯇', 'Sola'], ['center', '≡', 'Ortala'], ['right', '⯈', 'Sağa']].map(([al, sym, ttl]) => `
-                <button type="button" class="cv-cbtn ${st.align === al ? 'on' : ''}" data-act="align" data-id="${al}" title="${ttl}">${sym}</button>`).join('')}
+              ${[['italic', 'İtalik', '<i>İ</i>'], ['underline', 'Altı çizili', '<u>A</u>']].map(([key, label, icon]) => `
+                <button type="button" class="cv-cbtn ${st[key] ? 'on' : ''}" data-act="${key}" aria-pressed="${st[key]}" title="Başlık: ${label}" aria-label="Başlık: ${label}">${icon}</button>`).join('')}
+              <div class="cv-group">
+                ${[['left', 3, 'Sola yasla'], ['center', 6, 'Ortala'], ['right', 9, 'Sağa yasla']].map(([al, x, ttl]) => `
+                  <button type="button" class="cv-cbtn ${st.align === al ? 'on' : ''}" data-act="align" data-id="${al}" title="${ttl}" aria-label="${ttl}" aria-pressed="${st.align === al}">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M3 4h18 M${x} 9h12 M3 14h18 M${x} 19h12" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
+                  </button>`).join('')}
+              </div>
               <span class="cv-contrast ${lowContrast ? 'bad' : 'ok'}" title="Zemin ve yazı kontrast oranı">${lowContrast ? '⚠ Okunması zor' : '✓ Okunaklı'} (${ratio.toFixed(1)})</span>
             </div>
 
             ${st.notice ? `<div class="cv-toast" role="status">${esc(st.notice)}</div>` : ''}
 
-            <div class="cv-canvas-wrap">
+            <div class="cv-canvas-wrap" style="--zoom:${st.zoom / 100}">
               <div class="cv-canvas ${fmt.cls}" style="background:${st.bg};text-align:${st.align}">
                 <div class="cv-safe"></div>
                 <div class="cv-el cv-el-title ${st.selected === 'title' ? 'sel' : ''}" data-act="select" data-id="title"
-                  style="color:${st.titleColor};font-size:${st.titleSize}px;font-weight:${st.bold ? 800 : 500}">
+                  style="color:${st.titleColor};font-size:${st.titleSize}px;font-style:${st.italic ? "italic" : "normal"};text-decoration:${st.underline ? "underline" : "none"};font-weight:${st.bold ? 800 : 500}">
                   ${esc(st.title)}
                 </div>
                 <div class="cv-el cv-el-sub ${st.selected === 'sub' ? 'sel' : ''}" data-act="select" data-id="sub"
@@ -365,6 +374,12 @@ const CANVA = {
                   <span style="background:${badgeObj.bg};color:${badgeObj.fg}">${esc(badgeObj.label)}</span>
                 </div>` : ''}
               </div>
+            </div>
+            <div class="cv-group cv-view">
+              <button type="button" class="cv-cbtn" data-act="panel">${st.panelHidden ? 'Paneli aç' : 'Paneli gizle'}</button>
+              <button type="button" class="cv-cbtn" data-act="zoom" data-d="-25" aria-label="Uzaklaştır" ${st.zoom <= 50 ? 'disabled' : ''}>−</button>
+              <button type="button" class="cv-cbtn" data-act="zoom" data-d="0" title="Yakınlaştırmayı sıfırla">%${st.zoom}</button>
+              <button type="button" class="cv-cbtn" data-act="zoom" data-d="25" aria-label="Yakınlaştır" ${st.zoom >= 200 ? 'disabled' : ''}>+</button>
             </div>
           </section>
         </div>
@@ -385,6 +400,19 @@ const CANVA = {
   act(action, values, ctx, el) {
     const st = ctx.state;
     st.notice = '';
+    if (action === 'panel' || action === 'zoom') {
+      if (action === 'panel') st.panelHidden = !st.panelHidden;
+      else st.zoom = Number(el.dataset.d) ? Math.min(200, Math.max(50, st.zoom + Number(el.dataset.d))) : 100;
+      ctx.refresh();
+      return;
+    }
+    if (action === 'italic' || action === 'underline') {
+      pushHistory(st);
+      st[action] = !st[action];
+      ctx.refresh();
+      return;
+    }
+    if (action === 'tab' || action === 'select') st.panelHidden = false;
     if (action === 'tab') {
       st.tab = el.dataset.id;
       ctx.emit('canva-tab', { tab: st.tab });
@@ -413,6 +441,8 @@ const CANVA = {
       st.align = tpl.align;
       st.badge = tpl.badge;
       st.bold = true;
+      st.italic = false;
+      st.underline = false;
       ctx.emit('canva-template', { id: tpl.id, format: tpl.format });
       ctx.refresh();
       return;
@@ -478,9 +508,12 @@ const CANVA = {
       ctx.refresh();
       return;
     }
-    if (action === 'undo') {
-      const prev = st.history.pop();
-      if (prev) Object.assign(st, prev);
+    if (action === 'undo' || action === 'redo') {
+      const [from, to] = action === 'undo' ? [st.history, st.redo] : [st.redo, st.history];
+      if (from.length) {
+        to.push(snapshot(st));
+        Object.assign(st, from.pop());
+      }
       ctx.refresh();
       return;
     }
