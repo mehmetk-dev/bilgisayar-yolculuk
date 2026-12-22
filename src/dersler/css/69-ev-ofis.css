@@ -139,3 +139,11 @@
   .br .eo-ms .eo-tabs > button { padding:5px 7px }
   .br .eo-ms .eo-foot span:nth-child(2) { display:none }
 }
+.br .eo-upload { background:#f6f8fc; min-height:100%; color:#202124; font:15px/1.5 Arial,sans-serif }
+.br .eo-upload section { width:min(92%,560px); margin:24px auto; padding:5%; background:white; border:1px solid #dfe4ec; border-radius:14px; box-sizing:border-box }
+.br .eo-upload h2 { font-size:22px; margin:0 }
+.br .eo-upload h3 { font-size:14px; margin:22px 0 6px; color:#465363 }
+.br .eo-upload button { display:flex; align-items:center; gap:12px; width:100%; padding:12px; border:1px solid #c5d5f3; color:#174ea6; background:#f5f9ff; border-radius:7px; cursor:pointer; font:inherit; margin-bottom:8px }
+.br .eo-upload button:hover { background:#e2ecfe }
+.br .eo-upload b { flex:1; text-align:left; overflow-wrap:anywhere; min-width:0 }
+.br .eo-upload .eo-word { background:#185abd; color:white; font-weight:bold }

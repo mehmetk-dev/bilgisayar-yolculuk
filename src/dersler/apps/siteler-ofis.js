@@ -69,9 +69,9 @@ function editor(docs) {
 
 function mountEditor(root,ctx,docs) {
   const q = s=>root.querySelector(s);
-  const old=ctx.webData.webState.courseDocument;
-  const d=ctx.webData.webState.courseDocument ||= {name:docs?meeting:'Belge 1',text:docs?sample:'',font:docs?'Arial':'Calibri',size:'12',align:'left'};
-  if(docs && old && !d.text) { d.name=meeting; d.text=sample; }
+  const key=docs?'googleDocument':'courseDocument';
+  const d=ctx.webData.webState[key] ||= {name:docs?meeting:'Belge 1',text:docs?sample:'',font:docs?'Arial':'Calibri',size:'12',align:'left'};
+
   const name=q('.eo-head input'), area=q('.eo-paper textarea'), [font,size]=root.querySelectorAll('.eo-tools select');
   const menu=q('.eo-menu'), sub=q('.eo-sub'), state=q('.eo-state');
   const file=q('[data-ev=file]');
@@ -150,8 +150,10 @@ function mountEditor(root,ctx,docs) {
     const base=d.name.trim().replace(/[\\/:*?"<>|]/g,'-')||'Belge';
     if(k==='copy')return update({name:base+' - Kopya'});
     const content=k==='pdf'?{pages:[markup(d)]}:k==='txt'?d.text:{html:markup(d)};
-    ctx.download(base+'.'+k,content);
-    ctx.emit('office-export',{format:k});
+    if(k==='docx')content.courseDocument={...d};
+    const suffix=docs && k==='docx' && ctx.desk.fs.find('downloads',base+'.docx')?' (Google)':'';
+    ctx.download(base+suffix+'.'+k,content);
+    ctx.emit('office-export',{format:k,name:base,text:d.text});
   }
   root.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>command(b.dataset.ev));
   q('.eo-editor').onpointerdown=e=>{if(!e.target.closest('.eo-tabs'))close();};
@@ -185,8 +187,37 @@ const word={
     }else recent.textContent='Henüz belge yok.';
   }
 };
+const googleDocs={
+  name:'Google Dokümanlar',secure:true,
+  render(path,q,ctx){
+    if(path!=='/')return {title:this.name,html:editor(true)};
+    const files=ctx.desk.fs.children('downloads').filter(f=>f.content?.courseDocument && /\.docx$/i.test(f.name));
+    return {title:this.name,html:`<div class="eo-google eo-upload">
+      <div class="eo-head">${icon(true)} Google Dokümanlar <span class="eo-avatar">K</span></div>
+      <section><h2>Dosya aç</h2>
+      <p>Bilgisayarınızdan bir Word dosyası seçin. Google Drive’da ayrı bir kopya açılacak.</p>
+      <h3>İndirilenler</h3>
+      ${files.map(f=>`<button type="button" data-import="${esc(String(f.id))}">${icon(false)}<b>${esc(f.name)}</b><span>Aç</span></button>`).join('')||
+        '<p>İndirilenler’de bu derse ait bir Word dosyası yok. Word’de Dosya → Bir kopyasını indir seçeneğini kullanın.</p>'}
+      ${ctx.webData.webState.googleDocument?'<button type="button" data-drive>Drive’daki belgeye dön</button>':''}
+      </section></div>`};
+  },
+  mount(root,ctx){
+    if(ctx.loc.path!=='/')return mountEditor(root,ctx,true);
+    root.querySelectorAll('[data-import]').forEach(btn=>btn.onclick=()=>{
+      const file=ctx.desk.fs.children('downloads').find(f=>String(f.id)===btn.dataset.import);
+      if(!file?.content?.courseDocument)return ctx.refresh();
+      const doc={...file.content.courseDocument};
+      ctx.webData.webState.googleDocument=doc;
+      delete ctx.state.documentId;
+      ctx.go('/document');
+      ctx.emit('office-import',{name:doc.name,text:doc.text});
+    });
+    const resume=root.querySelector('[data-drive]');
+    if(resume)resume.onclick=()=>ctx.go('/document');
+  }
+};
 export const OFFICE_SITES={
   'office.com':word,'www.office.com':word,'microsoft365.com':word,
-  'docs.google.com':{name:'Google Dokümanlar',secure:true,render:()=>({title:'Google Dokümanlar',html:editor(true)}),
-    mount:(root,ctx)=>mountEditor(root,ctx,true)}
+  'docs.google.com':googleDocs
 };

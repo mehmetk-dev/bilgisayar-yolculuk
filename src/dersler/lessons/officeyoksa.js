@@ -22,9 +22,9 @@ function exportStep(pdf) {
   return {
     title:pdf?'Baskı için PDF hazırlayın':'Word kopyasını indirin',
     html:pdf?'<p>Duyuruyu panoya asacaksınız. Sayfa düzeni korunsun diye <b>Dosya → İndir → PDF belgesi</b> yolunu izleyin.</p>':
-      '<p>Duyurunun bir kopyasını Google Dokümanlar’da açtık. Öğretmeniniz metni Word’de düzenleyecek. <b>Dosya → İndir</b> menüsünden Microsoft Word biçimini seçin.</p>',
+      '<p>Şimdi Google Dokümanlar’dasınız. Öğretmeninizin Word’de düzenleyebilmesi için bu kez Google’dan bir Word dosyası indirin. <b>Dosya → İndir</b> menüsünden Microsoft Word biçimini seçin.</p>',
     hint:'Tarayıcının menüsü yerine belgenin sol üstündeki Dosya düğmesini kullanın. '+(pdf?'PDF belgesi (.pdf) seçin.':'Microsoft Word (.docx) seçin.'),
-    setup:c=>browser(c,'docs.google.com/document'),
+    setup:c=>browser(c),
     on:(e,c)=>{
       if(e.type!=='office-export'||e.host!=='docs.google.com')return false;
       if(e.format===format)return true;
@@ -36,8 +36,8 @@ function exportStep(pdf) {
 }
 
 export const officeYoksa={
-  id:'office-yoksa',icon:'🆓',title:'Evde Office yoksa: ücretsiz seçenekler',minutes:20,
-  stage:'desktop',progressVersion:3,restartOnResume:true,
+  id:'office-yoksa',icon:'🆓',title:'Evde Office yoksa: ücretsiz seçenekler',minutes:25,
+  stage:'desktop',progressVersion:4,restartOnResume:true,
   desc:'Windows’ta tarayıcıdan Word’e girin, Google Dokümanlar’dan iki kopya indirin ve Calc’ta giderleri hesaplayın.',
   summary:[
     ['Web için Word','office.com üzerinden Microsoft hesabınızla çalışabilirsiniz. Belgelerinizi OneDrive’da bulun.'],
@@ -48,7 +48,7 @@ export const officeYoksa={
   ],
   steps:[
     {title:'Tarayıcıdan Word’e girin',
-      html:'<p>Evde Office kurulu değil. Windows’ta açık tarayıcının <b>adres çubuğuna office.com</b> yazın ve Enter’a basın.</p><p>Bu eğitim masaüstünde örnek hesap açıktır. Gerçek şifre girmeyin. Dosyalar bu dersin içinde kalır.</p>',
+      html:'<p>Önce Word’de bir duyuru yazacak, sonra bir kopyasını Google Dokümanlar’da açacaksınız.</p><p>Windows’ta açık tarayıcının <b>adres çubuğuna office.com</b> yazın ve Enter’a basın.</p><p>Bu eğitim masaüstünde örnek hesap açıktır. Gerçek şifre girmeyin. Dosyalar bu dersin içinde kalır.</p>',
       hint:'Adres çubuğunu seçmek için Ctrl + L tuşlarına basın. office.com yazıp Enter’a basın.',
       setup:c=>browser(c),on:e=>e.type==='web-nav'&&wordHost(e.host),done:'Word tarayıcıda açıldı. Kurulum gerekmedi.'},
     {title:'Yeni belge oluşturun',html:'<p>Word ana sayfasında <b>Boş belge</b> seçin.</p>',
@@ -57,7 +57,25 @@ export const officeYoksa={
     {title:'Duyuruyu yazın',html:'<p>Üstteki dosya adını <b>Kurs buluşması</b> olarak değiştirin. Beyaz sayfaya aşağıdaki duyuruyu yazın.</p><p><b>Cumartesi saat 14.00’te kütüphanede buluşuyoruz.</b></p>',
       hint:'Belge 1 yazısını seçip değiştirin. Metinde Cumartesi, 14.00 ve kütüphane bilgileri olsun.',
       setup:c=>browser(c,'office.com/word'),on:e=>e.type==='office-document'&&wordHost(e.host)&&documentOK(e),
-      done:'Duyuru OneDrive klasörüne kaydedildi.'},
+      done:'Duyuru OneDrive’a kaydedildi. Sonraki adımda Word’de kalıp bilgisayara bir kopya indireceksiniz.'},
+    {title:'Word’den bir kopya indirin',
+      html:'<p>Şu anda <b>Web için Word</b> açık. Aynı metni başka bir programda deneyeceğiz. Bunun için önce bir dosya indirelim.</p><p>Sol üstten <b>Dosya → Bir kopyasını indir</b> seçeneğine tıklayın.</p>',
+      hint:'Word’ün mavi çubuğunun hemen altındaki Dosya düğmesini kullanın. PDF seçmeyin.',
+      setup:c=>browser(c,'office.com/word'),
+      on:e=>e.type==='office-export'&&wordHost(e.host)&&e.format==='docx'&&documentOK(e),
+      done:'Kurs buluşması.docx İndirilenler klasöründe. Asıl belge OneDrive’da duruyor.'},
+    {title:'Google Dokümanlar’a geçin',
+      html:'<p>Word’de işimiz bitti. <b>Google Dokümanlar</b> da tarayıcıda çalışan bir yazı programıdır. Şimdi indirdiğiniz dosyayı orada açacağız.</p><p>Tarayıcının üstündeki adres çubuğuna tıklayın. <b>docs.google.com</b> yazıp <b>Enter</b> tuşuna basın.</p>',
+      hint:'Ctrl + L ile adres çubuğunu seçebilirsiniz. Adresi beyaz belgeye yazmayın.',
+      setup:c=>browser(c),
+      on:e=>e.type==='web-nav'&&e.host==='docs.google.com'&&e.path==='/',
+      done:'Google Dokümanlar açıldı. Word dosyasını henüz seçmediniz.'},
+    {title:'İndirdiğiniz belgeyi açın',
+      html:'<p><b>Dosya aç</b> ekranında İndirilenler bölümünü bulun. <b>Kurs buluşması.docx</b> satırına tıklayın.</p><p>Bu alıştırmada dosya seçme ve yükleme işlemi tek ekrandadır.</p>',
+      hint:'Dosya görünmüyorsa office.com/word adresinde Dosya → Bir kopyasını indir seçeneğini kullanıp docs.google.com adresine dönün.',
+      setup:c=>browser(c),
+      on:e=>e.type==='office-import'&&e.host==='docs.google.com'&&documentOK(e),
+      done:'Duyurunun kopyası Google Drive’da açıldı. Buradaki değişiklikler Word’deki asıl belgeyi etkilemez.'},
     exportStep(false),exportStep(true),
     {title:'İndirdiğiniz PDF’yi açın',html:'<p>İndirilenler klasöründe <b>.pdf</b> uzantılı duyuruya çift tıklayıp sayfa düzenini kontrol edin.</p>',
       hint:'Dosya Gezgini’nde PDF simgesini bulun. İki kez hızlıca tıklayın.',

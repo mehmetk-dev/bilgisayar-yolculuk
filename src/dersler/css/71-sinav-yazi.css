@@ -1,37 +1,97 @@
-.atolye .yazi-panel { --ink:#095f59; --soft:#e1f5ee; max-width:48em; text-align:left; }
-.atolye .yazi-editor { --ink:#41468a; --soft:#edf0ff; }
-.yazi-panel header,.yazi-panel .yazi-bilgi,.yazi-arac {
-  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.45em;
+.atolye .at-kart.yazi-panel {
+  container-name:yazi; --ink:#163956; --accent:#126453; max-width:980px; text-align:left;
+  font: max(16px,1em)/1.4 "Segoe UI",Arial,sans-serif; color:#182f42;
+  border:1px solid #c7d1d9; border-radius:10px; box-shadow:0 6px 20px #1c34451a;
 }
-.yazi-panel header { background:linear-gradient(110deg,#142c40,var(--ink)); }
-.yazi-panel header small { color:#e4f4ff; font-size:.75em; letter-spacing:.06em; }
-.yazi-panel header span { border:1px solid #ffffff70; border-radius:2em; padding:.25em .7em; font-size:.85em; }
-.yazi-panel form { grid-template-columns:minmax(0,1fr); padding:clamp(10px,3cqi,24px); }
-.yazi-panel .at-not { background:#f6f9fc; border:1px solid #d5e0ec; border-radius:.6em; padding:.75em; }
-.yazi-panel dl { margin:.4em 0 0; display:grid; gap:.15em; }
-.yazi-panel dl div { padding:.3em .55em; border-left:4px solid transparent; }
-.yazi-panel [aria-current] { background:var(--soft); border-color:var(--ink); color:var(--ink); font-weight:700; }
-.yazi-panel dt,.yazi-panel .yazi-bilgi { color:#465b71; font-size:.85em; }
-.yazi-panel dd { margin:0; }
-.yazi-panel .at-extra { min-width:0; }
-.yazi-panel .yazi-bilgi { margin-top:.4em; }
-.yazi-panel :is(input,textarea) { box-sizing:border-box; font-weight:400; font-size:max(16px,1em); }
-.yazi-kart { margin-top:1em; background:var(--soft); color:var(--ink); padding:1em; border-radius:.75em; overflow-wrap:anywhere; }
-.yazi-kart b { float:right; background:var(--ink); color:white; border-radius:50%; padding:.45em; }
-.yazi-kart strong { display:block; margin-top:1.6em; }
-.yazi-kart span,.yazi-hedef { white-space:pre-wrap; }
-.yazi-editor .at-not { background:var(--soft); color:var(--ink); }
-.yazi-arac { justify-content:flex-start; margin-bottom:.75em; }
-.yazi-arac button { font-size:.9em; min-height:44px; flex:auto; }
-.yazi-editor textarea { line-height:1.7; background:linear-gradient(#fff 95%,#e0e8f3 95%) 0 .55em / 100% 1.7em; }
-.yazi-panel button[type=submit] { background:var(--ink); border-color:var(--ink); }
-@container (min-width:36em) {
-  .yazi-panel:not(.yazi-editor) form { grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); }
-  .yazi-panel:not(.yazi-editor) .at-not { grid-row:1 / span 3; }
-  .yazi-panel:not(.yazi-editor) :is(.at-hata,button) { grid-column:2; align-self:end; }
+.yazi-panel header,.yazi-panel .yazi-bilgi,.yazi-arac,.yk-number,.yk-code,.yk-sliphead,.yk-brand {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
 }
-@container (max-width:35.99em) {
-  .yazi-panel dl div:not([aria-current]),.yazi-kart b { display:none; }
-  .yazi-kart { margin-top:.6em; padding:.6em; }
-  .yazi-kart strong { margin-top:.25em; }
+.yazi-panel header { background:var(--ink); padding:12px 20px; gap:14px }
+.yazi-panel header svg { width:27px; height:27px; flex:none }
+.yazi-panel header small { color:#c6dbea; font-size:.8em; margin:0; font-weight:400 }
+.yazi-panel header b { font-size:1.07em }
+.yazi-sira { margin-left:auto; font-size:.85em; white-space:nowrap; text-align:right }
+.yazi-sira progress { display:block; width:100%; height:7px; margin-top:5px; accent-color:#72e6c0 }
+.yazi-panel form { gap:14px; padding:clamp(12px,3cqi,26px); grid-template-columns:minmax(0,1fr) }
+.yazi-panel .at-not { padding:0; background:none; border:none }
+.yazi-panel :is(input,textarea) { box-sizing:border-box; font:400 max(16px,1em)/1.55 "Segoe UI",Arial,sans-serif; background:#fff; color:#122e44; border:1px solid #899fac; padding:10px; border-radius:5px; width:100% }
+.yazi-panel .at-extra { min-width:0 }
+.yazi-panel .yazi-bilgi { color:#546979; font-size:.84em; margin-top:6px; flex-wrap:wrap }
+.yazi-panel button[type=submit] { text-align:center; background:var(--accent); border:none; min-height:46px; border-radius:6px }
+.yazi-panel button[type=submit]:hover { background:#0b4d40 }
+.yazi-panel dl,.yazi-panel dd { margin:0 }
+.yazi-panel dt { font-size:.78em; font-weight:500; color:#506170 }
+.yazi-panel dd { font-weight:600; overflow-wrap:anywhere }
+.yazi-musteri form { padding:0; gap:0 }
+.yazi-musteri .at-not {
+  padding:clamp(14px,3cqi,28px); background:#e4e9ec; container-type:inline-size;
+  background-image:repeating-linear-gradient(110deg,transparent 0 2px,#ffffff21 2px 3px);
+}
+.yk-card,.yk-slip { box-sizing:border-box; margin:auto; max-width:430px; position:relative }
+.yk-card {
+  background:linear-gradient(125deg,#102439,#1b4960 60%,#0d2b40); color:white;
+  padding:5% 6%; border-radius:clamp(12px,4cqw,20px); overflow:hidden;
+  box-shadow:inset 0 1px 1px #ffffff57,0 2px 0 #091d2b,0 7px 12px #16314433;
+  font-size:clamp(15px,4.4cqw,20px);
+}
+.yk-card > :not(.yk-engraving) { position:relative }
+.yk-engraving { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:#e9c88b; opacity:.34; stroke-width:.8 }
+.yk-brand { justify-content:flex-start; color:#ffe2ab; gap:6px }
+.yk-brand b { font: bold 1.65em/1 Georgia,serif; letter-spacing:-.04em }
+.yk-brand small { letter-spacing:.14em; font:600 .68em Arial,sans-serif; align-self:end; margin-bottom:4px }
+.yk-club { font-size:.64em; letter-spacing:.24em; color:#f7dca8; margin:6px 0 5% }
+.yk-card dt { color:#c8dfef }
+.yk-card dd { font: 600 1.21em/1.35 "Segoe UI",Arial,sans-serif }
+.yk-number { font-size:.72em; color:#c0d7e4; margin-top:5%; border-top:1px solid #ffffff47; padding-top:3% }
+.yk-number b { color:#fff; font: bold 1.1em monospace; letter-spacing:.07em; display:block }
+.yk-number span:last-child { text-align:right }
+.yk-slip {
+  background:#fffefa; color:#292e30; width:94%; padding:12px 5% 15px; margin-top:17px;
+  box-shadow:0 3px 6px #19324420; font-size:clamp(15px,4cqw,18px);
+}
+.yk-slip:after { content:""; position:absolute; inset:100% 0 auto; height:6px; background:linear-gradient(135deg,#fffefa 50%,transparent 51%) 0 0/12px 6px,linear-gradient(225deg,#fffefa 50%,transparent 51%) 0 0/12px 6px }
+.yk-sliphead,.yk-code { border-bottom:1px dashed #929291; padding-bottom:7px }
+.yk-sliphead small { color:#49545b }
+.yk-field { padding:4px 8px; margin:3px -8px; line-height:1.32 }
+.yk-field[aria-current] { background:#ffdf89; color:#302407; border-radius:3px; box-shadow:inset 4px 0 #af6900 }
+.yk-field[aria-current] dt { color:#59400a }
+.yk-code { border:0; border-top:1px dashed #929291; padding:8px 0 0; font:13px/1.2 monospace; text-align:right }
+.yk-code svg { width:55%; max-height:34px }
+.yazi-musteri .at-extra { display:flex; flex-direction:column; gap:20px; padding:22px 6% 14px }
+.yk-entry label { font-size:1.04em; gap:8px }
+.yk-entry input { border:2px solid #317465 }
+.yk-record { border:1px solid #d6dfe4; border-radius:6px; overflow:hidden }
+.yk-record > b { display:block; padding:10px 14px; background:#f1f5f7; font-size:.92em }
+.yk-record dl div { padding:7px 14px; border-top:1px solid #e0e7eb }
+.yk-record dd { white-space:pre-wrap }
+.yk-current { background:#e6f5f0; box-shadow:inset 3px 0 #126453 }
+.yazi-musteri .at-hata { margin:0 6% 10px }
+.yazi-musteri button[type=submit] { margin:0 6% 22px }
+.atolye .yazi-panel.yazi-editor { --accent:#165da4 }
+.yazi-editor header { background:#233952 }
+.yazi-editor .at-not { padding:14px 18px; border-left:4px solid #c48321; background:#fff6de; color:#53380f }
+.yazi-editor .at-not strong { font-size:.85em }
+.yazi-hedef { white-space:pre-wrap; font-size:1.13em; margin-top:5px; color:#292720 }
+.yazi-editor .at-extra { border:1px solid #bac7d5; border-radius:6px; overflow:hidden }
+.yazi-arac { justify-content:flex-start; padding:6px; flex-wrap:wrap; gap:3px; background:#f0f4f8; border-bottom:1px solid #cdd7df }
+.yazi-arac button { display:flex; flex:1 1 auto; justify-content:center; gap:7px; align-items:center; font-size:.9em; min-height:42px; border:1px solid transparent; background:transparent }
+.yazi-arac button:hover { background:white; border-color:#acbfd1; box-shadow:none }
+.yazi-arac button:last-child { margin-left:auto }
+.yazi-editor label { padding:16px; font-size:.9em; color:#405771 }
+.yazi-editor textarea { font:400 max(17px,1.22em)/1.65 Consolas,monospace; resize:vertical; border:0; padding:6px; border-radius:0 }
+.yazi-editor .yazi-bilgi { background:#edf2f7; padding:8px 14px; border-top:1px solid #d3dee8 }
+@container yazi (min-width: 640px) {
+  .yazi-musteri form { grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:1fr auto auto }
+  .yazi-musteri .at-not { grid-row:1 / 4 }
+  .yazi-musteri :is(.at-hata,button[type=submit]) { grid-column:2 }
+  .yazi-musteri .at-extra { flex-direction:column-reverse; justify-content:flex-end }
+}
+@container yazi (max-width:639.99px) {
+  .yazi-musteri .at-not { display:flex; flex-direction:column; align-items:center }
+  .yk-card,.yk-slip { width:100%; padding:16px 20px }
+  .yk-record,.yk-slip:not(:has([aria-current])),.yk-card:not(:has([aria-current])) { display:none }
+  .yk-slip { margin-top:0 }
+  .yazi-panel header { padding:10px 12px; gap:8px }
+  .yazi-panel header svg { display:none }
+  .yazi-arac button { flex:1 1 42%; justify-content:center }
 }
