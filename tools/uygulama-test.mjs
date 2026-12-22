@@ -2,7 +2,7 @@
 import { build } from 'esbuild';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -20,6 +20,10 @@ try {
     outfile,
   });
   const { WEEKS, LESSONS, examResult, contrastRatio } = createRequire(import.meta.url)(outfile);
+
+  // Genel sahnenin flex kuralı, içerik genişliğini hesaba katmayan kartı daraltmamalı.
+  const css = readFileSync('src/dersler/css/69-atolye.css', 'utf8');
+  assert.match(css, /body\[data-stage="scene"\] #scene\.atolye\s*\{\s*display:\s*block/);
 
   const ids = LESSONS.filter((l) => l.id).map((l) => l.id);
   assert.equal(new Set(ids).size, ids.length, 'Yinelenen ders kimliği');
@@ -57,6 +61,10 @@ try {
       const stats = {};
       for (const [i, s] of exam.steps.entries()) {
         if (!i || s.final) continue;
+        if ([2, 3, 4, 15].includes(no)) {
+          assert.equal(exam.stage, 'scene');
+          assert.equal(typeof s.scene, 'function', s.title);
+        }
         assert(s.on && !s.manual && s.hint && s.points > 0, s.title);
         assert(lessons.some((l) => l.id === s.review), no + ' ' + s.review);
         stats[i] = { skipped: true, t: 1, w: 0 };

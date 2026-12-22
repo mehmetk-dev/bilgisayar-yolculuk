@@ -1,5 +1,5 @@
-#scene.atolye { display:block; background:#edf3f7; color:#19364c; padding:clamp(8px,2vw,28px); }
-.atolye .at-kart { max-width:42em; margin:auto; background:white; border-radius:14px; overflow:hidden; box-shadow:0 4px 18px #283d5414; }
+body[data-stage="scene"] #scene.atolye { display:block; background:#edf3f7; color:#19364c; padding:clamp(8px,2vw,28px); }
+.atolye .at-kart { width:100%; max-width:42em; margin:auto; background:white; border-radius:14px; overflow:hidden; box-shadow:0 4px 18px #283d5414; }
 .atolye header { background:#173750; color:white; padding:1em; line-height:1.4; }
 .atolye header small { display:block; color:#a5efe3; font-weight:bold; margin-bottom:.25em }
 .atolye form { padding:1em; display:grid; gap:.85em; line-height:1.45; }
