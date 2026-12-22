@@ -173,7 +173,12 @@ for (let i = 0; i < 2; i++) {
     assert.ok(pc.w.DERS.desk.fs.findPath('docs/2026 Çalışmaları/Toplantılar/Toplantı Takvimi.docx'));
     assert.match(pc.q('.job-feedback').textContent, /PDF/);
     pc.close();
-    console.log('İkinci tarayıcıda Yıldız Ticaret gün ve teslim kaydı geri geldi.');
+    pc = page('index', '#is/site');
+    assert.equal(pc.qa('.cm-fields input')[2].value,'B6');
+    assert.equal(pc.qa('.cm-fields input')[0].value,'');
+    assert.ok(pc.w.DERS.desk.fs.find('desktop','Devir fişi.docx'));
+    pc.close();
+    console.log('İkinci tarayıcıda Yıldız Ticaret ve Çamlık Sitesi kayıtları ayrı ayrı geri geldi.');
     break;
   }
 
@@ -250,6 +255,15 @@ for (let i = 0; i < 2; i++) {
   await wait(650);
   assert.equal(db['stu-1'].pc.v.sim.buro.days.length, 1);
   assert.equal(db['stu-1'].pc.v.sim.buro.issue, 'PDF eki');
+  pc.w.location.hash='#is/site';
+  await wait();
+  const field=pc.qa('.cm-fields input')[2];
+  field.value='B6';
+  field.dispatchEvent(new pc.w.Event('input',{bubbles:true}));
+  pc.w.dispatchEvent(new pc.w.Event('pagehide'));
+  await wait(650);
+  assert.equal(db['stu-1'].pc.v.sim.site.draft.site.answers[2],'B6');
+  assert.equal(db['stu-1'].pc.v.sim.buro.issue,'PDF eki');
   pc.close();
 }
 

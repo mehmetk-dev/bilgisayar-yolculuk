@@ -1,0 +1,265 @@
+import { esc } from '../../dialog.js';
+import { deliverMail } from '../../apps/mail.js';
+import { snapshot, seed, rebuild, readDoc } from '../buro.js';
+import { assignment,titles } from './gunler.js';
+import { review,prepare,assess,chart } from './teslim.js';
+import { verifySheet } from './tablolar.js';
+import { board,units,residents,dates,weeks,ledger,feeFor,money } from './defter.js';
+
+const week = day=>Math.floor((day-1)/5);
+const hintCount = days=>days.reduce((n,d)=>n+d.hints,0);
+export function siteStatus(s) {
+  if (!s) return '';
+  return 'Site · '+(s.days.length===20?'20 gün tamamlandı':'Gün '+(s.days.length+1)+'/20')+' · '+(hintCount(s.days)+s.hints)+' ipucu'+(s.issue?' · '+s.issue:'');
+}
+function table([header,...rows]) {
+  const row = (r,tag)=>'<tr>'+r.map(x=>'<'+tag+'>'+esc(x)+'</'+tag+'>').join('')+'</tr>';
+  return '<div class="cm-scroll"><table><thead>'+row(header,'th')+'</thead><tbody>'+rows.map(r=>row(r,'td')).join('')+'</tbody></table></div>';
+}
+function history(days) {
+  return weeks.map((w,i)=>'<h3>'+(i+1)+'. hafta · '+w+'</h3>'+titles.slice(i*5,i*5+5).map((t,j)=>{
+    const n = i*5+j;
+    return '<p>'+(days[n]?'✓ ':n===days.length?'▶ ':'○ ')+(n+1)+'. '+t+(days[n]?' · '+days[n].hints+' ipucu':'')+'</p>';
+  }).join('')).join('');
+}
+export function mountSite(desk,progress,guide,reveal,name) {
+  const panel = document.createElement('section');
+  panel.className='job-panel camlik';
+  guide.append(panel);
+  const $ = s=>panel.querySelector(s);
+  const fs = desk.fs;
+  let active=false,timer,day,days,l,job,state,hints,issue,tab,root;
+  const current = ()=>assignment(day,l,state.answers[2],state.revised);
+  const notify = message=>{
+    reveal();
+    $('.job-feedback').textContent=message;
+    $('.job-feedback').scrollIntoView({block:'nearest'});
+  };
+  const send = (subject,body,quiet=false)=>deliverMail(desk,{from:board,fromName:'Çamlık Yönetim Kurulu',subject,body},quiet);
+  function save() {
+    clearTimeout(timer);
+    if (!active) return true;
+    try {
+      const draft = {files:snapshot(fs),site:state};
+      for (const [app,key] of [['word','word'],['sheet','table'],['slides','editing']]) {
+        const d = desk.wins.filter(w=>w.app===app).reverse().map(w=>w.api.currentDraft()).find(Boolean);
+        if (d) draft[key]=readDoc(d.content,d.fileName||'',d.folder||'');
+      }
+      const m = desk.find('mail')?.api.currentDraft() || desk.mail.mails.find(m=>m.folder==='drafts');
+      if (m) draft.mail={...m,attachments:m.attachments.map(a=>readDoc(a.content,a.name))};
+      progress.pause(day,draft,{hints,issue});
+      $('.job-save').textContent='Bu cihazda kaydedildi';
+      return true;
+    } catch(e) {
+      $('.job-save').textContent='Kayıt bekliyor';
+      notify(e.message);
+      return false;
+    }
+  }
+  function schedule() {
+    if (!active) return;
+    clearTimeout(timer);
+    timer=setTimeout(save,350);
+  }
+  function dashboard() {
+    if (desk.find('workshop')) return desk.launchApp('workshop');
+    desk.open('workshop',{title:'Çamlık Sitesi · Yönetim masası',mount(el){
+      root=el;
+      root.className='cm-desk';
+      render();
+    }});
+  }
+  function render() {
+    const controls = job.fields.map(({label,choices},i)=>{
+      const value = state.answers[i]||'';
+      const input = choices ? '<select><option value="">Seçin…</option>'+choices.map(c=>'<option '+(value===c?'selected':'')+'>'+esc(c)+'</option>').join('')+'</select>'
+        : '<input maxlength="50" autocomplete="off" value="'+esc(value)+'">';
+      return '<label>'+esc(label)+(state.reviewed?'<strong>'+esc(value)+'</strong>':input)+'</label>';
+    }).join('');
+    const screens = [
+      ()=>'<h2>'+job.title+'</h2><p>'+job.brief+'</p>'+table(job.source)+'<h3>'+(state.reviewed?'✓ Onaylanan inceleme':'İnceleme formu')+'</h3><form><div class="cm-fields">'+controls+'</div>'+
+        (state.reviewed?'<p>'+job.work+'</p><p class="job-revision">'+job.change+'</p>':'<p role="alert"></p><button>İncelemeyi onayla →</button>')+'</form>',
+      ()=>'<h2>Daire hesapları</h2><p>Ay başı aidatı '+money(l.fee)+' · Eksi devir peşin ödemedir.</p>'+table([['Daire','Sakin','Devir','Tahakkuk','Yatan','Kalan'],...units.map((u,i)=>[u,residents[i],l.carry[i],l.dues[i],l.paid[i],l.debts[i]]),['Toplam','','400',l.due,l.received,l.remaining]]),
+      ()=>'<h2>Kasa hareketleri</h2><p>Tamamlanmış günler · Açılış tahsilata dahil değildir.</p>'+table([['Gün','Açıklama','Hareket','Bakiye'],...l.entries.map(([d,t,v],i)=>[d,t,money(v),money(l.entries.slice(0,i+1).reduce((a,e)=>a+e[2],0))])])+
+        (l.n>=9?'<p>K17 · '+l.firm.name+' · '+l.firm.months+' ay garanti · '+l.firm.arrival+' Ocak · '+money(l.repair)+'</p>':''),
+      ()=>history(days)
+    ];
+    root.innerHTML='<header><b>Çamlık Sitesi</b><span>'+dates[day-1]+' Ocak 2027 · '+day+'. iş günü</span></header>'+
+      '<div class="cm-balances">'+[['Kasa',l.cash],['Tahsilat',l.received],['Gider',l.expense]].map(([k,v])=>'<div>'+k+'<b>'+money(v)+'</b></div>').join('')+'</div>'+
+      '<nav>'+['Günün işi','Daireler','Kasa','Ay planı'].map((s,i)=>'<button aria-pressed="'+(tab===i)+'">'+s+'</button>').join('')+'</nav><article>'+screens[tab]()+'</article>';
+    root.parentNode.scrollTop=0;
+    root.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{tab=i;render();});
+    if (tab || state.reviewed) return;
+    const form=root.querySelector('form');
+    const inputs=form.querySelectorAll('input,select');
+    inputs.forEach((el,i)=>el.oninput=()=>{state.answers[i]=el.value;el.removeAttribute('aria-invalid');schedule();});
+    form.onsubmit=e=>{
+      e.preventDefault();
+      job=current();
+      const i=review(job,state.answers);
+      if (i>=0) {
+        issue='İnceleme · '+job.fields[i].label;
+        form.querySelector('[role=alert]').textContent=job.fields[i].label+' alanı kaynakla uyuşmuyor. Yeniden kontrol edin.';
+        inputs[i].setAttribute('aria-invalid','true');
+        inputs[i].focus();
+        schedule();
+        return;
+      }
+      issue='';
+      state.reviewed=true;
+      sidebar();
+      render();
+      send('Yeni talep · '+job.title,job.change);
+      reveal();
+      guide.scrollTop=0;
+      save();
+    };
+  }
+  function sidebar() {
+    const {to,bcc,attachments,terms}=job.out;
+    const tools=[['workshop','Yönetim masası'],['explorer','Dosyalar']];
+    if (job.sheet) tools.push(['sheet','Excel']);
+    if (job.doc) tools.push(['word','Word']);
+    if (job.slides) tools.push(['slides','Sunu']);
+    tools.push(['mail','E-posta']);
+    const tips=[job.tip,job.sheet?'Formül örneği → '+job.sheet.checks[0].join(' = '):job.doc?'PDF’de arananlar → '+job.doc.terms.join(' · '):'Önce Belgeler içinde Ocak klasörü oluşturun.',
+      'İleti metninde arananlar → '+terms.join(' · ')+'. Güncel dosyaları kaydettikten sonra ekleyin.'];
+    panel.innerHTML='<div class="job-head">ÇAMLIK SİTESİ · '+day+' / 20</div><small>'+weeks[week(day)]+' · '+dates[day-1]+' Ocak</small><progress max="20" value="'+days.length+'"></progress><h2>'+job.title+'</h2>'+
+      (state.reviewed?'<b>✓ İnceleme tamamlandı</b><p>'+job.work+'</p><div class="job-revision">'+job.change+'</div>'+
+       '<small class="job-address">Kime → '+to+(bcc.length?'<br>Gizli → '+bcc.join('; '):'')+'<br>Ek → '+(attachments.join(' + ').toUpperCase()||'Yok')+'</small>':
+       '<p>'+job.brief+'</p><b>Yönetim masasında inceleme formunu doldurun.</b>')+
+      '<div class="job-tools">'+tools.map(([app,t])=>'<button data-tool="'+app+'">'+t+'</button>').join('')+'</div>'+
+      (state.reviewed?'<button data-check class="primary">Çalışmayı kontrol et</button><small>'+(job.pending?'Önce PDF taslağını hazırlayıp kurulun dönüşünü bekleyin.':'Konu ve metin yazıp e-posta gönderince gün değerlendirilir.')+'</small>':'')+
+      '<div role="status" class="job-feedback">'+esc(issue)+'</div><div class="job-help">'+tips.slice(0,hints).map(t=>'<p>'+esc(t)+'</p>').join('')+'</div>'+
+      '<button data-hint '+(hints>=3?'disabled':'')+'>İpucu · '+hints+' / 3</button><button data-exit>Kaydet ve çık</button><small class="job-save"></small><button data-reset>Bu günü baştan başlat</button>';
+    for (const b of panel.querySelectorAll('[data-tool]')) b.onclick=()=>{
+      const app=b.dataset.tool;
+      if (app==='workshop') return dashboard();
+      if (app==='sheet'&&!desk.find(app)&&fs.find('docs',job.sheet.name)) return desk.openNode(fs.find('docs',job.sheet.name));
+      desk.launchApp(app);
+    };
+    if (state.reviewed) $('[data-check]').onclick=()=>checkWork(true);
+    $('[data-hint]').onclick=()=>{hints++;sidebar();save();$('.job-help').lastElementChild.scrollIntoView({block:'nearest'});};
+    $('[data-exit]').onclick=()=>{if(save()) location.hash='';};
+    $('[data-reset]').onclick=()=>{
+      if (!confirm('Yalnızca bugünkü taslak silinecek. Baştan başlamak istiyor musunuz?')) return;
+      try {progress.restart(day);start();} catch(e) {notify(e.message);}
+    };
+  }
+  function checkWork(manual) {
+    const result=assess(fs,job,l,days,state);
+    if (result.ready && job.pending) {
+      const {message}=job.pending;
+      state.revised=true;
+      issue='';
+      job=current();
+      sidebar();
+      render();
+      send('Son dakika değişikliği',message);
+      notify(message);
+      save();
+    } else if (manual) notify(result.error||'Çalışma hazır. İstenen alıcılara e-postayı gönderin.');
+  }
+  function summary() {
+    active=false;
+    clearTimeout(timer);
+    days=progress.state().days;
+    l=ledger(days);
+    const finished=days.length===20;
+    const info='<h2>'+days.length+' / 20 gün tamamlandı</h2><p>'+titles[days.length-1]+' ✓</p><p>Kasa '+money(l.cash)+' · Tahsilat '+money(l.received)+' · Gider '+money(l.expense)+'</p>'+
+      (days.length>=9?'<p>'+l.firm.name+' · '+l.firm.months+' ay garanti · '+money(l.repair)+'</p>':'');
+    const skills=weeks.map((w,i)=>'<p>'+w+' <b>'+hintCount(days.slice(5*i,5*i+5))+' ipucu</b></p>').join('');
+    panel.innerHTML='<div class="job-head">ÇAMLIK SİTESİ</div>'+info+
+      (finished?skills+'<button class="primary" data-print>Başarı belgesini yazdır</button>':'<button class="primary" data-next>'+(days.length+1)+'. güne başla →</button>')+
+      '<button data-exit>Ana sayfa</button>';
+    if (!finished) $('[data-next]').onclick=start;
+    else $('[data-print]').onclick=()=>{
+      const card=document.querySelector('#printCard');
+      card.innerHTML='<section class="job-paper"><header>ÇAMLIK SİTESİ · OCAK 2027</header><h1>Başarı Belgesi</h1><h2>'+esc(name||'Kursiyer')+'</h2>Apartman ve site yöneticisi simülasyonu'+info+'<h3>Beceri karnesi</h3>'+skills+'</section>';
+      try {window.print();} finally {card.replaceChildren();}
+    };
+    $('[data-exit]').onclick=()=>location.hash='';
+    reveal();
+    guide.scrollTop=0;
+  }
+  function onEvent(ev) {
+    if (!active) return;
+    if (job.filter && ev.type==='xl-filter' && ev.col==='D') {
+      const sheet=desk.wins.find(w=>w.id===ev.win)?.api;
+      state.filtered=ev.shown===4 && !!sheet && units.every((unit,i)=>{
+        const row=i+2, cell=sheet.cell('D'+row);
+        return sheet.cell('A'+row).text===unit && cell.value===l.debts[i] && cell.hidden===(l.debts[i]===0);
+      });
+      if (state.filtered) notify('Dört borçlu daireyi filtrelediniz. Dosyayı kaydedin.');
+    }
+    if (job.pending && ev.type==='doc-pdf') checkWork(false);
+    if (ev.type!=='mail-send') return schedule();
+    const result=assess(fs,job,l,days,state,desk.mail.mails.find(m=>m.id===ev.id));
+    if (!result.ok) {
+      if (job.pending && assess(fs,job,l,days,state).ready) return checkWork(true);
+      issue=result.error;
+      notify(issue);
+      send('Düzeltme gerekiyor',issue);
+      schedule();
+      return;
+    }
+    try {
+      if (!save()) return;
+      progress.complete(day,result);
+      summary();
+    } catch(e) {notify(e.message);}
+  }
+  function start() {
+    active=false;
+    clearTimeout(timer);
+    delete desk.officeChart;
+    delete desk.siteChart;
+    desk.reset();
+    const s=progress.state(), draft=s.draft;
+    days=s.days;
+    day=days.length+1;
+    if (day>20) return summary();
+    l=ledger(days,feeFor(name));
+    state=draft.site||{answers:Array(assignment(day,l).fields.length).fill(""),reviewed:false,filtered:false};
+    hints=s.hints;
+    issue=s.issue;
+    tab=0;
+    job=current();
+    sidebar();
+    try {
+      seed(fs,day,draft,false);
+      if (!draft.files) prepare(fs,job,l,days);
+    } catch {notify('Taslak açılamadı. Bu günü baştan başlatabilirsiniz.');return;}
+    if (job.slides) {
+      desk.siteChart=true;
+      desk.officeChart=()=>verifySheet(job.sheet,fs.find('docs',job.sheet.name)?.content?.cells)?null:chart(l);
+    }
+    desk.mail={mails:[],unsub:[],signature:'',storageBase:0,contacts:[board,job.out.to,...job.out.bcc].filter((a,i,list)=>list.indexOf(a)===i).map(email=>({name:email.split('@')[0],email}))};
+    send(job.title,job.brief,true);
+    if (state.reviewed) send('Yeni talep',job.change,true);
+    dashboard();
+    const w=draft.word;
+    if (w) desk.open('word',{officeDraft:{html:rebuild(w).html,node:fs.find(w.folder,w.name)?.id}});
+    for (const d of [draft.table,draft.editing].filter(Boolean)) desk.open(d.cells?'sheet':'slides',{node:fs.find(d.folder,d.name)?.id,officeDraft:true,data:rebuild(d)});
+    const m=draft.mail;
+    if (m) desk.open('mail').api.compose({...m,text:m.body,attachments:m.attachments.map(a=>({name:a.name,content:rebuild(a)}))});
+    active=true;
+    guide.scrollTop=0;
+    save();
+  }
+  start();
+  desk.root.addEventListener('input',schedule);
+  window.addEventListener('pagehide',save,true);
+  return {hash:'#is/site',onEvent,save,close(){
+    if (!save()&&!confirm('Son değişiklikler kaydedilemedi. Kaydetmeden çıkmak istiyor musunuz?')) return false;
+    active=false;
+    clearTimeout(timer);
+    desk.root.removeEventListener('input',schedule);
+    window.removeEventListener('pagehide',save,true);
+    panel.remove();
+    delete desk.officeChart;
+    delete desk.siteChart;
+    desk.reset();
+    return true;
+  }};
+}

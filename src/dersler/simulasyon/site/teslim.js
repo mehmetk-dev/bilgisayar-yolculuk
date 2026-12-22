@@ -4,9 +4,12 @@ import { verifySheet } from './tablolar.js';
 import { residents,units } from './defter.js';
 
 const normal = v=>String(v).toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/(\d):(\d\d)/g,'$1.$2')
-  .replace(/(\d)[. ](?=\d{3}\b)/g,'$1').replace(/\s+/g,' ').trim();
+  .replace(/(?<![a-z0-9])(\d{1,3})[. ](?=\d{3}\b)/g,'$1').replace(/\s+/g,' ').trim();
 export function review(job,answers) {
-  return job.fields.findIndex(({value},i)=>normal(value)!==normal(answers[i]??'').replace(typeof value==='number'?/\s*tl$/:/$^/,''));
+  return job.fields.findIndex(({value},i)=>{
+    const answer=normal(answers[i]??'');
+    return normal(value)!==(typeof value==='number'?answer.replace(/\s*tl$/,''):answer);
+  });
 }
 function has(text,v) {
   const part = normal(v).replaceAll('.','\\.');
@@ -85,6 +88,7 @@ export function assess(fs,job,l,days,state,mail) {
     if (!decks.some(d=>!checkDeck(d,l))) return fail(checkDeck(decks.at(-1),l));
   }
   if (job.archive && !files.some(f=>/\.zip$/i.test(f.name)&&validZip(f,days))) return fail('Ocak kapanış klasörünün üç özgün dosyasını birlikte ZIP yapın.');
+  if (job.pending && mail) return fail('Kurulun son değişikliğini bekleyin. Önce ilk PDF taslağını kontrol edin.');
   if (!mail) return {ready:true};
   const {to,bcc,terms,attachments} = job.out;
   const addresses = s=>splitAddrs(s).map(a=>a.toLowerCase()).sort().join(';');

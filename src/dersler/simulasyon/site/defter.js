@@ -33,7 +33,7 @@ export function ledger(days, fallback=1000) {
     [12,firm.name+' · Bakım',-repair],[13,'Elektrik',-1260],[17,'İkinci tahsilat',fee+200],
     [18,'Hesap hizmeti',-60],
   ].filter(([d])=>d<=n);
-  const expense = -sum(entries.map(e=>Math.min(0,e[2])));
+  const expense = sum(entries.map(e=>Math.max(0,-e[2])));
   return {n,fee,opening,firm,repair,dues,carry,amounts,paid,debts,entries,expense,
     received:sum(paid),cash:sum(entries.map(e=>e[2])),due:sum(dues),remaining:sum(debts)};
 }

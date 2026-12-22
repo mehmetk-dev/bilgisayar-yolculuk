@@ -49,3 +49,30 @@
 .job-panel.market .job-tools button { background:#eff7f1; text-align:center; color:#154d3a }
 .job-panel.market .job-tools button:last-child:nth-child(odd) { grid-column:1/-1 }
 .job-panel.market .job-tools button:hover { background:#cfe8d6 }
+
+#home .job-card.site,.camlik .job-head,.cm-desk header { background:#17463f; color:#fff6da }
+.camlik progress { width:100%; height:8px; accent-color:#187160 }
+.camlik .job-address { user-select:text }
+.cm-desk { font:15px/1.45 "Segoe UI",sans-serif; color:#163e39; user-select:text; background:white; border-radius:12px; overflow:hidden; box-shadow:0 3px 14px #18384616 }
+.cm-desk header,.cm-desk nav,.cm-balances { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+.cm-desk header { padding:15px 20px; justify-content:space-between }
+.cm-desk header b { font: bold 23px Georgia,serif }
+.cm-desk article { padding:4px 20px 20px }
+.cm-desk h2,.cm-desk h3 { margin:16px 0 6px; line-height:1.2 }
+.cm-desk p { margin:8px 0 14px }
+.cm-balances { padding:12px 20px; background:#e4f1eb; font-size:13px }
+.cm-balances div { flex:1 }
+.cm-balances b { display:block; font-size:18px }
+.cm-desk nav { padding:6px 12px; border-bottom:1px solid #d4e5e0 }
+.cm-desk button { border:none; font:600 14px "Segoe UI",sans-serif; padding:9px 12px; border-radius:6px; cursor:pointer; color:#17463f; background:white }
+.cm-desk button:hover { background:#eff5f3 }
+.cm-desk button[aria-pressed=true],.cm-desk form button { color:white; background:#146456 }
+.cm-scroll { overflow:auto }
+.cm-desk table { width:100%; border-collapse:collapse; text-align:left; font-variant-numeric:tabular-nums }
+.cm-desk th,.cm-desk td { padding:6px 10px; border-bottom:1px solid #dee6e5 }
+.cm-desk th { background:#f0f4f4 }
+.cm-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:10px 16px }
+.cm-fields label { display:grid; align-content:end; font-size:14px }
+.cm-fields input,.cm-fields select { font:inherit; padding:7px; border:1px solid #94ada8; border-radius:5px; background:white; color:#17384b; min-width:0 }
+.cm-fields [aria-invalid=true] { border:2px solid #b23f27 }
+.cm-desk [role=alert] { color:#932e1a }

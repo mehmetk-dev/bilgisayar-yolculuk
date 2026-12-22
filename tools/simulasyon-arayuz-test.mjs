@@ -64,7 +64,10 @@ const reload = async () => {
   };
 try {
   await page.goto(pathToFileURL('dist/index.html').href);
-  if (!process.argv.includes('--market')) {
+  if (process.argv.includes('--site')) {
+    const {runSite}=await import('./site-akisi.mjs');
+    await runSite({page, click, key, input, title, wait, reload});
+  } else if (!process.argv.includes('--market')) {
   await click('.job-card.buro');
   await wait('Aramıza hoş geldiniz');
   if (process.env.JOB_SCREEN) await page.screenshot({path:process.env.JOB_SCREEN + '.start.png'});
@@ -286,7 +289,7 @@ try {
   assert.deepEqual(errors, []);
   console.log('Büro, Word, logo, PDF, e-posta, yeniden giriş ve öğretmen özeti geçti.');
   }
-  await runMarket({page, click, key, input, send, title, wait, reload});
+  if (!process.argv.includes('--site')) await runMarket({page, click, key, input, send, title, wait, reload});
   assert.deepEqual(errors, []);
 } catch (e) {
   console.error(await page.evaluate(() => [document.querySelector('.job-panel')?.innerText, document.querySelector('.dlg-files')?.innerText, document.querySelector('.w11ml-err')?.textContent, document.querySelector('.wd-page')?.innerText]));

@@ -44,7 +44,7 @@ function packDraft(day, draft, key) {
   return {
     ...common,
     site: key === 'site' && draft.site ? {
-      answers: draft.site.answers.map(v=>text(v)), reviewed: !!draft.site.reviewed, filtered: !!draft.site.filtered,
+      answers: draft.site.answers.map(v=>text(v)), reviewed: !!draft.site.reviewed, filtered: !!draft.site.filtered, revised: !!draft.site.revised,
     } : undefined,
     table: draft.table && documentDraft(draft.table),
     editing: draft.editing && documentDraft(draft.editing),

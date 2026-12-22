@@ -16,16 +16,30 @@ export const titles = [
   'Eksik iş ve kabul tutanağı','Hakediş ve ödeme','Elektrik faturası itirazı','Yıllık bütçe taslağı','Toplantı çağrısı',
   'Katılım ve oy dökümü','Karar kaydı ve son ödemeler','Banka farkını kapat','Kurula mali sunum','Ay sonu devir dosyası',
 ];
-export function assignment(day,l,selection) {
+export function assignment(day,l,selection,revised=false) {
   const {fee:f,opening,firm,repair,received,expense,cash,due,remaining} = l;
   const chosen = offers.find(o=>o.name===selection) || offers[1];
   const firmMail = firm.name.toLowerCase()+'@servis.ornek';
   const t = sheet(day,l);
   const x = ['xlsx'];
   const base = {title:titles[day-1],sheet:t};
+  // Kurul ilk doğru taslağı gördükten sonra ikinci bir bildirim yollar.
+  const revision = {
+    10:{old:['11.00','13.00'],updates:['12.00','14.00'],message:'Servis bir saat gecikecek. Yeni aralık 12.00–14.00. Eski iki saati PDF’den kaldırın. Başlangıç saatini ileti metnine de yazın.'},
+    15:{old:['Çam Salonu'],updates:['Göl Salonu'],message:'Çam Salonu kullanıma kapandı. Toplantı aynı saatte Göl Salonu’nda. PDF’de salonu değiştirin ve yeni salonu ileti metnine ekleyin.'},
+  }[day];
   // Ön inceleme → uygulamada üretim → teslim. Son talep ilk incelemeden sonra gelir.
   function task(brief,source,fields,work,change,out,tip,extra={}) {
-    return {...base,brief,source,fields,work,change,out,tip,...extra};
+    if (revision && revised) {
+      const {old,updates,message}=revision;
+      extra.doc.terms=extra.doc.terms.filter(t=>!old.includes(t)).concat(updates);
+      extra.forbidden.push(...old);
+      out.terms.push(updates[0]);
+      source.push(['Son değişiklik',...updates]);
+      change=message+' '+change;
+      tip='İlk PDF’yi göndermeyin. Güncel belgeyi farklı adla PDF yapın. Gizli alanını Bilgi / Gizli düğmesiyle açabilirsiniz.';
+    }
+    return {...base,brief,source,fields,work,change,out,tip,pending:revised?null:revision,...extra};
   }
   switch(day) {
     case 1:return task('İki blok ve 12 daireyi devralın. İmzalı devir fişini eski listeyle karşılaştırın.',

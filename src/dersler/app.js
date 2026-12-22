@@ -1,3 +1,4 @@
+import { mountSite,siteStatus } from './simulasyon/site/ekran.js';
 import { mountOffice, officeStatus, pilotComplete } from './simulasyon/ekran.js';
 import { pcProfile } from './profil.js';
 import {
@@ -109,7 +110,7 @@ function route() {
     document.body.classList.remove('job-mode');
     hideGuide(false);
   }
-  if (['#is/buro','#is/magaza'].includes(location.hash)) {
+  if (['#is/buro','#is/magaza','#is/site'].includes(location.hash)) {
     const market = location.hash === '#is/magaza';
     if (lesson) saveProgress();
     if (step && ctx) step.leave?.(ctx);
@@ -123,7 +124,7 @@ function route() {
     $('#crumb').textContent = 'İş Hayatı Simülasyonu';
     setMini(false);
     hideGuide(false);
-    office = mountOffice(getDesk(), profile.openOffice(market ? 'magaza' : 'buro'), $('#guide'), () => hideGuide(false), who, market);
+    office = location.hash === '#is/site' ? mountSite(getDesk(), profile.openOffice('site'), $('#guide'), () => hideGuide(false), who) : mountOffice(getDesk(), profile.openOffice(market ? 'magaza' : 'buro'), $('#guide'), () => hideGuide(false), who, market);
     return;
   }
   const m = location.hash.match(/^#ders\/(.+)$/);
@@ -190,7 +191,7 @@ function pcOzetTable(items, isAdmin = false) {
     <tbody>${items
       .map(({ id, ad, sinif, pc, zaman }) => {
         const st = pc || {};
-        const job = [officeStatus(st.sim?.buro), officeStatus(st.sim?.magaza,true)]
+        const job = [officeStatus(st.sim?.buro), officeStatus(st.sim?.magaza,true), siteStatus(st.sim?.site)]
           .filter(Boolean).map(label => '<small class="job-label">'+esc(label)+'</small>').join('');
         const doneCount = allCore.filter((l) => isDone(l, st)).length;
         const cls = doneCount === allCore.length ? 'full' : doneCount ? 'part' : '';
@@ -935,20 +936,21 @@ function renderHome() {
   }
   const devam = devamInfo();
   $('#yh-devam').innerHTML = yolDevam(devam);
-  const {buro,magaza} = profile.read().sim || {};
+  const {buro,magaza,site} = profile.read().sim || {};
   const cards = [
     ['buro', 'Yıldız Ticaret', 'Büro personeli', buro],
     ['magaza', 'Çınar Market', 'Mağaza sorumlusu', magaza],
+    ['site', 'Çamlık Sitesi', 'Apartman ve site yöneticisi', site],
   ].map(([key,brand,role,state]) => {
-    const finished = state?.days.length === 5 || (key === 'buro' && pilotComplete(state));
+    const finished = state?.days.length === (key==='site'?20:5) || (key === 'buro' && pilotComplete(state));
     return `<a class="job-card ${key}" href="#is/${key}"><span><b>${role}</b>
-      <small>${brand} · ${esc(officeStatus(state,key==='magaza') || '5 iş günü')}</small></span>
+      <small>${brand} · ${esc(key==='site' ? siteStatus(state) || '20 iş günü · 4 hafta' : officeStatus(state,key==='magaza') || '5 iş günü')}</small></span>
       <strong>${finished ? 'Özeti gör' : state ? 'Devam et' : 'İşe başla'} →</strong></a>`;
   }).join('');
   const card = `<section class="job-list"><h2>İş Hayatı Simülasyonu</h2>${cards}</section>`;
   const map = yolMap(weekInfo(), devam);
   const ready = WEEKS.find(w => w.no === 20).lessons.filter(l => !l.optional && !l.link).every(l => isDone(l));
-  $('#yh-map').innerHTML = ready || buro || magaza ? card + map : map + card;
+  $('#yh-map').innerHTML = ready || buro || magaza || site ? card + map : map + card;
 }
 
 
