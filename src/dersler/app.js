@@ -74,6 +74,7 @@ function hideGuide(hidden) {
   $('#guideToggle').textContent = hidden ? 'Anlatımı aç' : 'Anlatımı gizle';
   $('#guideToggle').setAttribute('aria-expanded',String(!hidden));
 }
+for (const type of ['pointerdown','mousedown']) $('#guideToggle').addEventListener(type,e=>e.preventDefault());
 $('#guideToggle').onclick = () => hideGuide(!document.body.classList.contains('guide-hidden'));
 // Telefonda anlatım kutusu küçültülebilir: yalnızca başlık, tuş ve düğmeler kalır, alıştırma bilgisayarı büyür
 function setMini(on) {

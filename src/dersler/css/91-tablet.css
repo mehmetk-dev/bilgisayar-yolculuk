@@ -40,7 +40,7 @@ body.touch[data-view="lesson"].screen-keys { height:var(--visible-h) }
   #stepBody p { margin:.25em 0 }
   #guide .keys { flex-wrap:wrap; font-size:1em }
   #guideActions { display:flex; flex-direction:column; gap:6px; padding:9px; border-top:1px solid var(--line); background:#f7faff; overflow:auto; max-height:50% }
-  #guideActions:has(#next[hidden] + .gnav):has(#manual[hidden]) { padding-block:6px }
+  #guideActions:has(#next[hidden]):has(#manual[hidden]) { padding-block:6px }
   #guideActions .gnav { margin:0; padding:0; gap:5px; flex-wrap:nowrap }
   #guideActions .gnav button { flex:auto; padding:4px; font-size:14px; min-height:42px; line-height:1.2; border-radius:8px }
   #guideActions :is(#next,#manual) { padding:7px; min-height:44px; font-size:1em; line-height:1.3; flex:none }
@@ -56,8 +56,7 @@ body.touch[data-view="lesson"].screen-keys { height:var(--visible-h) }
   #desk .win-body.br:has(.br-page > .wp.hr) .br-page { min-height:0 }
   body.screen-keys #work .kbwrap { display:none }
 }
-@media screen and (min-width:641px) and (max-width:900px) and (orientation:portrait),
-       screen and (min-width:901px) and (max-width:1100px) and (orientation:portrait) {
+@media screen and (min-width:641px) and (max-width:1100px) and (orientation:portrait) {
   #lesson { display:flex; flex-direction:column }
   #guide { display:grid; grid-template-columns:minmax(0,1fr) 178px; grid-template-rows:minmax(0,1fr); height:clamp(180px,23dvh,285px); flex:none }
   #guideActions { max-height:none; border:0; border-left:1px solid var(--line); justify-content:safe center }
@@ -96,4 +95,87 @@ body.touch #kb .key:is(.held,:active) { background:#134e95; color:white; border-
 }
 @media screen and (min-width:641px) and (max-width:760px) {
   body[data-view="lesson"] #top .brand span { display:none }
+}
+
+/* Araçlar tabloyu daraltmasın. Uzun şeritler kendi içlerinde kayar. */
+@media screen and (min-width:641px) {
+  body.touch .xl-rib { max-height:114px; padding-block:5px; row-gap:3px; overflow:auto; flex:none; align-content:flex-start; scrollbar-width:thin }
+  body.touch .xl-rib :is(button,select) { min-height:32px; min-width:30px }
+  body.touch .xl-grid { font-size:max(14px,.9em) }
+  body.touch .xl-grid :is(td,th) { min-width:58px; height:32px }
+  body.touch .xl-grid td.wrap { height:auto }
+  body.touch .xl-grid tr th:first-child { min-width:36px }
+  body.touch :is(.wd-tabs,.pp-tabs,.xl-tabs) { flex:none; overflow-x:auto; white-space:nowrap; scrollbar-width:thin }
+  body.touch :is(.wd-tabs,.pp-tabs,.xl-tabs) button { min-height:32px }
+  body.touch .wd-rib .wd-grp { flex-wrap:wrap }
+  body.touch #work .eo-tools button { min-width:32px; min-height:32px }
+  body.touch #work .cv-cbtn { min-width:31px; min-height:32px }
+  body.touch #work .cv-top { flex-wrap:wrap }
+
+  body.touch .gnav button { text-align:center; justify-content:center }
+}
+@media screen and (max-width:1366px), screen and (any-pointer:coarse) {
+  #work .cv-app { container-type:inline-size }
+  #work .cv-rail { overflow-y:auto; scrollbar-width:thin }
+  #work .cv-rbtn { font-size:11px; flex:none; padding:6px 2px }
+  #work .cv-rbtn svg { pointer-events:none }
+  #work .cv-ctx { gap:4px; padding:5px 7px }
+  #work .cv-canvas-wrap { padding:6px; container-name:artboard }
+  #work .cv-view { flex:none }
+  @container (max-width:790px) {
+    #work .cv-dim, #work .cv-csep, #work .cv-ctx-lbl { display:none }
+    #work .cv-panel { width:clamp(165px,29cqw,208px); padding:8px }
+    #work .cv-contrast { font-size:11px; padding:3px 4px }
+    #work .cv-cbtn { padding-inline:5px }
+  }
+  @container artboard (max-height:339px) {
+    #work .cv-canvas { zoom:calc(var(--zoom) * .75) }
+  }
+  @container artboard (max-height:255px) {
+    #work .cv-canvas { zoom:calc(var(--zoom) * .6) }
+  }
+}
+@media screen and (min-width:641px) {
+  body.touch #work .kb .key { font-size:12px; height:clamp(28px,4.4vh,42px) }
+  body.touch #work .kb .key.wide { font-size:10px }
+  body.touch #work .kb .key.long { font-size:9px }
+  body.touch #work .kb .kr { gap:2px }
+  body.touch #work .kb .key:not(.gap) { padding:0 1px }
+}
+@media screen and (max-width:1366px), screen and (any-pointer:coarse) {
+  @container (max-width:780px) {
+    #work .cv-tpls { grid-template-columns:minmax(0,1fr) }
+    #work .cv-tpl > span { font-size:12px }
+  }
+}
+
+/* Küçük tabletler ve dar bölünmüş ekranlarda da gezinme yerinde kalır. */
+@media screen and (max-width:640px) {
+  #lesson { padding:5px; gap:5px }
+  #guide { padding:0; gap:0; height:clamp(170px,34dvh,310px); overflow:hidden; font-size:clamp(15px,.84em,21px) }
+  #guideText { display:block; min-height:0; flex:1; padding:8px 10px; overflow:auto; overflow-wrap:anywhere }
+  #guideText #gmini { float:right; margin:0 0 4px 5px; min-height:32px }
+  #guideText .prog { min-height:32px }
+  #guideText h2 { clear:both; font-size:1.04em }
+  #guideActions { flex:none; padding:5px; background:#f6f9fc; border-top:1px solid var(--line); display:flex; gap:5px; align-items:center; max-height:50%; overflow:auto }
+  #guideActions .gnav { flex:1; gap:4px; padding:0; margin:0 }
+  #guideActions .gnav button, #guideActions :is(#next,#manual) { padding:5px; min-height:39px; line-height:1.15; font-size:13px; flex:auto; justify-content:center; text-align:center }
+  #guideActions :is(#next,#manual) { width:auto; flex:1; max-width:50%; font-size:14px }
+  #work { min-height:0 }
+  #work #pano.empty { display:none }
+  #work #pano .ptext { max-height:3em }
+  #work .np-win { min-height:0 }
+  body.gmini #guideText { flex:0 1 auto }
+  body.gmini #guide { max-height:38dvh }
+  body.gmini #guideText #stepTitle { clear:none }
+}
+@media screen and (max-width:640px) {
+  #np .np-status { overflow-x:auto; font-size:12px; scrollbar-width:thin }
+  #np .np-status span:not(.np-grow) { padding-inline:6px }
+  body[data-view="lesson"] #top #who { font-size:0; width:36px; padding:0; flex:none }
+  body[data-view="lesson"] #top #who::before {
+    content:""; display:block; width:20px; height:21px; margin:auto;
+    background:radial-gradient(circle at 50% 24%,currentColor 4px,transparent 4.5px),
+      radial-gradient(ellipse 9px 8px at 50% 94%,currentColor 95%,transparent 100%);
+  }
 }

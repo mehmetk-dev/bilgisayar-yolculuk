@@ -318,13 +318,13 @@ const CANVA = {
         <div class="cv-body">
           <nav class="cv-rail" aria-label="Tasarım araçları">
             ${[
-              ['sablonlar', '🎨', 'Şablonlar'],
-              ['metin', 'T', 'Metin'],
-              ['bilesenler', '✨', 'Bileşenler'],
-              ['arkaplan', '🖼', 'Arka Plan'],
+              ['sablonlar', 'M3 3h7v8H3zM14 3h7v5h-7zM3 15h7v6H3zM14 12h7v9h-7z', 'Şablonlar'],
+              ['metin', 'M4 7V4h16v3M12 4v16M8 20h8', 'Metin'],
+              ['bilesenler', 'M3 12l5-9 5 9zM3 15h8v6H3zM21 16a4 4 0 1 1-8 0 4 4 0 1 1 8 0', 'Bileşenler'],
+              ['arkaplan', 'M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5M17 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0', 'Arka Plan'],
             ].map(([id, ico, lbl]) => `
               <button type="button" class="cv-rbtn ${st.tab === id ? 'on' : ''}" data-act="tab" data-id="${id}">
-                <i>${ico}</i><span>${lbl}</span>
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="${ico}"/></svg><span>${lbl}</span>
               </button>`).join('')}
           </nav>
 
