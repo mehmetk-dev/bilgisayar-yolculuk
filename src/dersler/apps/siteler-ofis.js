@@ -5,6 +5,37 @@ const sample = 'Cumartesi saat 14.00’te kütüphanede buluşuyoruz.';
 const button = (key,label,title=label) => `<button type="button" data-ev="${key}" title="${title}" aria-label="${title}">${label}</button>`;
 const icon = docs => docs ? '<span class="eo-doc">☰</span>' : '<span class="eo-word">W</span>';
 
+const templates = [
+  ['Toplantı notları', 'TOPLANTI NOTLARI\n\nTarih ve yer\n\nKatılımcılar\n\nGündem\n\nAlınan kararlar'],
+  ['Duyuru', 'DUYURU\n\nEtkinlik adı\n\nTarih ve saat\n\nYer\n\nİletişim'],
+  ['Ön yazı', 'Ad Soyad\nE-posta · Telefon\n\nSayın Yetkili,\n\nİlanınızda belirttiğiniz pozisyona başvurmak istiyorum.\n\nSaygılarımla,'],
+];
+function wordHome() {
+  return `<div class="eo-home">
+    <div class="eo-head">${icon(false)} Word <span class="eo-avatar">K</span></div>
+    <div class="eo-start"><h2>Yeni oluştur</h2>
+      <div class="eo-gallery">
+        <button type="button" data-blank><span class="eo-preview"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36"><path d="M18 3v30M3 18h30" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></span>Boş belge</button>
+        ${templates.map(([name],i)=>`<button type="button" data-template="${i}"><span class="eo-preview" aria-hidden="true"><b>${name}</b><i></i><i></i><i></i></span>${name}</button>`).join('')}
+      </div>
+      <h3>Son kullanılanlar</h3><div class="eo-recent"></div>
+    </div></div>`;
+}
+
+function wordTabs(){
+  return ['Giriş','Ekle','Görünüm'].map((label,i)=>
+    `<button type="button" data-ribbon="${i}" aria-pressed="${i===0}">${label}</button>`).join('');
+}
+
+function wordTools(){
+  return `<div class="eo-tools" hidden>
+      ${button('insert','Tarih ekle')}${button('bullet','• Madde işareti')}${button('line','Yatay çizgi')}
+    </div>
+    <div class="eo-tools" hidden>
+      ${button('view','Sayfa genişliği')}${button('ruler','Cetvel')}${button('edit','Tümünü seç')}
+    </div>`;
+}
+
 function markup(d) {
   const style = 'font-family:'+d.font+';font-size:'+d.size+'pt;text-align:'+d.align+
     ';font-weight:'+(d.bold?'bold':'normal')+';font-style:'+(d.italic?'italic':'normal')+';text-decoration:'+(d.underline?'underline':'none');
@@ -21,8 +52,7 @@ function editor(docs) {
     <div class="eo-head">${icon(docs)}<input aria-label="Dosya adı" maxlength="64" spellcheck="false">
     <span class="eo-state" role="status"></span><span class="eo-avatar">K</span></div>
     <div class="eo-tabs">${button('file','Dosya')}${menu}
-      ${docs?button('edit','Tümünü seç'):'<strong>Giriş</strong>'}
-      ${button('view','Sayfa genişliği')}${button('insert','Tarih ekle')}${button('format',docs?'Biçim':'Yazı tipi')}
+      ${docs?button('edit','Tümünü seç')+button('view','Sayfa genişliği')+button('insert','Tarih ekle')+button('format','Biçim'):wordTabs()}
     </div>
     <div class="eo-tools">
       ${button('undo','↶','Geri al')}${button('redo','↷','Yinele')}
@@ -31,8 +61,9 @@ function editor(docs) {
       ${button('bold','<b>K</b>','Kalın')}${button('italic','<i>T</i>','İtalik')}${button('underline','<u>A</u>','Altı çizili')}
       ${['left','center','right'].map((a,i)=>button(a,'<span class="eo-lines" style="align-items:'+['flex-start','center','flex-end'][i]+'"><i></i><i></i><i></i></span>',['Sola hizala','Ortala','Sağa hizala'][i])).join('')}
     </div>
-    <div class="eo-paper"><textarea aria-label="Belge metni" placeholder="Buraya yazın" maxlength="6000"></textarea></div>
-    <div class="eo-foot"><span></span><span>${docs?'Google Dokümanlar':'Web için Word'} · Eğitim ortamı</span></div>
+    ${docs?'':wordTools()}
+    <div class="eo-paper">${docs?'':'<div class="eo-ruler" hidden aria-hidden="true"></div>'}<textarea aria-label="Belge metni" placeholder="${docs?'Buraya yazın':'Yazmaya başlayın…'}" maxlength="6000"></textarea></div>
+    <div class="eo-foot"><span></span>${docs?'':'<span>Türkçe</span>'}<span>${docs?'Google Dokümanlar':'Web için Word'} · Eğitim ortamı</span></div>
   </div>`;
 }
 
@@ -45,6 +76,17 @@ function mountEditor(root,ctx,docs) {
   const menu=q('.eo-menu'), sub=q('.eo-sub'), state=q('.eo-state');
   const file=q('[data-ev=file]');
   const back=[], forward=[];
+  if(!docs){
+    const tabs=root.querySelectorAll('[data-ribbon]');
+    const strips=root.querySelectorAll('.eo-tools');
+    tabs.forEach((tab,i)=>tab.onclick=()=>{
+      close();
+      tabs.forEach((item,j)=>{
+        item.setAttribute('aria-pressed',String(i===j));
+        strips[j].hidden=i!==j;
+      });
+    });
+  }
   function paint() {
     name.value=d.name; area.value=d.text; font.value=d.font; size.value=d.size;
     Object.assign(area.style,{fontFamily:d.font,fontSize:d.size+'pt',fontWeight:d.bold?'bold':'normal',
@@ -79,12 +121,28 @@ function mountEditor(root,ctx,docs) {
     close();
     if(k==='rename'){name.select();return;}
     if(k==='edit'){area.focus();area.select();return;}
-    if(k==='view'){q('.eo-editor').classList.toggle('eo-wide');return;}
+    if(k==='view'){
+      const wide=q('.eo-editor').classList.toggle('eo-wide');
+      q('[data-ev=view]').setAttribute('aria-pressed',String(wide));
+      return;
+    }
+    if(k==='ruler'){
+      const ruler=q('.eo-ruler');
+      ruler.hidden=!ruler.hidden;
+      q('[data-ev=ruler]').setAttribute('aria-pressed',String(!ruler.hidden));
+      return;
+    }
     if(k==='format'){font.focus();return;}
-    if(k==='insert'){area.setRangeText(ctx.desk.now().toLocaleDateString('tr-TR'),area.selectionStart,area.selectionEnd,'end');update({text:area.value});return;}
+    if(['insert','line','bullet'].includes(k)){
+      const text=k==='line'?'\n──────────────────\n':k==='bullet'?'• ':ctx.desk.now().toLocaleDateString('tr-TR');
+      area.setRangeText(text,area.selectionStart,area.selectionEnd,'end');
+      update({text:area.value});
+      area.focus();
+      return;
+    }
     if(k==='undo'||k==='redo'){
       const [from,to]=k==='undo'?[back,forward]:[forward,back];
-      if(from.length){to.push({...d});Object.assign(d,from.pop());paint();save();}
+      if(from.length){to.push({...d});Object.assign(d,{bold:false,italic:false,underline:false},from.pop());paint();save();}
       return;
     }
     if(['bold','italic','underline'].includes(k))return update({[k]:!d[k]});
@@ -107,17 +165,22 @@ function mountEditor(root,ctx,docs) {
 const word={
   name:'Word',secure:true,
   render(path){
-    return {title:'Word · Microsoft 365',html:path==='/word'?editor(false):
-      `<div class="eo-home"><div class="eo-head">${icon(false)} Word <span class="eo-avatar">K</span></div>
-      <div class="eo-start"><h2>Yeni oluştur</h2><button type="button" data-blank><span>＋</span>Boş belge</button>
-      <h3>Son kullanılanlar</h3><div class="eo-recent"></div></div></div>`};
+    return {title:'Word · Microsoft 365',html:path==='/word'?editor(false):wordHome()};
   },
   mount(root,ctx){
     if(ctx.loc.path==='/word')return mountEditor(root,ctx,false);
-    root.querySelector('[data-blank]').onclick=()=>{delete ctx.webData.webState.courseDocument;delete ctx.state.documentId;ctx.go('/word');};
+    root.querySelectorAll('[data-blank],[data-template]').forEach(card=>card.onclick=()=>{
+      const template=templates[card.dataset.template];
+      if(template){
+        const [name,text]=template;
+        ctx.webData.webState.courseDocument={name,text,font:'Calibri',size:'12',align:name==='Duyuru'?'center':'left'};
+      }else delete ctx.webData.webState.courseDocument;
+      delete ctx.state.documentId;
+      ctx.go('/word');
+    });
     const recent=root.querySelector('.eo-recent');
     if(ctx.webData.webState.courseDocument){
-      recent.innerHTML=button('recent',esc(ctx.webData.webState.courseDocument.name)+' · OneDrive','Son belgeyi aç');
+      recent.innerHTML=button('recent',icon(false)+esc(ctx.webData.webState.courseDocument.name)+'<small>OneDrive</small>','Son belgeyi aç');
       recent.firstChild.onclick=()=>ctx.go('/word');
     }else recent.textContent='Henüz belge yok.';
   }
