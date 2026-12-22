@@ -12,7 +12,13 @@ import * as site from './defter.js';
 import * as hotel from '../otel/defter.js';
 import * as hotelJobs from '../otel/gunler.js';
 
+import * as officeJobs from '../devam/buro.js';
+import * as marketJobs from '../devam/magaza.js';
+import {office,market} from '../devam/defter.js';
+
 const programs={
+  buro:{jobs:officeJobs,book:office,brand:'Yıldız Ticaret',label:'Büro',role:'Büro personeli',station:'Büro masası',manager:'Ahmet Yılmaz',tabs:['İş takip defteri','Proje hesabı']},
+  magaza:{jobs:marketJobs,book:market,brand:'Çınar Market',label:'Mağaza',role:'Mağaza sorumlusu',station:'Mağaza masası',manager:'Selin Akın',tabs:['Stok kartı','Kasa']},
   site:{jobs:siteJobs,book:site,brand:'Çamlık Sitesi',label:'Site',role:'Apartman ve site yöneticisi',station:'Yönetim masası',manager:'Çamlık Yönetim Kurulu',start:feeFor,tabs:['Daireler','Kasa']},
   muhasebe:{jobs:financeJobs,book:finance,brand:'Ufuk Ofis',label:'Ön muhasebe',role:'Ön muhasebe',station:'Muhasebe masası',manager:'Ufuk Ofis · Finans müdürü',start:finance.openingFor,tabs:['Cari hesaplar','Hareketler']},
   otel:{jobs:hotelJobs,book:hotel,brand:'Mavi Kıyı Otel',label:'Resepsiyon',role:'Otel resepsiyonu',station:'Resepsiyon masası',manager:'Mavi Kıyı · Ön büro müdürü',start:hotel.rateFor,tabs:['Oda takvimi','Kasa']}
@@ -40,8 +46,8 @@ export function mountMonth(desk,progress,guide,reveal,name,key) {
   const {assignment,titles}=jobs;
   const {board,ledger,weeks}=book;
   const heading=brand.toLocaleUpperCase('tr');
-  const outflow=accounting||lodging?'Çıkış':'Gider';
-  const liquid=accounting?'Nakit':'Kasa';
+  const outflow=key==='site'||key==='buro'?'Gider':'Çıkış';
+  const liquid=key==='buro'?'Proje bakiyesi':accounting?'Nakit':'Kasa';
   const panel = document.createElement('section');
   panel.className='job-panel camlik '+key;
   guide.append(panel);
@@ -103,9 +109,9 @@ export function mountMonth(desk,progress,guide,reveal,name,key) {
     const screens = [
       ()=>'<h2>'+job.title+'</h2><p>'+job.brief+'</p>'+table(job.source)+roomPanel+'<h3>'+(state.reviewed?'✓ Onaylanan inceleme':'İnceleme formu')+'</h3><form><div class="cm-fields">'+controls+'</div>'+
         (state.reviewed?'<p>'+job.work+'</p><p class="job-revision">'+job.change+'</p>':'<p role="alert"></p><button>İncelemeyi onayla →</button>')+'</form>',
-      lodging?()=>hotel.schedule(l,table,weekStart):accounting?()=>'<h2>Cari hesaplar</h2><p>Alacak '+money(l.ar)+' · Borç '+money(l.ap)+'</p>'+table([['Cari','Tür','Toplam','Kapanan','Açık'],...l.accounts])+
+      book.details?()=>book.details(l,table):lodging?()=>hotel.schedule(l,table,weekStart):accounting?()=>'<h2>Cari hesaplar</h2><p>Alacak '+money(l.ar)+' · Borç '+money(l.ap)+'</p>'+table([['Cari','Tür','Toplam','Kapanan','Açık'],...l.accounts])+
         '<h3>Belge dökümü</h3>'+table([['Gün','Cari','Belge','Değişim'],...l.moves]):()=>'<h2>Daire hesapları</h2><p>Ay başı aidatı '+money(l.fee)+' · Eksi devir peşin ödemedir.</p>'+table([['Daire','Sakin','Devir','Tahakkuk','Yatan','Kalan'],...units.map((u,i)=>[u,residents[i],l.carry[i],l.dues[i],l.paid[i],l.debts[i]]),['Toplam','','400',l.due,l.received,l.remaining]]),
-      lodging?()=>hotel.transactions(l,table):accounting?()=>'<h2>Hareketler</h2><p>Banka '+money(l.bank)+' · Kasa '+money(l.till)+'</p><p>Yalnız onaylanan günler gösterilir. Devir ve virman tahsilata dahil değildir.</p>'+
+      book.history?()=>book.history(l,table):lodging?()=>hotel.transactions(l,table):accounting?()=>'<h2>Hareketler</h2><p>Banka '+money(l.bank)+' · Kasa '+money(l.till)+'</p><p>Yalnız onaylanan günler gösterilir. Devir ve virman tahsilata dahil değildir.</p>'+
         table([['Gün','Belge','Banka','Kasa'],...l.entries])+(l.n>=9?'<p>Seçilen baskı firması · '+l.firm.name+' · '+money(l.cost)+'</p>':''):()=>'<h2>Kasa hareketleri</h2><p>Tamamlanmış günler · Açılış tahsilata dahil değildir.</p>'+table([['Gün','Açıklama','Hareket','Bakiye'],...l.entries.map(([d,t,v],i)=>[d,t,money(v),money(l.entries.slice(0,i+1).reduce((a,e)=>a+e[2],0))])])+
         (l.n>=9?'<p>K17 · '+l.firm.name+' · '+l.firm.months+' ay garanti · '+l.firm.arrival+' Ocak · '+money(l.repair)+'</p>':''),
       ()=>history(days,weeks,titles)
@@ -209,7 +215,7 @@ export function mountMonth(desk,progress,guide,reveal,name,key) {
     l=ledger(days);
     const finished=days.length===20;
     const info='<h2>'+days.length+' / 20 gün tamamlandı</h2><p>'+titles[days.length-1]+' ✓</p><p>'+liquid+' '+money(l.cash)+' · Tahsilat '+money(l.received)+' · '+outflow+' '+money(l.expense)+'</p>'+
-      (lodging?'<p>'+hotel.nights(l.bookings)+' kayıtlı oda-gece'+(days.length>=9?' · R31 süit '+l.suite:'')+'</p>':accounting?'<p>Alacak '+money(l.ar)+' · Borç '+money(l.ap)+'</p>'+(days.length>=9?'<p>'+l.firm.name+' · '+money(l.cost)+'</p>':''):days.length>=9?'<p>'+l.firm.name+' · '+l.firm.months+' ay garanti · '+money(l.repair)+'</p>':'');
+      (book.details?(days.length>=9?'<p>Seçim · '+l.firm.name+'</p>':'')+(key==='magaza'?'<p>Net satış · '+money(l.net)+'</p>':''):lodging?'<p>'+hotel.nights(l.bookings)+' kayıtlı oda-gece'+(days.length>=9?' · R31 süit '+l.suite:'')+'</p>':accounting?'<p>Alacak '+money(l.ar)+' · Borç '+money(l.ap)+'</p>'+(days.length>=9?'<p>'+l.firm.name+' · '+money(l.cost)+'</p>':''):days.length>=9?'<p>'+l.firm.name+' · '+l.firm.months+' ay garanti · '+money(l.repair)+'</p>':'');
     const skills=weeks.map((w,i)=>'<p>'+w+' <b>'+hintCount(days.slice(5*i,5*i+5))+' ipucu</b></p>').join('');
     panel.innerHTML='<div class="job-head"> '+heading+'</div>'+info+
       (finished?skills+'<button class="primary" data-print>Başarı belgesini yazdır</button>':'<button class="primary" data-next>'+(days.length+1)+'. güne başla →</button>')+
@@ -233,7 +239,7 @@ export function mountMonth(desk,progress,guide,reveal,name,key) {
         const row=i+2, cell=sheet.cell('D'+row);
         return sheet.cell('A'+row).text===unit && cell.value===balance && cell.hidden===(balance===0);
       });
-      if (state.filtered) notify(lodging?'İki açık folio filtrelendi. Dosyayı kaydedin.':accounting?'İki açık cari hesabı filtrelediniz. Dosyayı kaydedin.':'Dört borçlu daireyi filtrelediniz. Dosyayı kaydedin.');
+      if (state.filtered) notify(job.extended?'Doğru satırlar filtrelendi. Dosyayı kaydedin.':lodging?'İki açık folio filtrelendi. Dosyayı kaydedin.':accounting?'İki açık cari hesabı filtrelediniz. Dosyayı kaydedin.':'Dört borçlu daireyi filtrelediniz. Dosyayı kaydedin.');
     }
     if (job.pending && ev.type==='doc-pdf') checkWork(false);
     if (ev.type!=='mail-send') return schedule();
@@ -262,7 +268,7 @@ export function mountMonth(desk,progress,guide,reveal,name,key) {
     days=s.days;
     day=days.length+1;
     if (day>20) return summary();
-    l=ledger(days,initialValue(name));
+    l=ledger(days,initialValue?.(name));
     if (lodging) weekStart=Math.max(4,Math.min(23,l.today-3));
     state=draft[key]||{answers:Array(assignment(day,l).fields.length).fill(""),reviewed:false,filtered:false};
     hints=s.hints;
@@ -275,7 +281,7 @@ export function mountMonth(desk,progress,guide,reveal,name,key) {
       if (!draft.files) prepare(fs,job,l,days);
     } catch {notify('Taslak açılamadı. Bu günü baştan başlatabilirsiniz.');return;}
     if (job.slides) {
-      desk.siteChart=key;
+      desk.siteChart=key==='magaza'?null:key;
       desk.officeChart=()=>verifySheet(job.sheet,fs.find('docs',job.sheet.name)?.content?.cells)?null:chart(l);
     }
     desk.mail={mails:[],unsub:[],signature:'',storageBase:0,contacts:[board,job.out.to,...job.out.bcc].filter((a,i,list)=>list.indexOf(a)===i).map(email=>({name:email.split('@')[0],email}))};

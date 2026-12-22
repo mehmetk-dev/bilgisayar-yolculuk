@@ -5,15 +5,7 @@ import { deliverMail } from '../apps/mail.js';
 import { jobs, SALES, seed, snapshot, checkFiles, checkSent, readDoc, rebuild } from './buro.js';
 
 const officeSkills = ['Dosya düzeni', 'Duyuru ve e-posta', 'Excel formülleri', 'Güvenli yazışma ve teklif', 'Grafik, sunu ve arşiv'];
-export const pilotComplete = s => s?.days.length === 2 && !s.draft.files;
-export function officeStatus(state, market = false) {
-  if (!state) return '';
-  const hints = state.days.reduce((total, d) => total + d.hints, state.hints);
-  return (market ? 'Mağaza · ' : 'Büro · ') + (state.days.length === 5 ? '5 gün tamamlandı' : !market && pilotComplete(state) ? 'Tamamlandı' : 'Gün ' + (state.days.length + 1) + (!market && state.days.length < 2 ? '/2' : '/5')) +
-    ' · ' + hints + ' ipucu' + (state.issue ? ' · ' + state.issue : '');
-}
-
-export function mountOffice(desk, progress, guide, reveal, studentName, market = false) {
+export function mountOffice(desk, progress, guide, reveal, studentName, market, continueMonth) {
   const brand = market ? 'ÇINAR MARKET' : 'YILDIZ TİCARET';
   const skills = market ? marketJobs.map(job => job.skill) : officeSkills;
   let original;
@@ -80,8 +72,8 @@ export function mountOffice(desk, progress, guide, reveal, studentName, market =
     reveal();
     const { days } = progress.state();
     const count = days.length;
-    const finished = count === 5;
-    const title = finished ? 'İlk iş haftanız tamamlandı' : count === 2 ? 'İki iş günü tamamlandı' : count + '. gün tamamlandı';
+    const firstWeek = count === 5;
+    const title = firstWeek ? 'İlk iş haftanız tamamlandı' : count === 2 ? 'İki iş günü tamamlandı' : count + '. gün tamamlandı';
     const reply = market ? marketJobs[count-1].ok : count === 1 ? 'Ahmet Yılmaz · Yedi belge de doğru yerde. Yarın satış toplantısını hazırlayacağız.' :
       count === 2 ? 'Zeynep Kaya · Duyuru ulaştı. Word kopyasını da buldum. Elinize sağlık!' : extraJobs[count-3].ok;
     const notice = days[1]?.notice;
@@ -89,21 +81,9 @@ export function mountOffice(desk, progress, guide, reveal, studentName, market =
       <h2>${title}</h2><p>${reply}</p>
       ${days.map(d => `<p class="job-ok">✓ ${skills[d.day-1]} · ${d.hints} ipucu</p>`).join('')}
       ${notice ? `<details><summary>Teslim ettiğim duyuru</summary><p>${esc(notice.name)}</p><p style="white-space:pre-wrap">${esc(notice.text)}</p></details>` : ''}
-      ${finished ? '<button class="primary" data-print>Başarı belgesini yazdır</button>' :
-        `<button class="primary" data-next>${count+1}. güne başla${!market && count===2 ? ' · Önizleme' : ''} →</button>`}
+      <button class="primary" data-next>${count+1}. güne başla →</button>
       <a href="#">Derslere dön</a>`;
-    if (!finished) $('[data-next]').onclick = () => start(true);
-    else $('[data-print]').onclick = () => {
-      const paper = document.createElement('article');
-      paper.className = 'job-paper';
-      paper.innerHTML = `<header>★ ${brand}  ·  İŞ HAYATI SİMÜLASYONU</header>
-        <h1>Başarı Belgesi</h1><h2>${esc(studentName || 'Misafir kursiyer')}</h2>
-        <p>Beş günlük ${market ? 'mağaza sorumlusu' : 'büro'} çalışmasının tüm teslimlerini başarıyla tamamladı.</p>
-        <h3>Beceri karnesi</h3>${days.map(d=>`<p>${d.day}. gün · ${skills[d.day-1]} <b>✓ Tamamlandı · ${d.hints} ipucu</b></p>`).join('')}
-        <footer>${new Date(days[4].completed).toLocaleDateString('tr-TR')} · Eğitim amaçlı simülasyon belgesi</footer>`;
-      document.getElementById('printCard').replaceChildren(paper);
-      try { window.print(); } finally { paper.remove(); }
-    };
+    $('[data-next]').onclick = firstWeek ? continueMonth : () => start();
     guide.scrollTop = 0;
   }
 
@@ -169,7 +149,7 @@ export function mountOffice(desk, progress, guide, reveal, studentName, market =
     if (/^(fs|doc-|xl-|ppt-|mail-|app-close)/.test(ev.type)) schedule();
   }
 
-  function start(preview = false) {
+  function start() {
     active = false;
     clearTimeout(timer);
     delete desk.officeChart;
@@ -177,7 +157,7 @@ export function mountOffice(desk, progress, guide, reveal, studentName, market =
     const state = progress.state();
     const draft = state.draft;
     day = state.days.length + 1;
-    if (day > 5 || (!market && pilotComplete(state) && !preview)) return summary();
+    if (day > 5) return summary();
     job = market ? marketJobs[day-1] : jobs[day - 1] || extraJobs[day - 3];
     const tools = [['explorer','Dosyalar']];
     if (market || day === 3) tools.push(['sheet','Excel']);
@@ -189,7 +169,7 @@ export function mountOffice(desk, progress, guide, reveal, studentName, market =
     issue = state.issue;
     reminderSent = draft.event;
     response = draft.response || '';
-    panel.innerHTML = `<div class="job-head">${brand} · GÜN ${day} / ${market ? "5" : day > 2 ? "5 · ÖNİZLEME" : "2"}</div>
+    panel.innerHTML = `<div class="job-head">${brand} · GÜN ${day} / 20</div>
       <h2>${job.subject}</h2><b>${job.fromName}</b> · ${job.role}
       <p>${job.body}</p>${market ? '<small class="market-file">Belgeler → '+job.file+'</small>' : ''}${market || day >= 2 ? '<p class="job-address">' + (job.to || SALES) + '</p>' : ''}
       <div class="job-tools">${tools.map(([app, label]) => `<button data-tool="${app}">${label}</button>`).join('')}</div>

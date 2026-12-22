@@ -189,22 +189,19 @@ try {
   assert.ok(Buffer.byteLength(JSON.stringify(sim)) < 15 * 1024);
   await click('.w11ml-send');
   await wait('İki iş günü tamamlandı');
-  await reload();
-  await wait('İki iş günü tamamlandı');
-  await click('.job-panel a');
-  await page.waitForSelector('.job-card');
-  assert.equal(await page.$eval('.job-card strong', b => b.textContent.includes('Özeti')), true);
-  await click('#top [href="#ozet"]');
-  await page.waitForSelector('.job-label');
-  assert.match(await page.$eval('.job-label', el => el.textContent), /Tamamlandı · 1 ipucu/);
-  assert.equal(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('bilgisayar-dersleri.v2')).lessons || {}).length), 0);
-  await page.evaluate(() => { location.hash = '#is/buro'; });
-  await wait('İki iş günü tamamlandı');
   await click('.job-panel summary');
   await wait('Mavi Salon');
+  await reload();
+  await wait('Satış raporu');
+  await click('[data-exit]');
+  await page.waitForSelector('.job-card');
+  assert.match(await page.$eval('.job-card.buro strong',b=>b.textContent),/Devam/);
+  await click('#top [href="#ozet"]');
+  await page.waitForSelector('.job-label');
+  assert.match(await page.$eval('.job-label',el=>el.textContent),/Gün 3\/20 · 1 ipucu/);
+  assert.equal(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('bilgisayar-dersleri.v2')).lessons || {}).length), 0);
+  await page.evaluate(() => { location.hash = '#is/buro'; });
 
-
-  await click('[data-next]');
   await wait('Satış raporu');
   await click('[data-tool=mail]');
   await click('[data-open]');
@@ -272,14 +269,15 @@ try {
   await click('.dlg-ok');
   await send('ahmet@yildizticaret.ornek', [['docs','Özet.pptx'],['docs','Hafta.zip']]);
   await wait('İlk iş haftanız tamamlandı');
-  await reload();
-  await wait('İlk iş haftanız tamamlandı');
+  await click('[data-next]');
+  const {runSite}=await import('./site-akisi.mjs');
+  await runSite({page,click,key,input,title,wait,reload},'buro');
   await page.evaluate(() => { window.print = () => { window.printed = document.querySelector('#printCard .job-paper').cloneNode(true); }; });
   await click('[data-print]');
   await page.evaluate(() => document.getElementById('printCard').replaceChildren(window.printed));
   await page.emulateMediaType('print');
   await page.waitForSelector('#printCard .job-paper',{visible:true});
-  assert.match(await page.evaluate(()=>window.printed.innerText),/5. gün/);
+  assert.match(await page.evaluate(()=>window.printed.innerText),/20 \/ 20 gün/);
   const certificate = await page.pdf({format:'A4', path:process.env.JOB_SCREEN && process.env.JOB_SCREEN+'.pdf'});
   assert.ok(certificate.length > 5000);
   await page.evaluate(()=>window.printed.remove());
@@ -290,7 +288,7 @@ try {
   assert.deepEqual(errors, []);
   console.log('Büro, Word, logo, PDF, e-posta, yeniden giriş ve öğretmen özeti geçti.');
   }
-  if (!monthly) await runMarket({page, click, key, input, send, title, wait, reload});
+  if (!monthly && !process.argv.includes('--buro')) await runMarket({page, click, key, input, send, title, wait, reload});
   assert.deepEqual(errors, []);
 } catch (e) {
   console.error(await page.evaluate(() => [document.querySelector('.job-panel')?.innerText, document.querySelector('.dlg-files')?.innerText, document.querySelector('.w11ml-err')?.textContent, document.querySelector('.wd-page')?.innerText]));

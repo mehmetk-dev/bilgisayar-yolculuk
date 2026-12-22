@@ -99,3 +99,8 @@
 .hotel-plan td[data-state=booked] { background:#dfedf9; color:#0f4469; font-weight:700 }
 .hotel-plan td[data-state=closed] { background:#fff1dc; color:#74440a }
 .hotel-plan td.today { box-shadow:inset 0 0 0 2px #087a92 }
+.buro .cm-balances { background:#e7f1f9 }
+.cm-desk.buro header,.camlik.buro .job-head { background:#12364c }
+.cm-desk.magaza header,.camlik.magaza .job-head { background:#155341 }
+.cm-desk.magaza td:not(:first-child),.cm-desk.magaza th:not(:first-child) { text-align:right }
+.cm-desk.magaza article h2 + p { font-weight:600; color:#175641 }

@@ -2,11 +2,11 @@
 
 **Öğretmen kılavuzu** · Bu belge teslimlerin cevaplarını içerir. Öğrenciler [dersler sayfasında](../dist/index.html) **İş Hayatı Simülasyonu → Mağaza sorumlusu** kartından başlar. Doğrudan erişim için sayfa adresinin sonuna `#is/magaza` eklenebilir.
 
-Öğrenci mağaza müdürü Selin Akın’ın verdiği işleri beş iş gününde tamamlar. Depo görevlisi Bora, Ova Tedarik ve müşteri Deniz Kaya ile yazışır. Adresler ve şirketler kurgusaldır. Tüm gönderimler sanal posta kutusunda gerçekleşir.
+Öğrenci mağaza müdürü Selin Akın’ın verdiği işleri 20 iş gününde tamamlar. Depo görevlisi Bora, Ova Tedarik ve müşteri Deniz Kaya ile yazışır. Adresler ve şirketler kurgusaldır. Tüm gönderimler sanal posta kutusunda gerçekleşir.
 
 Büro personeli çalışmasını tamamlama şartı yoktur. İki mesleğin kayıtları ayrıdır. Her gün üç ipucu vardır. **Kaydet ve çık** ile yarım kalmış çalışmaya dönülebilir. **Bu günü baştan başlat** açık gündeki dosyaları ve ipuçlarını sıfırlar, önceki günleri korur. Taslaklar tablo hücrelerini, belge metnini, slayt metin ve grafiklerini, dosya yerlerini ve hazırlanmakta olan iletiyi içerir. Pencere konumu, açık filtre görünümü ve gelişmiş görsel biçimlendirmeler saklanmaz.
 
-## Öğretmenin gözlemleyeceği beş iş günü
+## İlk haftanın beş iş günü
 
 | Gün | Görev | Teslim | Özellikle gözlenecek beceri |
 | --- | --- | --- | --- |
@@ -62,7 +62,40 @@ Hafta.xlsx önceki kampanya ve iade sonuçlarını kullanır. D2–D5 her ürün
 | Zeytinyağı | 480 TL | 0 TL | 480 TL |
 | **Toplam** | **3.540 TL** | **192 TL** | **3.348 TL** |
 
-İlk slaytta mağaza adı yer alır. İkinci slaytta **Ekle → Grafik → Satış tablosundan al** seçeneği, Belgeler’deki güncel Hafta.xlsx dosyasından dört net tutarı okur. Üçüncü slaytta net toplam ve iade tutarı belirtilir. Müdürün adresine hem Excel hem sunu eklenir. Başarılı teslimden sonra öğrenci adına başarı belgesi ve beceri karnesi yazdırılabilir.
+İlk slaytta mağaza adı yer alır. İkinci slaytta **Ekle → Grafik → Satış tablosundan al** seçeneği, Belgeler’deki güncel Hafta.xlsx dosyasından dört net tutarı okur. Üçüncü slaytta net toplam ve iade tutarı belirtilir. Müdürün adresine hem Excel hem sunu eklenir. Başarılı teslimden sonra haftalık özet ve 6. güne geçiş açılır.
+
+## İkinci haftadan itibaren mağaza masası
+
+Beş günü daha önce bitiren öğrenci aynı profilden 6. güne geçer. **Stok kartı** satılabilir adedi ve hareketleri, **Kasa** giriş çıkışları, **Ay planı** tamamlanan ve kalan günleri gösterir. İlk hafta satışından gelen 3.348 TL net tutar devir kabul edilir. 192 TL iade tekrar düşülmez. Açılışta 9 kahve, 6 çay, 8 bal ve 8 zeytinyağı vardır.
+
+İnceleme formu onaylanınca yeni talep gelir. Excel dosyalarını Belgeler’de aynı adla kaydedin. **Çalışmayı kontrol et** ile kayıtlı dosyaları inceleyin. Gönderimde gerçek ekler ayrıca kontrol edilir. Bir revizyon geldiğinde son PDF’yi farklı adla kaydetmek eski ve yeni sürümleri ayırmayı kolaylaştırır.
+
+| Gün | Karar ve sonuç | Teslim |
+| --- | --- | --- |
+| 6 | M6 için 18 ürün kabul, iki hasarlı çay ret. Ödeme 1.580 TL. Rafta 49 adet. | Müdüre Kabul.xlsx. |
+| 7 | Normal fiyatlı satış 2.430 TL. Taslak 240 fazla. Rafta 31 adet. | Kasa ekibine Z-07 ve Satış.xlsx. |
+| 8 | F82 fotoğrafı ikinci bir kayıp sayılmaz. Fire üç ürün ve 190 TL maliyet. Kasa değişmez. | Depoya Fire.xlsx. |
+| 9 | Beş kahve kalır. Ada hedefi tutturmaz. Ova 10 paket 700 TL, Kent 12 paket 780 TL. | Müdüre Alım.xlsx ve maliyet veya stok gerekçesi. |
+| 10 | M10 ilk saat 09.00 ve K1. Sevk değişikliği 11.30 ve K2. | Seçilen firmaya son PDF. Satın alma ödemesi yapılır. |
+| 11 | Beş set için 10 ürün düşer. Satış 1.200 TL, toplam indirim 150 TL. | Müdüre Set.xlsx. |
+| 12 | CM-212 için bir kahve ve bir bal geri gelir. İade 240 TL. Net set satışı 960 TL. | Dönüş.xlsx içeride kalır. Müşteriye özel PDF. |
+| 13 | T13 ile üç kahve ve iki çay Sahil şubesine gider. Kasa hareketi oluşmaz. | Transfer.xlsx içinde yalnız iki açık talebi filtreleyip depoya gönderin. |
+| 14 | İki bal ayrılır. İlk kod B17, üreticinin düzelttiği kod B71. Satılabilir bal iki adet. | Depoya yalnız düzeltilmiş karantina PDF’si. |
+| 15 | Müşteriye B71 için fiş ile danışmaya başvuru bilgisi verilir. | Müşteri PDF’sine stok ve tedarikçi bilgisi eklenmez. |
+| 16 | B71’in yerine B82 gelir. İki yeni bal eklenir, eski ürünler ikinci kez düşülmez. | Depoya Değişim.xlsx. |
+| 17 | Kayıtlı yağ 9, fiziksel 8. Maliyet farkı 160 TL. | Sayım farkı.xlsx içeride kalır. Müdüre S17 tutanak PDF’si. |
+| 18 | Giriş 6.978 TL, net satış 6.738 TL. Alışlar ve 240 TL iade kasadan düşer. | Kasa ekibine Kasa.xlsx. |
+| 19 | Net satış grupları 3.348, 2.430 ve 960 TL. | Müdüre Net satış.xlsx ve üç slayt. İkinci slayt grafik, üçüncü giriş, çıkış ve bakiye. |
+| 20 | Ocak kapanış klasöründeki tutanak, mutabakat ve sunu ZIP içinde saklanır. | Müdüre toplu PDF. Depo ve kasa Gizli alanında. Müşteri fişi ve ZIP gönderilmez. |
+
+### Seçimin ay sonuna etkisi
+
+| Tedarikçi | Kahve | Çay | Bal | Yağ | Toplam adet | Nakit çıkışı | Kasa |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ova | 8 | 4 | 4 | 8 | 24 | 2.520 TL | 4.458 TL |
+| Kent | 10 | 4 | 4 | 8 | 26 | 2.600 TL | 4.378 TL |
+
+Öğrencilerden iki mağazanın net satışı aynıyken neden farklı kasa ve stokla kapandığını açıklamalarını isteyin. 20. gün sonunda başarı belgesi ve dört haftalık beceri karnesi yazdırılabilir.
 
 ## Sınıf kontrolü
 

@@ -93,20 +93,22 @@ export async function runMarket({page,click,key,input,send,title,wait,reload}) {
   await send(manager,[['docs','Hafta.xlsx'],['docs','Market.pptx']]);
   await wait('Haftalık net satış 3.348 TL');
   await reload();
-  await wait('Haftalık net satış 3.348 TL');
+  await wait('Eksik mal kabulü');
   const after = await read();
   assert.deepEqual(after.buro,before);
   assert.equal(after.magaza.days.length,5);
   assert.equal(after.magaza.days[0].hints,1);
   assert.deepEqual(after.magaza.days[4].values,[3348]);
+  const {runSite}=await import('./site-akisi.mjs');
+  await runSite({page,click,key,input,title,wait,reload},'magaza');
   await page.evaluate(()=>{window.print=()=>{window.marketCert=document.querySelector('#printCard').innerText;};});
   await click('[data-print]');
   assert.match(await page.evaluate(()=>window.marketCert),/ÇINAR MARKET/);
-  await click('.job-panel a');
+  await click('[data-exit]');
   await click('#top [href="#ozet"]');
   await page.waitForSelector('.job-label');
   const labels = await page.$$eval('.job-label', els=>els.map(el=>el.textContent));
-  assert.ok(labels.some(t=>t.includes('Mağaza · 5 gün tamamlandı')));
-  if (before) assert.ok(labels.some(t=>t.includes('Büro · 5 gün tamamlandı')));
-  console.log('Çınar Market beş gün, filtre, iç belge uyarısı, kampanya, iade, grafik, belge ve profil ayrımı geçti.');
+  assert.ok(labels.some(t=>t.includes('Mağaza · 20 gün tamamlandı')));
+  if (before) assert.ok(labels.some(t=>t.includes('Büro · 20 gün tamamlandı')));
+  console.log('Çınar Market 20 gün, filtre, iç belge uyarısı, kampanya, iade, grafik, belge ve profil ayrımı geçti.');
 }

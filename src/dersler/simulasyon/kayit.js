@@ -1,4 +1,4 @@
-const monthly = key=>key==='site'||key==='muhasebe'||key==='otel';
+const firstWeek = (key,day)=>day<=5 && (key==='buro'||key==='magaza');
 // Her meslek için tamamlanmış günlerin küçük özetleri + yalnızca açık günün taslağı.
 // Bir günün iki farklı cihazdaki dosyalarını birbirine karıştırma.
 export const MAX_SIM_BYTES = 15 * 1024;
@@ -44,7 +44,7 @@ function packDraft(day, draft, key) {
   const { word, mail } = draft;
   return {
     ...common,
-    [key]: monthly(key) && draft[key] ? {
+    [key]: !firstWeek(key,day) && draft[key] ? {
       answers: draft[key].answers.map(v=>text(v)), reviewed: !!draft[key].reviewed, filtered: !!draft[key].filtered, revised: !!draft[key].revised,
     } : undefined,
     table: draft.table && documentDraft(draft.table),
@@ -86,7 +86,7 @@ export function openOfficeProgress(readPC, writePC, key = 'buro') {
   }
 
   function checkDay(day) {
-    if (day !== current.days.length + 1 || day > (monthly(key) ? 20 : 5)) throw Error('Bu iş günü açık değil.');
+    if (day !== current.days.length + 1 || day > 20) throw Error('Bu iş günü açık değil.');
   }
 
   return {
@@ -105,7 +105,7 @@ export function openOfficeProgress(readPC, writePC, key = 'buro') {
       checkDay(day);
       if (result?.ok !== true || result.day !== day) throw Error('Teslim henüz doğrulanmadı.');
       const summary = { day, hints: current.hints, completed: Date.now() };
-      if (monthly(key)) {
+      if (!firstWeek(key,day)) {
         if (day === 1 && key==='muhasebe') summary.bank0=result.bank0;
         if (day === 1 && key==='site') summary.fee=result.fee;
         if (day === 1 && key==='otel') summary.rate=result.rate;

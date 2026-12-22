@@ -1,16 +1,23 @@
 import assert from 'node:assert/strict';
 import {scenario} from './site-test.mjs';
 
-export async function runSite({page,click,key,input,title,wait,reload}) {
+export async function runSite({page,click,key,input,title,wait,reload},continuation) {
   const accounting=process.argv.includes('--muhasebe');
   const hotel=process.argv.includes('--otel');
-  const role=hotel?'otel':accounting?'muhasebe':'site',firm=hotel?'202':accounting?'Atlas':'Koru';
+  const role=continuation||(hotel?'otel':accounting?'muhasebe':'site'),firm=role==='buro'?'Yel':role==='magaza'?'Kent':hotel?'202':accounting?'Atlas':'Koru';
   const {cases}=scenario(accounting?18000:1000,firm,role);
   const read=()=>page.evaluate(role=>JSON.parse(localStorage.getItem('bilgisayar-dersleri.v2')).sim[role],role);
-  await click('.job-card.'+role);
+  if(!continuation) await click('.job-card.'+role);
+  const previous=continuation?(await read()).days.slice(0,5):null;
   for(const [index,{job,first,answers,mail,last}] of cases.entries()) {
-    const day=index+1;
+    const day=index+(continuation?6:1);
     await wait(job.title);
+    if(day===6 && continuation) {
+      await click('.cm-desk nav button:nth-child(2)');
+      await page.waitForSelector('.cm-desk article table');
+      await click('.cm-desk nav button:first-child');
+      if(process.env.JOB_SCREEN) await page.screenshot({path:process.env.JOB_SCREEN+'.'+role+'.png'});
+    }
     if(day===1) {
       if(process.env.JOB_SCREEN) await page.screenshot({path:process.env.JOB_SCREEN+'.start.png'});
       await click('.cm-desk form button');
@@ -50,14 +57,17 @@ export async function runSite({page,click,key,input,title,wait,reload}) {
         await click('td[data-a=D1] .xl-fb');
         await click('.xl-flist input[value="0"]');
         await click('.xl-fok');
-        await wait(hotel?'İki açık folio':accounting?'İki açık':'Dört borçlu');
+        await wait(continuation?'Doğru satırlar':hotel?'İki açık folio':accounting?'İki açık':'Dört borçlu');
       }
     }
     if(first.sheet) await fillSheet();
-    if(job.archive) await page.evaluate(()=>{
-      const fs=DERS.desk.fs;
-      fs.compress([fs.find('docs','Ocak kapanış').id],'docs','Ocak.zip');
-    });
+    if(job.archive) {
+      await click('[data-tool=explorer]');
+      await click('.ex [data-go=docs]');
+      const id=await page.evaluate(()=>DERS.desk.fs.find('docs','Ocak kapanış').id);
+      await page.click('.ex-item[data-id="'+id+'"]',{button:'right'});
+      await click('.dk-menu [data-cmd=compress]');
+    }
     if(job.doc) {
       await click('[data-tool=word]');
       await click('.wd-page');
@@ -83,7 +93,7 @@ export async function runSite({page,click,key,input,title,wait,reload}) {
     if(job.sheet && !first.sheet) await fillSheet();
     if(job.slides) {
       await click('[data-tool=slides]');
-      await title(hotel?'Mavi Kıyı Otel':accounting?'Ufuk Ofis':'Çamlık Sitesi');
+      await title(role==='buro'?'Yıldız Ticaret':role==='magaza'?'Çınar Market':hotel?'Mavi Kıyı Otel':accounting?'Ufuk Ofis':'Çamlık Sitesi');
       await key('KeyM');
       await title('Giderler');
       await click('.pp-tabs [data-tab=insert]');
@@ -117,6 +127,20 @@ export async function runSite({page,click,key,input,title,wait,reload}) {
     }
     await reload();
     assert.equal(await page.$eval('.w11ml-body',el=>el.value),mail.body);
+    if(continuation && day===6){
+      await page.$eval('.w11ml-to',el=>el.value='yanlis@ornek.com');
+      await click('.w11ml-send');
+      await wait('Alıcıları kontrol edin');
+      assert.equal((await read()).days.length,5);
+      await click('.w11ml-new');
+      await page.type('.w11ml-to',mail.to);
+      await page.type('.w11ml-subj',mail.subject);
+      await page.focus('.w11ml-body');
+      await page.keyboard.sendCharacter(mail.body);
+      await click('.w11ml-attach');
+      await click('.dlg-side [data-folder=docs]');
+      await click('.dlg-files [data-file="'+mail.attachments[0].name+'"]',2);
+    }
     await click('.w11ml-send');
     await wait(day+' / 20 gün tamamlandı');
     assert.equal((await read()).days.length,day);
@@ -125,7 +149,9 @@ export async function runSite({page,click,key,input,title,wait,reload}) {
   }
   await reload();
   await wait('Başarı belgesini yazdır');
+  if(process.env.JOB_SCREEN) await page.screenshot({path:process.env.JOB_SCREEN+'.'+role+'.end.png'});
   assert.equal((await read()).days[8][hotel?'room':'firm'],firm);
+  if(previous) assert.deepEqual((await read()).days.slice(0,5),previous);
   await page.evaluate(()=>{window.print=()=>{window.printed=document.querySelector('#printCard').textContent;};});
   await click('[data-print]');
   assert.match(await page.evaluate(()=>window.printed),new RegExp(firm));

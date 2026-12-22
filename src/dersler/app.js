@@ -1,5 +1,5 @@
 import { mountMonth,siteStatus } from './simulasyon/site/ekran.js';
-import { mountOffice, officeStatus, pilotComplete } from './simulasyon/ekran.js';
+import { mountOffice } from './simulasyon/ekran.js';
 import { pcProfile } from './profil.js';
 import {
   student, school, fetchOzet, flush, updateRemoteField,
@@ -126,7 +126,8 @@ function route() {
     hideGuide(false);
     const key=location.hash.slice(4);
     const args=[getDesk(),profile.openOffice(key),$('#guide'),()=>hideGuide(false),who];
-    office = ['site','muhasebe','otel'].includes(key) ? mountMonth(...args,key) : mountOffice(...args,market);
+    const firstWeek=(key==='buro'||market) && args[1].state().days.length<5;
+    office = firstWeek ? mountOffice(...args,market,route) : mountMonth(...args,key);
     return;
   }
   const m = location.hash.match(/^#ders\/(.+)$/);
@@ -193,7 +194,7 @@ function pcOzetTable(items, isAdmin = false) {
     <tbody>${items
       .map(({ id, ad, sinif, pc, zaman }) => {
         const st = pc || {};
-        const job = [officeStatus(st.sim?.buro), officeStatus(st.sim?.magaza,true), siteStatus(st.sim?.site), siteStatus(st.sim?.muhasebe,'muhasebe'), siteStatus(st.sim?.otel,'otel')]
+        const job = [siteStatus(st.sim?.buro,'buro'), siteStatus(st.sim?.magaza,'magaza'), siteStatus(st.sim?.site), siteStatus(st.sim?.muhasebe,'muhasebe'), siteStatus(st.sim?.otel,'otel')]
           .filter(Boolean).map(label => '<small class="job-label">'+esc(label)+'</small>').join('');
         const doneCount = allCore.filter((l) => isDone(l, st)).length;
         const cls = doneCount === allCore.length ? 'full' : doneCount ? 'part' : '';
@@ -946,10 +947,9 @@ function renderHome() {
     ['muhasebe', 'Ufuk Ofis', 'Ön muhasebe', muhasebe],
     ['otel', 'Mavi Kıyı Otel', 'Otel resepsiyonu', otel],
   ].map(([key,brand,role,state]) => {
-    const monthly=['site','muhasebe','otel'].includes(key);
-    const finished = state?.days.length === (monthly?20:5) || (key === 'buro' && pilotComplete(state));
+    const finished = state?.days.length === 20;
     return `<a class="job-card ${key}" href="#is/${key}"><span><b>${role}</b>
-      <small>${brand} · ${esc(monthly ? siteStatus(state,key) || '20 iş günü · 4 hafta' : officeStatus(state,key==='magaza') || '5 iş günü')}</small></span>
+      <small>${brand} · ${esc(siteStatus(state,key) || '20 iş günü · 4 hafta')}</small></span>
       <strong>${finished ? 'Özeti gör' : state ? 'Devam et' : 'İşe başla'} →</strong></a>`;
   }).join('');
   const card = `<section class="job-list"><h2>İş Hayatı Simülasyonu</h2>${cards}</section>`;

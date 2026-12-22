@@ -33,7 +33,7 @@ export function prepare(fs,job,l,days) {
 export const chart = l=>l.chart||[['Hizmet',3400],['Tüketim',2100],['Bakım',l.repair],['Banka',60]];
 function restricted(job,text,document=false) {
   if (job.forbidden?.some(v=>has(text,v))) return 'İptal edilen bilgi veya başka bir talep var. Güncel kaydı kullanın.';
-  if (job.accounting || job.hotel) return '';
+  if (job.accounting || job.hotel || job.extended) return '';
   if (job.privateUnit || job.archive || job.out.bcc.length || job.forbidden?.includes('K18')) {
     const allowed = document ? null : job.privateUnit;
     if (units.some(u=>u!==allowed && has(text,u)) || residents.some(n=>normal(text).split(/[^a-zçşöüğ]+/).includes(normal(n))))
@@ -77,7 +77,7 @@ export function assess(fs,job,l,days,state,mail) {
     const error = verifySheet(job.sheet,table?.content?.cells);
     if (error) return fail(error);
   }
-  if (job.filter && !state.filtered) return fail(job.hotel?'Kalan sütununda sadece R12 ve R13 görünecek şekilde filtreleyin.':job.accounting?'Açıklar tablosunda iki açık hesabı filtreleyin.':'Excel’de Kalan sütununu yalnızca borçlu dört daire görünecek şekilde filtreleyin.');
+  if (job.filter && !state.filtered) return fail(job.extended?'D sütunundan sıfır değerlerini filtreleyin.':job.hotel?'Kalan sütununda sadece R12 ve R13 görünecek şekilde filtreleyin.':job.accounting?'Açıklar tablosunda iki açık hesabı filtreleyin.':'Excel’de Kalan sütununu yalnızca borçlu dört daire görünecek şekilde filtreleyin.');
   let pdf;
   if (job.doc) {
     const docs = pick('pdf');

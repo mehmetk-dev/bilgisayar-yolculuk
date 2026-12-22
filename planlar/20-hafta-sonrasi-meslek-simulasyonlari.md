@@ -6,11 +6,11 @@
 
 **Çamlık Sitesi** · [20 iş günü ve öğretmen kılavuzu](camlik-sitesi-yoneticisi.md). Dört haftalık senaryo `#is/site` üzerinden açılır ve `pc.sim.site` altında saklanır.
 
-**Çınar Market** · [Mağaza sorumlusu kılavuzu ve teslim anahtarı](cinar-market-magaza-sorumlusu.md) eklendi. Beş iş günü `#is/magaza` adresinden açılır. Mağaza ilerlemesi `pc.sim.magaza` altında, büro ilerlemesi `pc.sim.buro` altında saklanır.
+**Çınar Market** · [Mağaza sorumlusu kılavuzu ve teslim anahtarı](cinar-market-magaza-sorumlusu.md) eklendi. 20 iş günü `#is/magaza` adresinden açılır. Mağaza ilerlemesi `pc.sim.magaza` altında, büro ilerlemesi `pc.sim.buro` altında saklanır.
 
-**Yıldız Ticaret** · İlk iki gün hazır. S4 sınıf gözlemi beklenirken 3–5. günler isteğe bağlı önizleme olarak eklendi. İkinci günün özetinde **3. güne başla · Önizleme** düğmesi görünür. [Dersleri açın](../dist/index.html) ve **İş Hayatı Simülasyonu → İşe başla** kartını seçin. Doğrudan açmak için dersler adresinin sonuna `#is/buro` ekleyin.
+**Yıldız Ticaret** · [Büro personeli için 20 gün ve teslim anahtarı](yildiz-ticaret-buro.md). [Dersleri açın](../dist/index.html#is/buro). İlk hafta kayıtları korunur. Beş günü bitirenler 6. günden devam eder.
 
-**Test kapsamı** · `npm run test:simulasyon` uygulamayı derler, kayıt ve teslim kurallarını sınar, benzetilmiş okul sunucusuna iki oturumla bağlanır ve Chromium’da beş mesleğin toplam yetmiş gününü oynatıp yazdırma görünümünü sınar. Chromium başka konumdaysa `CHROME_BIN` değişkeniyle yolunu verin. Canlı Supabase’e test verisi gönderilmedi. Word, PDF ve ek içeren tarayıcı örneğinde ikinci gün taslağı 2.028 bayt ölçüldü. Bu değer her öğrenci için sabit değildir.
+**Test kapsamı** · `npm run test:simulasyon` uygulamayı derler, kayıt ve teslim kurallarını sınar, benzetilmiş okul sunucusuna iki oturumla bağlanır ve Chromium’da beş mesleğin toplam yüz gününü oynatıp yazdırma görünümünü sınar. Chromium başka konumdaysa `CHROME_BIN` değişkeniyle yolunu verin. Canlı Supabase’e test verisi gönderilmedi. Word, PDF ve ek içeren tarayıcı örneğinde ikinci gün taslağı 2.028 bayt ölçüldü. Bu değer her öğrenci için sabit değildir.
 
 **Kayıt sınırları** · Gün içinde klasör ve belge konumları, duyuru metni, logo referansı, etkin Word taslağı, Excel hücreleri, slayt metin ve grafikleri, haftalık arşiv, bir e-posta taslağı ve ekleri saklanır. Gelişmiş Office biçimlendirmeleri, pencere konumları ve tüm yazışma geçmişi saklanmaz. Alıştırmada yalnızca kurgusal veriler kullanılmalıdır. Öğretmen özeti ders yüzdesinden bağımsız olarak günü, toplam ipucunu ve son teslim sorununu gösterir.
 
@@ -30,7 +30,7 @@
 | --- | --- | --- | --- |
 | **Faz 1 (Prototip)** | Yıldız Ticaret (Büro) · 1. ve 2. iş günü | 45–75 dakika | Sınıfta en az 2–3 mezun öğrenciyle gözlem |
 | **Faz 2** | Yıldız Ticaret (Büro) · 3, 4 ve 5. iş günleri | +90–120 dakika | Faz 1'de yanlış reddedilen teslim kalmaması |
-| **Faz 3** | 4 ek meslek (Mağaza, Apartman Yönetimi, Otel, Ön Muhasebe) | 5 + 20 + 20 + 20 iş günü | Ortak görev motorunun Faz 2'de oturması |
+| **Faz 3** | 4 ek meslek (Mağaza, Apartman Yönetimi, Otel, Ön Muhasebe) | 4 × 20 iş günü | Ortak görev motorunun Faz 2'de oturması |
 
 ---
 
@@ -91,9 +91,9 @@ Ana sayfada mevcut 20 haftalık müfredat, haftalık uygulama sınavları ve kur
 
 ---
 
-## 3. Faz 2 — Yıldız Ticaret'i 5 İş Gününe Tamamlama
+## 3. Faz 2 — Yıldız Ticaret’in ilk haftası
 
-Önizleme üç yeni iş günü içerir. İlk iki günün mevcut kayıtları korunur. Öğrenci isterse ikinci günün özetinden derslere dönebilir.
+Bu bölüm ilk beş günü açıklar. İlk iki günün mevcut kayıtları korunur. Öğrenci isterse ikinci günün özetinden derslere dönebilir.
 
 | Gün | Senaryo özeti | Ölçülen beceriler (mevcut uygulamalarla) | Otomatik bitiş koşulu |
 | --- | --- | --- | --- |
@@ -108,18 +108,18 @@ Klavye (`15 × 450`), Fare (`24 × 250`), Monitör (`8 × 4500`), Kulaklık (`12
 
 ---
 
-### Önizlemede teslimler nasıl denetleniyor?
+### İlk hafta teslimleri nasıl denetleniyor?
 
 - **3. gün** · Tablo kaydedildiğinde D2–D8 formülleri iki farklı veri kümesiyle sınanır. İlk hesaplama doğruysa düzeltme iletisi gelir. Son teslimde gönderilen Excel ekinin 25 fare, 81.400 TL toplam ve 16.280 TL ortalama içermesi gerekir.
 - **4. gün** · Şüpheli fatura Önemsiz klasörüne taşınır. Öğrenci Teklif.docx dosyasını geri yükler. Ege Ofis’e gönderilen PDF’de 10 klavye, 480 TL birim fiyat ve 4.800 TL toplam aranır.
-- **5. gün** · Belgeler → Hafta içinde öğrencinin önceki iki teslimi bulunur. Sunu’da ikinci slaytta Ekle → Grafik → Satış tablosundan al komutu tutarları bu tablodan okur. Gönderilen üç slayt, grafikteki beş tutar ve ZIP içindeki iki dosya denetlenir. Gün sonunda tek sayfalık belge ve beceri karnesi yazdırılabilir.
+- **5. gün** · Belgeler → Hafta içinde öğrencinin önceki iki teslimi bulunur. Sunu’da ikinci slaytta Ekle → Grafik → Satış tablosundan al komutu tutarları bu tablodan okur. Gönderilen üç slayt, grafikteki beş tutar ve ZIP içindeki iki dosya denetlenir. Hafta özeti ve 6. gün açılır.
 
 ## 4. Faz 3 — Ek meslekler
 
 Mağaza sorumlusu, site yöneticisi, ön muhasebe ve otel resepsiyonu uygulandı.
 
 1. **Apartman / Site Yöneticisi (Çamlık Sitesi · 20 gün · Uygulandı):** Aidat tablosunda ödemeyenleri filtreleme (`Excel`), genel kurul duyurusu hazırlama (`Word` → `PDF`), gelir-gider özetini komşulara `Gizli (Bcc)` ile kişisel verileri ifşa etmeden gönderme (`E-posta`).
-2. **Mağaza Sorumlusu (Çınar Market · Orta · Uygulandı):** Stok listesinde mükerrer barkodu temizleme ve azalan ürünleri filtreleme (`Excel`), indirim afişi hazırlama (`Word`), iade tutarını düşüp haftalık net satış raporu gönderme (`Excel` + `E-posta`).
+2. **Mağaza Sorumlusu (Çınar Market · 20 gün · Uygulandı):** Stok listesinde mükerrer barkodu temizleme ve azalan ürünleri filtreleme (`Excel`), indirim afişi hazırlama (`Word`), iade tutarını düşüp haftalık net satış raporu gönderme (`Excel` + `E-posta`).
 3. **Ön Muhasebe (Ufuk Ofis · 20 gün · Uygulandı):** Gelir-gider mutabakatında hatalı satırı bulma, KDV/oran hesaplı teklif taslağını PDF yapma, vadesi geçen müşteriye nazik hatırlatma postası gönderme.
 4. **Otel Resepsiyonu (Mavi Kıyı Otel · 20 gün · Uygulandı)** Oda takvimi, grup girişi, oda taşıma, uçuş değişikliği, acente komisyonu ve vardiya kapanışı.
 
@@ -148,14 +148,14 @@ Simülasyon mevcut sistemi bozmadan, en az yeni kodla şu dosyalara bağlanır:
 - Her gün işin gidişine göre bir mesaj veya değişiklik gelsin. Öğrenci aynı anda tek işe odaklansın.
 - S2’de `mail-send` olayındaki kimlikle gönderilen iletiyi bulup ekin o andaki içeriğini kontrol edin. Sonradan değişen Word belgesi veya aynı adlı yeni bir PDF eski eki geçerli kılmamalı.
 - S1 taslaklarında metin, dosya konumu ve logo referansı tutulur. S2’de bunları sanal masaüstüne geri yükleyip iki gerçek oturumda ayrıca deneyin.
-- Beşinci günün sonunda yazdırılabilir bir başarı belgesi ve beceri karnesi sunun.
+- 20. günün sonunda yazdırılabilir bir başarı belgesi ve beceri karnesi sunun.
 
 ## 6. Uygulama sırası ve kabul ölçütleri
 
 1. **S1 — Kayıt ve Checkpoint altyapısı:** `store.sim` veri yapısı, `okul.js` içinde `mergeField` desteği, aynı bilgisayarda iki farklı öğrenci arasında simülasyon dosyalarının karışmadığının doğrulanması.
 2. **S2 — Görev kabuğu ve Yıldız Ticaret 1–2. Gün:** Ana sayfa kartı, sol görev/ipucu çekmecesi, **Bu günü baştan başlat** sıfırlama düğmesi, 1. gün klasörleme kontrolü ve 2. gün Word → PDF → E-posta teslim döngüsü.
 3. **S3 — Otomatik doğrulama testi:** `tools/` altında hem doğru teslimleri (farklı taşıma/kaydetme yollarıyla) hem de eksik teslimlerde dönen iş arkadaşı mesajlarını doğrulayan hızlı test betiği (`node build.mjs` dahil).
-4. **S4 — Sınıf gözlemi sonrası Faz 2'ye geçiş:** 2–3 mezun öğrencinin takıldığı yerler ve yanlışlıkla reddedilen geçerli çözümler düzeltildikten sonra 3–5. günlerin önizlemeden çıkarılması.
+4. **S4 — Sınıf gözlemi** · 2–3 mezun öğrenciyle teslim koşullarını ve ipuçlarını sınayın.
 
 ### Faz 1 Kabul Ölçütleri
 - [x] Simülasyona girip çıkmak öğrencinin 20 haftalık ders, sınav ve test yüzdesini değiştirmez.
@@ -184,4 +184,4 @@ Denemeyi 20 haftayı bitirmiş 2–3 öğrenciyle yapın. Her öğrenci kendi s�
 - [ ] Öğretmen ekranında gün, ipucu sayısı ve son sorunu öğrenci ekranıyla karşılaştırın.
 - [ ] En az iki katılımcının gözlemlerini kaydedin. Hatalı retleri tekrarlanabilir testlere dönüştürüp düzeltin.
 
-3–5. günleri önizlemeden çıkarma kararı sınıf gözleminden sonra verilecek. Bu deneme için öğrenci adı, gerçek e-posta adresi veya belge içeriği kaydetmeyin.
+Bu deneme için öğrenci adı, gerçek e-posta adresi veya belge içeriği kaydetmeyin.

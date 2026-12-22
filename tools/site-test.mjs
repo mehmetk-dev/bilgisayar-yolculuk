@@ -5,18 +5,25 @@ import vm from 'node:vm';
 
 const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),contents:
   ['site/defter','site/gunler','site/teslim','site/tablolar','buro','kayit'].map(f=>"export * from './src/dersler/simulasyon/"+f+".js';").join('\n')+
-  "export * as hotel from './src/dersler/simulasyon/otel/defter.js';export * as hotelJobs from './src/dersler/simulasyon/otel/gunler.js';export * as finance from './src/dersler/simulasyon/muhasebe/defter.js';export * as tasks from './src/dersler/simulasyon/muhasebe/gunler.js';export { VFS } from './src/dersler/vfs.js';"},format:'iife',globalName:'site',bundle:true,write:false});
+  "export * as extra from './src/dersler/simulasyon/devam/defter.js';export * as buro from './src/dersler/simulasyon/devam/buro.js';export * as magaza from './src/dersler/simulasyon/devam/magaza.js';export * as hotel from './src/dersler/simulasyon/otel/defter.js';export * as hotelJobs from './src/dersler/simulasyon/otel/gunler.js';export * as finance from './src/dersler/simulasyon/muhasebe/defter.js';export * as tasks from './src/dersler/simulasyon/muhasebe/gunler.js';export { VFS } from './src/dersler/vfs.js';"},format:'iife',globalName:'site',bundle:true,write:false});
 const ctx={structuredClone,Blob,document:new JSDOM('').window.document};
 vm.runInNewContext(outputFiles[0].text,ctx);
 const {prepare,assess,review,chart,verifySheet,seed,snapshot,VFS,openOfficeProgress,mergeSim}=ctx.site;
 export function scenario(fee,firm,key='site') {
   const accounting=key==='muhasebe',hotel=key==='otel';
-  const {ledger}=hotel?ctx.site.hotel:accounting?ctx.site.finance:ctx.site;
-  const {assignment}=hotel?ctx.site.hotelJobs:accounting?ctx.site.tasks:ctx.site;
+  const legacy=key==='buro'||key==='magaza';
+  const {ledger}=legacy?(key==='buro'?ctx.site.extra.office:ctx.site.extra.market):hotel?ctx.site.hotel:accounting?ctx.site.finance:ctx.site;
+  const {assignment}=legacy?ctx.site[key]:hotel?ctx.site.hotelJobs:accounting?ctx.site.tasks:ctx.site;
   let pc={sim:{buro:{days:[]},magaza:{days:[]}}},peak=0;
   const open=()=>openOfficeProgress(()=>pc,s=>{pc=structuredClone(s);},key);
   const cases=[];
-  for(let day=1;day<=20;day++) {
+  if(legacy) {
+    const values=[[12,9,7,10],[12,6,12,8],[96,135],[192,9],[3348]];
+    const days=values.map((v,i)=>({day:i+1,hints:i===1?1:0,completed:100+i,...(key==='magaza'?{values:v}:{})}));
+    if(key==='buro') days[2].cells={D7:'=81400'};
+    pc.sim[key]={days,draft:{},revision:12,attempt:0,updated:200,hints:0,issue:''};
+  }
+  for(let day=legacy?6:1;day<=20;day++) {
     let p=open();
     const {days}=p.state(),l=ledger(days,fee),first=assignment(day,l,firm),job=assignment(day,l,firm,true),fs=new VFS();
     if(hotel) {
@@ -49,7 +56,7 @@ export function scenario(fee,firm,key='site') {
       assert.ok(verifySheet(t,{...c,[t.checks[0][0]]:'=0'}));
     }
     if(job.doc) fs.write('docs','Not.pdf',{format:'pdf',html:job.doc.terms.join(' · ')});
-    if(job.slides) fs.write('docs','Ocak.pptx',{slides:[{title:hotel?'Mavi Kıyı Otel':accounting?'Ufuk Ofis':'Çamlık Sitesi'},{title:'Gider',chart:{type:'bar',data:chart(l)}},{title:[l.received,l.expense,l.cash].join(' · ')}]});
+    if(job.slides) fs.write('docs','Ocak.pptx',{slides:[{title:legacy?l.brand:hotel?'Mavi Kıyı Otel':accounting?'Ufuk Ofis':'Çamlık Sitesi'},{title:'Gider',chart:{type:'bar',data:chart(l)}},{title:[l.received,l.expense,l.cash].join(' · ')}]});
     if(job.archive) {
       const id=fs.find('docs','Ocak kapanış').id;
       const z=fs.compress([id],'docs','Ocak.zip');
@@ -68,9 +75,9 @@ export function scenario(fee,firm,key='site') {
     p=open();
     seed(fs,day,p.state().draft,false);
     assert.ok(check({ ...mail,cc:to }).error);
-    if((accounting||hotel) && job.forbidden?.length) assert.ok(check({...mail,body:mail.body+' '+job.forbidden[0]}).error);
+    if((legacy||accounting||hotel) && job.forbidden?.length) assert.ok(check({...mail,body:mail.body+' '+job.forbidden[0]}).error);
     if(job.filter) assert.ok(assess(fs,job,l,days,{...state,filtered:false},mail).error);
-    if(!hotel && !accounting && (job.privateUnit||job.archive)) assert.ok(check({...mail,body:mail.body+' B3'}).error);
+    if(!legacy && !hotel && !accounting && (job.privateUnit||job.archive)) assert.ok(check({...mail,body:mail.body+' B3'}).error);
     if(first.pending) {
       const stale=structuredClone(mail);
       stale.attachments[0].content.html=first.doc.terms.join(' · ');
@@ -90,7 +97,19 @@ export function scenario(fee,firm,key='site') {
     cases.push({job,first,answers:state.answers,mail,last:[l.received,l.expense,l.cash].join(' · ')});
   }
   const end=ledger(pc.sim[key].days);
-  if(hotel) {
+  if(legacy) {
+    assert.equal(pc.sim[key].days.length,20);
+    assert.equal(pc.sim[key].days[1].hints,1);
+    assert.equal(end.firm.name,firm);
+    if(key==='buro'){
+      assert.equal(end.received,4800);
+      assert.equal(end.cash,firm==='Ok'?1470:1590);
+    } else {
+      assert.equal(end.net,6738);
+      assert.deepEqual([...end.stock],[firm==='Kent'?10:8,4,4,8]);
+      assert.equal(end.cash,firm==='Kent'?4378:4458);
+    }
+  } else if(hotel) {
     assert.equal(end.received,32*fee+8940+(firm==='202'?1200:0));
     assert.equal(end.expense,600+fee/5);
     assert.equal(end.cash,end.received-end.expense);
@@ -127,4 +146,9 @@ if(process.argv[1].endsWith('site-test.mjs')) for(const bank of [18000,19000,200
 if(process.argv[1].endsWith('site-test.mjs')) for(const rate of [1000,1100,1200]) for(const room of ['201','202']) {
   const {peak}=scenario(rate,room,'otel');
   console.log('Otel',rate,room,'20 gün geçti, en büyük kayıt',peak,'bayt');
+}
+
+if(process.argv[1].endsWith('site-test.mjs')) for(const [key,firms] of [['buro',['Yel','Ok']],['magaza',['Ova','Kent']]]) for(const firm of firms) {
+  const {peak}=scenario(null,firm,key);
+  console.log(key,firm,'5. gün kaydından 20. güne geçti, en büyük kayıt',peak,'bayt');
 }
