@@ -177,39 +177,42 @@ export async function runLessons({ page, wait, errors }) {
         assert.equal(D.idx, 2);
       }
       if (no === 4) {
-        for (let i = 0; i < 5; i++) {
-          const b = q('#scene .at-extra > button');
-          const ports = [
-            'HDMI',
-            'Ses çıkışı',
-            'USB-A',
-            'Ethernet',
-            'RAM yuvası',
-            'İşlemci soketi',
-            'SATA',
-            'USB-A',
-            'Sistem yazılımı',
-            'Uygulama yazılımı',
-          ];
-          const ix = [
-            'HDMI kablosu',
-            'Kulaklık (3,5 mm)',
-            'USB-A fare',
-            'Ağ kablosu',
-            'Bellek modülü',
-            'İşlemci',
-            'Sabit disk (SSD)',
-            'Harici yazıcı',
-            'Windows 11',
-            'Kelime İşlemci (Word)',
-          ].indexOf(b.textContent);
-          b.click();
-          qa('#scene .at-sayfa button')
-            .find((x) => x.textContent === ports[ix])
-            .click();
+        const connections = [
+          ['HDMI kablosu', 'HDMI'],
+          ['Kulaklık (3,5 mm)', 'Ses çıkışı'],
+          ['USB-A fare', 'USB-A'],
+          ['Ağ kablosu', 'Ethernet'],
+          ['Bellek modülü', 'RAM yuvası'],
+          ['İşlemci', 'İşlemci soketi'],
+          ['Sabit disk (SSD)', 'SATA'],
+          ['Harici yazıcı', 'USB-A'],
+          ['Windows 11', 'Sistem yazılımı'],
+          ['Kelime İşlemci (Word)', 'Uygulama yazılımı'],
+        ];
+        assert.equal(D.lesson.steps.length, connections.length + 2);
+        for (const [device, port] of connections) {
+          assert.equal(q('#scene .hw3d-pill b')?.textContent, device);
+          const options = qa('#scene .hw3d-opt');
+          assert.equal(options.length, 3, device);
+          const correct = options.find((option) => option.dataset.opt === port);
+          assert(correct, `${device} → ${port}`);
+          click('#scene button[type=submit]');
+          assert(!D.done, `${device}: seçim yapmadan tamamlandı`);
+          assert(q('#scene .at-hata').textContent.trim());
+          const wrong = options.find((option) => option !== correct);
+          wrong.click();
+          click('#scene button[type=submit]');
+          assert(!D.done, `${device}: yanlış bağlantı kabul edildi`);
+          assert(q('#scene .at-hata').textContent.trim());
+          correct.click();
+          assert.equal(correct.getAttribute('aria-pressed'), 'true');
+          assert.equal(wrong.getAttribute('aria-pressed'), 'false');
           click('#scene button[type=submit]');
           await next();
         }
+        assert(D.lesson.steps[D.idx].final);
+        assert.equal(q('.exam-score strong')?.textContent, '100 / 100');
+        assert.equal(qa('.exam-score ~ table.rep tr').length, connections.length);
       }
     });
   await test('mail', async () => {
