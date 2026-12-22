@@ -4,7 +4,7 @@ import { offers, units } from './defter.js';
 
 // Etkin tabloda verilen veriyi koru. Sonuçları hem asıl tabloyla hem de
 // girdileri değiştirilmiş bir kopyayla sına. Hücre yazım biçimi serbest.
-function grid(name, rows, rules) {
+export function grid(name, rows, rules) {
   const cells = {}, checks = [];
   rows.forEach((row,i)=>{
     row.forEach((v,j)=>{ if (v!=null) cells['ABCDEFG'[j]+(i+1)]=String(v); });
@@ -13,7 +13,7 @@ function grid(name, rows, rules) {
   return {name:name+'.xlsx',cells,checks};
 }
 const plus = r=>'B'+r+'+C'+r, minus = r=>'B'+r+'-C'+r;
-function total(t, col, label='Toplam') {
+export function total(t, col, label='Toplam') {
   const end = Math.max(...t.checks.map(([a])=>+a.slice(1)));
   t.cells['A'+(end+1)]=label;
   t.checks.push([col+(end+1),'TOPLA('+col+'2:'+col+end+')']);

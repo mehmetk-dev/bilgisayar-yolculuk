@@ -76,3 +76,10 @@
 .cm-fields input,.cm-fields select { font:inherit; padding:7px; border:1px solid #94ada8; border-radius:5px; background:white; color:#17384b; min-width:0 }
 .cm-fields [aria-invalid=true] { border:2px solid #b23f27 }
 .cm-desk [role=alert] { color:#932e1a }
+#home .job-card.muhasebe,.muhasebe .job-head,.cm-desk.muhasebe header { background:#283962; color:#fff1c5 }
+.cm-desk.muhasebe { color:#223555 }
+.cm-desk.muhasebe .cm-balances { background:#edf1fd; font-variant-numeric:tabular-nums }
+.cm-desk.muhasebe button[aria-pressed=true],.cm-desk.muhasebe form button,.job-panel.muhasebe .primary { background:#354d93; border-color:#354d93 }
+.cm-desk.muhasebe td:not(:first-child) { text-align:right }
+.camlik .job-tools button { flex:1 1 auto; white-space:nowrap }
+.camlik .job-tools [data-tool=workshop] { flex-basis:100% }

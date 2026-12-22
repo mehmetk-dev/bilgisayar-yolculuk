@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import {scenario} from './site-test.mjs';
 
 export async function runSite({page,click,key,input,title,wait,reload}) {
-  const {cases}=scenario(1000,'Koru');
-  const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('bilgisayar-dersleri.v2')).sim.site);
-  await click('.job-card.site');
+  const accounting=process.argv.includes('--muhasebe');
+  const role=accounting?'muhasebe':'site',firm=accounting?'Atlas':'Koru';
+  const {cases}=scenario(accounting?18000:1000,firm,role);
+  const read=()=>page.evaluate(role=>JSON.parse(localStorage.getItem('bilgisayar-dersleri.v2')).sim[role],role);
+  await click('.job-card.'+role);
   for(const [index,{job,first,answers,mail,last}] of cases.entries()) {
     const day=index+1;
     await wait(job.title);
@@ -35,7 +37,7 @@ export async function runSite({page,click,key,input,title,wait,reload}) {
         await click('td[data-a=D1] .xl-fb');
         await click('.xl-flist input[value="0"]');
         await click('.xl-fok');
-        await wait('Dört borçlu');
+        await wait(accounting?'İki açık':'Dört borçlu');
       }
     }
     if(job.archive) await page.evaluate(()=>{
@@ -66,7 +68,7 @@ export async function runSite({page,click,key,input,title,wait,reload}) {
     }
     if(job.slides) {
       await click('[data-tool=slides]');
-      await title('Çamlık Sitesi');
+      await title(accounting?'Ufuk Ofis':'Çamlık Sitesi');
       await key('KeyM');
       await title('Giderler');
       await click('.pp-tabs [data-tab=insert]');
@@ -108,8 +110,8 @@ export async function runSite({page,click,key,input,title,wait,reload}) {
   }
   await reload();
   await wait('Başarı belgesini yazdır');
-  assert.equal((await read()).days[8].firm,'Koru');
+  assert.equal((await read()).days[8].firm,firm);
   await page.evaluate(()=>{window.print=()=>{window.printed=document.querySelector('#printCard').textContent;};});
   await click('[data-print]');
-  assert.match(await page.evaluate(()=>window.printed),/Koru/);
+  assert.match(await page.evaluate(()=>window.printed),new RegExp(firm));
 }

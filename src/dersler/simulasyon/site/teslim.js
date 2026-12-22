@@ -30,9 +30,10 @@ export function prepare(fs,job,l,days) {
     for (const {record} of days.slice(16,19)) fs.write(id,record.name,rebuild(record));
   }
 }
-export const chart = l=>[['Hizmet',3400],['Tüketim',2100],['Bakım',l.repair],['Banka',60]];
+export const chart = l=>l.chart||[['Hizmet',3400],['Tüketim',2100],['Bakım',l.repair],['Banka',60]];
 function restricted(job,text,document=false) {
   if (job.forbidden?.some(v=>has(text,v))) return 'İptal edilen bilgi veya başka bir talep var. Güncel kaydı kullanın.';
+  if (job.accounting) return '';
   if (job.privateUnit || job.archive || job.out.bcc.length || job.forbidden?.includes('K18')) {
     const allowed = document ? null : job.privateUnit;
     if (units.some(u=>u!==allowed && has(text,u)) || residents.some(n=>normal(text).split(/[^a-zçşöüğ]+/).includes(normal(n))))
@@ -49,10 +50,10 @@ function checkDeck(doc,l) {
   const slides = doc?.slides;
   if (slides?.length!==3 || slides.some(s=>s.hidden)) return 'Üç görünür slayt kaydedin.';
   const [a,b,c] = slides;
-  if (!has(a.title,'Çamlık Sitesi')) return 'İlk slaytın başlığında site adı olmalı.';
+  if (!has(a.title,l.chart?'Ufuk Ofis':'Çamlık Sitesi')) return 'İlk slaytın başlığında kurum adı olmalı.';
   if (JSON.stringify(b.chart?.data)!==JSON.stringify(chart(l))) return 'İkinci slayta güncel gider grafiğini ekleyin.';
   const miss = missing([c.title,c.sub,c.body,c.body2].join(' '),[l.received,l.expense,l.cash]);
-  return miss?'Son slaytta tahsilat, gider ve kasa tutarlarını kontrol edin.':'';
+  return miss?'Son slaytta tahsilat, çıkış ve nakit tutarlarını kontrol edin.':'';
 }
 function validZip(file,days) {
   const z = file.content?.zip;
@@ -64,7 +65,7 @@ function validZip(file,days) {
 }
 export function assess(fs,job,l,days,state,mail) {
   const fail = error=>({error});
-  if (!state.reviewed) return fail('Önce yönetim masasında incelemeyi onaylayın.');
+  if (!state.reviewed) return fail('Önce çalışma masasında incelemeyi onaylayın.');
   const files = Object.values(fs.nodes).filter(n=>n.type==='file'&&!fs.isInside(n.id,'recycle'));
   const pick = ext=>files.filter(n=>n.name.toLowerCase().endsWith('.'+ext)).map(n=>readDoc(n.content,n.name));
   if (job.folders) for (const [i,[name,body]] of initial(l).entries()) {
@@ -76,7 +77,7 @@ export function assess(fs,job,l,days,state,mail) {
     const error = verifySheet(job.sheet,table?.content?.cells);
     if (error) return fail(error);
   }
-  if (job.filter && !state.filtered) return fail('Excel’de Kalan sütununu yalnızca borçlu dört daire görünecek şekilde filtreleyin.');
+  if (job.filter && !state.filtered) return fail(job.accounting?'Açıklar tablosunda iki açık hesabı filtreleyin.':'Excel’de Kalan sütununu yalnızca borçlu dört daire görünecek şekilde filtreleyin.');
   let pdf;
   if (job.doc) {
     const docs = pick('pdf');
@@ -88,7 +89,7 @@ export function assess(fs,job,l,days,state,mail) {
     if (!decks.some(d=>!checkDeck(d,l))) return fail(checkDeck(decks.at(-1),l));
   }
   if (job.archive && !files.some(f=>/\.zip$/i.test(f.name)&&validZip(f,days))) return fail('Ocak kapanış klasörünün üç özgün dosyasını birlikte ZIP yapın.');
-  if (job.pending && mail) return fail('Kurulun son değişikliğini bekleyin. Önce ilk PDF taslağını kontrol edin.');
+  if (job.pending && mail) return fail('Yöneticinin son değişikliğini bekleyin. Önce ilk PDF taslağını kontrol edin.');
   if (!mail) return {ready:true};
   const {to,bcc,terms,attachments} = job.out;
   const addresses = s=>splitAddrs(s).map(a=>a.toLowerCase()).sort().join(';');
@@ -110,5 +111,5 @@ export function assess(fs,job,l,days,state,mail) {
     if (error) return fail('Gönderilen ek → '+error);
     if (day===18 || (day===19 && ext==='pptx')) record=d;
   }
-  return {ok:true,day,fee:l.fee,firm:state.answers[2],record};
+  return {ok:true,day,fee:l.fee,bank0:l.bank0,firm:state.answers[2],record};
 }

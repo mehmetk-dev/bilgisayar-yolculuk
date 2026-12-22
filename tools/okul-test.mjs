@@ -178,7 +178,11 @@ for (let i = 0; i < 2; i++) {
     assert.equal(pc.qa('.cm-fields input')[0].value,'');
     assert.ok(pc.w.DERS.desk.fs.find('desktop','Devir fişi.docx'));
     pc.close();
-    console.log('İkinci tarayıcıda Yıldız Ticaret ve Çamlık Sitesi kayıtları ayrı ayrı geri geldi.');
+    pc = page('index', '#is/muhasebe');
+    assert.equal(pc.qa('.cm-fields input')[2].value,'10800');
+    assert.ok(pc.w.DERS.desk.fs.find('docs','Devir.xlsx'));
+    pc.close();
+    console.log('İkinci tarayıcıda büro, site ve ön muhasebe kayıtları ayrı ayrı geri geldi.');
     break;
   }
 
@@ -262,6 +266,15 @@ for (let i = 0; i < 2; i++) {
   field.dispatchEvent(new pc.w.Event('input',{bubbles:true}));
   pc.w.dispatchEvent(new pc.w.Event('pagehide'));
   await wait(650);
+  assert.equal(db['stu-1'].pc.v.sim.site.draft.site.answers[2],'B6');
+  pc.w.location.hash='#is/muhasebe';
+  await wait();
+  const account=pc.qa('.cm-fields input')[2];
+  account.value='10800';
+  account.dispatchEvent(new pc.w.Event('input',{bubbles:true}));
+  pc.w.dispatchEvent(new pc.w.Event('pagehide'));
+  await wait(650);
+  assert.equal(db['stu-1'].pc.v.sim.muhasebe.draft.muhasebe.answers[2],'10800');
   assert.equal(db['stu-1'].pc.v.sim.site.draft.site.answers[2],'B6');
   assert.equal(db['stu-1'].pc.v.sim.buro.issue,'PDF eki');
   pc.close();
