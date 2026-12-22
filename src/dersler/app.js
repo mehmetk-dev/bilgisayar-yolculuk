@@ -954,8 +954,7 @@ function renderHome() {
   }).join('');
   const card = `<section class="job-list"><h2>İş Hayatı Simülasyonu</h2>${cards}</section>`;
   const map = yolMap(weekInfo(), devam);
-  const ready = WEEKS.find(w => w.no === 20).lessons.filter(l => !l.optional && !l.link).every(l => isDone(l));
-  $('#yh-map').innerHTML = ready || buro || magaza || site || muhasebe || otel ? card + map : map + card;
+  $('#yh-map').innerHTML = map + card;
 }
 
 

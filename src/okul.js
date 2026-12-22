@@ -480,7 +480,7 @@ export function school(box, robo, local, before = () => {}) {
   box.hidden = false;
   box.innerHTML = `<div class="pickbox school" role="dialog" aria-label="Sınıf ve öğrenci seçimi">
  <style>
-  .pickbox.school{box-sizing:border-box;width:min(760px,100%);max-height:calc(100dvh - 36px);padding:clamp(14px,3vw,28px);gap:16px;background:white;color:#142949;border-radius:24px;box-shadow:0 24px 90px #081a3940;text-align:left;font-size:max(16px,.86em);line-height:1.35}
+  .pickbox.school{box-sizing:border-box;width:min(760px,100%);height:min(740px,calc(100dvh - 36px));max-height:100%;padding:clamp(14px,3vw,28px);gap:16px;background:white;color:#142949;border-radius:24px;box-shadow:0 24px 90px #081a3940;text-align:left;font-size:max(16px,.86em);line-height:1.35}
   .school [hidden]{display:none!important}
   .school button,.school input,.school a{font:inherit;font-weight:600;margin:0;border:1px solid transparent;border-radius:12px;padding:10px 12px;background:white;color:#234367;cursor:pointer;min-width:0;overflow-wrap:anywhere;text-decoration:none}
   .school button:hover,.school a:hover{background:#edf4ff;border-color:#97b6ef}
@@ -490,7 +490,7 @@ export function school(box, robo, local, before = () => {}) {
   .school h2{font-size:1.55em;letter-spacing:-.03em;margin:0;color:#142949}
   .school .modebtn,.school .sfoot>*{font-size:.92em;color:#26579e;padding:8px}
   .school .modebtn{background:#eef4ff}
-  .school .list{display:flex;flex-direction:column;gap:12px;min-height:120px}
+  .school .list{flex:1;display:flex;flex-direction:column;gap:12px;min-height:120px}
   .school .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .school .courses button{border-color:#dbe4f1;display:flex;justify-content:center;align-items:center;gap:9px}
   .school .courses svg{width:23px;flex:none}
@@ -500,8 +500,7 @@ export function school(box, robo, local, before = () => {}) {
   .school .shifts button{text-align:center;background:transparent;padding:7px;color:#50617a}
   .school .shifts .active{background:white;color:#184cb0;box-shadow:0 2px 5px #13305c1a;border-radius:10px}
   .school p.smsg{margin:0;color:#50617a;font-size:.94em}
-  .school .names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:auto;scrollbar-width:thin;min-height:0;max-height:42dvh}
-  .school .names:empty{display:none}
+  .school .names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:auto;scrollbar-width:thin;min-height:64px;flex:1;align-content:start;scrollbar-gutter:stable}
   .school .names button{display:block;text-align:center;padding:12px 8px;border-color:#e0e7f1;font-size:.96em}
   .school .names button:is(:hover,.active){background:#f1f6ff;border-color:#6997eb}
   .school .addform input{flex:1 1 160px;cursor:text;border-color:#ccd7e6;font-weight:400}
