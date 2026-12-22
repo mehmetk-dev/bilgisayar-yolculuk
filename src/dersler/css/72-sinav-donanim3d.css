@@ -1,0 +1,24 @@
+/* 4. hafta 3B donanım uygulama sınavı sahnesi */
+.atolye .at-kart.hw3d-kart { max-width:56em; }
+.hw3d-wrap { display:grid; gap:.75em; }
+.hw3d-hud { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5em; }
+.hw3d-pill { display:inline-flex; align-items:center; gap:.4em; padding:.4em .85em; border-radius:999px; background:#0f2942; color:#e6f4ff; font-size:.95em; }
+.hw3d-cam { display:flex; gap:.4em; flex-wrap:wrap; }
+.atolye .hw3d-cam button { padding:.38em .75em; font-size:.88em; background:#eef5fb; border-color:#adc2d6; color:#13334c; font-weight:600; }
+.hw3d-stage { position:relative; width:100%; height:clamp(280px, 44vh, 430px); border-radius:12px; overflow:hidden; background:#16202c; border:1px solid #2a3e54; box-shadow:inset 0 0 0 1px rgba(255,255,255,.06); }
+.hw3d-canvas { display:block; width:100%; height:100%; touch-action:none; }
+.hw3d-tip { position:absolute; left:10px; right:10px; bottom:10px; pointer-events:none; text-align:center; font-size:.82em; color:#d8e9fa; background:rgba(12, 22, 34, 0.72); backdrop-filter:blur(4px); padding:.35em .75em; border-radius:8px; }
+.hw3d-fallback { display:grid; place-items:center; height:100%; padding:1.2em; text-align:center; color:#dce9f7; }
+.hw3d-opts { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:.6em; }
+.atolye .hw3d-opt { display:flex; align-items:center; justify-content:center; gap:.5em; padding:.75em .6em; border:2px solid #9ab0c4; border-radius:10px; background:#f8fbfe; color:#13324a; font-weight:700; transition:transform .12s ease, border-color .15s ease, background .15s ease; }
+.atolye .hw3d-opt:hover { transform:translateY(-1px); border-color:#287ee0; background:#edf6ff; }
+.atolye .hw3d-opt.on { border-color:#0b7a6c; background:#dff8f0; color:#064f45; box-shadow:0 0 0 3px rgba(11, 122, 108, .22); }
+.hw3d-num { display:inline-grid; place-items:center; width:1.65em; height:1.65em; border-radius:999px; background:#173750; color:#fff; font-size:.86em; flex:none; }
+.atolye .hw3d-opt.on .hw3d-num { background:#0b7a6c; }
+.hw3d-name { overflow-wrap:anywhere; text-align:left; }
+.hw3d-out { margin:0; padding:.45em .75em; border-radius:8px; background:#eef6fc; color:#13344f; font-weight:700; }
+
+@media (max-width: 640px) {
+  .hw3d-opts { grid-template-columns:1fr; }
+  .hw3d-stage { height:290px; }
+}

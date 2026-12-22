@@ -1,4 +1,5 @@
 import { customerSteps, announcementSteps } from './sinav-yazi.js';
+import { hardware3DTask } from './sinav-donanim3d.js';
 import { desktopReady, put } from './common.js';
 import { task, field, select, pdf, poster } from './atolye.js';
 import { BELEDIYE_HOST } from '../apps/siteler-belge.js';
@@ -264,25 +265,8 @@ function practical(no,seed) {
   }
 }
 
-function connect(title,[device,port],options) {
-  return task(title,'Önce parçayı, sonra uyumlu bağlantı noktasını seçin.',device,[],
-    'Bağlantı adını ve kullanım amacını karşılaştırın.','',el=>{
-      el.innerHTML='<button type="button">'+device+'</button><div class="at-sayfa">'+options.slice().sort(()=>Math.random()-.5).map(s=>'<button type="button">'+s+'</button>').join('')+'</div><output></output>';
-      const out=el.querySelector('output');
-      let selected=false,choice='';
-      el.firstChild.onclick=()=>{
-        selected=true;
-        el.firstChild.classList.add('on');
-        el.firstChild.setAttribute('aria-pressed','true');
-        out.textContent=device+' → ?';
-      };
-      for(const btn of el.querySelectorAll('.at-sayfa button'))btn.onclick=()=>{
-        if(!selected){out.textContent='Önce parçayı seçin.';return;}
-        choice=btn.textContent;
-        out.textContent=device+' → '+choice;
-      };
-      return ()=>choice===port?'':'Bağlantı noktasını kontrol edin.';
-    });
+function connect(title,pair,options) {
+  return hardware3DTask(title,pair,options);
 }
 
 function advanced(no,n,amount,day,hour,topic,pick,scene,desktop) {
