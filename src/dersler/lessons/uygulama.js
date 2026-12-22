@@ -74,9 +74,11 @@ function practical(no,seed) {
       ['Tutar ve indirim',`Toplam: ${amount * 10},50 TL (%20)`,'Yüzde için Shift + 5, parantez için Shift + 8 ve 9 kullanın.']
     ]));
     case 3: return scene('Duyuru metnini düzeltme',announcementSteps(n,[
-      ['Fazla sözcüğü silin',`Salon ${n} bugün bugün açık.`,`Salon ${n} bugün açık.`,'İkinci bugün sözcüğünü ve yanındaki boşluğu seçip silin.'],
-      ['Tarihi düzeltin',`Pazartesi saat 09.00`,`${day} saat ${hour}`,'Ctrl + A ile tamamını seçip yeni metni yazabilirsiniz.'],
-      ['Satırı çoğaltın',`Kayıt ${n}`,`Kayıt ${n}\nKayıt ${n}`,'Ctrl + A, Ctrl + C, End, Enter, Ctrl + V sırasını deneyin.',true]
+      ['Fazla sözcüğü silin',`Salon ${n} bugün bugün açık.\nBaşlangıç: ${hour}`,`Salon ${n} bugün açık.\nBaşlangıç: ${hour}`,'İkinci “bugün” sözcüğünü ve yanındaki boşluğu seçip Delete veya Backspace ile silin.'],
+      ['Tarih ve saati düzeltin',`Etkinlik: ${topic} Günü\nPazartesi saat 09.00`,`Etkinlik: ${topic} Günü\n${day} saat ${hour}`,'İkinci satırı seçin (üç tıklama veya Shift + End) ve yeni gün ile saati yazın.'],
+      ['Satırı kesip taşıyın',`Kayıt ücretsizdir.\n${topic} Atölyesi · Salon ${n}`,`${topic} Atölyesi · Salon ${n}\nKayıt ücretsizdir.`,'İlk satırı seçip Ctrl + X ile kesin, ikinci satırın sonuna Enter ile geçip Ctrl + V ile yapıştırın.','cut'],
+      ['Satırı çoğaltın',`Kayıt ${n} · Salon ${n}`,`Kayıt ${n} · Salon ${n}\nKayıt ${n} · Salon ${n}`,'Ctrl + A, Ctrl + C, End, Enter, Ctrl + V sırasını kullanın.','copy'],
+      ['Kapanış bilgisini tamamlayın',`Yer: Salon ${n}\nSaat: ${hour}\nBilgi: ...`,`Yer: Salon ${n}\nSaat: ${hour}\nBilgi: Danışma Masası`,'Son satırdaki üç noktayı (…) seçip yerine “Danışma Masası” yazın.']
     ]));
     case 4: return scene('Çalışma masasını bağlama',[
       connect('Görüntü ve ses',pick(['HDMI kablosu','HDMI'],['Kulaklık (3,5 mm)','Ses çıkışı']),['HDMI','Ses çıkışı','Ethernet']),
@@ -337,7 +339,7 @@ function advanced(no,n,amount,day,hour,topic,pick,scene,desktop) {
 // Her görevden, aynı haftadaki ilgili anlatıma dönüş.
 const topics = {
   1:'fare2 pencereler pencereler surukle pencereler fare2 pencereler ackapa',
-  2:'klavye isaretler klavye rakamlar isaretler', 3:'secme secme kisayol-yarisi', 4:'portlar portlar parcalar portlar donanim',
+  2:'klavye isaretler klavye rakamlar isaretler', 3:'secme secme kisayol-yarisi kopya-oyun notdefteri', 4:'portlar portlar parcalar portlar donanim',
   5:'masaustu masaustu yan-yana masaustu gorev', 6:'klasor-agaci dosyalar dosyalar dosyalar',
   7:'paint tebrik-karti paint ayarlar temalar', 8:'adres internet internet', 9:'eposta eposta-iletme eposta',
   10:'dilekce dilekce belge-duzen apartman-duyuru tablo-ince sayfa-duzeni dilekce belge-gonder',
