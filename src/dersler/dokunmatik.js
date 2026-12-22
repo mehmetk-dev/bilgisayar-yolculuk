@@ -8,6 +8,7 @@ const MODS = { Ctrl: 'ctrlKey', ControlLeft: 'ctrlKey', ControlRight: 'ctrlKey',
 const MOD_KEY = { ctrlKey: ['Control', 'ControlLeft'], shiftKey: ['Shift', 'ShiftLeft'], altKey: ['Alt', 'AltLeft'], metaKey: ['Meta', 'MetaLeft'] };
 // Türkçe Q klavyede harf dışı tuşların yazdığı karakter
 const TRQ = { KeyI: 'ı', BracketLeft: 'ğ', BracketRight: 'ü', Semicolon: 'ş', Quote: 'i', Comma: 'ö', Period: 'ç', Slash: '.', Backslash: ',', Minus: '*', Equal: '-', Backquote: '"', IntlBackslash: '<' };
+const SHIFTED = { Digit1:'!', Digit2:"'", Digit3:'^', Digit4:'+', Digit5:'%', Digit6:'&', Digit7:'/', Digit8:'(', Digit9:')', Digit0:'=', Minus:'?', Equal:'_', Backquote:'é', IntlBackslash:'>', Slash:':', Backslash:';' };
 const ALTGR = { KeyQ: '@', KeyE: '€', Digit2: '£', Digit3: '#', Digit4: '$', Digit7: '{', Digit8: '[', Digit9: ']', Digit0: '}', Minus: '\\', Equal: '|' };
 const NAMED = { Space: ' ', ControlLeft: 'Control', ControlRight: 'Control', ShiftLeft: 'Shift', ShiftRight: 'Shift', AltLeft: 'Alt', AltRight: 'AltGraph', MetaLeft: 'Meta', Ctrl: 'Control', Shift: 'Shift', Meta: 'Meta', Alt: 'Alt' };
 const CODE = { Ctrl: 'ControlLeft', Shift: 'ShiftLeft', Meta: 'MetaLeft', Alt: 'AltLeft' };
@@ -22,16 +23,46 @@ const editable = (el) => el && (el.isContentEditable || (el.tagName === 'TEXTARE
 const textField = (el) => el && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT');
 
 export function isTouch() {
-  return matchMedia('(pointer: coarse)').matches || localStorage.getItem('dokunmatik') === '1';
+  return matchMedia('(any-pointer: coarse)').matches || navigator.maxTouchPoints > 0 || localStorage.getItem('dokunmatik') === '1';
 }
 
-export function setupTouch({ bar, keyLabel, work }) {
+export function setupTouch({ bar, toggle, keyLabel, work }) {
   if (!isTouch()) return { want() {}, press() {} };
   document.body.classList.add('touch');
+  const keyboard = work.querySelector('#kb');
   const mods = { ctrlKey: false, shiftKey: false, altKey: false };
   let caps = false, mouse = null, lastFocus = null, clip = '';
 
-  addEventListener('focusin', (e) => { if (!bar.contains(e.target)) lastFocus = e.target; }, true);
+  // Donanım klavyesi takılı olsa da dokunma ve fare yardımcıları kullanılabilir.
+  function showKeys(visible) {
+    bar.hidden = !visible;
+    toggle.textContent = visible ? 'Tuşları gizle' : 'Tuşları aç';
+    toggle.setAttribute('aria-expanded',String(visible));
+    if (!visible) {
+      mouse = null;
+      caps = mods.ctrlKey = mods.shiftKey = mods.altKey = false;
+      render();
+    }
+  }
+  for (const type of ['pointerdown','mousedown']) toggle.addEventListener(type,e=>e.preventDefault());
+  toggle.onclick = () => {
+    showKeys(bar.hidden);
+    try { localStorage.setItem('ders-tuslari',bar.hidden?'0':'1'); } catch {}
+  };
+
+  // Mobil tarayıcılar ekran klavyesi açıldığında yalnızca görsel alanı daraltabilir.
+  const viewport = window.visualViewport;
+  if (viewport) {
+    const fit = () => {
+      const narrow = Math.abs(viewport.scale-1)<0.02 && innerHeight-viewport.height>110;
+      document.body.classList.toggle('screen-keys',narrow);
+      if (narrow) document.body.style.setProperty('--visible-h',viewport.height+'px');
+    };
+    viewport.addEventListener('resize',fit);
+    fit();
+  }
+
+  addEventListener('focusin', (e) => { if (e.target!==toggle && !bar.contains(e.target)) lastFocus = e.target; }, true);
   // Kopyalanan yazı saklanır: sahte Ctrl + V gerçek panoyu okuyamaz
   const keep = () => {
     const a = document.activeElement;
@@ -40,15 +71,30 @@ export function setupTouch({ bar, keyLabel, work }) {
   addEventListener('copy', keep, true);
   addEventListener('cut', keep, true);
 
+  // Ders odağı otomatik verdiğinde sistem klavyesi çalışma alanını kapatmasın.
+  // Yazı alanına doğrudan dokunmak normal ekran klavyesini açar.
+  function focusNote() {
+    const field = work.querySelector('#np .np-ta');
+    if (!field || document.body.dataset.stage !== 'notepad') return;
+    if (field !== document.activeElement) {
+      field.inputMode = 'none';
+      field.focus({preventScroll:true});
+    }
+  }
+  work.addEventListener('pointerdown', e=>{
+    if (e.target.matches('#np .np-ta')) e.target.removeAttribute('inputmode');
+  },true);
+
   function target() {
     const a = document.activeElement;
-    if (a && a !== document.body && !bar.contains(a)) return a;
+    if (a && a !== document.body && a !== toggle && !bar.contains(a)) return a;
     if (lastFocus?.isConnected && lastFocus.offsetParent !== null) return lastFocus;
     return work.querySelector('.dk-screen, .np-ta') || document.body;
   }
 
   function keyFor(code, m) {
     if (m.ctrlKey && m.altKey && ALTGR[code]) return ALTGR[code];
+    if (m.shiftKey && SHIFTED[code]) return SHIFTED[code];
     if (NAMED[code]) return NAMED[code];
     let ch = null;
     if (/^Key[A-Z]$/.test(code)) ch = TRQ[code] || code[3].toLowerCase();
@@ -178,7 +224,7 @@ export function setupTouch({ bar, keyLabel, work }) {
   const mev = (type, x, y, button, detail = 1) => new MouseEvent(type, { bubbles: true, cancelable: true, composed: true, view: window, clientX: x, clientY: y, button, buttons: type.endsWith('down') ? (button === 2 ? 2 : 1) : 0, detail });
   const pev = (type, x, y, button) => new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, view: window, clientX: x, clientY: y, button, buttons: type === 'pointerdown' ? 2 : 0, pointerType: 'mouse', isPrimary: true, pointerId: 1 });
   addEventListener('click', (e) => {
-    if (!mouse || !work.contains(e.target) || !e.isTrusted) return;
+    if (!mouse || keyboard.contains(e.target) || !work.contains(e.target) || !e.isTrusted) return;
     const kind = mouse, x = e.clientX, y = e.clientY, t = e.target;
     mouse = null;
     render();
@@ -207,7 +253,7 @@ export function setupTouch({ bar, keyLabel, work }) {
   // ---- Basılı Ctrl/Shift/Alt ile dokunmak: Shift + tık (aralık seçme), Ctrl + tık (birden çok seçme) ----
   const MOUSE = ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick'];
   for (const type of MOUSE) addEventListener(type, (e) => {
-    if (!e.isTrusted || mouse || !work.contains(e.target) || !(mods.ctrlKey || mods.shiftKey || mods.altKey)) return;
+    if (!e.isTrusted || mouse || keyboard.contains(e.target) || !work.contains(e.target) || !(mods.ctrlKey || mods.shiftKey || mods.altKey)) return;
     e.stopImmediatePropagation();
     if (type !== 'pointerdown' && type !== 'pointerup') e.preventDefault();
     const init = { bubbles: true, cancelable: true, composed: true, view: window, clientX: e.clientX, clientY: e.clientY, button: e.button, buttons: e.buttons, detail: e.detail, ...mods };
@@ -243,9 +289,26 @@ export function setupTouch({ bar, keyLabel, work }) {
     if (mods.ctrlKey || mods.altKey) for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') parts.push(btn(`data-combo="Key${ch}"`, ch, 'let'));
     for (const [c, l] of FIXED) parts.push(btn(`data-combo="${c}"`, l));
     bar.innerHTML = parts.join('');
+    for (const key of keyboard.querySelectorAll('[data-code]')) {
+      const code=key.dataset.code;
+      const active=code==='CapsLock'?caps:code==='AltRight'?mods.ctrlKey && mods.altKey:mods[MODS[code]];
+      key.classList.toggle('held',!!active);
+    }
     const hint = mouse === 'right' ? 'Şimdi sağ tıklanacak yere dokunun' : mouse === 'double' ? 'Şimdi çift tıklanacak yere dokunun' : '';
     bar.dataset.hint = hint;
   }
+  // Görsel klavye aynı Türkçe tuş eşlemesini ve ders olaylarını kullanır.
+  for (const type of ['pointerdown','mousedown']) keyboard.addEventListener(type,e=>e.preventDefault());
+  keyboard.addEventListener('click',e=>{
+    const code=e.target.closest('[data-code]')?.dataset.code;
+    if (!code) return;
+    if (!work.contains(document.activeElement)) focusNote();
+    const prop=MODS[code];
+    if (code==='AltRight') mods.ctrlKey=mods.altKey=!(mods.ctrlKey && mods.altKey);
+    else if (prop && prop!=='metaKey') mods[prop]=!mods[prop];
+    else { press([code]); return; }
+    render();
+  });
   // Odak yazı alanında kalsın: şeride dokunmak odağı almasın
   for (const t of ['pointerdown', 'mousedown']) bar.addEventListener(t, (e) => { if (e.target.closest('.tk')) e.preventDefault(); });
   // Sona gelince sağdaki solma kalksın
@@ -258,6 +321,7 @@ export function setupTouch({ bar, keyLabel, work }) {
     press(b.dataset.combo.split(' '));
   });
   render();
+  try { showKeys(localStorage.getItem('ders-tuslari')!=='0'); } catch { showKeys(true); }
 
   return {
     // Adımın istediği tuşlar şeridin başında sarı görünür
@@ -269,6 +333,6 @@ export function setupTouch({ bar, keyLabel, work }) {
       render();
       bar.scrollLeft = 0;
     },
-    press,
+    press, focusNote,
   };
 }

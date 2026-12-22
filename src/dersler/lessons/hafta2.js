@@ -111,7 +111,7 @@ export const klavye = {
   steps: [
     {
       title: 'Klavyeyi tanıyalım',
-      html: `<p>Aşağıda klavyenin bir resmi var. Gerçek klavyenizde <b>hangi tuşa basarsanız</b>, ekrandaki resimde de o tuş <b style="color:#2f8cff">mavi</b> yanar.</p>
+      html: `<p>Aşağıda Türkçe Q klavye var. Dokunmatik ekranda tuşlara dokunarak da yazabilirsiniz. Gerçek klavyenizde <b>hangi tuşa basarsanız</b>, ekrandaki resimde de o tuş <b style="color:#2f8cff">mavi</b> yanar.</p>
         <p>Sarı yanan tuşlar, o adımda kullanacağınız tuşlardır.</p>
         <p>Önce birkaç tuşa basıp deneyin: harfler, rakamlar, en alttaki uzun <b>Boşluk</b> tuşu…</p>`,
     },

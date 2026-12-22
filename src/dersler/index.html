@@ -15,6 +15,8 @@
   <a class="brand" href="#">Bilgisayar <span>Dersleri</span></a>
   <span id="crumb"></span>
   <span class="sp"></span>
+  <button id="guideToggle" type="button" aria-controls="guide" aria-expanded="true">Anlatımı gizle</button>
+  <button id="keysToggle" type="button" aria-controls="tbar" aria-expanded="true">Tuşları gizle</button>
   <button id="who" type="button" title="Bu bilgisayarı kimin kullandığını seçin; her öğrencinin ilerlemesi ayrı saklanır"></button>
   <span class="seg" role="group" aria-label="Yazı boyutu">
     <button id="fontDown" type="button" class="fs-s" title="Yazıyı küçült" aria-label="Yazıyı küçült">A</button>
@@ -32,21 +34,25 @@
 
 <main id="lesson">
   <section id="guide" aria-live="polite">
-    <div id="kbAlerts"><div id="layoutAlert" hidden></div><div id="capsAlert" hidden><b>Caps Lock açık:</b> harfler büyük yazılıyor. Kapatmak için <kbd>Caps Lock</kbd> tuşuna bir kez basın. <button type="button" class="kb-x" data-kbclose="caps" title="Uyarıyı kapat" aria-label="Uyarıyı kapat">✕</button></div></div>
-    <button id="gmini" type="button" aria-expanded="true">▴ Anlatımı küçült</button>
-    <div class="prog"><span id="stepNo"></span><div id="bar"><i></i></div></div>
-    <div id="dots" aria-label="Adımlar"></div>
-    <h2 id="stepTitle"></h2>
-    <div id="stepBody"></div>
-    <div id="combo"></div>
-    <div id="msg" hidden></div>
-    <div id="hint" hidden></div>
-    <button id="manual" type="button" class="primary" hidden></button>
-    <button id="next" type="button" class="primary" hidden>Devam</button>
-    <div class="gnav">
-      <button id="prev" type="button">Önceki adım</button>
-      <button id="hintBtn" type="button">İpucu</button>
-      <button id="skip" type="button" title="Algılanmadıysa bir sonraki adıma geçer">Adımı geç</button>
+    <div id="guideText">
+      <div id="kbAlerts"><div id="layoutAlert" hidden></div><div id="capsAlert" hidden><b>Caps Lock açık:</b> harfler büyük yazılıyor. Kapatmak için <kbd>Caps Lock</kbd> tuşuna bir kez basın. <button type="button" class="kb-x" data-kbclose="caps" title="Uyarıyı kapat" aria-label="Uyarıyı kapat">✕</button></div></div>
+      <button id="gmini" type="button" aria-expanded="true">▴ Anlatımı küçült</button>
+      <div class="prog"><span id="stepNo"></span><div id="bar"><i></i></div></div>
+      <div id="dots" aria-label="Adımlar"></div>
+      <h2 id="stepTitle"></h2>
+      <div id="stepBody"></div>
+      <div id="combo"></div>
+      <div id="msg" hidden></div>
+      <div id="hint" hidden></div>
+    </div>
+    <div id="guideActions">
+      <button id="manual" type="button" class="primary" hidden></button>
+      <button id="next" type="button" class="primary" hidden>Devam</button>
+      <div class="gnav">
+        <button id="prev" type="button">Önceki adım</button>
+        <button id="hintBtn" type="button">İpucu</button>
+        <button id="skip" type="button" title="Algılanmadıysa bir sonraki adıma geçer">Adımı geç</button>
+      </div>
     </div>
   </section>
   <section id="work">

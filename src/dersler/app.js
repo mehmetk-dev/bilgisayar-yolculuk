@@ -68,7 +68,13 @@ function chime() {
 
 // ---- Sahneler ----
 const kb = new Keyboard($('#kb'));
-const touch = setupTouch({ bar: $('#tbar'), keyLabel, work: $('#work') });
+const touch = setupTouch({ bar: $('#tbar'), toggle: $('#keysToggle'), keyLabel, work: $('#work') });
+function hideGuide(hidden) {
+  document.body.classList.toggle('guide-hidden',hidden);
+  $('#guideToggle').textContent = hidden ? 'Anlatımı aç' : 'Anlatımı gizle';
+  $('#guideToggle').setAttribute('aria-expanded',String(!hidden));
+}
+$('#guideToggle').onclick = () => hideGuide(!document.body.classList.contains('guide-hidden'));
 // Telefonda anlatım kutusu küçültülebilir: yalnızca başlık, tuş ve düğmeler kalır, alıştırma bilgisayarı büyür
 function setMini(on) {
   document.body.classList.toggle('gmini', on);
@@ -1022,6 +1028,7 @@ function showStep(i, resumed = false) {
   const now = performance.now();
   const carry = lesson.stage === 'desktop' && !resumed && i === idx + 1 ? late.filter((e) => now - e.t < LATE_MAX) : [];
   late = [];
+  hideGuide(false);
   idx = i;
   step = lesson.steps[i];
   done = false;
@@ -1127,9 +1134,12 @@ function showStep(i, resumed = false) {
   }
   if (step.final && !missing.length && !lesson.exam && !lesson.optional) finish();
   if (step.hint && !lesson.exam) hintTimer = setTimeout(() => { if (!done) $('#hint').hidden = false; }, HINT_DELAY);
-  $('#guide').scrollTop = 0;
+  $('#guide').scrollTop = $('#guideText').scrollTop = 0;
   saveProgress();
-  if (!info && activeStage === 'notepad') np.focus();
+  if (!info && activeStage === 'notepad') {
+    if (touch.focusNote) touch.focusNote();
+    else np.focus();
+  }
   if (activeStage === 'desktop' && desk && !step.activity) setTimeout(() => { if(ctx===stepCtx && !document.activeElement?.closest('#guide .atolye')) desk.refocus(); }, 80);
   // Koşul zaten sağlanmışsa (ör. pencere zaten açık) adım hemen tamamlansın
   // Bu arada başka adıma geçildiyse (ör. hızlı çift tıklama) eski adımın koşuluna bakılmaz
@@ -1163,7 +1173,8 @@ function complete() {
   touch.want();
   chime();
   saveSoon();
-  reveal($('#next'));
+  if (document.body.classList.contains('guide-hidden')) hideGuide(false);
+  reveal($('#guideText').clientHeight ? $('#msg') : $('#next'));
 }
 
 // Küçük ekranlarda mesaj ve Devam düğmesi rehber panelinin altında kalmasın
@@ -1428,6 +1439,7 @@ $('#hintBtn').onclick = () => {
     persist();
   }
   $('#hint').hidden = !$('#hint').hidden;
+  if (!$('#hint').hidden) reveal($('#hint'));
 };
 $('#dots').addEventListener('click', (e) => {
   const b = e.target.closest('[data-i]');

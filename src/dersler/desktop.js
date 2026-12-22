@@ -127,6 +127,14 @@ export class Desktop {
     this.screen = $('.dk-screen');
     this.iconsEl = $('.dk-icons');
     this.winsEl = $('.dk-wins');
+    // Döndürme ve ders paneli değişiminde pencereyi yeniden ölç. Kayıtlı boyutu koru.
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(([entry]) => {
+        if (!entry.contentRect.width || !entry.contentRect.height) return;
+        for (const win of this.wins) this.layout(win);
+        if (!this.iconsEl.querySelector('.di-rename')) this.renderIcons();
+      }).observe(this.winsEl);
+    }
     this.startEl = $('.dk-start');
     this.overEl = $('.dk-over');
     this.dialogs = new Dialogs(this.screen, (ev) => this.emit(ev.type, ev));
@@ -1396,7 +1404,14 @@ export class Desktop {
     win.el.classList.toggle('snap', !!win.snap && !win.max);
     if (win.max) { s.left = s.top = '0'; s.width = s.height = '100%'; }
     else if (win.snap) { s.left = win.snap === 'left' ? '0' : '50%'; s.top = '0'; s.width = '50%'; s.height = '100%'; }
-    else { s.left = win.x + 'px'; s.top = win.y + 'px'; s.width = win.w + 'px'; s.height = win.h + 'px'; }
+    else {
+      const W = this.winsEl.clientWidth || win.w, H = this.winsEl.clientHeight || win.h;
+      const w = Math.min(win.w,W), h = Math.min(win.h,H);
+      s.left = Math.max(0, Math.min(win.x,W-w)) + 'px';
+      s.top = Math.max(0, Math.min(win.y,H-h)) + 'px';
+      s.width = w + 'px';
+      s.height = h + 'px';
+    }
     win.api?.onResize?.();
   }
 
