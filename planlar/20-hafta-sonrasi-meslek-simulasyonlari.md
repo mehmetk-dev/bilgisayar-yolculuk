@@ -1,229 +1,141 @@
-# 20. hafta sonrası planı — İş Hayatı Simülasyonu
+# 20. hafta sonrası planı — İş Hayatı Simülasyonu (Sadeleştirilmiş Plan)
 
-**Durum** · İnceleme için taslak. Uygulama geliştirmesi henüz başlamadı.
+**Durum** · Sadeleştirilmiş uygulama taslağı. Kodlama henüz başlamadı.
 
-20 haftayı erken bitiren yetişkin kursiyerler, sınıfın geri kalanı derslere devam ederken kendi başlarına çalışabilsin. Öğrenci bir meslek seçsin, sanal iş yerindeki yazışmaları takip etsin, bir iş üretsin ve ertesi ders o işin sonucunu görsün.
+20 haftayı erken bitiren yetişkin kursiyerler, sınıfın geri kalanı derslere devam ederken öğretmene bağımlı kalmadan kendi başlarına çalışabilsin. Öğrenci adım adım *“şimdi şuraya tıkla”* komutu almak yerine sanal iş yerindeki gelen kutusundan iş talebini okusun, hangi programı açacağına kendisi karar versin, işi teslim etsin ve eksik varsa iş arkadaşından gelen cevaba göre düzeltsin.
 
-**İlk öneri** · Önce Yıldız Ticaret’in ilk iki gününü sınıfta deneyelim. Öğrenciler ilk gün düzenledikleri dosyaları ikinci gün yardım almadan bulup kullanabiliyorsa diğer günlere geçelim.
+## Temel tasarım kararları (Neleri budadık?)
 
-| Kapsam | İçerik | Tahmini etkin çalışma |
-| --- | --- | --- |
-| Sınıf denemesi | 1 meslek, 2 iş günü, 10 görev | 60–90 dakika |
-| İlk paket | 5 meslek, 25 iş günü, 125 görev | 12 saat 30 dakika – 18 saat 45 dakika |
-| Genişleme | 5 ek meslek ve yeni olaylar | Sınıf denemesinden sonra planlanacak |
+İlk taslaktaki aşırı oyunlaştırma ve teknik risk yaratan bölümler sınıf gerçeğine ve mevcut kod tabanına göre sadeleştirildi:
 
-Süreler her iş günü için 30–45 dakika varsayımına dayanıyor. Bir öğrenci tek mesleği yaklaşık 2,5–3 saat 45 dakikada tamamlayabilir. Beş mesleğin tamamını bitirmek isteğe bağlı.
+1. **125 görev yerine önce 1 meslek × 2 iş günü (Sınıf Denemesi):** İlk hedef yalnızca **Yıldız Ticaret (Büro)** senaryosunun ilk 2 iş gününü kurup sınıfta erken bitiren 2–3 kursiyerle denemek. Çalışırsa önce 5 güne, sonra diğer mesleklere büyütülecek.
+2. **Stajyer / Personel / Uzman ayrımı, paralel iş yükü, rozet ve 7 basamaklı kariyer kaldırıldı:** Yetişkin kursiyere aynı anda 3–5 paralel iş vermek kafa karışıklığı yaratır. **Tek mod** olacak; her iş net bir sırayla gelecek, takılan öğrenci **İpucu** düğmesiyle 3 kademeli yardım açabilecek.
+3. **Öğretmen onayına düşen açık uçlu adım olmayacak (%100 otomatik kontrol):** Amaç öğretmen sınıfla ilgilenirken mezun öğrencinin kendi başına ilerleyebilmesi. Metin güzelliği gibi öznel kriterler yerine tarih, saat, yer, formül, dosya konumu, PDF eki ve doğru e-posta alıcısı otomatik doğrulanacak.
+4. **Ham dosya sistemi (VFS) taşımak yerine “Gün Sonu Kilidi (Checkpoint)” kullanılacak:** Öğrencinin 1. gün bozduğu veya yanlış adlandırdığı masaüstünü 2. güne ham hâliyle taşımak hem zincirleme tıkanmaya hem de kayıt boyutu sınırına takılmaya yol açar. Bunun yerine 1. günün teslim kontrolü geçilmeden 2. gün açılmayacak; 2. gün, 1. günün doğrulanmış temiz çıktısı ve öğrencinin ürettiği içerik özeti üzerine kurulacak.
+5. **Bilgi İşlem mesleği çıkarıldı:** Mevcut `Dosya Gezgini`, `Word`, `Excel`, `PowerPoint` ve `E-posta` uygulamalarıyla doğal biçimde çözülemeyen donanım/kablo mini-oyunları yerine **Apartman / Site Yönetimi** gibi doğrudan ofis araçlarını kullanan gerçekçi senaryolar seçildi.
+
+| Aşama | Kapsam | Tahmini öğrenci süresi | Geçiş koşulu |
+| --- | --- | --- | --- |
+| **Faz 1 (Prototip)** | Yıldız Ticaret (Büro) · 1. ve 2. iş günü | 45–75 dakika | Sınıfta en az 2–3 mezun öğrenciyle gözlem |
+| **Faz 2** | Yıldız Ticaret (Büro) · 3, 4 ve 5. iş günleri | +90–120 dakika | Faz 1'de yanlış reddedilen teslim kalmaması |
+| **Faz 3** | 3 ek meslek (Mağaza, Apartman Yönetimi, Otel / Ön Muhasebe) | Meslek başına ~2,5–3 saat | Ortak görev motorunun Faz 2'de oturması |
+
+---
 
 ## 1. Öğrenci ne görecek?
 
-Ana sayfada **Ustalık Atölyesi → İş Hayatı Simülasyonu** kartı yer alır. 20. haftadaki Google Formlar dersi, haftalık sınavlar ve mevcut kurs bitirme ölçütleri korunur. Kartın baştan görünmesi, 20. haftayı tamamlayanlara ayrıca önerilmesi uygun olur.
+Ana sayfada mevcut 20 haftalık müfredat, haftalık uygulama sınavları ve kurs bitirme sınavı aynen korunur. En altta (ve 20. haftayı tamamlayanlarda üstte öneri olarak) **İş Hayatı Simülasyonu** kartı yer alır.
 
-1. **Meslek seç.** Kartta iş yerini, zorluk düzeyini, örnek görevi ve kaldığın günü gör.
-2. **Mesaiye başla.** Müdürün mesajını oku. Senden beklenen sonucu ve teslim zamanını öğren.
-3. **İşi yap.** Dosyaları aç, gerekli programları kendin seç. İstersen ipucu al.
-4. **Teslim et.** Dosyayı seç veya sanal e-postayı gönder. Eksik varsa iş arkadaşının cevabını oku ve düzelt.
-5. **Günü kapat.** Tamamlanan işleri, bekleyenleri ve yarın kullanacağın dosyaları gör. Ders biterse gün ortasında da çıkabil.
+1. **İşe başla:** Kartta iş yerini, günü (ör. *Yıldız Ticaret · 1. Gün*) ve kısa açıklamayı görür.
+2. **İletiyi oku:** Sanal masaüstünde **E-posta** (veya sol görev paneli) açılır; müdürün ya da iş arkadaşının mesajında ne istendiği yazar. Hangi programa tıklayacağı söylenmez.
+3. **Serbest çalış:** Dosya Gezgini, Word, Excel, PowerPoint ve E-posta arasında istediği sırayla çalışır. Takılırsa sol panelden kademeli **İpucu** açar:
+   - *1. İpucu:* Hangi dosyaya veya programa bakması gerektiğini hatırlatır.
+   - *2. İpucu:* Yapılacak işlemi söyler (ör. *“Word'de Dosya → PDF olarak kaydet yolunu kullanın”*).
+   - *3. İpucu:* Adım adım açık yolu gösterir.
+4. **Teslim et ve geri bildirim al:** Klasör düzenleme görevlerinde sol paneldeki **İşi Teslim Et** düğmesine basar; yazışma görevlerinde ise doğrudan **E-posta gönder** işlemi teslim sayılır. Eksik varsa sistem genel bir *“Yanlış”* uyarısı vermez; iş arkadaşından neyin eksik olduğunu söyleyen doğal bir yanıt düşer.
+5. **Günü tamamla veya mola ver:** Ders süresi biterse gün ortasında çıkabilir, kaldığı günün taslağı korunur. İstediği an **Bu günü baştan başlat** düğmesiyle o günün başlangıç dosyalarına temiz dönüş yapabilir.
 
-| Ekran bölümü | İçerik |
+---
+
+## 2. Faz 1 — Sınıf Denemesi: Yıldız Ticaret (1. ve 2. Gün)
+
+Öğrenci **Yıldız Ticaret**'te büro personeli olarak işe başlar. **Ahmet Yılmaz** (Müdür) ve **Zeynep Kaya** (Satış Sorumlusu) ile yazışır. Tüm e-posta adresleri ve şirket verileri kurgusaldır.
+
+### 1. Gün — Dağınık masaüstünü düzene sokma
+
+> **Ahmet Yılmaz (`ahmet@yildizticaret.ornek`) · Konu: Aramıza hoş geldiniz**
+> Günaydın. Masaüstünde biriken 7 iş belgesini toparlayarak başlayalım. **Belgeler** klasörünün içinde **2026 Çalışmaları** adında bir ana klasör, onun içinde de **Faturalar**, **Müşteriler** ve **Toplantılar** alt klasörlerini açar mısınız? Masaüstündeki 7 dosyayı konularına göre bu üç klasöre taşıyın. Dosya adları değişmesin. Yarın toplantı dosyalarına ihtiyacımız olacak.
+
+| Başlangıçta Masaüstündeki Dosya | Beklenen Hedef Klasör (`Belgeler/2026 Çalışmaları/...`) |
 | --- | --- |
-| Üst çubuk | Şirket, görev unvanı, iş günü, kayıt durumu |
-| Sol panel | Gelen işler, öncelik, beklenen teslim, ipucu ve mesaj geçmişi |
-| Çalışma alanı | Şirkete ait sanal masaüstü, programlar ve önceki günlerin dosyaları |
-| Alt çubuk | Teslim et, kaydet ve çık, gün özeti |
+| `Ocak Faturası.pdf`, `Şubat Faturası.pdf`, `Mart Faturası.pdf` | `Faturalar` |
+| `Müşteri Listesi.xlsx`, `Müşteri Adresleri.xlsx` | `Müşteriler` |
+| `Toplantı Notları.docx`, `Toplantı Takvimi.docx` | `Toplantılar` |
 
-Küçük ekranlarda görev paneli kapanabilir. Bildirimler yazı yazmayı kesmez. Her mesaj sonradan tekrar okunabilir. Durumlar renk yanında metinle de belirtilir.
+- **Otomatik teslim kontrolü (`İşi Teslim Et` düğmesi):**
+  - Türkçe büyük/küçük harf ve ufak boşluk farkları esnek karşılaştırılır (`2026 Çalışmaları`), ancak klasör hiyerarşisi (`Belgeler` altında ana klasör ve 3 alt klasör) doğru olmalıdır.
+  - Sürükle-bırak, `Ctrl + X / Ctrl + V` veya sağ tık `Kes / Yapıştır` yöntemlerinin tamamı geçerlidir (yalnızca sonuç durumuna bakılır).
+  - Öğrenci taşıma yerine *Kopyala* yaptıysa: *“Dosyalar klasörlere yerleşmiş ama masaüstünde kopyaları kalmış. Masaüstündeki fazlalıkları temizler misiniz?”* geri bildirimi döner.
+  - Yanlış klasöre atılan dosya varsa tek tek söylenir: *“6 dosya doğru yerde; ancak Müşteri Adresleri.xlsx şu an Toplantılar klasöründe görünüyor.”*
+  - Yanlışlıkla silinen dosya Geri Dönüşüm Kutusu'ndaysa geri yüklemesi hatırlatılır.
 
-## 2. Sınıf denemesi — Yıldız Ticaret
+### 2. Gün — Dünkü takvimden toplantı duyurusu hazırlama
 
-Öğrenci büro personeli olarak işe başlar. Ahmet Bey iş verir, Zeynep Hanım hazırlanan dosyaları kullanır. İlk gün dosyalama, ikinci gün belge hazırlama ve iletişim ölçülür.
+2. gün açıldığında masaüstü temizdir ve `Belgeler/2026 Çalışmaları` altında 1. günün doğrulanmış klasör ve dosyaları hazır durur (`Toplantı Takvimi.docx` içinde satış toplantısının **Cuma**, saat **14.00**, **Mavi Salon** olduğu yazar; `Belgeler/Ortak` klasöründe `Yıldız Logo.png` bulunur; E-posta adres defterinde `satis@yildizticaret.ornek` ve `personel@yildizticaret.ornek` kayıtlıdır).
 
-### 1. gün — Dağınık masaüstü
+> **Zeynep Kaya (`zeynep@yildizticaret.ornek`) · Konu: Satış toplantısı duyurusu**
+> Günaydın. Dün düzenlediğiniz **Toplantılar** klasöründeki takvimden haftalık satış toplantısının gününü, saatini ve salonunu kontrol eder misiniz? Word'de şirket logolu (`Belgeler/Ortak` içinde) kısa bir duyuru hazırlayıp düzenlenebilir `.docx` kopyasını **Toplantılar** klasörüne kaydedin. Ardından belgenin **PDF** kopyasını yalnızca **Satış Ekibi**'ne (`satis@yildizticaret.ornek`) e-postayla gönderin.
 
-> **Ahmet Yılmaz · Aramıza hoş geldiniz**  
-> Günaydın. Belgeler içinde “2026 Çalışmaları” klasörünü açıp masaüstündeki yedi belgeyi Faturalar, Müşteriler ve Toplantılar klasörlerine ayırır mısınız? Dosya adları aynı kalsın. Yarın toplantı evrakına ihtiyacımız olacak.
+- **Otomatik teslim kontrolü (`mail-send` olayı tetiklendiğinde):**
 
-| Hedef klasör | Başlangıçta masaüstünde bulunan dosyalar |
+| Öğrencinin yaptığı hata | Sanal iş arkadaşından gelen otomatik cevap / uyarı |
 | --- | --- |
-| Faturalar | Ocak Faturası.pdf, Şubat Faturası.pdf, Mart Faturası.pdf |
-| Müşteriler | Müşteri Listesi.xlsx, Müşteri Adresleri.xlsx |
-| Toplantılar | Toplantı Notları.docx, Toplantı Takvimi.docx |
+| Alıcıya `personel@...` (Tüm Personel) eklenmiş | *“Duyuruyu tüm personele göndermek üzeresiniz / gönderdiniz; yalnızca Satış Ekibi (`satis@yildizticaret.ornek`) seçilmeli.”* |
+| E-postada ek yok veya `.docx` eklenmiş | Zeynep Kaya: *“İletiniz geldi ama PDF ekini göremedim. Duyuruyu Word'den PDF olarak kaydedip ekler misiniz?”* |
+| PDF metninde gün (`Cuma`), saat (`14.00` / `14:00`) veya salon (`Mavi Salon`) eksik/yanlış | Zeynep Kaya: *“Duyuruyu açtım ancak toplantı günü, saati veya salon bilgisi takvimle uyuşmuyor. Toplantı Takvimi.docx dosyasını tekrar kontrol eder misiniz?”* |
+| Belgede logo resmi yok | Zeynep Kaya: *“Bilgiler doğru, elinize sağlık. Yalnız üst kısma `Belgeler/Ortak` klasöründeki şirket logosunu da ekleyip PDF'yi yenileyebilir misiniz?”* |
+| PDF gönderildi ama `.docx` `Toplantılar` klasörüne kaydedilmedi | Zeynep Kaya: *“PDF ulaştı, teşekkürler! Son olarak düzenlenebilir Word kopyasını da `Toplantılar` klasörüne kaydederseniz yarın güncelleyebiliriz.”* |
+| Tüm koşullar sağlandı | Zeynep Kaya'dan teşekkür iletisi gelir ve **2. Gün Tamamlandı** özeti açılır. |
 
-**Teslim kontrolü** · Ana klasör Belgeler altında mı? Üç alt klasör doğru yerde mi? Yedi özgün dosyanın tamamı doğru klasörde mi? Masaüstünde bunların fazladan kopyaları kaldı mı? Öğrencinin taşıma yöntemi serbest.
+---
 
-**Örnek geri bildirim** · “Altı belgeyi buldum. Müşteri Adresleri.xlsx hâlâ Toplantılar klasöründe. Onu da Müşteriler’e taşır mısınız?”
+## 3. Faz 2 — Yıldız Ticaret'i 5 İş Gününe Tamamlama
 
-**İpucu sırası** · Önce belgenin kim tarafından kullanılacağını sor. Ardından doğru klasörü söyle. Son aşamada kes ve yapıştır işlemini göster. Silinen belge için Çöp Kutusu’ndan geri yükleme fırsatı ver.
+Sınıf denemesi sorunsuz geçerse aynı mesleğe 3 gün daha eklenerek tam bir iş haftası oluşturulur:
 
-### 2. gün — Dünkü belgeler bugün lazım
+| Gün | Senaryo özeti | Ölçülen beceriler (mevcut uygulamalarla) | Otomatik bitiş koşulu |
+| --- | --- | --- | --- |
+| **1** | Dağınık masaüstündeki 7 belgeyi 3 alt klasöre ayırma | Dosya Gezgini, klasör açma, taşıma, Çöp Kutusu | 7 dosya doğru klasörde, masaüstü temiz |
+| **2** | Takvimden bilgi bulup logolu Word duyurusunu PDF olarak gönderme | Dosya bulma, Word resim/metin, Farklı Kaydet + PDF, E-posta eki ve alıcı seçimi | `.docx` klasörde + doğru içerikli `.pdf` `satis@...` adresine gönderildi |
+| **3** | E-postayla gelen satış tablosunu formülle hesaplama + müdürden gelen adet değişikliği revizyonu | E-posta eki indirme, Excel `=B2*C2`, `TOPLA`, `ORTALAMA`, formülün yeni veriye uyumu | Sabit sayı yerine formül kullanılmış güncel `.xlsx` dosyası müdüre gönderildi |
+| **4** | Gelen kutusundaki oltalama (sahte fatura) iletisini bildirme + yanlışlıkla silinen teklifi kurtarıp fiyatı güncelleme | Bilgi güvenliği (istenmeyen/oltalama), Çöp Kutusu'ndan kurtarma, Word/PDF revizyonu | Sahte ileti bildirildi + kurtarılan teklif yeni fiyatla müşteriye PDF olarak gitti |
+| **5** | Haftanın satış grafiğini 3 slaytlık özet sunuya aktarma ve haftalık dosyaları ZIP arşivi yapıp teslim etme | Excel grafik / PowerPoint 3 slayt + ZIP sıkıştırma + çoklu ekli teslim | Sunu ve `.zip` arşivi müdüre eksiksiz teslim edildi |
 
-> **Zeynep Hanım · Toplantı duyurusu**  
-> Dünkü toplantı takviminden satış toplantısının gününü, saatini ve salonunu bulur musunuz? Şirket logolu tek sayfalık bir duyuru hazırlayıp PDF olarak satış ekibine gönderin. Düzenlenebilir kopyasını da Toplantılar klasöründe saklayın.
+**3. gün için formül doğrulama verisi:**
+Klavye (`15 × 450`), Fare (`24 × 250`), Monitör (`8 × 4500`), Kulaklık (`12 × 700`), Yazıcı (`4 × 6000`) → İlk toplam **81.150 TL**, ortalama **16.230 TL**. Öğrenci tabloyu kaydettikten sonra Ahmet Bey'den *“Fare satışı 25 adet olarak güncellendi, tabloyu yenileyip gönderir misiniz?”* mesajı düşer. Öğrenci formül kurduysa tek hücreyi `25` yapınca toplam otomatik **81.400 TL** olur; elle sayı yazdıysa sistem formül kullanması için uyarır.
 
-Örnek takvimde satış toplantısı cuma saat 14.00’te Mavi Salon’da. Logo şirketin Ortak Belgeler klasöründe. Adres defterinde Satış Ekibi ve Tüm Personel ayrı gruplar.
+---
 
-| Durum | Simülasyonun cevabı |
+## 4. Faz 3 — Ek Meslekler (Mevcut Ofis Araçlarıyla %100 Uyumlu)
+
+Yeni arayüz veya özel donanım ekranı gerektirmeyen, doğrudan mevcut simülasyon uygulamalarıyla çalışan 3 meslek:
+
+1. **Apartman / Site Yöneticisi (Çamlık Sitesi · Kolay-Orta):** Aidat tablosunda ödemeyenleri filtreleme (`Excel`), genel kurul duyurusu hazırlama (`Word` → `PDF`), gelir-gider özetini komşulara `Gizli (Bcc)` ile kişisel verileri ifşa etmeden gönderme (`E-posta`).
+2. **Mağaza Sorumlusu (Çınar Market · Orta):** Stok listesinde mükerrer barkodu temizleme ve azalan ürünleri filtreleme (`Excel`), indirim afişi hazırlama (`Canva` benzetimi veya `Word`), iade tutarını düşüp haftalık net satış raporu gönderme (`Excel` + `E-posta`).
+3. **Ön Muhasebe / Resepsiyon (Ufuk Ofis veya Mavi Kıyı Otel · Zor):** Gelir-gider mutabakatında hatalı satırı bulma, KDV/oran hesaplı teklif taslağını PDF yapma, vadesi geçen müşteriye nazik hatırlatma postası gönderme.
+
+---
+
+## 5. Mevcut Kod Tabanıyla Bağlantı ve Kayıt Mimarisi
+
+Simülasyon mevcut sistemi bozmadan, en az yeni kodla şu dosyalara bağlanır:
+
+| Mevcut dosya | Nasıl kullanılacak / ne eklenecek? |
 | --- | --- |
-| PDF eklenmemiş | “Duyuruyu açamadım. Eki yeniden gönderebilir misiniz?” |
-| Eski PDF eklenmiş | “Belgede eski saat yazıyor. Güncel kopyayı bekliyoruz.” |
-| Tüm personel seçilmiş | Gönderim öncesinde hedef grubu tekrar kontrol etmesini iste. |
-| Doğru teslim | Satış ekibinden onay gelsin. Düzenlenebilir dosya ertesi gün de yerinde kalsın. |
+| [index.js](../src/dersler/lessons/index.js) ve [app.js](../src/dersler/app.js) | Ana sayfaya kurs yüzdesini etkilemeyen ayrı **İş Hayatı Simülasyonu** giriş kartı ve `#is/buro/1` benzeri rota. |
+| [desktop.js](../src/dersler/desktop.js) ve [vfs.js](../src/dersler/vfs.js) | Her iş günü başlangıcında temiz şirket masaüstünü kuran `seedJobDay(job, day, prevSummary)` yardımcısı ve gün içi değişiklikler için hafif VFS delta serileştiricisi. |
+| [mail.js](../src/dersler/apps/mail.js), [word.js](../src/dersler/apps/word.js), [sheet.js](../src/dersler/apps/sheet.js) | Mevcut `mail-send`, `doc-save`, `doc-pdf`, `xl-save` olayları ve `deliverMail()` bildirimi doğrudan teslim/geri bildirim motoru olarak kullanılacak. |
+| [okul.js](../src/okul.js) ve [okul.sql](../supabase/okul.sql) | İlerleme mevcut `pc` kaydının içindeki `sim` alanında (`store.sim`) tutulacak; `mergeField('pc', ...)` fonksiyonuna `sim` birleştirme kuralı eklenecek. |
 
-Öğrenci kendi cümlelerini kurabilir. Tarih, saat, salon, dosya türü ve alıcı otomatik kontrol için aday. Metnin açıklığı ve görsel düzen öğretmen değerlendirmesine bırakılabilir.
+### Neden `store.sim` + Checkpoint?
+- **Veritabanı şeması değiştirmeden çalışır:** [okul.sql](../supabase/okul.sql) şu an `pc` alanını hem kaydediyor hem de öğretmen `ozet` sorgusunda otomatik döndürüyor. `store.sim` içinde yalnızca tamamlanan günler, ipucu sayıları, son takıldığı kontrol ve gün içi hafif metin/tablo deltası tutulursa öğrenci başına boyut **5–10 KB** altında kalır ([okul.js](../src/okul.js) içindeki 64 KB `keepalive` sınırına ve 5 MB `localStorage` kotasına takılmaz).
+- **Farklı bilgisayardan devam:** Öğrenci ertesi ders sınıfta başka bir bilgisayara otursa bile adını seçtiğinde Supabase'den `pc.sim` gelir ve kaldığı iş gününden devam eder.
+- **Öğretmen özeti (`#ozet`):** Ayrı bir öğretmen paneli yazmaya gerek kalmadan mevcut `#ozet` tablosunda simülasyona başlayan öğrencilerin yanında `Büro: Gün 2/2 · 1 ipucu` veya `Gün 2: PDF eki eksik` etiketi görünür.
 
-## 3. İlk paket — Beş mesleğin günlük görevleri
+---
 
-Her satır bir iş gününü ve ayrı ayrı kaydedilecek beş görevi gösterir. Son sütun günün sonunda incelenecek ürünü veya sistem durumunu belirtir.
+## 6. Uygulama Sırası ve Kabul Ölçütleri
 
-### Büro personeli · Yıldız Ticaret · Kolay
+1. **S1 — Kayıt ve Checkpoint altyapısı:** `store.sim` veri yapısı, `okul.js` içinde `mergeField` desteği, aynı bilgisayarda iki farklı öğrenci arasında simülasyon dosyalarının karışmadığının doğrulanması.
+2. **S2 — Görev kabuğu ve Yıldız Ticaret 1–2. Gün:** Ana sayfa kartı, sol görev/ipucu çekmecesi, **Bu günü baştan başlat** sıfırlama düğmesi, 1. gün klasörleme kontrolü ve 2. gün Word → PDF → E-posta teslim döngüsü.
+3. **S3 — Otomatik doğrulama testi:** `tools/` altında hem doğru teslimleri (farklı taşıma/kaydetme yollarıyla) hem de eksik teslimlerde dönen iş arkadaşı mesajlarını doğrulayan hızlı test betiği (`node build.mjs` dahil).
+4. **S4 — Sınıf gözlemi sonrası Faz 2'ye geçiş:** 2–3 mezun öğrencinin takıldığı yerler ve yanlışlıkla reddedilen geçerli çözümler düzeltildikten sonra 3–5. günlerin eklenmesi.
 
-| Gün | Beş görev | Gün sonu |
-| --- | --- | --- |
-| 1 | 1. Ana klasörü aç · 2. Alt klasörleri kur · 3. Faturaları taşı · 4. Müşteri belgelerini taşı · 5. Toplantı dosyalarını düzenle | Yedi belge doğru yerde |
-| 2 | 1. Takvimi bul · 2. Duyuruyu yaz · 3. Logoyu ekleyip kaydet · 4. PDF oluştur · 5. Satış ekibine gönder | Düzenlenebilir belge ve gönderilmiş PDF |
-| 3 | 1. Satış ekini kaydet · 2. Satır tutarlarını hesapla · 3. Toplam ve ortalamayı bul · 4. Adet liderini belirle · 5. Grafik hazırla | Formüllü satış raporu |
-| 4 | 1. Acil işleri sırala · 2. Şüpheli iletiyi bildir · 3. Silinen teklifi kurtar · 4. Değişen fiyatı uygula · 5. Güncel teklifi ilet | Doğru sürüm müşteride |
-| 5 | 1. Haftalık belgeleri topla · 2. Grafiği sunuya ekle · 3. Sonuçları özetle · 4. Arşiv oluştur · 5. Müdüre teslim et | Üç slayt ve haftalık arşiv |
-
-**3. gün için örnek veri** · “En çok satılan” ifadesi adet üzerinden değerlendirilir. Öğrenciye ilk üç sütun verilir. Son sütun öğretmenin kontrolü içindir.
-
-| Ürün | Adet | Birim fiyat | Beklenen tutar |
-| --- | ---: | ---: | ---: |
-| Klavye | 15 | 450 TL | 6.750 TL |
-| Fare | 24 | 250 TL | 6.000 TL |
-| Monitör | 8 | 4.500 TL | 36.000 TL |
-| Kulaklık | 12 | 700 TL | 8.400 TL |
-| Yazıcı | 4 | 6.000 TL | 24.000 TL |
-
-Beklenen toplam **81.150 TL**, ürün başına ortalama satır tutarı **16.230 TL**. Adet lideri fare, ciro lideri monitör. Bir sonraki mesajda fare adedi 25 olarak düzeltilirse toplamın **81.400 TL** olması beklenir. Bu değişiklik formüllerin yeni veriye uyumunu sınar.
-
-### Otel resepsiyonisti · Mavi Kıyı Otel · Kolay
-
-| Gün | Beş görev | Gün sonu |
-| --- | --- | --- |
-| 1 | 1. Talepleri oku · 2. Tarihleri kontrol et · 3. Uygun oda bul · 4. Rezervasyon kaydet · 5. Onay gönder | Tarihleri çakışmayan kayıt |
-| 2 | 1. Gelen konuğu bul · 2. Rezervasyonu doğrula · 3. Giriş kaydet · 4. Oda durumunu değiştir · 5. Kahvaltı listesini hazırla | Konuk sayısıyla uyumlu liste |
-| 3 | 1. İptali işle · 2. Odayı boşalt · 3. Çifte rezervasyonu bul · 4. Alternatif oda öner · 5. Yeni onay gönder | Aynı geceye çift kayıt kalmamış |
-| 4 | 1. Gece sayısını bul · 2. Oda bedelini hesapla · 3. Ek hizmetleri ekle · 4. Hesap özeti hazırla · 5. Çıkışı işle | Hesap özeti ve güncel oda durumu |
-| 5 | 1. Dolu odaları say · 2. Doluluk oranını bul · 3. Geliri hesapla · 4. Grafik hazırla · 5. Vardiyayı devret | Doluluk raporu ve devir notu |
-
-İlk sürümde oda çizelgesi hesap tablosu olabilir. Sonraki aşamada odaları boş, dolu, rezerve ve temizlikte olarak gösteren bir resepsiyon ekranı eklenebilir.
-
-### Mağaza sorumlusu · Çınar Market · Orta
-
-| Gün | Beş görev | Gün sonu |
-| --- | --- | --- |
-| 1 | 1. Ürünleri gir · 2. Barkodları eşleştir · 3. Tekrarlı kaydı bul · 4. Fiyatları biçimlendir · 5. Stok listesini kaydet | Her barkod için tek ürün |
-| 2 | 1. Satışları işle · 2. Kalan stoku hesapla · 3. Azalanları filtrele · 4. Sipariş miktarını bul · 5. Tedarikçiye yaz | Eksik ürünler için sipariş |
-| 3 | 1. Kampanya ürünlerini seç · 2. İndirimi hesapla · 3. Etiket hazırla · 4. Afiş tasarla · 5. Fiyatları karşılaştır | Etiket ve afiş fiyatları tutarlı |
-| 4 | 1. İade talebini oku · 2. Fişi bul · 3. Tutarı doğrula · 4. Stoku düzelt · 5. Müşteriyi bilgilendir | İade bir kez işlenmiş |
-| 5 | 1. Günlük satışları birleştir · 2. İadeleri düş · 3. En çok satılanı bul · 4. Grafik çiz · 5. Yöneticiye gönder | Net satış raporu |
-
-### Ön muhasebe personeli · Ufuk Ofis · Zor
-
-| Gün | Beş görev | Gün sonu |
-| --- | --- | --- |
-| 1 | 1. Örnek belgeleri ayır · 2. Gelirleri gir · 3. Giderleri gir · 4. Mükerrer kaydı bul · 5. Bakiyeyi hesapla | Dengeli kasa tablosu |
-| 2 | 1. Siparişi aç · 2. Ara toplamı bul · 3. Verilen örnek vergi oranını uygula · 4. Genel toplamı bul · 5. Taslağı PDF yap | Hesapları tutan örnek belge |
-| 3 | 1. Müşterileri eşleştir · 2. Tahsilatları gir · 3. Kalan borcu bul · 4. Vadeleri filtrele · 5. Hatırlatma yaz | Doğru kişiye özel taslak |
-| 4 | 1. Hesap dökümünü aç · 2. Kayıtları karşılaştır · 3. Farkı bul · 4. Hatalı tutarı düzelt · 5. Düzeltmeyi açıkla | Açıklanmış hesap farkı |
-| 5 | 1. Aylık gelirleri topla · 2. Giderleri grupla · 3. Farkı hesapla · 4. Grafik oluştur · 5. Özeti sun | Aylık yönetici raporu |
-
-Tüm belgeler kurgusal eğitim örneğidir. Oranlar görev metninde verilir. Gerçek fatura düzenleme, ödeme veya resmî bildirim yapılmaz.
-
-### Bilgi işlem personeli · Pusula Destek · Zor
-
-| Gün | Beş görev | Gün sonu |
-| --- | --- | --- |
-| 1 | 1. Destek kayıtlarını oku · 2. Öncelik ver · 3. Cihazları listele · 4. Donanımı tanı · 5. Envanteri kaydet | Cihazla eşleşen destek kaydı |
-| 2 | 1. Görüntü sorununu incele · 2. Bağlantıyı bul · 3. Uygun kabloyu seç · 4. Sanal bağlantıyı düzelt · 5. Çözümü yaz | Görüntü testi ve servis notu |
-| 3 | 1. Ağ durumunu incele · 2. Bağlantıyı düzelt · 3. Yazıcıyı seç · 4. Kuyruğu kontrol et · 5. Test sayfası al | Başarılı sanal çıktı |
-| 4 | 1. Donan uygulamayı bul · 2. Kaydedilmemiş işi koru · 3. Uygulamayı yeniden aç · 4. Dosyayı kurtar · 5. Yedekle | Açılabilen belge ve yedek |
-| 5 | 1. RAM ihtiyacını belirle · 2. Uyumlu SSD seç · 3. Bütçeyi hesapla · 4. Öneriyi gerekçelendir · 5. Kayıtları kapat | Bütçe içindeki yükseltme önerisi |
-
-3B bilgisayar bölümünden parça tanıma için yararlanılabilir. Bağlantı düzeltme ve çıktı sınama gibi etkileşimlerin mevcut desteği geliştirme öncesinde doğrulanmalı.
-
-## 4. İş ortamı nasıl canlı kalır?
-
-Mesajlar yapılan işlere bağlı olarak açılır. İlk sürümde önceden yazılmış cevaplar yeterli olur. Harici yapay zekâ servisi gerekmiyor.
-
-| Tetikleyici | Yeni olay | Öğrencinin kararı |
-| --- | --- | --- |
-| Öğrenci teklifi kaydetti | Müdür birim fiyatı değiştirdi | Eski dosyayı koruyup güncel sürümü hazırla |
-| Müşteriye eksiz ileti gitti | Müşteri dosyayı istiyor | Doğru eki bulup yeniden gönder |
-| Otelde bir oda iptal edildi | Bekleme listesindeki konuk yazdı | Tarih ve kapasiteyi kontrol et |
-| Öğrenci ertesi gün döndü | Dünkü rapora düzeltme geldi | Kendi dosyasını bulup düzenle |
-
-Her olay bir kez açılır. Yeniden girişte aynı mesaj çoğalmaz. Bekleme süreleri gerçek takvime bağlanmaz. Öğrenci isterse aynı derste sonraki güne geçebilir.
-
-**Farklı görev verileri** · Şirket, kişi, tarih, ürün, adet ve indirim gibi alanlar bir oyun başlangıcında seçilir. Aynı öğrencinin takviminde, e-postasında, dosyasında ve cevap anahtarında aynı değerler kullanılır. Yeni veriler yalnızca yeni bir denemede oluşturulur. Zorluk ve puanlama aynı kalır.
-
-## 5. Yardım, puanlama ve kariyer
-
-| Düzey | Yönlendirme | İş yükü |
-| --- | --- | --- |
-| Stajyer | Örnekli açıklama, sınırsız ipucu ve gerekirse tıklanacak yeri gösterme | Tek iş |
-| Personel | Beklenen sonuç ve görev başına üç ipucu | İki eş zamanlı iş |
-| Uzman | Kısa iş talebi ve görev başına bir ipucu | Üç ila beş iş, isteğe bağlı süre |
-
-Öğrenci zorlanırsa düzeyi düşürüp dosyalarını koruyabilir. Yardım kullanımı ayrıca gösterilir. Hız ve yardım kullanımı başarı puanını düşürmez.
-
-**Önerilen puanlama** · Her gün beş görev, görev başına 20 puan. Örneğin duyuru gönderme görevinde doğru alıcı 5, güncel PDF 10, anlaşılır konu satırı 5 puan. Düzeltme sonrası son başarılı teslim esas alınır. Aynı görevi tekrar göndermek ek deneyim kazandırmaz.
-
-**Kariyer** · Stajyer → Personel yardımcısı → Personel → Kıdemli personel → Uzman → Departman sorumlusu → Yönetici. Terfi eşikleri sınıf denemesinden sonra belirlenir. Yardım düzeyi öğrencinin seçimi olarak kalır.
-
-**Rozet örnekleri** · Beş doğru ekli ileti için Kusursuz Yazışma, değişen veride doğru sonuç için Excel Ustası, şüpheli iletiyi güvenle bildirmek için Güvenlik Uzmanı.
-
-## 6. Öğretmen ekranı
-
-Öğretmen önce kimin yardıma ihtiyacı olduğunu görebilmeli. Örnek görünüm aşağıdaki gibi olabilir.
-
-| Öğrenci | Meslek | Gün | Tamamlanan görev | İpucu | Son durum |
-| --- | --- | --- | --- | --- | --- |
-| Ayşe | Büro | 2/5 | 9/25 | 2 | PDF ekini düzeltiyor |
-| Mehmet | Mağaza | 2/5 | 8/25 | 3 | Stok formülünde yardım istedi |
-| Fatma | Otel | 5/5 | 25/25 | 1 | Devir notu incelemeye hazır |
-
-Öğrenci ayrıntısında ilk ve son teslim, tekrarlanan hatalar ve beceri bazında gelişim görülebilir. Öğretmen isterse yalnızca eksik beceriye yönelik bir görev atayabilir. Öğrenciler birbirlerinin çalışma dosyalarına ve puanlarına erişemez.
-
-## 7. Mevcut projeyle bağlantı ve geliştirme sırası
-
-Aşağıdaki kaynaklar inceleme başlangıç noktalarıdır. Simülasyon için gereken kalıcı kayıt ve serbest çalışma özellikleri henüz doğrulanmadı.
-
-| Kaynak | İncelenecek konu |
-| --- | --- |
-| [Ders listesi](../src/dersler/lessons/index.js) ve [ana akış](../src/dersler/app.js) | Ayrı giriş kartı, kurs ilerlemesinden bağımsız kayıt |
-| [Sanal masaüstü](../src/dersler/desktop.js) ve [dosya sistemi](../src/dersler/vfs.js) | Şirket dosyalarını yükleme, değişiklikleri saklama ve geri açma |
-| [18. hafta iş günü](../src/dersler/lessons/hafta18_pratik.js) | Excel, Word, PDF ve e-posta arasında belge aktarımı |
-| [Uygulama sınavları](../src/dersler/lessons/uygulama.js) ve [final](../src/dersler/lessons/final.js) | Serbest işlem sırası, sonuç kontrolü ve hata geri bildirimi |
-| [Okul bağlantısı](../src/okul.js) | Öğrenci kimliği, erişim sınırları ve öğretmene aktarılabilecek ilerleme bilgileri |
-
-1. **Teknik deneme.** Bir dosyayı taşı, değiştir, oturumu kapat ve tekrar aç. Aynı bilgisayarda ikinci öğrenciye geçerek kayıtların karışmadığını doğrula.
-2. **İki günlük büro denemesi.** Meslek kartı, gelen kutusu, on görev, ipucu, teslim ve kaldığı yerden devam özelliklerini kur.
-3. **Sınıf gözlemi.** Birkaç erken bitiren öğrenciyle dene. Süreyi, öğretmen müdahalesini ve doğru olduğu hâlde reddedilen teslimleri kaydet.
-4. **İlk paketi genişlet.** Büro haftasını tamamla. Ortak görevleri kullanarak otel, mağaza, ön muhasebe ve bilgi işlem senaryolarını ekle.
-5. **Öğretmen görünümü ve kariyer.** Sonuçlar güvenilir hâle geldikten sonra beceri raporlarını, rozetleri ve terfileri aç.
-
-### İlk denemenin kabul ölçütleri
-
-- [ ] Öğrenci ana derslerdeki ilerlemesini değiştirmeden simülasyona girip çıkabiliyor.
-- [ ] Farklı geçerli yöntemlerle taşınan dosyalar aynı sonucu veriyor.
-- [ ] Eksik teslimde yalnızca hatalı bölüm açıklanıyor ve tamamlanan işler korunuyor.
-- [ ] Gün ortasında çıkınca dosyalar, görevler, mesajlar ve seçilen örnek veriler geri geliyor.
-- [ ] İkinci gün ilk günün gerçek öğrenci çalışmasını kullanıyor.
-- [ ] Aynı cihazdaki başka bir öğrenci önceki öğrencinin dosyalarını göremiyor.
-- [ ] Kayıt başarısız olursa öğrenciye açık uyarı ve yeniden deneme seçeneği sunuluyor.
-- [ ] Hiçbir ileti gerçek adrese gitmiyor. Tüm kişi ve şirket verileri kurgusal.
-- [ ] Öğrencinin doğru teslimi farklı bir işlem sırası nedeniyle reddedilmiyor.
-- [ ] Öğretmen iki günün sonunda öğrencinin hangi aşamada desteğe ihtiyaç duyduğunu anlayabiliyor.
-
-## 8. İkinci paket için meslekler
-
-| Meslek | Örnek görev zinciri |
-| --- | --- |
-| Okul sekreteri | Öğrenci kaydı → yoklama → toplantı formu → başarı belgesi |
-| Apartman yöneticisi | Aidat listesi → ödeme kontrolü → kişiye özel hatırlatma → toplantı duyurusu |
-| Sosyal medya yöneticisi | Kampanya metni → Canva tasarımı → paylaşım takvimi → etkileşim raporu |
-| E-ticaret çalışanı | Ürün girişi → sipariş → kargo takibi → iade ve stok düzeltmesi |
-| İnsan kaynakları uzmanı | Kurgusal başvuru dosyaları → görüşme takvimi → davet → işe giriş belgeleri |
-
-**İncelemede öncelikli kararlar** · İlk denemede öğrenciler aynı bilgisayara dönebilecek mi? Farklı cihazdan devam gerekiyorsa kayıt tasarımı baştan buna göre yapılmalı. Öğretmenin görmek istediği teslim örnekleri ve sınıftaki gerçek ders süresi de ilk iki günün kapsamını belirleyecek.
+### Faz 1 Kabul Ölçütleri
+- [ ] Simülasyona girip çıkmak öğrencinin 20 haftalık ders, sınav ve test yüzdesini değiştirmez.
+- [ ] 1. günde sürükle-bırak, `Ctrl + X / V` ve sağ tık menüsüyle taşıma aynı sonucu verir.
+- [ ] Eksik teslimde tamamlanan işler silinmez; yalnızca eksik olan kısım iş arkadaşı mesajıyla söylenir.
+- [ ] 1. gün tamamlanıp 2. güne geçildiğinde (veya başka bilgisayardan oturum açıldığında) 1. günün klasör yapısı ve dosyaları eksiksiz gelir.
+- [ ] Gün ortasında bir şeyler ters giderse öğrenci **Bu günü baştan başlat** ile önceki günlerini kaybetmeden o günü sıfırlayabilir.
+- [ ] Aynı tarayıcıda öğrenci değiştirildiğinde önceki öğrencinin sanal masaüstü ve e-postaları görünmez.
+- [ ] Öğretmen mevcut `#ozet` ekranından öğrencinin hangi günde olduğunu, kaç ipucu kullandığını ve nerede takıldığını görebilir.
