@@ -84,11 +84,16 @@ function practical(no,seed) {
       ['Kapanış bilgisini tamamlayın',`Yer: Salon ${n}\nSaat: ${hour}\nBilgi: ...`,`Yer: Salon ${n}\nSaat: ${hour}\nBilgi: Danışma Masası`,'Son satırdaki üç noktayı (…) seçip yerine “Danışma Masası” yazın.']
     ]));
     case 4: return scene('Çalışma masasını bağlama',[
-      connect('Görüntü ve ses',pick(['HDMI kablosu','HDMI'],['Kulaklık (3,5 mm)','Ses çıkışı']),['HDMI','Ses çıkışı','Ethernet']),
-      connect('Çevre birimi',pick(['USB-A fare','USB-A'],['Ağ kablosu','Ethernet']),['USB-A','HDMI','Ethernet']),
-      connect('Kasanın içi',pick(['Bellek modülü','RAM yuvası'],['İşlemci','İşlemci soketi']),['RAM yuvası','İşlemci soketi','SATA']),
-      connect('Depolama ve çevre',pick(['Sabit disk (SSD)','SATA'],['Harici yazıcı','USB-A']),['SATA','USB-A','HDMI']),
-      connect('Yazılım türü',pick(['Windows 11','Sistem yazılımı'],['Kelime İşlemci (Word)','Uygulama yazılımı']),['Sistem yazılımı','Uygulama yazılımı','Donanım'])
+      connect('Görüntü bağlantısı',['HDMI kablosu','HDMI'],['HDMI','Ses çıkışı','Ethernet']),
+      connect('Ses bağlantısı',['Kulaklık (3,5 mm)','Ses çıkışı'],['HDMI','Ses çıkışı','Ethernet']),
+      connect('Çevre birimi',['USB-A fare','USB-A'],['USB-A','HDMI','Ethernet']),
+      connect('Ağ bağlantısı',['Ağ kablosu','Ethernet'],['USB-A','HDMI','Ethernet']),
+      connect('Kasanın içi · Bellek',['Bellek modülü','RAM yuvası'],['RAM yuvası','İşlemci soketi','SATA']),
+      connect('Kasanın içi · İşlemci',['İşlemci','İşlemci soketi'],['RAM yuvası','İşlemci soketi','SATA']),
+      connect('Depolama bağlantısı',['Sabit disk (SSD)','SATA'],['SATA','USB-A','HDMI']),
+      connect('Yazıcı bağlantısı',['Harici yazıcı','USB-A'],['SATA','USB-A','HDMI']),
+      connect('Yazılım türü · Sistem',['Windows 11','Sistem yazılımı'],['Sistem yazılımı','Uygulama yazılımı','Donanım']),
+      connect('Yazılım türü · Uygulama',['Kelime İşlemci (Word)','Uygulama yazılımı'],['Sistem yazılımı','Uygulama yazılımı','Donanım'])
     ]);
     case 5: {
       const calTime = hour.replace('.', ':');
@@ -470,7 +475,7 @@ function advanced(no,n,amount,day,hour,topic,pick,scene,desktop) {
 // Her görevden, aynı haftadaki ilgili anlatıma dönüş.
 const topics = {
   1:'fare2 pencereler pencereler surukle pencereler fare2 pencereler ackapa',
-  2:'klavye isaretler klavye rakamlar isaretler', 3:'secme secme kisayol-yarisi kopya-oyun notdefteri', 4:'portlar portlar parcalar portlar donanim',
+  2:'klavye isaretler klavye rakamlar isaretler', 3:'secme secme kisayol-yarisi kopya-oyun notdefteri', 4:'portlar portlar portlar portlar parcalar parcalar portlar portlar donanim donanim',
   5:'masaustu hesap-makinesi yan-yana donatilar donatilar takvim-randevu masaustu gorev gorev-ayrinti gorev masaustu', 6:TOPICS_6,
   7:TOPICS_7, 8:TOPICS_8, 9:'eposta eposta-iletme eposta',
   10:'dilekce dilekce belge-duzen apartman-duyuru tablo-ince sayfa-duzeni dilekce belge-gonder',
