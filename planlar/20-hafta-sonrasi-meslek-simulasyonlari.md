@@ -1,5 +1,7 @@
 # 20. hafta sonrası planı — İş Hayatı Simülasyonu (Sadeleştirilmiş Plan)
 
+**Mavi Kıyı Otel** · [20 günlük resepsiyon kılavuzu ve teslim anahtarı](mavi-kiyi-otel-resepsiyon.md). Senaryo `#is/otel` üzerinden açılır ve `pc.sim.otel` altında saklanır.
+
 **Ufuk Ofis** · [Ön muhasebe için 20 iş günü ve kontrol anahtarı](ufuk-ofis-on-muhasebe.md). Dört haftalık senaryo `#is/muhasebe` üzerinden açılır ve `pc.sim.muhasebe` altında saklanır.
 
 **Çamlık Sitesi** · [20 iş günü ve öğretmen kılavuzu](camlik-sitesi-yoneticisi.md). Dört haftalık senaryo `#is/site` üzerinden açılır ve `pc.sim.site` altında saklanır.
@@ -8,7 +10,7 @@
 
 **Yıldız Ticaret** · İlk iki gün hazır. S4 sınıf gözlemi beklenirken 3–5. günler isteğe bağlı önizleme olarak eklendi. İkinci günün özetinde **3. güne başla · Önizleme** düğmesi görünür. [Dersleri açın](../dist/index.html) ve **İş Hayatı Simülasyonu → İşe başla** kartını seçin. Doğrudan açmak için dersler adresinin sonuna `#is/buro` ekleyin.
 
-**Test kapsamı** · `npm run test:simulasyon` uygulamayı derler, kayıt ve teslim kurallarını sınar, benzetilmiş okul sunucusuna iki oturumla bağlanır ve Chromium’da dört mesleğin toplam elli gününü oynatıp yazdırma görünümünü sınar. Chromium başka konumdaysa `CHROME_BIN` değişkeniyle yolunu verin. Canlı Supabase’e test verisi gönderilmedi. Word, PDF ve ek içeren tarayıcı örneğinde ikinci gün taslağı 2.028 bayt ölçüldü. Bu değer her öğrenci için sabit değildir.
+**Test kapsamı** · `npm run test:simulasyon` uygulamayı derler, kayıt ve teslim kurallarını sınar, benzetilmiş okul sunucusuna iki oturumla bağlanır ve Chromium’da beş mesleğin toplam yetmiş gününü oynatıp yazdırma görünümünü sınar. Chromium başka konumdaysa `CHROME_BIN` değişkeniyle yolunu verin. Canlı Supabase’e test verisi gönderilmedi. Word, PDF ve ek içeren tarayıcı örneğinde ikinci gün taslağı 2.028 bayt ölçüldü. Bu değer her öğrenci için sabit değildir.
 
 **Kayıt sınırları** · Gün içinde klasör ve belge konumları, duyuru metni, logo referansı, etkin Word taslağı, Excel hücreleri, slayt metin ve grafikleri, haftalık arşiv, bir e-posta taslağı ve ekleri saklanır. Gelişmiş Office biçimlendirmeleri, pencere konumları ve tüm yazışma geçmişi saklanmaz. Alıştırmada yalnızca kurgusal veriler kullanılmalıdır. Öğretmen özeti ders yüzdesinden bağımsız olarak günü, toplam ipucunu ve son teslim sorununu gösterir.
 
@@ -28,7 +30,7 @@
 | --- | --- | --- | --- |
 | **Faz 1 (Prototip)** | Yıldız Ticaret (Büro) · 1. ve 2. iş günü | 45–75 dakika | Sınıfta en az 2–3 mezun öğrenciyle gözlem |
 | **Faz 2** | Yıldız Ticaret (Büro) · 3, 4 ve 5. iş günleri | +90–120 dakika | Faz 1'de yanlış reddedilen teslim kalmaması |
-| **Faz 3** | 3 ek meslek (Mağaza, Apartman Yönetimi, Otel / Ön Muhasebe) | Meslek başına ~2,5–3 saat | Ortak görev motorunun Faz 2'de oturması |
+| **Faz 3** | 4 ek meslek (Mağaza, Apartman Yönetimi, Otel, Ön Muhasebe) | 5 + 20 + 20 + 20 iş günü | Ortak görev motorunun Faz 2'de oturması |
 
 ---
 
@@ -114,11 +116,12 @@ Klavye (`15 × 450`), Fare (`24 × 250`), Monitör (`8 × 4500`), Kulaklık (`12
 
 ## 4. Faz 3 — Ek meslekler
 
-Mağaza sorumlusu, site yöneticisi ve ön muhasebe uygulandı.
+Mağaza sorumlusu, site yöneticisi, ön muhasebe ve otel resepsiyonu uygulandı.
 
 1. **Apartman / Site Yöneticisi (Çamlık Sitesi · 20 gün · Uygulandı):** Aidat tablosunda ödemeyenleri filtreleme (`Excel`), genel kurul duyurusu hazırlama (`Word` → `PDF`), gelir-gider özetini komşulara `Gizli (Bcc)` ile kişisel verileri ifşa etmeden gönderme (`E-posta`).
 2. **Mağaza Sorumlusu (Çınar Market · Orta · Uygulandı):** Stok listesinde mükerrer barkodu temizleme ve azalan ürünleri filtreleme (`Excel`), indirim afişi hazırlama (`Word`), iade tutarını düşüp haftalık net satış raporu gönderme (`Excel` + `E-posta`).
 3. **Ön Muhasebe (Ufuk Ofis · 20 gün · Uygulandı):** Gelir-gider mutabakatında hatalı satırı bulma, KDV/oran hesaplı teklif taslağını PDF yapma, vadesi geçen müşteriye nazik hatırlatma postası gönderme.
+4. **Otel Resepsiyonu (Mavi Kıyı Otel · 20 gün · Uygulandı)** Oda takvimi, grup girişi, oda taşıma, uçuş değişikliği, acente komisyonu ve vardiya kapanışı.
 
 ---
 

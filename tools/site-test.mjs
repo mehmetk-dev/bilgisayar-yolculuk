@@ -5,20 +5,31 @@ import vm from 'node:vm';
 
 const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),contents:
   ['site/defter','site/gunler','site/teslim','site/tablolar','buro','kayit'].map(f=>"export * from './src/dersler/simulasyon/"+f+".js';").join('\n')+
-  "export * as finance from './src/dersler/simulasyon/muhasebe/defter.js';export * as tasks from './src/dersler/simulasyon/muhasebe/gunler.js';export { VFS } from './src/dersler/vfs.js';"},format:'iife',globalName:'site',bundle:true,write:false});
+  "export * as hotel from './src/dersler/simulasyon/otel/defter.js';export * as hotelJobs from './src/dersler/simulasyon/otel/gunler.js';export * as finance from './src/dersler/simulasyon/muhasebe/defter.js';export * as tasks from './src/dersler/simulasyon/muhasebe/gunler.js';export { VFS } from './src/dersler/vfs.js';"},format:'iife',globalName:'site',bundle:true,write:false});
 const ctx={structuredClone,Blob,document:new JSDOM('').window.document};
 vm.runInNewContext(outputFiles[0].text,ctx);
 const {prepare,assess,review,chart,verifySheet,seed,snapshot,VFS,openOfficeProgress,mergeSim}=ctx.site;
 export function scenario(fee,firm,key='site') {
-  const accounting=key==='muhasebe';
-  const {ledger}=accounting?ctx.site.finance:ctx.site;
-  const {assignment}=accounting?ctx.site.tasks:ctx.site;
+  const accounting=key==='muhasebe',hotel=key==='otel';
+  const {ledger}=hotel?ctx.site.hotel:accounting?ctx.site.finance:ctx.site;
+  const {assignment}=hotel?ctx.site.hotelJobs:accounting?ctx.site.tasks:ctx.site;
   let pc={sim:{buro:{days:[]},magaza:{days:[]}}},peak=0;
   const open=()=>openOfficeProgress(()=>pc,s=>{pc=structuredClone(s);},key);
   const cases=[];
   for(let day=1;day<=20;day++) {
     let p=open();
     const {days}=p.state(),l=ledger(days,fee),first=assignment(day,l,firm),job=assignment(day,l,firm,true),fs=new VFS();
+    if(hotel) {
+      const occupied=new Set();
+      for(const b of l.bookings) for(let i=b.start;i<b.end;i++) {
+        const id=b.room+'-'+i;
+        assert.ok(!occupied.has(id),'Çakışma '+id);
+        assert.equal(ctx.site.hotel.status(l,b.room,i),b.code);
+        occupied.add(id);
+      }
+      if(day===8) assert.equal(ctx.site.hotel.status(l,'104',12),'G21');
+      if(day===18) assert.equal(ctx.site.hotel.status(l,'102',27),'R52');
+    }
     seed(fs,day,{},false);
     prepare(fs,job,l,days);
     const state={answers:job.fields.map(f=>String(f.value)),reviewed:true,filtered:true,revised:!!first.pending};
@@ -38,7 +49,7 @@ export function scenario(fee,firm,key='site') {
       assert.ok(verifySheet(t,{...c,[t.checks[0][0]]:'=0'}));
     }
     if(job.doc) fs.write('docs','Not.pdf',{format:'pdf',html:job.doc.terms.join(' · ')});
-    if(job.slides) fs.write('docs','Ocak.pptx',{slides:[{title:accounting?'Ufuk Ofis':'Çamlık Sitesi'},{title:'Gider',chart:{type:'bar',data:chart(l)}},{title:[l.received,l.expense,l.cash].join(' · ')}]});
+    if(job.slides) fs.write('docs','Ocak.pptx',{slides:[{title:hotel?'Mavi Kıyı Otel':accounting?'Ufuk Ofis':'Çamlık Sitesi'},{title:'Gider',chart:{type:'bar',data:chart(l)}},{title:[l.received,l.expense,l.cash].join(' · ')}]});
     if(job.archive) {
       const id=fs.find('docs','Ocak kapanış').id;
       const z=fs.compress([id],'docs','Ocak.zip');
@@ -57,9 +68,9 @@ export function scenario(fee,firm,key='site') {
     p=open();
     seed(fs,day,p.state().draft,false);
     assert.ok(check({ ...mail,cc:to }).error);
-    if(accounting && job.forbidden?.length) assert.ok(check({...mail,body:mail.body+' '+job.forbidden[0]}).error);
+    if((accounting||hotel) && job.forbidden?.length) assert.ok(check({...mail,body:mail.body+' '+job.forbidden[0]}).error);
     if(job.filter) assert.ok(assess(fs,job,l,days,{...state,filtered:false},mail).error);
-    if(!accounting && (job.privateUnit||job.archive)) assert.ok(check({...mail,body:mail.body+' B3'}).error);
+    if(!hotel && !accounting && (job.privateUnit||job.archive)) assert.ok(check({...mail,body:mail.body+' B3'}).error);
     if(first.pending) {
       const stale=structuredClone(mail);
       stale.attachments[0].content.html=first.doc.terms.join(' · ');
@@ -79,7 +90,14 @@ export function scenario(fee,firm,key='site') {
     cases.push({job,first,answers:state.answers,mail,last:[l.received,l.expense,l.cash].join(' · ')});
   }
   const end=ledger(pc.sim[key].days);
-  if(accounting) {
+  if(hotel) {
+    assert.equal(end.received,32*fee+8940+(firm==='202'?1200:0));
+    assert.equal(end.expense,600+fee/5);
+    assert.equal(end.cash,end.received-end.expense);
+    assert.equal(end.suite,firm);
+    assert.equal(ctx.site.hotel.nights(end.bookings),32);
+    assert.equal(end.bookings.some(b=>b.code==='R14'),false);
+  } else if(accounting) {
     const cost=firm==='Atlas'?3960:3600;
     assert.equal(end.received,20688);
     assert.equal(end.expense,11000+cost);
@@ -104,4 +122,9 @@ if(process.argv[1].endsWith('site-test.mjs')) for(const fee of [1000,1100,1200])
 if(process.argv[1].endsWith('site-test.mjs')) for(const bank of [18000,19000,20000]) for(const firm of ['Pera','Atlas']) {
   const {peak}=scenario(bank,firm,'muhasebe');
   console.log(bank,firm,'20 gün geçti, en büyük kayıt',peak,'bayt');
+}
+
+if(process.argv[1].endsWith('site-test.mjs')) for(const rate of [1000,1100,1200]) for(const room of ['201','202']) {
+  const {peak}=scenario(rate,room,'otel');
+  console.log('Otel',rate,room,'20 gün geçti, en büyük kayıt',peak,'bayt');
 }

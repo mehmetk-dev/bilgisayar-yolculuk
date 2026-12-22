@@ -182,7 +182,12 @@ for (let i = 0; i < 2; i++) {
     assert.equal(pc.qa('.cm-fields input')[2].value,'10800');
     assert.ok(pc.w.DERS.desk.fs.find('docs','Devir.xlsx'));
     pc.close();
-    console.log('İkinci tarayıcıda büro, site ve ön muhasebe kayıtları ayrı ayrı geri geldi.');
+    pc = page('index', '#is/otel');
+    assert.equal(pc.q('.cm-fields select').value,'101');
+    assert.equal(pc.q('[data-room="101"]').getAttribute('aria-pressed'),'true');
+    assert.ok(pc.w.DERS.desk.fs.find('docs','Giriş.xlsx'));
+    pc.close();
+    console.log('İkinci tarayıcıda büro, site, ön muhasebe ve otel kayıtları ayrı ayrı geri geldi.');
     break;
   }
 
@@ -274,6 +279,12 @@ for (let i = 0; i < 2; i++) {
   account.dispatchEvent(new pc.w.Event('input',{bubbles:true}));
   pc.w.dispatchEvent(new pc.w.Event('pagehide'));
   await wait(650);
+  pc.w.location.hash='#is/otel';
+  await wait();
+  pc.q('[data-room="101"]').click();
+  pc.w.dispatchEvent(new pc.w.Event('pagehide'));
+  await wait(650);
+  assert.equal(db['stu-1'].pc.v.sim.otel.draft.otel.answers[0],'101');
   assert.equal(db['stu-1'].pc.v.sim.muhasebe.draft.muhasebe.answers[2],'10800');
   assert.equal(db['stu-1'].pc.v.sim.site.draft.site.answers[2],'B6');
   assert.equal(db['stu-1'].pc.v.sim.buro.issue,'PDF eki');

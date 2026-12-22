@@ -3,7 +3,8 @@ import {scenario} from './site-test.mjs';
 
 export async function runSite({page,click,key,input,title,wait,reload}) {
   const accounting=process.argv.includes('--muhasebe');
-  const role=accounting?'muhasebe':'site',firm=accounting?'Atlas':'Koru';
+  const hotel=process.argv.includes('--otel');
+  const role=hotel?'otel':accounting?'muhasebe':'site',firm=hotel?'202':accounting?'Atlas':'Koru';
   const {cases}=scenario(accounting?18000:1000,firm,role);
   const read=()=>page.evaluate(role=>JSON.parse(localStorage.getItem('bilgisayar-dersleri.v2')).sim[role],role);
   await click('.job-card.'+role);
@@ -20,6 +21,18 @@ export async function runSite({page,click,key,input,title,wait,reload}) {
       el.value=values[i];
       el.dispatchEvent(new Event('input',{bubbles:true}));
     }),answers);
+    if(hotel && job.pick!=null) {
+      await click('[data-room="'+answers[job.pick]+'"]');
+      if(day===17){
+        await click('.cm-desk nav button:nth-child(2)');
+        await page.waitForSelector('.hotel-plan td.today');
+        await click('[data-week="-7"]');
+        await page.waitForSelector('.hotel-plan td[data-state=booked]');
+        await click('[data-week="0"]');
+        await page.waitForSelector('.hotel-plan td.today');
+        await click('.cm-desk nav button:first-child');
+      }
+    }
     if(day===3) await reload();
     await click('.cm-desk form button');
     await wait('İnceleme tamamlandı');
@@ -27,7 +40,7 @@ export async function runSite({page,click,key,input,title,wait,reload}) {
       const fs=DERS.desk.fs,root=fs.create('docs',{type:'folder',name:'Ocak'}).id;
       ['Daire listesi','Devir fişi','Bakım planı'].forEach((n,i)=>fs.move(fs.find('desktop',n+'.docx').id,fs.create(root,{type:'folder',name:names[i]}).id));
     },job.folders);
-    if(job.sheet) {
+    async function fillSheet() {
       await click('[data-tool=sheet]');
       for(const [a,e] of job.sheet.checks) await input(a,'='+e);
       await key('KeyS');
@@ -37,9 +50,10 @@ export async function runSite({page,click,key,input,title,wait,reload}) {
         await click('td[data-a=D1] .xl-fb');
         await click('.xl-flist input[value="0"]');
         await click('.xl-fok');
-        await wait(accounting?'İki açık':'Dört borçlu');
+        await wait(hotel?'İki açık folio':accounting?'İki açık':'Dört borçlu');
       }
     }
+    if(first.sheet) await fillSheet();
     if(job.archive) await page.evaluate(()=>{
       const fs=DERS.desk.fs;
       fs.compress([fs.find('docs','Ocak kapanış').id],'docs','Ocak.zip');
@@ -66,9 +80,10 @@ export async function runSite({page,click,key,input,title,wait,reload}) {
       await page.keyboard.sendCharacter('Not.pdf');
       await click('.dlg-ok');
     }
+    if(job.sheet && !first.sheet) await fillSheet();
     if(job.slides) {
       await click('[data-tool=slides]');
-      await title(accounting?'Ufuk Ofis':'Çamlık Sitesi');
+      await title(hotel?'Mavi Kıyı Otel':accounting?'Ufuk Ofis':'Çamlık Sitesi');
       await key('KeyM');
       await title('Giderler');
       await click('.pp-tabs [data-tab=insert]');
@@ -110,7 +125,7 @@ export async function runSite({page,click,key,input,title,wait,reload}) {
   }
   await reload();
   await wait('Başarı belgesini yazdır');
-  assert.equal((await read()).days[8].firm,firm);
+  assert.equal((await read()).days[8][hotel?'room':'firm'],firm);
   await page.evaluate(()=>{window.print=()=>{window.printed=document.querySelector('#printCard').textContent;};});
   await click('[data-print]');
   assert.match(await page.evaluate(()=>window.printed),new RegExp(firm));

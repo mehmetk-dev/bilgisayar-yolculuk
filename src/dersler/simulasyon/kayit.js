@@ -1,11 +1,11 @@
-const monthly = key=>key==='site'||key==='muhasebe';
+const monthly = key=>key==='site'||key==='muhasebe'||key==='otel';
 // Her meslek için tamamlanmış günlerin küçük özetleri + yalnızca açık günün taslağı.
 // Bir günün iki farklı cihazdaki dosyalarını birbirine karıştırma.
 export const MAX_SIM_BYTES = 15 * 1024;
 
 export function mergeSim(base = {}, extra = {}) {
   const out = { ...base, ...extra };
-  for (const key of ['buro','magaza','site','muhasebe']) {
+  for (const key of ['buro','magaza','site','muhasebe','otel']) {
     const a = base[key], b = extra[key];
     if (!a || !b) continue;
     // Her mesleği ayrı birleştir. Eski oturum tamamlanan günü geri açamaz.
@@ -108,7 +108,9 @@ export function openOfficeProgress(readPC, writePC, key = 'buro') {
       if (monthly(key)) {
         if (day === 1 && key==='muhasebe') summary.bank0=result.bank0;
         if (day === 1 && key==='site') summary.fee=result.fee;
-        if (day === 9) summary.firm = result.firm;
+        if (day === 1 && key==='otel') summary.rate=result.rate;
+        if (day === 9 && key==='otel') summary.room=result.room;
+        else if (day === 9) summary.firm=result.firm;
         if ([17,18,19].includes(day)) summary.record = documentDraft(result.record);
         if (day === 20) {
           // Arşiv onaylandıktan sonra eski dosya kopyalarını taşımaya gerek yok.

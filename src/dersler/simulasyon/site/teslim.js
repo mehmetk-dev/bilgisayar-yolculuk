@@ -33,7 +33,7 @@ export function prepare(fs,job,l,days) {
 export const chart = l=>l.chart||[['Hizmet',3400],['Tüketim',2100],['Bakım',l.repair],['Banka',60]];
 function restricted(job,text,document=false) {
   if (job.forbidden?.some(v=>has(text,v))) return 'İptal edilen bilgi veya başka bir talep var. Güncel kaydı kullanın.';
-  if (job.accounting) return '';
+  if (job.accounting || job.hotel) return '';
   if (job.privateUnit || job.archive || job.out.bcc.length || job.forbidden?.includes('K18')) {
     const allowed = document ? null : job.privateUnit;
     if (units.some(u=>u!==allowed && has(text,u)) || residents.some(n=>normal(text).split(/[^a-zçşöüğ]+/).includes(normal(n))))
@@ -50,8 +50,8 @@ function checkDeck(doc,l) {
   const slides = doc?.slides;
   if (slides?.length!==3 || slides.some(s=>s.hidden)) return 'Üç görünür slayt kaydedin.';
   const [a,b,c] = slides;
-  if (!has(a.title,l.chart?'Ufuk Ofis':'Çamlık Sitesi')) return 'İlk slaytın başlığında kurum adı olmalı.';
-  if (JSON.stringify(b.chart?.data)!==JSON.stringify(chart(l))) return 'İkinci slayta güncel gider grafiğini ekleyin.';
+  if (!has(a.title,l.brand||(l.chart?'Ufuk Ofis':'Çamlık Sitesi'))) return 'İlk slaytın başlığında kurum adı olmalı.';
+  if (JSON.stringify(b.chart?.data)!==JSON.stringify(chart(l))) return 'İkinci slayta güncel tablo grafiğini ekleyin.';
   const miss = missing([c.title,c.sub,c.body,c.body2].join(' '),[l.received,l.expense,l.cash]);
   return miss?'Son slaytta tahsilat, çıkış ve nakit tutarlarını kontrol edin.':'';
 }
@@ -77,7 +77,7 @@ export function assess(fs,job,l,days,state,mail) {
     const error = verifySheet(job.sheet,table?.content?.cells);
     if (error) return fail(error);
   }
-  if (job.filter && !state.filtered) return fail(job.accounting?'Açıklar tablosunda iki açık hesabı filtreleyin.':'Excel’de Kalan sütununu yalnızca borçlu dört daire görünecek şekilde filtreleyin.');
+  if (job.filter && !state.filtered) return fail(job.hotel?'Kalan sütununda sadece R12 ve R13 görünecek şekilde filtreleyin.':job.accounting?'Açıklar tablosunda iki açık hesabı filtreleyin.':'Excel’de Kalan sütununu yalnızca borçlu dört daire görünecek şekilde filtreleyin.');
   let pdf;
   if (job.doc) {
     const docs = pick('pdf');
@@ -111,5 +111,5 @@ export function assess(fs,job,l,days,state,mail) {
     if (error) return fail('Gönderilen ek → '+error);
     if (day===18 || (day===19 && ext==='pptx')) record=d;
   }
-  return {ok:true,day,fee:l.fee,bank0:l.bank0,firm:state.answers[2],record};
+  return {ok:true,day,rate:l.r,room:state.answers[2],fee:l.fee,bank0:l.bank0,firm:state.answers[2],record};
 }

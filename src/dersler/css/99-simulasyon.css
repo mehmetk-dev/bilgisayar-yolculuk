@@ -83,3 +83,19 @@
 .cm-desk.muhasebe td:not(:first-child) { text-align:right }
 .camlik .job-tools button { flex:1 1 auto; white-space:nowrap }
 .camlik .job-tools [data-tool=workshop] { flex-basis:100% }
+#home .job-card.otel,.otel .job-head,.cm-desk.otel header { background:#08435c; color:#fff3ce }
+.cm-desk.otel .cm-balances { background:#e1f4f6 }
+.cm-desk.otel button[aria-pressed=true],.cm-desk.otel form button,.job-panel.otel .primary { background:#076581; color:white; border-color:#076581 }
+.hotel-rooms { display:grid; grid-template-columns:repeat(auto-fit,minmax(106px,1fr)); gap:7px }
+.cm-desk .hotel-rooms button { display:block; text-align:center; border:1px solid #b7d8e4; background:#f3fafb; padding:7px 3px }
+.hotel-rooms button:disabled { opacity:.5; cursor:default }
+.hotel-rooms b,.hotel-rooms small { display:block }
+.hotel-rooms b { font-size:18px }
+.hotel-rooms small { font-weight:400 }
+.cm-desk.otel td:not(:first-child),.cm-desk.otel th:not(:first-child) { text-align:center }
+.hotel-week { display:flex; justify-content:space-between; flex-wrap:wrap; margin:8px 0 }
+.hotel-week button:disabled { opacity:.5; cursor:default }
+.hotel-plan td[data-state=free] { background:#e8f6ef; color:#17523d }
+.hotel-plan td[data-state=booked] { background:#dfedf9; color:#0f4469; font-weight:700 }
+.hotel-plan td[data-state=closed] { background:#fff1dc; color:#74440a }
+.hotel-plan td.today { box-shadow:inset 0 0 0 2px #087a92 }
