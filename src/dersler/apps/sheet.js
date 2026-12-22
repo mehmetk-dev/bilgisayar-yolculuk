@@ -368,9 +368,12 @@ const SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28];
 const PIE = ['#2e7d32', '#1565c0', '#e46c0a', '#7030a0', '#c62828', '#00838f', '#9e9d24', '#6d4c41', '#ad1457', '#455a64'];
 
 export function sheet({ desk, body, args, emit, setTitle }) {
+  const calc = args.node && desk.fs.get(args.node)?.content?.calcMode;
+  const appTitle = calc ? 'LibreOffice Calc' : 'Hesap Tablosu';
   body.classList.add('xl');
+  if (calc) body.classList.add('eo-calc');
   body.innerHTML = `
-    <div class="xl-tabs"><button type="button" class="xl-file">Dosya</button><span>Giriş</span></div>
+    <div class="xl-tabs"><button type="button" class="xl-file">Dosya</button><span>${calc?'LibreOffice Calc':'Giriş'}</span>${calc?'<button type="button" class="eo-save">Kaydet</button>':''}</div>
     <div class="xl-rib">
       <button type="button" data-act="undo" title="Geri al (Ctrl + Z)">↶</button><button type="button" data-act="redo" title="Yinele (Ctrl + Y)">↷</button><span class="xl-sep"></span>
       <select class="xl-font" title="Yazı Tipi" aria-label="Yazı Tipi">${FONTS.map((f) => `<option>${f}</option>`).join('')}</select><select class="xl-fsize" title="Yazı Tipi Boyutu" aria-label="Yazı Tipi Boyutu">${SIZES.map((n) => `<option ${n === 11 ? 'selected' : ''}>${n}</option>`).join('')}</select>
@@ -584,7 +587,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     renderSheets();
     if (chart) drawChart(); else $('.xl-chart').hidden=true;
     paintSel();
-    setTitle(`${dirty ? '*' : ''}${fileName || 'Kitap1'} - Hesap Tablosu`);
+    setTitle(`${dirty ? '*' : ''}${fileName || 'Kitap1'} - ${appTitle}`);
     record();
   }
   // Hücreyi görünür alana getir: yapışkan sütun başlığı ve satır numarası sütunu da hesaba katılır.
@@ -1318,7 +1321,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
   const content = () => {
     const cur = snap();
     if (sheets.length === 1 && sheets[0].name==='Sayfa1' && !sheets[0].color) return cur;
-    return { ...cur, cur: curSheet, sheets: sheets.map((x, i) => ({ name: x.name, color: x.color, ...(i === curSheet ? cur : structuredClone(x.data)) })) };
+    return { ...cur, ...(calc ? {calcMode:true} : {}), cur: curSheet, sheets: sheets.map((x, i) => ({ name: x.name, color: x.color, ...(i === curSheet ? cur : structuredClone(x.data)) })) };
   };
 
   // ---- Çalışma sayfaları (alt sekmeler) ----
@@ -1475,6 +1478,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
     render();
     resetHist();
   }
+  if (calc) body.querySelector('.eo-save').onclick = () => save(false);
   async function save(asNew) {
     if (desk.dialogs.busy || (editing && commit()===false)) return false;
     let r = fileName && !asNew ? { folder, name: fileName } : await desk.dialogs.file({ mode: 'save', fs: fsApi, folder, name: fileName || 'Kitap1.xlsx', ext: '.xlsx', typeLabel: 'Excel Çalışma Kitabı (*.xlsx)' });
@@ -1867,7 +1871,7 @@ export function sheet({ desk, body, args, emit, setTitle }) {
       chart = { ...s, type: a==='chart' ? 'bar' : a };
       if (drawChart()) {
         dirty=true; record();
-        setTitle('*'+(fileName || 'Kitap1')+' - Hesap Tablosu');
+        setTitle('*'+(fileName || 'Kitap1')+' - '+appTitle);
         emit('xl-chart', { range: selAddr(), kind: chart.type });
       } else {
         chart=previous;

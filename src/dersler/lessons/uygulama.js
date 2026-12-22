@@ -1,3 +1,4 @@
+import { customerSteps, announcementSteps } from './sinav-yazi.js';
 import { desktopReady, put } from './common.js';
 import { task, field, select, pdf, poster } from './atolye.js';
 import { BELEDIYE_HOST } from '../apps/siteler-belge.js';
@@ -26,13 +27,7 @@ const formula = (c,key,total,refs) => {
 const file = (name,ext) => e => [name,name+'.'+ext].includes(lower(e.name));
 const save = (type,name,ext,ready=()=>true) => action('Dosyayı kaydetme', 'Çalışmayı <b>'+name+'</b> adıyla kaydedin.',
   'Dosya menüsünde Farklı Kaydet seçeneğini kullanın.',event(type,(e,c)=>file(name,ext)(e)&&ready(c)));
-const text = (title,target,hint) => task(title,'Örnek metni noktalama ve büyük harflere dikkat ederek yazın.',target,[
-  field('Metin',v=>v===lower(target),'Harfleri, sayıları ve boşlukları kontrol edin.')
-],hint,'',(root,[input])=>{
-  input.onpaste=e=>e.preventDefault();
-  input.ondrop=e=>e.preventDefault();
-  return ()=>input.value.trim()===target ? '' : 'Büyük ve küçük harfleri kontrol edin.';
-});
+
 const folderOpen = id => (e,c) => (e.type==='nav' && e.folder===id) ||
   (e.type==='app-open' && e.app==='explorer' && c.d.find('explorer')?.api?.folder===id);
 const move = side => action('Pencereyi taşıma','Dosya Gezgini penceresini belirgin biçimde <b>'+side+'</b> sürükleyin.',
@@ -70,18 +65,18 @@ function practical(no,seed) {
       action('Pencereleri kapatma','Küçültülenler dahil tüm açık pencereleri kapatın.','Görev çubuğundan geri getirip ✕ ile kapatın.',event('win-close',(_,c)=>!c.d.wins.length),c=>{if(!c.d.wins.length)c.d.ensure('calc');}),
       action('Güvenli kapatma','Alıştırma ekranındaki bilgisayarı menüden kapatın. Gerçek bilgisayar açık kalsın.','Başlat → Güç → Kapat.',event('power',e=>e.state==='off'))
     ]);
-    case 2: return scene('Müşteri kartı girişi',[
-      text('Ad ve soyad',pick('İpek Çelik','Özgür Şen','Çağrı Gül'),'Büyük harf için Shift tuşunu basılı tutun.'),
-      text('Adres',`Çınar Sokak No: ${n}/2`,'İki nokta, boşluk ve eğik çizgiye dikkat edin.'),
-      text('E-posta adresi',`kurs${n}@ornek.test`,'Türkçe Q klavyede @ için AltGr + Q kullanın.'),
-      text('Tarih ve saat',`29.10.2026 - ${hour}`,'Nokta ve iki nokta (Shift + .) işaretlerine dikkat edin.'),
-      text('Tutar ve indirim',`Toplam: ${amount * 10},50 TL (%20)`,'Yüzde için Shift + 5, parantez için Shift + 8 ve 9 kullanın.')
-    ]);
-    case 3: return scene('Duyuru metnini düzeltme',[
-      edit('Fazla sözcüğü silin',`Salon ${n} bugün bugün açık.`,`Salon ${n} bugün açık.`,'İkinci bugün sözcüğünü ve yanındaki boşluğu seçip silin.'),
-      edit('Tarihi düzeltin',`Pazartesi saat 09.00`,`${day} saat ${hour}`,'Ctrl + A ile tamamını seçip yeni metni yazabilirsiniz.'),
-      edit('Satırı çoğaltın',`Kayıt ${n}`,`Kayıt ${n}\nKayıt ${n}`,'Ctrl + A, Ctrl + C, End, Enter, Ctrl + V sırasını deneyin.',true)
-    ]);
+    case 2: return scene('Müşteri kartı girişi',customerSteps(n,[
+      ['Ad ve soyad',pick('İpek Çelik','Özgür Şen','Çağrı Gül'),'Büyük harf için Shift tuşunu basılı tutun.'],
+      ['Adres',`Çınar Sokak No: ${n}/2`,'İki nokta, boşluk ve eğik çizgiye dikkat edin.'],
+      ['E-posta adresi',`kurs${n}@ornek.test`,'Türkçe Q klavyede @ için AltGr + Q kullanın.'],
+      ['Tarih ve saat',`29.10.2026 - ${hour}`,'Tarih ve saatte nokta kullanın. Kısa çizginin iki yanında birer boşluk bırakın.'],
+      ['Tutar ve indirim',`Toplam: ${amount * 10},50 TL (%20)`,'Yüzde için Shift + 5, parantez için Shift + 8 ve 9 kullanın.']
+    ]));
+    case 3: return scene('Duyuru metnini düzeltme',announcementSteps(n,[
+      ['Fazla sözcüğü silin',`Salon ${n} bugün bugün açık.`,`Salon ${n} bugün açık.`,'İkinci bugün sözcüğünü ve yanındaki boşluğu seçip silin.'],
+      ['Tarihi düzeltin',`Pazartesi saat 09.00`,`${day} saat ${hour}`,'Ctrl + A ile tamamını seçip yeni metni yazabilirsiniz.'],
+      ['Satırı çoğaltın',`Kayıt ${n}`,`Kayıt ${n}\nKayıt ${n}`,'Ctrl + A, Ctrl + C, End, Enter, Ctrl + V sırasını deneyin.',true]
+    ]));
     case 4: return scene('Çalışma masasını bağlama',[
       connect('Görüntü ve ses',pick(['HDMI kablosu','HDMI'],['Kulaklık (3,5 mm)','Ses çıkışı']),['HDMI','Ses çıkışı','Ethernet']),
       connect('Çevre birimi',pick(['USB-A fare','USB-A'],['Ağ kablosu','Ethernet']),['USB-A','HDMI','Ethernet']),
@@ -267,19 +262,6 @@ function practical(no,seed) {
     }
     default: return advanced(no,n,amount,day,hour,topic,pick,scene,desktop);
   }
-}
-
-function edit(title,initial,target,hint,copy=false) {
-  return task(title,'Metni örneğe uygun biçimde düzenleyin.'+(copy?' İkinci satırı kopyalayıp yapıştırarak oluşturun.':''),
-    '<b>Hedef</b><br>'+target.replace('\n','<br>'),[],hint,'',(el)=>{
-      el.innerHTML='<label>Düzenlenecek metin<textarea rows="4"></textarea></label>';
-      const box=el.querySelector('textarea');
-      box.value=initial;
-      let copied=false,pasted=false;
-      box.oncopy=()=>{copied=box.value.slice(box.selectionStart,box.selectionEnd).trim()===initial.trim();};
-      box.onpaste=e=>{pasted=copied&&e.clipboardData?.getData('text/plain').trim()===initial.trim();};
-      return ()=>box.value.trim()!==target?'Düzenlediğiniz metni hedefle karşılaştırın.':copy&&!pasted?'İlk satırı seçip kopyalayın ve ikinci satıra yapıştırın.':'';
-    });
 }
 
 function connect(title,[device,port],options) {

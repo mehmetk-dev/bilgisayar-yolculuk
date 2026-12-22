@@ -1,0 +1,37 @@
+.atolye .yazi-panel { --ink:#095f59; --soft:#e1f5ee; max-width:48em; text-align:left; }
+.atolye .yazi-editor { --ink:#41468a; --soft:#edf0ff; }
+.yazi-panel header,.yazi-panel .yazi-bilgi,.yazi-arac {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.45em;
+}
+.yazi-panel header { background:linear-gradient(110deg,#142c40,var(--ink)); }
+.yazi-panel header small { color:#e4f4ff; font-size:.75em; letter-spacing:.06em; }
+.yazi-panel header span { border:1px solid #ffffff70; border-radius:2em; padding:.25em .7em; font-size:.85em; }
+.yazi-panel form { grid-template-columns:minmax(0,1fr); padding:clamp(10px,3cqi,24px); }
+.yazi-panel .at-not { background:#f6f9fc; border:1px solid #d5e0ec; border-radius:.6em; padding:.75em; }
+.yazi-panel dl { margin:.4em 0 0; display:grid; gap:.15em; }
+.yazi-panel dl div { padding:.3em .55em; border-left:4px solid transparent; }
+.yazi-panel [aria-current] { background:var(--soft); border-color:var(--ink); color:var(--ink); font-weight:700; }
+.yazi-panel dt,.yazi-panel .yazi-bilgi { color:#465b71; font-size:.85em; }
+.yazi-panel dd { margin:0; }
+.yazi-panel .at-extra { min-width:0; }
+.yazi-panel .yazi-bilgi { margin-top:.4em; }
+.yazi-panel :is(input,textarea) { box-sizing:border-box; font-weight:400; font-size:max(16px,1em); }
+.yazi-kart { margin-top:1em; background:var(--soft); color:var(--ink); padding:1em; border-radius:.75em; overflow-wrap:anywhere; }
+.yazi-kart b { float:right; background:var(--ink); color:white; border-radius:50%; padding:.45em; }
+.yazi-kart strong { display:block; margin-top:1.6em; }
+.yazi-kart span,.yazi-hedef { white-space:pre-wrap; }
+.yazi-editor .at-not { background:var(--soft); color:var(--ink); }
+.yazi-arac { justify-content:flex-start; margin-bottom:.75em; }
+.yazi-arac button { font-size:.9em; min-height:44px; flex:auto; }
+.yazi-editor textarea { line-height:1.7; background:linear-gradient(#fff 95%,#e0e8f3 95%) 0 .55em / 100% 1.7em; }
+.yazi-panel button[type=submit] { background:var(--ink); border-color:var(--ink); }
+@container (min-width:36em) {
+  .yazi-panel:not(.yazi-editor) form { grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); }
+  .yazi-panel:not(.yazi-editor) .at-not { grid-row:1 / span 3; }
+  .yazi-panel:not(.yazi-editor) :is(.at-hata,button) { grid-column:2; align-self:end; }
+}
+@container (max-width:35.99em) {
+  .yazi-panel dl div:not([aria-current]),.yazi-kart b { display:none; }
+  .yazi-kart { margin-top:.6em; padding:.6em; }
+  .yazi-kart strong { margin-top:.25em; }
+}

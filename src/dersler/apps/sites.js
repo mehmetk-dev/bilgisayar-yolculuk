@@ -1,3 +1,4 @@
+import { OFFICE_SITES } from './siteler-ofis.js';
 import { weatherSite } from './siteler-hava.js';
 // Tarayıcıda açılan örnek web siteleri. Hepsi uydurmadır; gerçek bir siteye bağlanılmaz.
 // Bağlantılar data-href, düğmeler data-act ile çalışır; indirmeler data-download ile yapılır.
@@ -256,6 +257,7 @@ const BANKAM_LOGO = `<svg viewBox="0 0 36 36" width="32" height="32" aria-hidden
 </svg>`;
 
 export const SITES = {
+  ...OFFICE_SITES,
   [SEARCH_HOST]: googleSite({ SEARCH_HOST, RESULTS, AD, AD_DEVLET, PHOTOS, sorunSonuc, getSites: () => SITES, HARITA_HOST, GUN_HOST: 'www.gunun-haberleri.com.tr' }),
   'www.lezzetli-tarifler.com.tr': {
     name: 'Lezzetli Tarifler', secure: true,
@@ -576,6 +578,16 @@ export const SITES = {
 };
 
 Object.assign(SITES, GUNLUK_SITES, BULUT_SITE, MEDYA_SITES, HESAP_SITES, MESAJ_SITES, HIZMET_SITES, YZ_SITES, CANVA_SITES, ILOVEPDF_SITES, GFORMS_SITES, BELGE_SITES, BASVURU_SITES, AG_SITES, FOTO_SITES, HARITA_SITES, BANKA_SITES, KAMU_SITES, SOSYAL_SITES, SORUN_SITES, BUL_SITES);
+// Formlar ve Dokümanlar aynı alan adında farklı yollar kullanır.
+const docs = OFFICE_SITES['docs.google.com'];
+const forms = GFORMS_SITES['docs.google.com'];
+const googleApp = path => path.startsWith('/forms') ? forms : docs;
+SITES['docs.google.com'] = {
+  ...forms,
+  render: (path,q,ctx) => googleApp(path).render(path,q,ctx),
+  mount: (el,ctx) => googleApp(ctx.loc.path).mount(el,ctx)
+};
+
 
 
 // Adres çubuğunda arama sözcüğü: boşluk "+" olarak gösterilir (www.google.com/search?q=börek+tarifi)
