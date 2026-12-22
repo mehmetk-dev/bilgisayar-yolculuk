@@ -1,6 +1,10 @@
 # 20. hafta sonrası planı — İş Hayatı Simülasyonu (Sadeleştirilmiş Plan)
 
-**Durum** · Sadeleştirilmiş uygulama taslağı. Kodlama henüz başlamadı.
+**Durum** · İlk iki gün hazır. S4 sınıf gözlemi beklenirken 3–5. günler isteğe bağlı önizleme olarak eklendi. İkinci günün özetinde **3. güne başla · Önizleme** düğmesi görünür. [Dersleri açın](../dist/index.html) ve **İş Hayatı Simülasyonu → İşe başla** kartını seçin. Doğrudan açmak için dersler adresinin sonuna `#is/buro` ekleyin.
+
+**Test kapsamı** · `npm run test:simulasyon` uygulamayı derler, kayıt ve teslim kurallarını sınar, benzetilmiş okul sunucusuna iki oturumla bağlanır ve Chromium’da beş günü oynatıp yazdırma görünümünü sınar. Chromium başka konumdaysa `CHROME_BIN` değişkeniyle yolunu verin. Canlı Supabase’e test verisi gönderilmedi. Word, PDF ve ek içeren tarayıcı örneğinde ikinci gün taslağı 2.028 bayt ölçüldü. Bu değer her öğrenci için sabit değildir.
+
+**Kayıt sınırları** · Gün içinde klasör ve belge konumları, duyuru metni, logo referansı, etkin Word taslağı, Excel hücreleri, slayt metin ve grafikleri, haftalık arşiv, bir e-posta taslağı ve ekleri saklanır. Gelişmiş Office biçimlendirmeleri, pencere konumları ve tüm yazışma geçmişi saklanmaz. Alıştırmada yalnızca kurgusal veriler kullanılmalıdır. Öğretmen özeti ders yüzdesinden bağımsız olarak günü, toplam ipucunu ve son teslim sorununu gösterir.
 
 20 haftayı erken bitiren yetişkin kursiyerler, sınıfın geri kalanı derslere devam ederken öğretmene bağımlı kalmadan kendi başlarına çalışabilsin. Öğrenci adım adım *“şimdi şuraya tıkla”* komutu almak yerine sanal iş yerindeki gelen kutusundan iş talebini okusun, hangi programı açacağına kendisi karar versin, işi teslim etsin ve eksik varsa iş arkadaşından gelen cevaba göre düzeltsin.
 
@@ -81,7 +85,7 @@ Ana sayfada mevcut 20 haftalık müfredat, haftalık uygulama sınavları ve kur
 
 ## 3. Faz 2 — Yıldız Ticaret'i 5 İş Gününe Tamamlama
 
-Sınıf denemesi sorunsuz geçerse aynı mesleğe 3 gün daha eklenerek tam bir iş haftası oluşturulur:
+Önizleme üç yeni iş günü içerir. İlk iki günün mevcut kayıtları korunur. Öğrenci isterse ikinci günün özetinden derslere dönebilir.
 
 | Gün | Senaryo özeti | Ölçülen beceriler (mevcut uygulamalarla) | Otomatik bitiş koşulu |
 | --- | --- | --- | --- |
@@ -95,6 +99,12 @@ Sınıf denemesi sorunsuz geçerse aynı mesleğe 3 gün daha eklenerek tam bir 
 Klavye (`15 × 450`), Fare (`24 × 250`), Monitör (`8 × 4500`), Kulaklık (`12 × 700`), Yazıcı (`4 × 6000`) → İlk toplam **81.150 TL**, ortalama **16.230 TL**. Öğrenci tabloyu kaydettikten sonra Ahmet Bey'den *“Fare satışı 25 adet olarak güncellendi, tabloyu yenileyip gönderir misiniz?”* mesajı düşer. Öğrenci formül kurduysa tek hücreyi `25` yapınca toplam otomatik **81.400 TL** olur; elle sayı yazdıysa sistem formül kullanması için uyarır.
 
 ---
+
+### Önizlemede teslimler nasıl denetleniyor?
+
+- **3. gün** · Tablo kaydedildiğinde D2–D8 formülleri iki farklı veri kümesiyle sınanır. İlk hesaplama doğruysa düzeltme iletisi gelir. Son teslimde gönderilen Excel ekinin 25 fare, 81.400 TL toplam ve 16.280 TL ortalama içermesi gerekir.
+- **4. gün** · Şüpheli fatura Önemsiz klasörüne taşınır. Öğrenci Teklif.docx dosyasını geri yükler. Ege Ofis’e gönderilen PDF’de 10 klavye, 480 TL birim fiyat ve 4.800 TL toplam aranır.
+- **5. gün** · Belgeler → Hafta içinde öğrencinin önceki iki teslimi bulunur. Sunu’da ikinci slaytta Ekle → Grafik → Satış tablosundan al komutu tutarları bu tablodan okur. Gönderilen üç slayt, grafikteki beş tutar ve ZIP içindeki iki dosya denetlenir. Gün sonunda tek sayfalık belge ve beceri karnesi yazdırılabilir.
 
 ## 4. Faz 3 — Ek Meslekler (Mevcut Ofis Araçlarıyla %100 Uyumlu)
 
@@ -112,30 +122,57 @@ Simülasyon mevcut sistemi bozmadan, en az yeni kodla şu dosyalara bağlanır:
 
 | Mevcut dosya | Nasıl kullanılacak / ne eklenecek? |
 | --- | --- |
-| [index.js](../src/dersler/lessons/index.js) ve [app.js](../src/dersler/app.js) | Ana sayfaya kurs yüzdesini etkilemeyen ayrı **İş Hayatı Simülasyonu** giriş kartı ve `#is/buro/1` benzeri rota. |
-| [desktop.js](../src/dersler/desktop.js) ve [vfs.js](../src/dersler/vfs.js) | Her iş günü başlangıcında temiz şirket masaüstünü kuran `seedJobDay(job, day, prevSummary)` yardımcısı ve gün içi değişiklikler için hafif VFS delta serileştiricisi. |
+| [index.js](../src/dersler/lessons/index.js) ve [app.js](../src/dersler/app.js) | Ana sayfaya kurs yüzdesini etkilemeyen ayrı **İş Hayatı Simülasyonu** giriş kartı ve `#is/buro` rotası. |
+| [desktop.js](../src/dersler/desktop.js) ve [vfs.js](../src/dersler/vfs.js) | [buro.js](../src/dersler/simulasyon/buro.js) içindeki `seed` ve `snapshot` başlangıç verilerini ve gün içi dosyaları yönetir. |
 | [mail.js](../src/dersler/apps/mail.js), [word.js](../src/dersler/apps/word.js), [sheet.js](../src/dersler/apps/sheet.js) | Mevcut `mail-send`, `doc-save`, `doc-pdf`, `xl-save` olayları ve `deliverMail()` bildirimi doğrudan teslim/geri bildirim motoru olarak kullanılacak. |
 | [okul.js](../src/okul.js) ve [okul.sql](../supabase/okul.sql) | İlerleme mevcut `pc` kaydının içindeki `sim` alanında (`store.sim`) tutulacak; `mergeField('pc', ...)` fonksiyonuna `sim` birleştirme kuralı eklenecek. |
 
 ### Neden `store.sim` + Checkpoint?
-- **Veritabanı şeması değiştirmeden çalışır:** [okul.sql](../supabase/okul.sql) şu an `pc` alanını hem kaydediyor hem de öğretmen `ozet` sorgusunda otomatik döndürüyor. `store.sim` içinde yalnızca tamamlanan günler, ipucu sayıları, son takıldığı kontrol ve gün içi hafif metin/tablo deltası tutulursa öğrenci başına boyut **5–10 KB** altında kalır ([okul.js](../src/okul.js) içindeki 64 KB `keepalive` sınırına ve 5 MB `localStorage` kotasına takılmaz).
+- **Veritabanı şeması değiştirmeden çalışır:** [okul.sql](../supabase/okul.sql) şu an `pc` alanını hem kaydediyor hem de öğretmen `ozet` sorgusunda otomatik döndürüyor. `store.sim` içinde yalnızca tamamlanan günler, ipucu sayıları, son takıldığı kontrol ve gün içi hafif metin/tablo deltası tutulursa kayıt küçük kalır. S1, `pc.sim` için UTF-8 olarak 15 KiB altında kalmayı zorunlu tutar. Logo yalnızca `yildiz` referansıyla saklanır. [okul.js](../src/okul.js) tüm istek gövdesini ayrıca bayt cinsinden ölçer. Büyük isteklerde sayfa kapatılmadan eşitleme tamamlanmalıdır.
 - **Farklı bilgisayardan devam:** Öğrenci ertesi ders sınıfta başka bir bilgisayara otursa bile adını seçtiğinde Supabase'den `pc.sim` gelir ve kaldığı iş gününden devam eder.
 - **Öğretmen özeti (`#ozet`):** Ayrı bir öğretmen paneli yazmaya gerek kalmadan mevcut `#ozet` tablosunda simülasyona başlayan öğrencilerin yanında `Büro: Gün 2/2 · 1 ipucu` veya `Gün 2: PDF eki eksik` etiketi görünür.
 
 ---
 
-## 6. Uygulama Sırası ve Kabul Ölçütleri
+### Sonraki adımlarda korunacak davranışlar
+
+- Her gün işin gidişine göre bir mesaj veya değişiklik gelsin. Öğrenci aynı anda tek işe odaklansın.
+- S2’de `mail-send` olayındaki kimlikle gönderilen iletiyi bulup ekin o andaki içeriğini kontrol edin. Sonradan değişen Word belgesi veya aynı adlı yeni bir PDF eski eki geçerli kılmamalı.
+- S1 taslaklarında metin, dosya konumu ve logo referansı tutulur. S2’de bunları sanal masaüstüne geri yükleyip iki gerçek oturumda ayrıca deneyin.
+- Beşinci günün sonunda yazdırılabilir bir başarı belgesi ve beceri karnesi sunun.
+
+## 6. Uygulama sırası ve kabul ölçütleri
 
 1. **S1 — Kayıt ve Checkpoint altyapısı:** `store.sim` veri yapısı, `okul.js` içinde `mergeField` desteği, aynı bilgisayarda iki farklı öğrenci arasında simülasyon dosyalarının karışmadığının doğrulanması.
 2. **S2 — Görev kabuğu ve Yıldız Ticaret 1–2. Gün:** Ana sayfa kartı, sol görev/ipucu çekmecesi, **Bu günü baştan başlat** sıfırlama düğmesi, 1. gün klasörleme kontrolü ve 2. gün Word → PDF → E-posta teslim döngüsü.
 3. **S3 — Otomatik doğrulama testi:** `tools/` altında hem doğru teslimleri (farklı taşıma/kaydetme yollarıyla) hem de eksik teslimlerde dönen iş arkadaşı mesajlarını doğrulayan hızlı test betiği (`node build.mjs` dahil).
-4. **S4 — Sınıf gözlemi sonrası Faz 2'ye geçiş:** 2–3 mezun öğrencinin takıldığı yerler ve yanlışlıkla reddedilen geçerli çözümler düzeltildikten sonra 3–5. günlerin eklenmesi.
+4. **S4 — Sınıf gözlemi sonrası Faz 2'ye geçiş:** 2–3 mezun öğrencinin takıldığı yerler ve yanlışlıkla reddedilen geçerli çözümler düzeltildikten sonra 3–5. günlerin önizlemeden çıkarılması.
 
 ### Faz 1 Kabul Ölçütleri
-- [ ] Simülasyona girip çıkmak öğrencinin 20 haftalık ders, sınav ve test yüzdesini değiştirmez.
-- [ ] 1. günde sürükle-bırak, `Ctrl + X / V` ve sağ tık menüsüyle taşıma aynı sonucu verir.
-- [ ] Eksik teslimde tamamlanan işler silinmez; yalnızca eksik olan kısım iş arkadaşı mesajıyla söylenir.
-- [ ] 1. gün tamamlanıp 2. güne geçildiğinde (veya başka bilgisayardan oturum açıldığında) 1. günün klasör yapısı ve dosyaları eksiksiz gelir.
-- [ ] Gün ortasında bir şeyler ters giderse öğrenci **Bu günü baştan başlat** ile önceki günlerini kaybetmeden o günü sıfırlayabilir.
-- [ ] Aynı tarayıcıda öğrenci değiştirildiğinde önceki öğrencinin sanal masaüstü ve e-postaları görünmez.
-- [ ] Öğretmen mevcut `#ozet` ekranından öğrencinin hangi günde olduğunu, kaç ipucu kullandığını ve nerede takıldığını görebilir.
+- [x] Simülasyona girip çıkmak öğrencinin 20 haftalık ders, sınav ve test yüzdesini değiştirmez.
+- [x] 1. günde sürükle-bırak, `Ctrl + X / V` ve sağ tık menüsüyle taşıma aynı sonucu verir.
+- [x] Eksik teslimde tamamlanan işler silinmez; yalnızca eksik olan kısım iş arkadaşı mesajıyla söylenir.
+- [x] 1. gün tamamlanıp 2. güne geçildiğinde (ikinci tarayıcı oturumunda benzetilmiş sunucuyla da sınandı) 1. günün klasör yapısı ve dosyaları eksiksiz gelir.
+- [x] Gün ortasında bir şeyler ters giderse öğrenci **Bu günü baştan başlat** ile önceki günlerini kaybetmeden o günü sıfırlayabilir.
+- [x] Aynı tarayıcıda öğrenci değiştirildiğinde önceki öğrencinin sanal masaüstü ve e-postaları görünmez.
+- [x] Öğretmen mevcut `#ozet` ekranından öğrencinin hangi günde olduğunu, kaç ipucu kullandığını ve nerede takıldığını görebilir.
+
+## 7. S4 sınıf gözlem formu
+
+Denemeyi 20 haftayı bitirmiş 2–3 öğrenciyle yapın. Her öğrenci kendi sınıf profilini kullansın. İlk denemede müdür mesajını okuyup kendi yolunu seçmesine fırsat verin. Öğretmen müdahalesi gerekirse hangi ekranda ve neden gerektiğini kaydedin.
+
+| Gözlem | Öğrenci A | Öğrenci B | Öğrenci C |
+| --- | --- | --- | --- |
+| 1. gün süresi ve kullanılan taşıma yöntemi | | | |
+| 2. gün süresi ve açılan ipucu sayısı | | | |
+| Hangi mesajdan sonra yardıma ihtiyaç duydu? | | | |
+| Doğru yaptığı hâlde reddedilen işlem var mı? | | | |
+| Taslağı ikinci cihazda açabildi mi? | | | |
+| E-postayı düzeltip kendi başına teslim edebildi mi? | | | |
+
+- [ ] Canlı sınıf hesabında **Kaydet ve çık** sonrasında eşitlemenin tamamlandığını kontrol edin. Aynı profili ikinci cihazda açın ve son taslağı karşılaştırın.
+- [ ] Başka öğrenciye geçince önceki öğrencinin dosyalarının ve postalarının görünmediğini doğrulayın.
+- [ ] Öğretmen ekranında gün, ipucu sayısı ve son sorunu öğrenci ekranıyla karşılaştırın.
+- [ ] En az iki katılımcının gözlemlerini kaydedin. Hatalı retleri tekrarlanabilir testlere dönüştürüp düzeltin.
+
+3–5. günleri önizlemeden çıkarma kararı sınıf gözleminden sonra verilecek. Bu deneme için öğrenci adı, gerçek e-posta adresi veya belge içeriği kaydetmeyin.

@@ -1,5 +1,7 @@
+import { mountOffice, officeStatus, pilotComplete } from './simulasyon/ekran.js';
+import { pcProfile } from './profil.js';
 import {
-  student, get, put, school, fetchOzet, flush, updateRemoteField,
+  student, school, fetchOzet, flush, updateRemoteField,
   adminVerify, adminAddStudent, adminUpdateStudent, adminDeleteStudent, adminChangePassword,
 } from '../okul.js';
 import { examResult } from './lessons/uygulama.js';
@@ -32,17 +34,13 @@ const profiles = () => student ? [student.ad] : lsGet(LIST_KEY, []);
 // Misafir eski anahtarı kullanır; profiller öncesinden kalan ilerleme kaybolmaz
 const storeKey = (name) => 'bilgisayar-dersleri.v2' + (name ? '@' + name : '');
 
-// ---- Kalıcı ayarlar ve ilerleme (yalnızca bu tarayıcıda) ----
-const STORE_KEY = storeKey(who);
-let store = { fs: 20, sound: true, lessons: {} };
-try { store = { ...store, ...(student ? get('pc',{}) : JSON.parse(localStorage.getItem(STORE_KEY) || '{}')) }; } catch { /* gizli pencere vb. */ }
-const persist = () => { store.seen = Date.now(); if(student){
-  const next={...store,lessons:{...store.lessons}};
-  for(const [id,prev] of Object.entries(get('pc',{}).lessons||{})){
-    if(prev.done && !next.lessons[id]?.done)next.lessons[id]=prev;
-  }
-  return put('pc',next);
- } try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch { /* yoksay */ } };
+// ---- Kalıcı ayarlar ve ilerleme ----
+const profile = pcProfile(storeKey(who));
+let store = { fs: 20, sound: true, lessons: {}, ...profile.read() };
+const persist = () => {
+  store.seen = Date.now();
+  return profile.saveLessons(store);
+};
 let saveTimer = 0;
 const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(saveProgress, 400); };
 
@@ -71,7 +69,7 @@ const kb = new Keyboard($('#kb'));
 const touch = setupTouch({ bar: $('#tbar'), toggle: $('#keysToggle'), keyLabel, work: $('#work') });
 function hideGuide(hidden) {
   document.body.classList.toggle('guide-hidden',hidden);
-  $('#guideToggle').textContent = hidden ? 'Anlatımı aç' : 'Anlatımı gizle';
+  $('#guideToggle').textContent = document.body.classList.contains('job-mode') ? (hidden ? 'Görevi aç' : 'Görevi gizle') : hidden ? 'Anlatımı aç' : 'Anlatımı gizle';
   $('#guideToggle').setAttribute('aria-expanded',String(!hidden));
 }
 for (const type of ['pointerdown','mousedown']) $('#guideToggle').addEventListener(type,e=>e.preventDefault());
@@ -99,7 +97,34 @@ let stepStart = 0;
 let stepWarns = 0;
 
 // ---- Görünüm: ana sayfa / ders ----
+let office = null;
 function route() {
+  if (office) {
+    if (!office.close()) {
+      history.replaceState(null, '', '#is/buro');
+      return;
+    }
+    office = null;
+    store.sim = profile.read().sim;
+    document.body.classList.remove('job-mode');
+    hideGuide(false);
+  }
+  if (location.hash === '#is/buro') {
+    if (lesson) saveProgress();
+    if (step && ctx) step.leave?.(ctx);
+    lesson = step = ctx = null;
+    clearTimeout(hintTimer);
+    np.active = false;
+    document.body.dataset.view = 'lesson';
+    document.body.dataset.stage = 'desktop';
+    document.body.classList.remove('with-kb', 'waiting');
+    document.body.classList.add('job-mode');
+    $('#crumb').textContent = 'İş Hayatı Simülasyonu';
+    setMini(false);
+    hideGuide(false);
+    office = mountOffice(getDesk(), profile.openOffice(), $('#guide'), () => hideGuide(false), who);
+    return;
+  }
   const m = location.hash.match(/^#ders\/(.+)$/);
   const l = m && LESSONS.find((x) => x.id === m[1]);
   const h = location.hash.match(/^#hafta\/(\d+)$/);
@@ -164,11 +189,12 @@ function pcOzetTable(items, isAdmin = false) {
     <tbody>${items
       .map(({ id, ad, sinif, pc, zaman }) => {
         const st = pc || {};
+        const job = officeStatus(st.sim?.buro);
         const doneCount = allCore.filter((l) => isDone(l, st)).length;
         const cls = doneCount === allCore.length ? 'full' : doneCount ? 'part' : '';
         const pct = allCore.length ? Math.round((doneCount / allCore.length) * 100) : 0;
         const editBtn = rowAdminBtns(id, ad, isAdmin);
-        return `<tr><td><b>${esc(ad)}</b>${editBtn}${sinif ? `<small>${esc(sinif)}</small>` : ''}</td><td class="${cls}">${doneCount} / ${allCore.length}<div class="oz-pbar"><i style="width:${pct}%"></i></div></td>${weeks.map((w) => cell(w, st)).join('')}${hizCell(st)}<td>${formatSeen(zaman || st.seen)}</td></tr>`;
+        return `<tr><td><b>${esc(ad)}</b>${editBtn}${job ? '<small class="job-label">' + esc(job) + '</small>' : ''}${sinif ? `<small>${esc(sinif)}</small>` : ''}</td><td class="${cls}">${doneCount} / ${allCore.length}<div class="oz-pbar"><i style="width:${pct}%"></i></div></td>${weeks.map((w) => cell(w, st)).join('')}${hizCell(st)}<td>${formatSeen(zaman || st.seen)}</td></tr>`;
       })
       .join('')}</tbody></table>`;
 }
@@ -207,7 +233,7 @@ function roboOzetTable(items, isAdmin = false) {
 function localFallbackItems() {
   const rows = profiles().map((n) => ({ ad: n, sinif: 'Yerel kayıt', pc: n === who ? store : lsGet(storeKey(n), {}) }));
   const guest = student ? {} : who ? lsGet(storeKey(''), {}) : store;
-  if (Object.keys(guest.lessons || {}).length || guest.logs) rows.push({ ad: 'Misafir', sinif: 'Yerel kayıt', pc: guest });
+  if (Object.keys(guest.lessons || {}).length || guest.logs || guest.sim) rows.push({ ad: 'Misafir', sinif: 'Yerel kayıt', pc: guest });
   return rows;
 }
 
@@ -907,7 +933,13 @@ function renderHome() {
   }
   const devam = devamInfo();
   $('#yh-devam').innerHTML = yolDevam(devam);
-  $('#yh-map').innerHTML = yolMap(weekInfo(), devam);
+  const job = profile.read().sim?.buro;
+  const card = `<a class="job-card" href="#is/buro"><span><b>İş Hayatı Simülasyonu</b>
+    <small>Yıldız Ticaret · ${esc(officeStatus(job) || 'Büro personeli · 2 iş günü')}</small></span>
+    <strong>${pilotComplete(job) || job?.days.length === 5 ? 'Özeti gör' : job ? 'Devam et' : 'İşe başla'} →</strong></a>`;
+  const map = yolMap(weekInfo(), devam);
+  const ready = WEEKS.find(w => w.no === 20).lessons.filter(l => !l.optional && !l.link).every(l => isDone(l));
+  $('#yh-map').innerHTML = ready || job ? card + map : map + card;
 }
 
 
@@ -1328,6 +1360,7 @@ function download() {
 
 // ---- Sahnelerden gelen olaylar ----
 function onEvent(ev) {
+  if (office) return office.onEvent(ev);
   if (!lesson || !step) return;
   if (lesson.stage === 'notepad') {
     updatePano(ev);
@@ -1478,7 +1511,7 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     return;
   }
-  if (lesson?.stage === 'desktop' && (e.ctrlKey || e.metaKey) && ['KeyS', 'KeyO', 'KeyP', 'KeyF', 'KeyD', 'KeyH', 'KeyJ', 'KeyK'].includes(e.code)) e.preventDefault();
+  if ((office || lesson?.stage === 'desktop') && (e.ctrlKey || e.metaKey) && ['KeyS', 'KeyO', 'KeyP', 'KeyF', 'KeyD', 'KeyH', 'KeyJ', 'KeyK'].includes(e.code)) e.preventDefault();
   if (lesson?.stage === 'desktop' && e.key === 'F7') e.preventDefault(); // tarayıcının “imleçle gezinme” sorusu çıkmasın
   // F5 sayfayı yenilemesin; sunu açıksa slayt gösterisini başlatsın (odak sunudaysa sunu bunu zaten yapmıştır)
   if (lesson?.stage === 'desktop' && e.key === 'F5' && !e.ctrlKey) { if (!e.defaultPrevented) desk?.find('slides')?.api.show?.(); e.preventDefault(); }
@@ -1526,7 +1559,10 @@ addEventListener('mousedown', (e) => { if (lesson && e.getModifierState) setCaps
 // ---- Sekme yanlışlıkla kapanmasın (Ctrl + W, Alt + F4): tarayıcı önce sorar ----
 let leaving = false;
 addEventListener('beforeunload', (e) => {
-  if (!lesson || leaving) return;
+  if (leaving) return;
+  if (office) {
+    if (office.save()) return;
+  } else if (!lesson) return;
   saveProgress();
   e.preventDefault();
   e.returnValue = '';
@@ -1535,7 +1571,7 @@ addEventListener('beforeunload', (e) => {
 // ---- Öğrenci seçimi ----
 const pick = $('#pick');
 $('#who').textContent = who ? who : 'Öğrenci seç';
-$('#who').onclick = () => openPicker();
+$('#who').onclick = () => { if (!office || office.save()) openPicker(); };
 
 function choose(name, dest) {
   saveProgress();

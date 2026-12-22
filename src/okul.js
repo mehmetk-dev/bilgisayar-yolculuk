@@ -1,3 +1,4 @@
+import { mergeSim } from './dersler/simulasyon/kayit.js';
 // Şifresiz ve cihaz onaysız sınıf giriş sistemi + yerel kayıtları Supabase ile kayıpsız birleştirme.
 const api = 'https://dyibvvyvqijfysdpelov.supabase.co/rest/v1/rpc/okul';
 const apikey = 'sb_publishable_fYnYTMc_ooceu6RD4NMJ2Q_C2rlVzml';
@@ -54,7 +55,7 @@ async function request(islem, bilgi = {}, anahtar = '') {
     headers: { apikey, 'Content-Type': 'application/json' },
     body,
     // Sayfa kapanırken de istek yarıda kesilmesin (tarayıcı sınırı 64 KB).
-    keepalive: body.length < 60000,
+    keepalive: new Blob([body]).size < 60000,
     signal: AbortSignal.timeout(10000),
   });
   if (!res.ok) {
@@ -164,6 +165,7 @@ export function mergeField(alan, base, extra) {
       }
     }
     const out = { ...older, ...newer, lessons };
+    if (base.sim || extra.sim) out.sim = mergeSim(base.sim, extra.sim);
     if (Object.keys(logs).length) out.logs = logs;
     const maxSeen = Math.max(base.seen || 0, extra.seen || 0);
     if (maxSeen) out.seen = maxSeen;
@@ -203,7 +205,7 @@ export function mergeField(alan, base, extra) {
 
 let timer, busy;
 export function put(alan, v, id = student?.id) {
-  if (!id) return;
+  if (!id) return false;
   const k = key(id, alan),
     prev = read(k);
   try {
@@ -211,8 +213,10 @@ export function put(alan, v, id = student?.id) {
     status('Kaydediliyor…');
     clearTimeout(timer);
     timer = setTimeout(flush, 500);
+    return true;
   } catch {
     status('Depolama dolu · kaydedilemedi');
+    return false;
   }
 }
 
@@ -228,7 +232,10 @@ async function sync() {
       const remote = (await request('oku', { id })).kayit[alan];
       if (!remote) throw Error('Öğrenci bulunamadı.');
       if (alan === 'pc' || alan === 'robo-ilerleme-v2') {
-        const merged = mergeField(alan, remote.v, row.v);
+        // Sunucudan yanıt beklerken yeni bir taslak kaydedilmiş olabilir.
+        const pending = read(k);
+        if (!pending || pending.s !== row.s) continue;
+        const merged = mergeField(alan, remote.v, pending.v);
         const needPush = stable(merged) !== stable(remote.v);
         localStorage.setItem(k, JSON.stringify({ v: merged, s: remote.s, dirty: needPush }));
         continue;

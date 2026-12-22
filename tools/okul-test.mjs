@@ -168,6 +168,12 @@ for (let i = 0; i < 2; i++) {
     assert.match(r.q('#atolye').textContent, /Nova/);
     console.log('second browser restored');
     r.close();
+    pc = page('index', '#is/buro');
+    assert.match(pc.q('.job-head').textContent, /GÜN 2/);
+    assert.ok(pc.w.DERS.desk.fs.findPath('docs/2026 Çalışmaları/Toplantılar/Toplantı Takvimi.docx'));
+    assert.match(pc.q('.job-feedback').textContent, /PDF/);
+    pc.close();
+    console.log('İkinci tarayıcıda Yıldız Ticaret gün ve teslim kaydı geri geldi.');
     break;
   }
 
@@ -228,6 +234,22 @@ for (let i = 0; i < 2; i++) {
   await wait(850);
   assert.ok(db['stu-1'].pc?.v?.lessons);
   console.log('pc', Object.keys(db['stu-1'].pc.v.lessons));
+  pc.w.location.hash = '#is/buro';
+  await wait();
+  const fsJob = pc.w.DERS.desk.fs;
+  const root = fsJob.create('docs', { type: 'folder', name: '2026 Çalışmaları' });
+  for (const [ext, name] of [['.docx','Toplantılar'],['.xlsx','Müşteriler'],['.pdf','Faturalar']]) {
+    const folder = fsJob.create(root.id, { type: 'folder', name });
+    for (const f of fsJob.children('desktop').filter(n => n.name.endsWith(ext))) fsJob.move(f.id, folder.id);
+  }
+  pc.q('[data-submit]').click();
+  pc.q('[data-next]').click();
+  pc.w.DERS.desk.mail.mails.push({id:'trial',folder:'sent',to:'satis@yildizticaret.ornek',attachments:[]});
+  pc.w.DERS.desk.emit('mail-send', {id:'trial'});
+  pc.w.dispatchEvent(new pc.w.Event('pagehide'));
+  await wait(650);
+  assert.equal(db['stu-1'].pc.v.sim.buro.days.length, 1);
+  assert.equal(db['stu-1'].pc.v.sim.buro.issue, 'PDF eki');
   pc.close();
 }
 

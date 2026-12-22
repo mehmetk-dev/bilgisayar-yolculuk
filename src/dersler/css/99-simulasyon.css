@@ -1,0 +1,42 @@
+#home .job-card {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  margin:18px auto; padding:18px 24px; gap:12px; background:#12364c;
+  color:white; border-radius:18px; text-decoration:none; line-height:1.45;
+}
+.job-card b { font-size:1.15em }
+.job-card small { display:block; color:#cde6ec }
+.job-card strong { color:#ffde92 }
+.job-card:hover strong { text-decoration:underline }
+.job-mode #guideText,.job-mode #guideActions { display:none }
+.job-mode #guide { padding:0; border-color:#aec9d1 }
+.job-panel { padding:1em; color:#17384b; line-height:1.45; font-size:.91em; overflow-wrap:anywhere }
+.job-panel h2 { margin:.65em 0 .35em; font-size:1.27em; line-height:1.16 }
+.job-head { background:#12364c; color:#ffde92; margin:-1em -1em 0; padding:.85em 1em; font-weight:750; letter-spacing:.05em }
+.job-panel p { margin:.6em 0 }
+.job-tools { display:flex; gap:4px; flex-wrap:wrap; margin:.6em 0 }
+.job-panel button { font-size:.92em; padding:.48em .65em; cursor:pointer }
+.job-tools button { flex:1; color:#12364c; background:#edf6fa }
+.job-panel > button { width:100%; margin:.2em 0 }
+.job-panel .primary { background:#006953; color:white; border-color:#006953; font-weight:700 }
+.job-panel .primary:hover { background:#004939 }
+.job-panel small { display:block; line-height:1.35; margin:.5em 0 }
+.job-address, .job-label { color:#006953; font-weight:bold }
+.job-feedback:not(:empty), .job-help p, .job-ok { padding:.6em; border-radius:9px; margin:.5em 0; background:#fff1d3 }
+.job-help p { background:#edf5fc }
+.job-ok { background:#e0f6ea }
+.job-panel [data-reset] { background:transparent; color:#7b3526; border-color:transparent; font-size:.82em }
+.job-save { text-align:center; color:#3b6066 }
+.job-mode #top #guideToggle { display:inline-flex }
+.job-mode.guide-hidden #guide { display:none }
+.job-mode.guide-hidden #lesson { grid-template-columns:minmax(0,1fr) }
+.job-revision:not(:empty) { padding:.6em; background:#e2f1fc; border-left:4px solid #17659c; margin:.5em 0 }
+.job-paper { display:none }
+@media print {
+  body:has(.job-paper) { display:block !important; background:white; height:auto; overflow:visible }
+  #printCard .job-paper { display:block; border:5px double #12364c; padding:12mm; color:#12364c; font:13pt/1.45 sans-serif; text-align:center }
+  .job-paper header { letter-spacing:.1em; font-size:11pt }
+  #printCard .job-paper h1 { font: bold 32pt Georgia,serif; margin:12mm 0 6mm }
+  .job-paper h3 { margin-top:14mm }
+  .job-paper h3 ~ p { display:flex; justify-content:space-between; gap:4mm; padding:3mm 0; border-bottom:1px solid #aec9d1; font-size:11pt }
+  .job-paper footer { margin-top:12mm; font-size:10pt }
+}

@@ -105,7 +105,7 @@ export function slides({ desk, body, args, emit, setTitle }) {
       <button type="button" class="pp-album" title="Resimler klasöründeki fotoğraflardan slaytlar oluşturur">📸 Fotoğraf Albümü</button>
       <span class="pp-newwrap"><button type="button" class="pp-sains" title="Boş bir şema ekler">🔷 SmartArt ▾</button><span class="pp-lay pp-sailist" hidden>${Object.entries(ARTS).map(([k, v]) => `<button type="button" data-artins="${k}">${v}</button>`).join('')}</span></span>
       <span class="pp-newwrap"><button type="button" class="pp-tb">▦ Tablo ▾</button><span class="pp-lay pp-tblist" hidden>${TABLES.map(([c, r]) => `<button type="button" data-table="${c}x${r}">${c} sütun × ${r} satır</button>`).join('')}<button type="button" data-table="none">✖ Tabloyu kaldır</button></span></span>
-      <span class="pp-newwrap"><button type="button" class="pp-ch">📊 Grafik ▾</button><span class="pp-lay pp-chlist" hidden>${CHARTS.map(([k, n]) => `<button type="button" data-chart="${k}">${n}</button>`).join('')}<button type="button" data-chart="edit">📝 Verileri düzenle</button><button type="button" data-chart="none">✖ Grafiği kaldır</button></span></span>
+      <span class="pp-newwrap"><button type="button" class="pp-ch">📊 Grafik ▾</button><span class="pp-lay pp-chlist" hidden>${desk.officeChart ? '<button type="button" data-chart="sales">Satış tablosundan al</button>' : ''}${CHARTS.map(([k, n]) => `<button type="button" data-chart="${k}">${n}</button>`).join('')}<button type="button" data-chart="edit">📝 Verileri düzenle</button><button type="button" data-chart="none">✖ Grafiği kaldır</button></span></span>
       <button type="button" class="pp-num" title="Üst Bilgi ve Alt Bilgi penceresini açar">＃ Slayt Numarası</button><button type="button" class="pp-music" title="Bilgisayardaki bir ses dosyasını slayda koyar">🔊 Ses</button><span class="pp-musicname"></span>
       <span class="pp-newwrap"><button type="button" class="pp-shbtn">⬟ Şekiller ▾</button><span class="pp-lay pp-shlist" hidden>${SHAPES.map(([k, ic, n]) => `<button type="button" data-shape="${k}">${ic} ${n}</button>`).join('')}<b class="pp-laysub">Eylem Düğmeleri</b>${ACTS.map(([k, ic, n]) => `<button type="button" data-shape="${k}"><span class="pp-actic">${ic}</span> ${n}</button>`).join('')}</span></span>
       <span class="pp-newwrap"><button type="button" class="pp-wa">𝒜 WordArt ▾</button><span class="pp-lay pp-walist" hidden>${WARTS.map(([k, n]) => `<button type="button" data-wa="${k}"><span class="pp-wa-s pp-${k}">Aa</span> ${n}</button>`).join('')}</span></span>
@@ -1382,7 +1382,11 @@ export function slides({ desk, body, args, emit, setTitle }) {
       if (t.dataset.chart === 'edit') { if (!sl.chart) { desk.toast('Grafik', 'Bu slaytta grafik yok. Önce Ekle → Grafik ile bir grafik ekleyin.', '📊'); return; } chartOpen = true; render(); return; }
       if (['title', 'two', 'photo'].includes(sl.layout)) { desk.toast('Grafik', 'Grafiği “Başlık ve içerik”, “Yalnızca başlık” ya da “Boş” düzenindeki bir slayda ekleyin.', '📊', 6000); emit('ppt-chart', { ok: false }); return; }
       const change = !!sl.chart;
-      sl.chart = { type: t.dataset.chart, data: sl.chart ? sl.chart.data : structuredClone(CHART_DEMO) };
+      if (t.dataset.chart === 'sales') {
+        const data = desk.officeChart?.();
+        if (!data) return desk.toast('Grafik', 'Belgeler → Hafta → Satış.xlsx dosyasını ve tutarları kontrol edin.', '📊');
+        sl.chart = {type:'bar',data};
+      } else sl.chart = { type: t.dataset.chart, data: sl.chart ? sl.chart.data : structuredClone(CHART_DEMO) };
       chartOpen = true;
       changed(); render();
       emit('ppt-chart', { kind: sl.chart.type, change, index: cur, ok: true });
@@ -1822,9 +1826,13 @@ export function slides({ desk, body, args, emit, setTitle }) {
   $('.pp-slide').addEventListener('pointercancel', dropShape);
 
   const n = args.node && desk.fs.get(args.node);
-  if (n) load(n.content, n.name, n.parent); else load(args.data);
+  if (args.officeDraft) {
+    load(args.data, n?.name, n?.parent);
+    dirty = true;
+  } else if (n) load(n.content, n.name, n.parent); else load(args.data);
 
   return {
+    currentDraft() { if (!dirty) return null; pull(); return {content:deck,fileName,folder}; },
     info() {
       pull();
       return {

@@ -391,6 +391,12 @@ export function word({ desk, body, args, emit, setTitle }) {
   const n = args.node && desk.fs.get(args.node);
   if (n?.content?.pass) openLocked(n); // parolalı belge: önce parola sorulur
   else if (n) load(n.content?.html, n.name, n.parent, n.content?.layout, n.content);
+  else if (args.officeDraft) {
+    const source = desk.fs.get(args.officeDraft.node);
+    load(args.officeDraft.html, source?.name, source?.parent);
+    dirty = true;
+    title();
+  }
   else if (args.merged) { load(args.merged.html, null, folder, args.merged.layout, args.merged); dirty = true; setTitle('*Mektuplar1 - Kelime İşlemci'); } // adres mektup birleştirmenin sonucu
   else load(args.html);
 
@@ -2010,6 +2016,7 @@ export function word({ desk, body, args, emit, setTitle }) {
 
   return {
     page,
+    currentDraft: () => dirty ? { content: content(), fileName, folder } : null,
     // Derslerin kontrolü için: her paragrafın yazısı, hizası, kalınlığı, boyutu ve rengi
     info() {
       // Tarayıcı bazen listeyi paragrafın içine koyar (<p><ul>…</ul></p>); öyle bir paragraf yerine içindeki liste sayılır

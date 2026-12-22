@@ -1,0 +1,93 @@
+import { build } from 'esbuild';
+import { JSDOM } from 'jsdom';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+
+const { outputFiles } = await build({
+  stdin: { resolveDir: process.cwd(), contents: `
+    export * from './src/dersler/simulasyon/buro.js';
+    export * from './src/dersler/simulasyon/hafta.js';
+    export { VFS } from './src/dersler/vfs.js';
+  ` }, format: 'iife', globalName: 'office', bundle: true, write: false,
+});
+const context = { structuredClone, document: new JSDOM('').window.document };
+vm.runInNewContext(outputFiles[0].text, context);
+const { seed, checkFiles, checkSent, SALES, LOGO, VFS, snapshot } = context.office;
+const fs = new VFS();
+seed(fs, 1, {});
+assert.equal(fs.children('desktop').length, 7);
+const root = fs.create('docs', { type: 'folder', name: '2026   ÇALIŞMALARI' }).id;
+const groups = ['FATURALAR','MÜŞTERİLER','TOPLANTILAR'].map(name => fs.create(root, { type:'folder', name }).id);
+for (const n of fs.children('desktop')) fs.move(n.id, groups[n.name.endsWith('.pdf') ? 0 : n.name.endsWith('.xlsx') ? 1 : 2]);
+assert.ok(checkFiles(fs).ok);
+const n = fs.children(groups[1])[0];
+fs.move(n.id, groups[2]);
+assert.equal(checkFiles(fs).issue,'Dosya konumu');
+fs.remove(n.id);
+const draft = {files:snapshot(fs)};
+fs.reset();
+seed(fs, 1, draft);
+assert.equal(checkFiles(fs).issue,'Kayıp belge');
+fs.restore(n.id);
+fs.move(n.id, groups[1]);
+assert.ok(checkFiles(fs).ok);
+
+fs.reset();
+seed(fs, 2, {});
+const dir = fs.findPath('docs/2026 Çalışmaları/Toplantılar').id;
+const content = {html:'<p>Pazarlama ve satış toplantısı Cuma günü 14.00’te Mavi Salon’da.</p><img src="' + LOGO + '">'};
+const attachment = { name:'Duyuru.pdf', content:{...content, format:'pdf'} };
+const sent = { folder:'sent', to:SALES, attachments:[attachment] };
+const test = (mail, expected) => assert.equal(checkSent(fs, {...sent,...mail}).issue, expected);
+test({}, 'Word kopyası');
+fs.write(dir,'Toplantı duyurusu.docx',content);
+assert.ok(checkSent(fs,sent).ok);
+assert.ok(checkSent(fs,{...sent,to:SALES+'; '}).ok);
+for (const field of ['cc','bcc','to']) test({[field]:'personel@yildizticaret.ornek'},'Alıcı');
+test({attachments:[]},'PDF eki');
+test({attachments:[attachment, attachment]},'PDF eki');
+test({attachments:[{name:'Duyuru.pdf',content}]},'PDF eki');
+for (const [from,to,issue] of [
+  ['Cuma','Perşembe','Toplantı bilgileri'],['14.00','15.00','Toplantı bilgileri'],
+  ['Mavi Salon','Yeşil Salon','Toplantı bilgileri'],[LOGO,'yanlış','Şirket logosu'],
+  ['satış','stok','Word kopyası'],
+]) {
+  const old = { ...attachment, content: {format:'pdf',html:content.html.replace(from,to)} };
+  fs.write(dir, attachment.name, attachment.content);
+  test({attachments:[old]}, issue);
+}
+console.log('Klasör, geri yükleme, logo, yanlış alıcı, eski PDF ve içerik kontrolleri geçti.');
+
+const { checkWeek, sheetIssue, salesTable, extraJobs, readDoc, rebuild } = context.office;
+const {cells} = salesTable();
+for (let i=2; i<=6; i++) cells['D'+i] = '=B'+i+'*C'+i;
+Object.assign(cells,{D7:'=TOPLA(D2:D6)',D8:'=ORTALAMA(D2:D6)'});
+assert.equal(sheetIssue(cells,24),'');
+assert.match(sheetIssue({...cells,D7:'=81150'},24),/D7/);
+assert.match(sheetIssue({...cells,D2:'6750'},24),/D2/);
+assert.match(sheetIssue({...cells,D8:'=D8'},24),/Formül/);
+const excel = { name:'Satış.xlsx',content:{cells} };
+const send = (day, attachments, flags={event:true,restored:true,spam:true}) =>
+  checkWeek(day,{folder:'sent',to:extraJobs[day-3].to,attachments},flags);
+assert.equal(send(3,[excel]).issue,'Satış tablosu');
+cells.B3='25';
+assert.equal(send(3,[excel],{}).issue,'İlk hesaplama');
+assert.ok(send(3,[excel]).ok);
+const quote = {name:'Teklif.pdf',content:{format:'pdf',html:'Ege Ofis 10 klavye 480 TL toplam 4.800 TL'}};
+assert.equal(send(4,[quote],{}).issue,'Şüpheli ileti');
+assert.equal(send(4,[quote],{spam:true}).issue,'Geri yükleme');
+assert.equal(send(4,[attachment]).issue,'Teklif');
+assert.ok(send(4,[quote]).ok);
+const archive = {name:'Hafta.zip',content:{zip:[excel,quote]}};
+const deck = {name:'Hafta.pptx',content:{slides:[{title:'Haftalık Satış'}, {chart:{type:'bar',data:[
+  ['Klavye',6750],['Fare',6250],['Monitör',36000],['Kulaklık',8400],['Yazıcı',24000],
+]}}, {title:'Toplam 81.400 TL, ortalama 16.280 TL'}]}};
+assert.ok(send(5,[deck,archive]).ok);
+assert.ok(send(5,[deck,archive].map(a=>({name:a.name,content:rebuild(readDoc(a.content))}))).ok);
+assert.equal(send(5,[deck]).issue,'Haftalık arşiv');
+const stale = structuredClone(archive);
+stale.content.zip[0].content.cells.B3='24';
+assert.equal(send(5,[deck,stale]).issue,'Haftalık arşiv');
+deck.content.slides[1].chart.data[1][1]=6000;
+assert.equal(send(5,[deck,archive]).issue,'Grafik');
+console.log('3–5. gün formül, revizyon, teklif, grafik, arşiv ve eski ek denetimleri geçti.');

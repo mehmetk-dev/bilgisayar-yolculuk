@@ -1883,11 +1883,15 @@ export function sheet({ desk, body, args, emit, setTitle }) {
   });
 
   const n = args.node && desk.fs.get(args.node);
-  if (n) load(n.content, n.name, n.parent); else load(args.data);
+  if (args.officeDraft) {
+    load(args.data, n?.name, n?.parent);
+    dirty = true;
+  } else if (n) load(n.content, n.name, n.parent); else load(args.data);
   swatches();
   if (args.data && !n) dirty = false;
 
   return {
+    currentDraft: () => dirty ? {content:{cells:{...cells}},fileName,folder} : null,
     // Derslerin kontrolü için
     scrollTop: () => { wrap.scrollTop=0; },
     cell: (a) => { const s = show(a), p = parseAddr(a); return { raw: cells[a] || '', value: s.v, text: s.text, bold: !!fmt[a]?.b, f: fmt[a]?.f || null, color: condColor(a, p.r, p.c, s.v), hidden: hiddenRow(p.r) }; },

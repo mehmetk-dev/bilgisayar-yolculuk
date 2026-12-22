@@ -428,6 +428,10 @@ export function mail({ desk, body, emit, setTitle }) {
   return {
     refresh: () => { if (view?.kind !== 'compose') render(); else setTitle(`E-posta (${unread()})`); },
     compose: (o) => compose(o),
+    currentDraft() {
+      keep();
+      return view?.kind === 'compose' ? { ...view, body: view.text } : mb.mails.find(m => m.folder === 'drafts');
+    },
     confirmClose: () => (view?.kind === 'compose' && (keep(), view.text.trim() || view.to.trim())
       ? desk.dialogs.ask({ title: 'E-posta', text: 'Yazdığınız posta gönderilmedi. Kapatılsın mı?', buttons: [['yes', 'Kapat'], ['no', 'Vazgeç', true]] }).then((a) => a === 'yes')
       : true),
