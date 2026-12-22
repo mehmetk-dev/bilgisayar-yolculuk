@@ -176,13 +176,13 @@ export function browser({ desk, body, args, emit, setTitle }) {
     $('.br-pop').hidden = true;
     if (site?.popup) {
       if (extOn('adblock') || s.popupBlock) { $('.br-lock').innerHTML += ` <span class="br-popblk" title="Açılır pencere engellendi">${ic('newwin', 16)}</span>`; emit('web-popup-blocked', { by: extOn('adblock') ? 'adblock' : 'settings' }); }
-      else setTimeout(() => popup(), 600);
+      else setTimeout(() => { if (cur.hist[cur.idx] === loc) popup(); }, 600);
     }
     renderExts();
     $('.br-info').hidden = true;
     if (!$('.br-perm').onclick) $('.br-perm').hidden = true;
     // Bildirim izni pencere başına bir kez sorulur (Engelle/İzin ver denince bir daha sorulmaz)
-    if (site?.askNotify && !perms(loc.host).notify && !(asked[loc.host] > 1)) { asked[loc.host] = (asked[loc.host] || 0) + 1; if (asked[loc.host] === 1) setTimeout(() => askNotify(loc.host), 700); }
+    if (site?.askNotify && !perms(loc.host).notify && !(asked[loc.host] > 1)) { asked[loc.host] = (asked[loc.host] || 0) + 1; if (asked[loc.host] === 1) setTimeout(() => { if (cur.hist[cur.idx] === loc) askNotify(loc.host); }, 700); }
     renderTabs();
     renderBm();
     applyZoom();

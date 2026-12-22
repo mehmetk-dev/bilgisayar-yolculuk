@@ -310,3 +310,8 @@ button:hover, .btn:hover { border-color: #aab2bd; }
 .hiz-giris input:focus { outline:2px solid var(--acc); }
 .hiz-giris button { font:inherit; background:var(--acc); color:white; border:0; padding:.85em 1em; border-radius:10px; cursor:pointer; }
 .hiz-giris button:disabled { opacity:.55; }
+
+.step-picker { display:grid; gap:.3em; font-weight:600; grid-template-columns:minmax(0,1fr) }
+.step-picker select { width:100%; min-width:0; padding:.55em; font:inherit; font-size:.9em; border:1px solid #879eb7; border-radius:6px; background:white; color:#173750 }
+.tur-adres { overflow-wrap:anywhere; color:#184c84; font-weight:600; user-select:text }
+.tur-uyari { padding:.65em; border-left:4px solid #b96800; background:#fff1cf; color:#623400 }

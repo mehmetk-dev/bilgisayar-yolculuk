@@ -123,6 +123,7 @@ import { yzIsYazisma, yzExcelKontrol, odev17, test17 } from './hafta17_yz.js';
 import { dosyaProgramSorun, sistemKurtarma, isGunuParkur, odev18, test18 } from './hafta18_pratik.js';
 import { pdfBirlestir, pdfSikistir, pdfParkur, odev19, test19 } from './hafta19_pdf.js';
 import { gformsKur, gformsYanitPaylas, gformsParkur, odev20, test20 } from './hafta20_forms.js';
+import { siteTuru } from './site-turu.js';
 import { examFor } from './uygulama.js';
 
 const curriculum = [
@@ -133,7 +134,7 @@ const curriculum = [
   { no: 5, title: 'Masaüstü, Başlat menüsü ve pencereler', lessons: [masaustu, hesapMakinesi, donatilar, takvimRandevu, gorev, gorevAyrinti, yanYana, masaustuParkur, odev5, test5] },
   { no: 6, title: 'Dosyalar ve klasörler', lessons: [dosyalar, masaustuDuzen, copKutusu, dosyaTurleri, klasorAgaci, fotograflar, cokluSecim, kayipDosya, zip, resimWeb, dosyaParkur, dosyaSenaryo, odev6, test6] },
   { no: 7, title: 'Paint, Ekran Alıntısı ve Ayarlar', lessons: [paint, tebrikKarti, alinti, ayarlar, saatTarih, fareAyar, okumaKolay, ekranKlavyesi, sesleYazma, temalar, bluetooth, hesapPin, denetimMasasi, windowsAraclar, ayarlarParkur, odev7, test7] },
-  { no: 8, title: 'İnternet, program kurma, yazıcı ve işletim sistemi', lessons: [internet, tarayicilarBilgi, adres, aramaMotorlari, dijitalEgitim, tuzaklar, kurulum, yazici, internetKesildi, modemSifre, isletimSistemleri, oskurulum, internetParkur, odev8, test8] },
+  { no: 8, title: 'İnternet, program kurma, yazıcı ve işletim sistemi', lessons: [internet, tarayicilarBilgi, adres, aramaMotorlari, dijitalEgitim, tuzaklar, kurulum, yazici, internetKesildi, modemSifre, isletimSistemleri, oskurulum, internetParkur, odev8, siteTuru, test8] },
   { no: 9, title: 'E-posta', lessons: [gmailHotmail, epostaHesap, sifreSifirla, eposta, epostaIletme, eposta2, bulutPaylas, epostaTemizlik, rules, epostaParkur, odev9, test9] },
   { no: 10, title: 'Kelime işlemci (Word)', lessons: [dilekce, apartmanDuyuru, belgeEkle, wordResim, tabloInce, belgeDuzen, bicimBoyacisi, sayfaDuzeni, simgeSekil, mektup, kelimeHarf, ozgecmis, kelimeDipnot, kelimeIcindekiler, kelimeBulten, kelimeIzle, kelimeParola, kelimeIlan, dilekceParkur, mebProva, belgeGonder, officeYoksa, wordPratik, odev10, test10] },
   { no: 11, title: 'Hesap tablosu (Excel)', lessons: [hesap1, hesap2, excelBicim, hucreInce, doldurDondur, hesap3, hesap4, excelYuzde, duseyara, excelHata, excelYazi, excelTarih, altToplam, aidatTakip, calismaSayfalari, excelYazdir, butce, excelWordTablo, tabloParkur, excelPratik, odev11, test11] },
@@ -152,7 +153,7 @@ const curriculum = [
 // Eski ödev kimlikleri ve indirilebilir dosyalar korunur. Ev çalışması ilerlemeye katılmaz.
 export const WEEKS = curriculum.map(w => {
   if (!w.no) return w;
-  const optional = w.lessons.filter(l => /^odev\d+$|^atolye-odev-|gercek-gorev$/.test(l.id));
+  const optional = w.lessons.filter(l => l.optional || /^odev\d+$|^atolye-odev-|gercek-gorev$/.test(l.id));
   const lessons = w.lessons.filter(l => !optional.includes(l));
   const index = lessons.findIndex(l => l.id === 'test'+w.no);
   lessons.splice(index < 0 ? lessons.length : index, 0, examFor(w.no));

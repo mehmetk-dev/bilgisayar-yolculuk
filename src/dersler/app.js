@@ -772,7 +772,7 @@ function weekPage(i) {
     <div class="wk-bar"><span class="wk-ad">${info.icon} ${info.name}: ${w.title}</span><a class="geri" href="#">‹ Bütün haftalar</a></div>
     <div class="wk-body"><div class="wk-bas"><span class="wk-ic">${info.icon}</span><div><small>${info.name}</small><h2>${w.title}</h2><span class="wk-say">${info.total} dersten <b>${info.n}</b> tanesi bitti</span></div></div>
     <div class="wk-ler">${w.lessons.filter(l=>!l.optional).map((l, k, list) => (l.section && l.section!==list[k-1]?.section ? `<h2 class="ofis-level">${l.section}</h2>` : "") + lessonItem(l, k + 1)).join('')}</div>
-    ${w.lessons.some(l=>l.optional)?`<details class="exam-home"><summary>🏠 Evde çalışma · İsteğe bağlı</summary><p>Gerçek bilgisayarda deneyebilirsiniz. Bu bölüm puanı ve ilerleme yüzdesini etkilemez.</p><div class="wk-ler">${w.lessons.filter(l=>l.optional).map(l=>lessonItem(l,'·')).join('')}</div></details>`:''}
+    ${w.lessons.some(l=>l.optional)?`<details class="exam-home"><summary>🏠 Evde çalışma · İsteğe bağlı</summary><p>Her çalışmanın yönergelerini izleyin. Bu bölüm puanı ve ilerleme yüzdesini etkilemez.</p><div class="wk-ler">${w.lessons.filter(l=>l.optional).map(l=>lessonItem(l,'·')).join('')}</div></details>`:''}
     <div class="wnav">${prev ? `<a class="btn" href="#hafta/${i - 1}">‹ ${weekName(prev)}</a>` : ''}<span class="sp"></span>${next ? `<a class="btn primary" href="#hafta/${i + 1}">Sonraki: ${weekName(next)} ›</a>` : ''}</div></div>
   </div>`;
 }
@@ -950,7 +950,8 @@ function openLesson(l) {
   }
   document.body.classList.toggle('with-kb', stage === 'notepad' || !!l.keyboard);
   $('#crumb').textContent = l.title;
-  $('#dots').innerHTML = l.steps.map((s, i) => `<button type="button" data-i="${i}" title="${esc(s.title)}"></button>`).join('');
+  $('#dots').hidden = !!l.stepPicker;
+  $('#dots').innerHTML = l.stepPicker ? '' : l.steps.map((s, i) => `<button type="button" data-i="${i}" title="${esc(s.title)}"></button>`).join('');
   const p = store.lessons[l.id] || {};
   const restarting = l.restartOnResume && !p.reported && !p.done &&
     (p.step > 0 || p.max > 0 || Object.keys(p.stats || {}).length > 0);
@@ -1051,6 +1052,17 @@ function showStep(i, resumed = false) {
   if (lesson.exam && step.points) body += `<p class="mut">${step.points} puan · İpucuyla ${Math.round(step.points*.8)} puan</p>`;
   if (step.final) body += lesson.exam ? examCard(p) : finalHtml(missing);
   $('#stepBody').innerHTML = body;
+  if (lesson.stepPicker) {
+    const label = document.createElement('label');
+    label.className = 'step-picker';
+    label.textContent = lesson.stepPicker;
+    const select = document.createElement('select');
+    lesson.steps.forEach((s,j) => select.add(new Option((j+1)+'. '+(s.pickerLabel || s.title),j)));
+    select.value = String(i);
+    select.onchange = () => skipTo(Number(select.value));
+    label.append(select);
+    $('#stepBody').prepend(label);
+  }
   if(step.workshop) {
     const current=step;
     const button=document.createElement('button');
@@ -1085,7 +1097,7 @@ function showStep(i, resumed = false) {
 
   const info = !isRequiredStep(step);
   $('#next').hidden = !info || !!step.final;
-  $('#next').textContent = i === 0 ? 'Başlayalım' : 'Devam';
+  $('#next').textContent = step.nextLabel || (i === 0 ? 'Başlayalım' : 'Devam');
   if (lesson.exam && i === lesson.steps.length-2) $('#next').textContent='Karneyi gör';
   $('#manual').hidden = !step.manual;
   $('#manual').textContent = step.manual || '';
