@@ -1,9 +1,8 @@
 // Orta seviye alıştırmalar: ilk derslerde adım adım öğrenilenleri daha az yönlendirmeyle tekrar ettirir.
 // Klavye resminde ipucu yanmaz, nasıl yapılacağı yazmaz; takılan öğrenci 💡 İpucu'na bakar.
-import { K, lines, closeEnough, desktopReady, put, PIC } from './common.js';
+import { K, lines, closeEnough, desktopReady, put } from './common.js';
 import { sorter, quiz } from './scenes.js';
 import { keyLabel } from '../keyboard.js';
-import { RECYCLE, USB } from '../vfs.js';
 
 const info = (html) => (el) => { el.className = 'sc sc-info'; el.innerHTML = html; };
 
@@ -622,124 +621,5 @@ export const masaustuParkur = {
       on: (ev, c) => ev.type === 'win-close' && !c.d.wins.length,
     },
     { final: true, title: 'Parkur bitti! 🏁', html: '<p>Bütün görevleri tamamladınız.</p>' },
-  ],
-};
-
-// ---------------------------------------------------------------- 6. hafta: dağınık klasörü toparlama
-
-const lower = (s) => s.toLocaleLowerCase('tr');
-const SAGLIK = /sa[gğ]l[iı]k/i;
-const nodeNamed = (c, name) => Object.values(c.d.fs.nodes).find((n) => lower(n.name) === lower(name));
-const saglik = (c) => c.d.fs.children('docs').find((n) => n.type === 'folder' && SAGLIK.test(n.name));
-const parentOf = (c, name) => nodeNamed(c, name)?.parent;
-const explorerAt = (folder) => (c) => { const w = c.d.ensure('explorer'); if (folder && w.api.folder !== folder) w.api.go(folder); };
-
-export const dosyaParkur = {
-  id: 'dosya-parkur', icon: '🏁', title: 'Dosya parkuru: dağınık klasörü toparlayın', minutes: 25, stage: 'desktop', parkur: true,
-  desc: 'Orta seviye: karışık Belgeler klasörünü düzenlemek, USB\'ye yedeklemek.',
-  setup: (c) => {
-    put(c, 'docs', 'tahlil sonucu.pdf');
-    put(c, 'docs', 'reçete.jpg', 'file', PIC('💊', '#c8e6c9', '#fff9c4'));
-    put(c, 'docs', 'doğalgaz faturası.pdf');
-    put(c, 'docs', 'eski not.txt', 'file', 'Bu not artık gereksiz.');
-  },
-  steps: [
-    {
-      title: 'Belgeler karışmış',
-      html: `<p>Belgeler klasöründe sağlık kâğıtları, faturalar ve eski notlar birbirine karışmış. <b>10 görevle</b> toparlayacağız.</p>
-        <p>Nasıl yapılacağı yazmıyor; derste öğrendiklerinizi hatırlayın. Takılırsanız <b>💡 İpucu</b>.</p>`,
-      setup: (c) => { desktopReady(c); c.d.closeAll(); explorerAt('docs')(c); },
-    },
-    {
-      title: '1. Sağlık klasörü', html: '<p>Belgeler\'in içinde <b>Sağlık</b> adında yeni bir klasör oluşturun.</p>',
-      hint: `Üstteki <b>Yeni</b> düğmesine tıklayıp <b>Klasör</b>\'ü seçin, adı seçiliyken <b>Sağlık</b> yazın, ${K('Enter')}.`,
-      setup: explorerAt('docs'),
-      check: (c) => !!saglik(c),
-      on: (ev, c) => ev.type === 'rename' && !!saglik(c),
-    },
-    {
-      title: '2. Sağlık kâğıtlarını taşıyın', html: '<p><b>tahlil sonucu</b> ve <b>reçete</b> dosyalarını Sağlık klasörüne taşıyın.</p>',
-      hint: 'Dosyayı tutup Sağlık klasörünün üzerine sürükleyin; klasör maviye boyanınca bırakın. İkisi için de yapın.',
-      setup: explorerAt(),
-      check: (c) => ['tahlil sonucu.pdf', 'reçete.jpg'].every((n) => parentOf(c, n) === saglik(c)?.id),
-      on: (ev, c) => {
-        if (ev.type !== 'fs') return false;
-        const n = ['tahlil sonucu.pdf', 'reçete.jpg'].filter((f) => parentOf(c, f) === saglik(c)?.id).length;
-        if (n === 1) c.note('Biri tamam. Şimdi öbürünü de taşıyın.');
-        return n === 2;
-      },
-    },
-    {
-      title: '3. Faturayı yerine koyun', html: '<p><b>doğalgaz faturası</b> dosyasını <b>Faturalar</b> klasörüne taşıyın.</p>',
-      hint: 'Belgeler\'e dönün (soldan ya da ← Geri), dosyayı Faturalar klasörünün üzerine sürükleyin.',
-      setup: explorerAt(),
-      check: (c) => parentOf(c, 'doğalgaz faturası.pdf') === c.d.fs.find('docs', 'Faturalar')?.id,
-      on: (ev, c) => ev.type === 'fs' && parentOf(c, 'doğalgaz faturası.pdf') === c.d.fs.find('docs', 'Faturalar')?.id,
-    },
-    {
-      title: '4. Eski notu silin', html: '<p><b>eski not</b> dosyasını silin.</p>',
-      hint: `Dosyaya bir kez tıklayın ve ${K('Delete')} tuşuna basın (ya da üstteki Sil simgesi: çöp kutusu).`,
-      setup: explorerAt(),
-      check: (c) => parentOf(c, 'eski not.txt') === RECYCLE,
-      on: (ev, c) => ev.type === 'fs' && parentOf(c, 'eski not.txt') === RECYCLE,
-    },
-    {
-      title: '5. Yanlışlıkla silinen', html: '<p>Eyvah! Biri <b>telefon numaraları</b> dosyasını yanlışlıkla silmiş. Onu <b>eski yerine</b> geri getirin.</p>',
-      hint: 'Soldan 🗑 Geri Dönüşüm Kutusu\'na gidin, dosyayı seçip üstteki Seçili öğeleri geri yükle\'ye tıklayın.',
-      setup: (c) => {
-        const n = nodeNamed(c, 'telefon numaraları.txt');
-        if (n && n.parent !== RECYCLE) c.d.fs.remove(n.id);
-        explorerAt()(c);
-      },
-      on: (ev) => ev.type === 'restore' && /telefon/.test(ev.name),
-      done: 'Dosya Belgeler\'e döndü.',
-    },
-    {
-      title: '6. Klasörün adını değiştirin', html: '<p><b>Sağlık</b> klasörünün adını <b>Sağlık Belgeleri</b> olarak değiştirin.</p>',
-      hint: `Belgeler\'e gidin, Sağlık klasörüne bir kez tıklayın, ${K('F2')}\'ye basın, yeni adı yazıp ${K('Enter')}.`,
-      setup: explorerAt(),
-      check: (c) => /belge/i.test(saglik(c)?.name || ''),
-      on: (ev, c) => ev.type === 'rename' && /belge/i.test(saglik(c)?.name || ''),
-    },
-    {
-      title: '7. Masaüstüne kopyalayın', html: '<p><b>Faturalar</b> klasöründeki <b>elektrik faturası</b>nı Masaüstü\'ne <b>kopyalayın</b>. Aslı Faturalar\'da kalsın.</p>',
-      hint: `Faturalar\'ı açın, dosyayı seçip ${K('Ctrl', 'C')} (ya da Kopyala simgesi). Soldan Masaüstü\'ne gidip ${K('Ctrl', 'V')} (ya da Yapıştır simgesi).`,
-      setup: explorerAt(),
-      on: (ev, c) => {
-        if (ev.type !== 'fs') return false;
-        const fat = c.d.fs.find('docs', 'Faturalar');
-        const desk = c.d.fs.find('desktop', 'elektrik faturası.pdf');
-        if (desk && !c.d.fs.find(fat?.id, 'elektrik faturası.pdf')) c.warn('Dosya taşındı, kopyalanmadı: Faturalar\'da kalmadı. Masaüstündekini geri Faturalar\'a sürükleyip Kopyala ile yeniden deneyin.');
-        return !!desk && !!c.d.fs.find(fat?.id, 'elektrik faturası.pdf');
-      },
-    },
-    {
-      title: '8. Arayın', html: '<p>Tahlil sonucunun nerede olduğunu unuttunuz diyelim. Belgeler\'de <b>arayarak</b> bulun.</p>',
-      hint: 'Soldan Belgeler\'e gidin, sağ üstteki <b>Ara</b> kutusuna <b>tahlil</b> yazın.',
-      setup: explorerAt(),
-      on: (ev, c) => {
-        if (ev.type === 'ex-search' && /tahlil/i.test(ev.text) && !ev.results.length) c.note('Burada bulunamadı. Önce soldan <b>Belgeler</b>\'e gidip yeniden arayın.');
-        return ev.type === 'ex-search' && /tahlil/i.test(ev.text) && ev.results.length > 0;
-      },
-    },
-    {
-      title: '9. USB\'ye yedekleyin',
-      html: `<p>USB belleği takın ve <b>Sağlık Belgeleri</b> klasörünün tamamını USB belleğe kopyalayın.</p>
-        <button type="button" class="btn primary usb-btn">💾 USB belleği bilgisayara tak</button>`,
-      hint: 'Belgeler\'de Sağlık Belgeleri klasörünü tutup soldaki 💾 USB Bellek (E:)\'nin üzerine sürükleyin.',
-      setup: (c) => {
-        explorerAt()(c);
-        document.querySelector('.usb-btn').onclick = () => c.d.plugUsb();
-      },
-      on: (ev, c) => c.d.fs.usb && c.d.fs.children(USB).some((n) => n.type === 'folder' && SAGLIK.test(n.name)),
-      done: 'Klasör, içindeki dosyalarla birlikte USB\'ye kopyalandı.',
-    },
-    {
-      title: '10. Güvenle çıkarın', html: '<p>USB belleği <b>güvenle</b> çıkarın.</p>',
-      hint: 'Dosya Gezgini\'nde USB\'yi açıp ⏏ Çıkar\'a ya da görev çubuğundaki 💾 simgesine tıklayın.',
-      setup: (c) => { if (!c.d.fs.usb) c.d.plugUsb(); },
-      on: (ev) => ev.type === 'usb' && !ev.on,
-    },
-    { final: true, title: 'Klasör tertemiz! 🏁', html: '<p>Bütün görevleri tamamladınız.</p>' },
   ],
 };

@@ -1,5 +1,8 @@
 import { customerSteps, announcementSteps } from './sinav-yazi.js';
 import { hardware3DTask } from './sinav-donanim3d.js';
+import { TOPICS_6, practical6 } from './sinav-hafta6.js';
+import { TOPICS_7, practical7 } from './sinav-hafta7.js';
+import { TOPICS_8, practical8 } from './sinav-hafta8.js';
 import { desktopReady, put } from './common.js';
 import { task, field, select, pdf, poster } from './atolye.js';
 import { BELEDIYE_HOST } from '../apps/siteler-belge.js';
@@ -204,33 +207,9 @@ function practical(no,seed) {
         c.d.setSetting('volume', 60);
       });
     }
-    case 6: {
-      const name='Arşiv '+n;
-      return desktop('İndirilenleri düzenleyin',[
-        create(name),
-        ...[['liste.txt','docs',name],['bahçe.jpg','pictures','Resimler'],['not.txt','docs','Belgeler']].map(([f,id,to],i)=>
-          action('Taşıma · '+f,`İndirilenler’den <b>${f}</b> dosyasını ${i===0?'Belgeler → ':''}<b>${to}</b> içine taşıyın. Kaynakta kopyası kalmasın.`,
-          'Ctrl + X ile kesin. Hedef klasörde Ctrl + V kullanın.',state(c=>{
-            const dest=i? id:namedFolder(c,name)?.id;
-            return dest && c.d.fs.find(dest,f) && !c.d.fs.find('downloads',f);
-          }),c=>{if(!i)put(c,'docs',name,'folder');}))
-      ],c=>{c.L.files={};for(const f of ['liste.txt','bahçe.jpg','not.txt'])c.L.files[f]=put(c,'downloads',f).id;});
-    }
-    case 7: return desktop('Paint ve Ayarlar uygulaması',[
-      action('Çerçeve','Paint’te en az 120 × 80 piksel bir dikdörtgen çizin.','Şekillerden dikdörtgeni seçip geniş bir alan çizin.',event('paint-shape',e=>e.shape==='rect'&&e.w>=120&&e.h>=80),open('paint')),
-      action('Başlık',`Metin aracıyla <b>${topic} Günü</b> yazın ve metin kutusunun dışına tıklayın.`,'A simgesini seçip resme tıklayın.',event('paint-text',e=>lower(e.text)===lower(topic+' Günü')),open('paint')),
-      save('save','kart-'+n,'png'),
-      action('Ekran parlaklığı','Ayarlar’da ekran parlaklığını <b>60 ile 80</b> arasına getirin.','Başlat → Ayarlar → Sistem → Ekran → Parlaklık çubuğu.',event('setting',(e,c)=>e.key==='brightness'&&c.d.settings.brightness>=60&&c.d.settings.brightness<=80)),
-      action('Koyu mod','Ayarlar’da <b>Koyu modu</b> açın.','Ayarlar → Kişiselleştirme → Renkler → Koyu mod.',event('toggle',e=>e.key==='dark'&&e.on))
-    ]);
-    case 8: {
-      const form=pick('su abonelik başvuru formu','çevre temizlik talep formu');
-      return desktop('Belediyeden belge indirme',[
-        action('Siteyi bulun',`İnternet uygulamasında <b>${BELEDIYE_HOST}</b> adresine gidin.`,'Adresi üst çubuğa yazıp Enter’a basın.',event('web-nav',e=>e.host===BELEDIYE_HOST)),
-        action('Doğru belge',`Örnek belediyeden <b>${form}</b> dosyasını PDF olarak indirin.`,'Form ve dilekçeler bölümünü açın.',event('download',e=>lower(e.name)===form+'.pdf')),
-        action('Dosyanın konumu','İndirilenler klasörünü açın.','Dosya Gezgini veya indirme listesindeki Klasörde göster seçeneğini kullanın.',(e,c)=>folderOpen('downloads')(e,c)||e.type==='download-folder'&&e.folder==='downloads')
-      ]);
-    }
+    case 6: return practical6(seed);
+    case 7: return practical7(seed);
+    case 8: return practical8(seed);
     case 9: return desktop('E-postayı ekle yanıtlayın',[
       action('Gelen ileti','E-posta uygulamasında Bilgisayar Hocası’nın “Bu haftaki ders” iletisini açın.','Gelen Kutusu’nda göndereni arayın.',event('mail-open',e=>e.key==='hoca')),
       action('Yanıt hazırlama','Bu iletiye yanıt vermek için yazma alanını açın.','İletiyi açın ve Yanıtla düğmesini kullanın.',event('mail-compose',e=>e.reply)),
@@ -446,8 +425,8 @@ function advanced(no,n,amount,day,hour,topic,pick,scene,desktop) {
 const topics = {
   1:'fare2 pencereler pencereler surukle pencereler fare2 pencereler ackapa',
   2:'klavye isaretler klavye rakamlar isaretler', 3:'secme secme kisayol-yarisi kopya-oyun notdefteri', 4:'portlar portlar parcalar portlar donanim',
-  5:'masaustu hesap-makinesi yan-yana donatilar donatilar takvim-randevu masaustu gorev gorev-ayrinti masaustu', 6:'klasor-agaci dosyalar dosyalar dosyalar',
-  7:'paint tebrik-karti paint ayarlar temalar', 8:'adres internet internet', 9:'eposta eposta-iletme eposta',
+  5:'masaustu hesap-makinesi yan-yana donatilar donatilar takvim-randevu masaustu gorev gorev-ayrinti masaustu', 6:TOPICS_6,
+  7:TOPICS_7, 8:TOPICS_8, 9:'eposta eposta-iletme eposta',
   10:'dilekce dilekce belge-duzen apartman-duyuru tablo-ince sayfa-duzeni dilekce belge-gonder',
   11:'hesap1 hesap2 hesap1 hesap3 hesap4 excel-bicim hesap3 hesap1',
   12:'sunu slayt-duzen sunu slayt-duzen sunu-kurallar animasyon sunu sunu-ani',
@@ -465,7 +444,7 @@ export function examFor(no) {
   const {name,stage}=practical(no,0);
   const exam={
     id:'uygulama-'+no, icon:'🎯', title:'Uygulama sınavı · '+name, stage, exam:true,
-    desc:'Bağımsız görevler · Süre sınırı yok · Başarı puanı 70/100', minutes:[5,10,11,12].includes(no)?25:15,
+    desc:'Bağımsız görevler · Süre sınırı yok · Başarı puanı 70/100', minutes:[5,6,7,8,10,11,12].includes(no)?25:15,
     restartOnResume:stage==='desktop',
     prepare(seed){
       const {steps,setup}=practical(no,seed);
