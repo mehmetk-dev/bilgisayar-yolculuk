@@ -1,10 +1,10 @@
-// 6. hafta ödevi ("Dosyalar ve klasörler"): 12 görevlik kapsamlı gerçek bilgisayar uygulaması.
+// 6. hafta ödevi ("Dosyalar ve klasörler"): 13 görevlik kapsamlı gerçek bilgisayar uygulaması.
 // Koordinatör tarafından src/dersler/lessons/odevler.js içine entegre edilir:
 //   export const odev6 = odev(6, 'dosyalar ve klasörler', '📁', ODEV6_GOREVLER, ODEV6_ORTAM);
 
 export const ODEV6_ORTAM = {
   progressVersion: 2,
-  baslamadan: '<p>On iki görevi tek oturuşta bitirmeniz gerekmez; iki üç güne bölüp acele etmeden yapabilirsiniz. Windows 11’de bir dosyaya sağ tıkladığınızda menünün en üstünde yazı yerine küçük simgeler (<b>Kes</b>, <b>Kopyala</b>, <b>Yeniden adlandır</b>, <b>Paylaş</b>, <b>Sil</b>) görünür; klasik yazılı menü için en alttaki <b>Diğer seçenekleri göster</b>’e tıklayın. Windows 10 yolları da parantez içinde verilmiştir.</p>',
+  baslamadan: '<p>On üç görevi tek oturuşta bitirmeniz gerekmez; iki üç güne bölüp acele etmeden yapabilirsiniz. Windows 11’de bir dosyaya sağ tıkladığınızda menünün en üstünde yazı yerine küçük simgeler (<b>Kes</b>, <b>Kopyala</b>, <b>Yeniden adlandır</b>, <b>Paylaş</b>, <b>Sil</b>) görünür; klasik yazılı menü için en alttaki <b>Diğer seçenekleri göster</b>’e tıklayın. Windows 10 yolları da parantez içinde verilmiştir.</p>',
 };
 
 // Görev biçimi: [başlık, anlatım, ipucu, simge]
@@ -58,9 +58,15 @@ export const ODEV6_GOREVLER = [
     '🖼',
   ],
   [
-    'Web’den fotoğraf indirip adlandırın',
-    'Tarayıcınızı açın ve güvendiğiniz bir sitede (örneğin bir belediye, müze ya da doğa sitesi) beğendiğiniz bir fotoğraf bulun. Resmin üzerine <b>sağ tık → Resmi farklı kaydet…</b> deyin. Açılan Kaydet penceresinde sol listeden doğrudan <b>Resimler</b> klasörünü seçin. Dosya adı kutusundaki <b>12345_img</b> gibi karmaşık adı silip anlaşılır bir ad yazın (örneğin <b>çiçek fotoğrafı</b>), alttaki <b>Kayıt türü</b>’ne göz atın ve <b>Kaydet</b>’e basın. Sonra <b>Dosya Gezgini → Resimler</b> içinde indirdiğiniz resmi bulun.',
-    'Fotoğraflar için genellikle küçük boyutlu <b>JPG</b>, çizim ve yazılı ekran görüntüleri için net kenarlı <b>PNG</b> kullanılır. İndirdiğiniz bir dosyayı bulamazsanız tarayıcıda <b>Ctrl + J</b> (İndirilenler) tuşlarına basıp dosyanın yanındaki <b>Klasörde göster</b> simgesine tıklayın.',
+    'Resim türleri: PNG ve JPG karşılaştırması',
+    '<b>Paint</b>’i açın ve fırça ya da kalemle basit bir çizim (örneğin bir çiçek ya da yıldız) yapın. <b>Dosya → Farklı kaydet</b> ile önce <b>PNG resmi</b> seçerek <b>Resimler</b> klasörüne <b>cizim.png</b> adıyla, ardından aynı çizimi yeniden <b>Dosya → Farklı kaydet → JPEG resmi</b> seçerek <b>cizim.jpg</b> adıyla kaydedin. <b>Dosya Gezgini → Resimler</b> klasörüne <b>Ayrıntılar</b> görünümünde bakıp iki dosyanın <b>Tür</b> ve <b>Boyut</b> sütunlarını karşılaştırın.<br>İsterseniz tarayıcınızda güvendiğiniz bir sitede (örneğin bir belediye ya da müze sitesi) beğendiğiniz bir fotoğrafa <b>sağ tık → Resmi farklı kaydet…</b> diyerek doğrudan <b>Resimler</b> klasörüne anlaşılır bir adla (örneğin <b>çiçek fotoğrafı</b>) kaydetmeyi de deneyin.',
+    'Çizim, yazı ve ekran alıntıları için <b>PNG</b> kenarları net tutar; çok renkli fotoğraflar için <b>JPG (JPEG)</b> daha küçük boyutlu olduğu için tercih edilir. Web’den indirdiğiniz bir resmi bulamazsanız tarayıcıda <b>Ctrl + J</b> (İndirilenler) tuşlarına basıp dosyanın yanındaki <b>Klasörde göster</b> simgesine tıklayın.',
+    '🎨',
+  ],
+  [
+    'İlk web sayfanız (.html) ve sayfa kaynağı',
+    '<b>Not Defteri</b>’ni açın ve şu iki satırı yazın: ilk satıra <code>&lt;h1&gt;Merhaba&lt;/h1&gt;</code>, alt satıra <code>&lt;p&gt;İlk sayfam&lt;/p&gt;</code>. <b>Dosya → Farklı kaydet</b> penceresinde soldan <b>Belgeler</b> klasörünü seçin, alttaki <b>Kayıt türü</b> kutusunu <b>Tüm dosyalar (*.*)</b> yapın ve <b>Dosya adı</b> kutusuna <b>deneme.html</b> yazıp <b>Kaydet</b>’e basın.<br><b>Dosya Gezgini → Belgeler</b> içinde <b>deneme.html</b> dosyasına <b>çift tıklayın</b>: tarayıcınız açılır, büyük <b>Merhaba</b> başlığını ve altındaki paragrafı gösterir. Sayfa açıkken <b>Ctrl + U</b> tuşlarına basın (ya da sayfanın boş yerine <b>sağ tık → Sayfa kaynağını görüntüle</b>) ve sayfanın arkasındaki HTML kodunu inceleyin.',
+    '<b>Kayıt türü</b>’nü “Tüm dosyalar” yapmayı unutursanız Not Defteri dosyayı <b>deneme.html.txt</b> olarak kaydeder; 4. görevde açtığınız uzantılardan bunu hemen görüp <b>F2</b> ile sondaki <b>.txt</b>’yi silebilirsiniz. İsterseniz Not Defteri’nde <b>Merhaba</b>’nın yanına adınızı ekleyip <b>Ctrl + S</b> ile kaydedin, ardından tarayıcıda <b>F5</b> (Yenile) ile değişimi görün.',
     '🌐',
   ],
   [

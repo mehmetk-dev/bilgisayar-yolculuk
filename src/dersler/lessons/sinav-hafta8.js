@@ -1,5 +1,5 @@
 // 8. hafta uygulama sınavı: internet, tarayıcılar, adres okuma, arama motorları, dijital eğitim,
-// tuzaklar, program kurma/kaldırma, yazıcı, internet hız testi, modem Wi-Fi şifresi, sistem ve OS kurulumu.
+// tuzaklar, program kurma/kaldırma, yazıcı ve sürücüler, internet hız testi, modem Wi-Fi şifresi, sistem ve OS kurulumu.
 import { desktopReady, maxed } from './common.js';
 import { SEARCH_HOST, MEB_KURS } from '../apps/sites.js';
 import { BELEDIYE_HOST } from '../apps/siteler-belge.js';
@@ -21,6 +21,7 @@ export const TOPICS_8 = [
   'tuzaklar',
   'kurulum',
   'kurulum',
+  'yazici',
   'yazici',
   'internet-kesildi',
   'modem-wifi-sifre',
@@ -65,6 +66,8 @@ export function practical8(seed = 0) {
       desktopReady(c);
       c.d.settings.netSim = false;
       c.d.settings.noInternet = false;
+      c.d.settings.unknownDevice = true;
+      c.d.settings.dm = { gone: [], off: [] };
     },
     steps: [
       {
@@ -226,6 +229,30 @@ export function practical8(seed = 0) {
         on(ev, c) {
           if (ev.type === 'printer-add') c.note('Yazıcı eklendi. Şimdi yanındaki <b>Test sayfası yazdır</b> düğmesine tıklayın.');
           return ev.type === 'print' && /R-200/.test(ev.printer);
+        },
+      },
+      {
+        title: 'Aygıt Yöneticisi’nde eksik sürücüyü güncelleştirme',
+        review: 'yazici',
+        html: '<p>⊞ <b>Başlat</b> düğmesine <b>sağ tıklayıp Aygıt Yöneticisi</b>’ni açın. Listede sarı ünlemli <b>⚠ Bilinmeyen aygıt</b>’a sağ tıklayın ve <b>Sürücüyü güncelleştir → Sürücüleri otomatik olarak ara</b> yoluyla sürücüyü yükleyin.</p>',
+        hint: '⊞ Başlat düğmesine sağ tık → Aygıt Yöneticisi → ⚠ Bilinmeyen aygıt’a sağ tık → Sürücüyü güncelleştir → Sürücüleri otomatik olarak ara → Kapat.',
+        setup(c) {
+          desktopReady(c);
+          c.d.settings.unknownDevice = true;
+          c.d.settings.dm = { gone: [], off: [] };
+          c.d.wins.filter((w) => w.app === 'devmgr').forEach((w) => c.d.destroy(w));
+          c.d.closeMenus();
+        },
+        on(ev, c) {
+          if (ev.type === 'driver-choice' && ev.choice === 'browse') {
+            c.warn('Bilgisayarda bu aygıt için sürücü yok. Yeniden sağ tıklayıp <b>Sürücüleri otomatik olarak ara</b> seçeneğini kullanın.');
+            return false;
+          }
+          if (ev.type === 'dm-uninstall') {
+            c.warn('Aygıtı kaldırdınız! Üstteki araç çubuğundan <b>Donanım değişikliklerini tara</b> düğmesiyle geri getirin, sonra sürücüsünü güncelleyin.');
+            return false;
+          }
+          return ev.type === 'driver-update';
         },
       },
       {

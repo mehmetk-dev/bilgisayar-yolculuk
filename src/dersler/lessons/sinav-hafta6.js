@@ -7,8 +7,15 @@ const findFolder = (c, parent, name) => c.d.fs.children(parent).find((n) => n.ty
 const findAny = (c, name) => Object.values(c.d.fs.nodes).find((n) => lower(n.name) === lower(name));
 const explorerAt = (folder) => (c) => {
   const w = c.d.ensure('explorer');
-  if (folder && w.api.folder !== folder) w.api.go(folder);
+  if (folder && (w.api.folder !== folder || w.api.query)) w.api.go(folder);
   return w;
+};
+const ensureExtensions = (c) => {
+  if (c.d.settings.exExtensions === false) {
+    c.d.settings.exExtensions = true;
+    c.d.applySettings();
+    c.d.wins.forEach((w) => w.api?.onSettings?.());
+  }
 };
 const activePhotoTitle = (c) => (c.d.find('photos') || c.d.find('viewer'))?.title || '';
 
@@ -234,6 +241,7 @@ export function practical6(seed) {
       html: `<p><b>Resimler</b> klasöründeki <b>${rawName}</b> dosyasının adını, uzantısını (.jpg) bozmadan <b>${renamedName}</b> olarak değiştirin.</p>`,
       hint: `Resimler’de <b>${rawName}</b> dosyasına bir kez tıklayın, ${K('F2')} tuşuna basın (veya sağ tık → Yeniden adlandır), <b>${renamedName}</b> yazıp ${K('Enter')}’a basın.`,
       setup: (c) => {
+        ensureExtensions(c);
         if (!c.d.fs.find('pictures', rawName) && !c.d.fs.find('pictures', renamedName)) {
           put(c, 'pictures', rawName, 'file', PIC('📷', '#f8bbd0', '#ce93d8'));
         }
@@ -437,6 +445,7 @@ export const dosyaParkurGuncel = {
         if (c.d.settings.exExtensions !== false) c.d.setSetting('exExtensions', false);
         explorerAt('docs')(c);
       },
+      onSkip: (c) => { c.d.setSetting('exExtensions', true); },
       check: (c) => c.d.settings.exExtensions === true,
       on: (ev) => ev.type === 'setting' && ev.key === 'exExtensions' && ev.value === true,
     },

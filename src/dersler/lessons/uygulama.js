@@ -109,6 +109,44 @@ function practical(no,seed) {
       const calRemind = pick(15, 30, 5);
       const volMin = pick(20, 30, 70), volMax = volMin + 15;
       const [hungApp, hungName] = pick(['word', 'Kelime İşlemci'], ['paint', 'Paint'], ['photos', 'Fotoğraflar']);
+      const [runCmd, runApp, runName] = [['notepad', 'notepad', 'Not Defteri'], ['calc', 'calc', 'Hesap Makinesi'], ['mspaint', 'paint', 'Paint']][Math.floor(seed / 3) % 3];
+      const tmDetail = pick(
+        {
+          title: 'Bellek kullanımını sıralama',
+          text: 'Görev Yöneticisi’nde <b>İşlemler</b> sekmesindeki <b>Bellek</b> sütun başlığına tıklayarak en çok bellek kullanan işlemleri <b>en üste</b> sıralayın.',
+          hint: 'Görev Yöneticisi’nde İşlemler tablosunun üstündeki “Bellek” sütun başlığına tıklayın (▾ işareti en çok kullananın üstte olduğunu gösterir).',
+          on: (e, c) => {
+            if (e.type !== 'task-sort') return false;
+            if (e.key === 'mem' && !e.asc) return true;
+            if (e.key === 'mem' && e.asc) c.warn('Bellek sütunu küçükten büyüğe sıralandı. En çok kullananı en üste almak için Bellek başlığına bir kez daha tıklayın.');
+            else c.warn('Bu görevde “Bellek” sütun başlığına tıklayarak sıralama yapın.');
+            return false;
+          },
+        },
+        {
+          title: 'İşlemci (CPU) kullanımını sıralama',
+          text: 'Görev Yöneticisi’nde <b>İşlemler</b> sekmesindeki <b>CPU</b> sütun başlığına tıklayarak işlemciyi en çok kullanan işlemleri <b>en üste</b> sıralayın.',
+          hint: 'Görev Yöneticisi’nde İşlemler tablosunun üstündeki “CPU” sütun başlığına tıklayın (▾ işareti en çok kullananın üstte olduğunu gösterir).',
+          on: (e, c) => {
+            if (e.type !== 'task-sort') return false;
+            if (e.key === 'cpu' && !e.asc) return true;
+            if (e.key === 'cpu' && e.asc) c.warn('CPU sütunu küçükten büyüğe sıralandı. En çok kullananı en üste almak için CPU başlığına bir kez daha tıklayın.');
+            else c.warn('Bu görevde “CPU” sütun başlığına tıklayarak sıralama yapın.');
+            return false;
+          },
+        },
+        {
+          title: 'Yeni görev çalıştır',
+          text: `Görev Yöneticisi’ndeki <b>Yeni görev çalıştır</b> düğmesini kullanarak <b>${runCmd}</b> (${runName}) programını açın.`,
+          hint: `Görev Yöneticisi’nin sağ üstündeki “Yeni görev çalıştır” düğmesine basın, kutuya “${runCmd}” yazıp Tamam’a tıklayın.`,
+          on: (e, c) => {
+            if (e.type !== 'task-run') return false;
+            if (e.app === runApp) return true;
+            c.warn(`Bu görevde kutuya “${runCmd}” yazıp Tamam’a basın.`);
+            return false;
+          },
+        }
+      );
       const [startId, startName] = pick(['toolbar', 'Süper Arama Yardımcısı'], ['sync', 'Bulut Eşitleme'], ['music', 'Müzik Çalar Yardımcısı']);
       return desktop('Masaüstü, donatılar ve pencereler', [
         action('Başlat araması', `⊞ Başlat menüsünü açıp <b>yazarak arayın</b> ve <b>${searchName}</b> programını <b>Enter</b> ile açın.`,
@@ -182,6 +220,14 @@ function practical(no,seed) {
             const w = c.d.ensure(hungApp);
             if (!w.hung) c.d.hang(w);
           }),
+        action(tmDetail.title, tmDetail.text, tmDetail.hint, tmDetail.on, c => {
+          c.d.settings.toolbar = true;
+          for (const w of c.d.wins) if (w.hung) c.d.hang(w, false);
+          const old = c.d.find('taskmgr');
+          if (old) c.d.destroy(old);
+          if (!c.d.find('browser')) c.d.open('browser');
+          c.d.open('taskmgr', { tab: 'proc' });
+        }),
         action('Başlangıç uygulaması', `Görev Yöneticisi’nde <b>Başlangıç uygulamaları</b> sekmesine geçin ve <b>${startName}</b> uygulamasını <b>Devre dışı bırak</b>ın.`,
           `Görev Yöneticisi’nde soldan Başlangıç uygulamaları → ${startName} satırına tıklayın → sağ üstte Devre dışı bırak.`,
           event('startup-toggle', (e, c) => {
@@ -425,7 +471,7 @@ function advanced(no,n,amount,day,hour,topic,pick,scene,desktop) {
 const topics = {
   1:'fare2 pencereler pencereler surukle pencereler fare2 pencereler ackapa',
   2:'klavye isaretler klavye rakamlar isaretler', 3:'secme secme kisayol-yarisi kopya-oyun notdefteri', 4:'portlar portlar parcalar portlar donanim',
-  5:'masaustu hesap-makinesi yan-yana donatilar donatilar takvim-randevu masaustu gorev gorev-ayrinti masaustu', 6:TOPICS_6,
+  5:'masaustu hesap-makinesi yan-yana donatilar donatilar takvim-randevu masaustu gorev gorev-ayrinti gorev masaustu', 6:TOPICS_6,
   7:TOPICS_7, 8:TOPICS_8, 9:'eposta eposta-iletme eposta',
   10:'dilekce dilekce belge-duzen apartman-duyuru tablo-ince sayfa-duzeni dilekce belge-gonder',
   11:'hesap1 hesap2 hesap1 hesap3 hesap4 excel-bicim hesap3 hesap1',

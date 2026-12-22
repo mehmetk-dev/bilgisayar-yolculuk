@@ -464,11 +464,11 @@ const aramaIle = (app, name) => (ev, c) => {
 export const masaustuParkur = {
   id: 'masaustu-parkur', icon: '🏁', title: 'Masaüstü parkuru', minutes: 25, stage: 'desktop', parkur: true,
   desktop: { settings: { installed: ['takvim'], toolbar: true } },
-  desc: 'Orta seviye: 12 görev, yönlendirme yok. Süreler tutulur.',
+  desc: 'Orta seviye: 13 görev, yönlendirme yok. Süreler tutulur.',
   steps: [
     {
       title: 'Masaüstü parkuru',
-      html: `<p>Bu hafta öğrendiklerinizi <b>12 görevle</b> tekrar edeceğiz. Görevlerde nasıl yapılacağı yazmıyor; takılırsanız <b>💡 İpucu</b>'na bakın.</p>
+      html: `<p>Bu hafta öğrendiklerinizi <b>13 görevle</b> tekrar edeceğiz. Görevlerde nasıl yapılacağı yazmıyor; takılırsanız <b>💡 İpucu</b>'na bakın.</p>
         <div class="box">Eğitmen notu: son ekranda her görevin süresi listelenir, en uzun süren kırmızı görünür.</div>`,
       setup: (c) => {
         desktopReady(c);
@@ -594,7 +594,42 @@ export const masaustuParkur = {
       done: 'Yanıt vermeyen program kapatıldı.',
     },
     {
-      title: '11. Başlangıç uygulamasını kapatın', html: '<p>Görev Yöneticisi\'nde <b>Başlangıç uygulamaları</b> sekmesine geçin ve <b>Süper Arama Yardımcısı</b>\'nı <b>Devre dışı bırak</b>ın.</p>',
+      title: '11. Bellek kullanımını sıralayıp yeni görev çalıştırın',
+      html: '<p>Görev Yöneticisi\'nde <b>İşlemler</b> sekmesindeki <b>Bellek</b> sütun başlığına tıklayarak en çok bellek kullananları en üste sıralayın; ardından <b>Yeni görev çalıştır</b> ile <b>notepad</b> açın.</p>',
+      hint: 'İşlemler tablosunun üstündeki <b>Bellek</b> başlığına tıklayın (▾ en çok kullananı üste alır). Sonra sağ üstteki <b>Yeni görev çalıştır</b> düğmesine basıp kutuya <b>notepad</b> yazarak Tamam\'a basın.',
+      setup: (c) => {
+        c.d.settings.toolbar = true;
+        for (const w of c.d.wins) if (w.hung) c.d.hang(w, false);
+        const old = c.d.find('taskmgr');
+        if (old) c.d.destroy(old);
+        if (!c.d.find('browser')) c.d.open('browser');
+        c.d.open('taskmgr', { tab: 'proc' });
+      },
+      on: (ev, c) => {
+        if (ev.type === 'task-sort') {
+          if (ev.key === 'mem' && !ev.asc) {
+            c.s.sorted = true;
+            if (c.s.ran) return true;
+            c.note('Belleğe göre sıralandı. Şimdi Yeni görev çalıştır ile notepad açın.');
+            return false;
+          }
+          if (ev.key === 'mem' && ev.asc) c.warn('Bellek sütunu küçükten büyüğe sıralandı. En çok kullananı en üste almak için Bellek başlığına bir kez daha tıklayın.');
+          else c.warn('Bu görevde Bellek sütun başlığına tıklayarak sıralama yapın.');
+          return false;
+        }
+        if (ev.type === 'task-run') {
+          if (ev.app !== 'notepad') { c.warn('Bu görevde kutuya notepad yazıp Tamam\'a basın.'); return false; }
+          c.s.ran = true;
+          if (c.s.sorted) return true;
+          c.note('Not Defteri açıldı. Şimdi Görev Yöneticisi penceresinde Bellek sütun başlığına tıklayın.');
+          return false;
+        }
+        return false;
+      },
+      done: 'Bellek kullanımını sıraladınız ve Yeni görev çalıştır ile Not Defteri\'ni açtınız.',
+    },
+    {
+      title: '12. Başlangıç uygulamasını kapatın', html: '<p>Görev Yöneticisi\'nde <b>Başlangıç uygulamaları</b> sekmesine geçin ve <b>Süper Arama Yardımcısı</b>\'nı <b>Devre dışı bırak</b>ın.</p>',
       hint: 'Soldan Başlangıç uygulamaları → Süper Arama Yardımcısı satırına tıklayın → sağ üstte <b>Devre dışı bırak</b>.',
       setup: (c) => {
         c.d.settings.toolbar = true;
@@ -610,7 +645,7 @@ export const masaustuParkur = {
       done: 'Açılışı yavaşlatan uygulama devre dışı bırakıldı.',
     },
     {
-      title: '12. Hepsini kapatın', html: '<p>Açık bütün pencereleri kapatın. Kaydetmek isteyip istemediğiniz sorulursa <b>Kaydetme</b> deyin.</p>',
+      title: '13. Hepsini kapatın', html: '<p>Açık bütün pencereleri kapatın. Kaydetmek isteyip istemediğiniz sorulursa <b>Kaydetme</b> deyin.</p>',
       hint: 'Küçülmüş pencereler görev çubuğunda bekliyor: önce simgelerine tıklayıp açın, sonra ✕.',
       setup: (c) => {
         c.d.closeMenus();

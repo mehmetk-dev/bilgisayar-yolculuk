@@ -174,12 +174,12 @@ export const tuzaklar = {
 
 export const internetParkur = {
   id: 'internet-parkur', icon: '🏁', title: 'İnternet parkuru', minutes: 35, stage: 'desktop', parkur: true,
-  desc: 'Orta seviye: 15 görev, yönlendirme yok. Süreler tutulur.',
+  desc: 'Orta seviye: 16 görev, yönlendirme yok. Süreler tutulur.',
   steps: [
     {
       title: 'İnternet parkuru',
-      html: '<p>8. haftada öğrendiklerinizi <b>15 görevle</b> tekrar edeceğiz: arama, yer imleri, MEB ders notu, güvenli indirme, temiz program kurma ve kaldırma, yazıcı, hız testi ve modem Wi-Fi güvenliği. Nasıl yapılacağı yazmıyor; takılırsanız 💡 İpucu.</p><div class="box">Eğitmen notu: son ekranda her görevin süresi görünür.</div>',
-      setup: (c) => { desktopReady(c); c.d.closeAll(); c.d.settings.netSim = false; c.d.settings.noInternet = false; },
+      html: '<p>8. haftada öğrendiklerinizi <b>16 görevle</b> tekrar edeceğiz: arama, yer imleri, MEB ders notu, güvenli indirme, temiz program kurma ve kaldırma, yazıcı, sürücü, hız testi ve modem Wi-Fi güvenliği. Nasıl yapılacağı yazmıyor; takılırsanız 💡 İpucu.</p><div class="box">Eğitmen notu: son ekranda her görevin süresi görünür.</div>',
+      setup: (c) => { desktopReady(c); c.d.closeAll(); c.d.settings.netSim = false; c.d.settings.noInternet = false; c.d.settings.unknownDevice = true; c.d.settings.dm = { gone: [], off: [] }; },
     },
     {
       title: '1. Tarayıcıyı arayarak açın', html: '<p>İnternet tarayıcısını <b>Başlat\'tan arayarak</b> açın.</p>', hint: 'Başlat → “internet” yazın → Enter.',
@@ -298,7 +298,22 @@ export const internetParkur = {
       on: (ev) => ev.type === 'print' && /R-200/.test(ev.printer),
     },
     {
-      title: '12. İnternet hızını ölçün', html: `<p>Tarayıcıda <b>${HIZ_HOST}</b> adresine gidin ve bağlantı hızınızı ölçün.</p>`, hint: `Adres çubuğuna ${HIZ_HOST} yazıp Enter → BAŞLAT düğmesine tıklayın.`,
+      title: '12. Eksik sürücüyü güncelleyin', html: '<p><b>Aygıt Yöneticisi</b>’ni açın (⊞ Başlat düğmesine sağ tık → Aygıt Yöneticisi) ve sarı ünlemli <b>⚠ Bilinmeyen aygıt</b>’ın sürücüsünü otomatik aratarak güncelleyin.</p>', hint: '⊞ Başlat’a sağ tıklayın → Aygıt Yöneticisi → Bilinmeyen aygıt’a sağ tık → Sürücüyü güncelleştir → Sürücüleri otomatik olarak ara → Kapat.',
+      setup: (c) => {
+        c.d.settings.unknownDevice = true;
+        c.d.settings.dm = { gone: [], off: [] };
+        c.d.wins.filter((w) => w.app === 'devmgr').forEach((w) => c.d.destroy(w));
+        c.d.closeMenus();
+      },
+      on: (ev, c) => {
+        if (ev.type === 'driver-choice' && ev.choice === 'browse') c.warn('Bilgisayarda sürücü yok; yeniden sağ tıklayıp “Sürücüleri otomatik olarak ara”yı seçin.');
+        if (ev.type === 'dm-uninstall') c.warn('Aygıtı kaldırdınız! Üstteki araç çubuğundan “Donanım değişikliklerini tara”ya tıklayıp geri getirin ve sürücüyü güncelleyin.');
+        return ev.type === 'driver-update';
+      },
+      done: 'Sürücü yüklendi; sarı ünlem kayboldu ve ses aygıtı tanındı.',
+    },
+    {
+      title: '13. İnternet hızını ölçün', html: `<p>Tarayıcıda <b>${HIZ_HOST}</b> adresine gidin ve bağlantı hızınızı ölçün.</p>`, hint: `Adres çubuğuna ${HIZ_HOST} yazıp Enter → BAŞLAT düğmesine tıklayın.`,
       setup: (c) => {
         if (c.d.webState?.['hiztesti.com.tr']) c.d.webState['hiztesti.com.tr'].result = null;
         brEnsure(c);
@@ -306,7 +321,7 @@ export const internetParkur = {
       on: (ev) => ev.type === 'speed-test',
     },
     {
-      title: '13. Modem arayüzüne girin', html: `<p>Tarayıcıda <b>${MODEM_HOST}</b> adresini açın ve yönetim bilgileriyle (<b>${MODEM_ETIKET.user}</b> / <b>${MODEM_ETIKET.pass}</b>) giriş yapın.</p>`, hint: `Adres çubuğuna ${MODEM_HOST} yazıp Enter → Kullanıcı adı: ${MODEM_ETIKET.user}, Şifre: ${MODEM_ETIKET.pass} → Giriş Yap.`,
+      title: '14. Modem arayüzüne girin', html: `<p>Tarayıcıda <b>${MODEM_HOST}</b> adresini açın ve yönetim bilgileriyle (<b>${MODEM_ETIKET.user}</b> / <b>${MODEM_ETIKET.pass}</b>) giriş yapın.</p>`, hint: `Adres çubuğuna ${MODEM_HOST} yazıp Enter → Kullanıcı adı: ${MODEM_ETIKET.user}, Şifre: ${MODEM_ETIKET.pass} → Giriş Yap.`,
       setup: (c) => {
         if (c.d.webState?.['1.1']) delete c.d.webState['1.1'];
         brEnsure(c);
@@ -317,7 +332,7 @@ export const internetParkur = {
       },
     },
     {
-      title: '14. Wi-Fi şifresini değiştirin', html: '<p>Modem menüsünden <b>Kablosuz (Wi-Fi)</b> bölümüne girin ve güçlü bir yeni Wi-Fi şifresi (ör. <b>Gul-Cay-Bahce-47</b>) kaydedin.</p>', hint: 'Soldaki menüden Kablosuz (Wi-Fi) → şifre kutusuna en az 12 karakterli yeni şifre yazın → Ayarları Kaydet.',
+      title: '15. Wi-Fi şifresini değiştirin', html: '<p>Modem menüsünden <b>Kablosuz (Wi-Fi)</b> bölümüne girin ve güçlü bir yeni Wi-Fi şifresi (ör. <b>Gul-Cay-Bahce-47</b>) kaydedin.</p>', hint: 'Soldaki menüden Kablosuz (Wi-Fi) → şifre kutusuna en az 12 karakterli yeni şifre yazın → Ayarları Kaydet.',
       setup: brEnsure,
       on: (ev, c) => {
         if (ev.type === 'router-reset-click') c.warn('Fabrika ayarlarına dönmeyin! Kablosuz (Wi-Fi) bölümünü seçin.');
@@ -326,10 +341,10 @@ export const internetParkur = {
       },
     },
     {
-      title: '15. Hepsini kapatın', html: '<p>Açık bütün pencereleri kapatıp masaüstünü temiz bırakın.</p>', hint: 'Her pencerenin sağ üstündeki ✕ düğmesine tıklayın.',
+      title: '16. Hepsini kapatın', html: '<p>Açık bütün pencereleri kapatıp masaüstünü temiz bırakın.</p>', hint: 'Her pencerenin sağ üstündeki ✕ düğmesine tıklayın.',
       check: (c) => !c.d.wins.length,
       on: (ev, c) => ev.type === 'win-close' && !c.d.wins.length,
     },
-    { final: true, title: 'Parkur bitti! 🏁', html: '<p>8. haftanın tüm internet, kurulum, yazıcı ve ağ işlemlerini başarıyla tamamladınız.</p>' },
+    { final: true, title: 'Parkur bitti! 🏁', html: '<p>8. haftanın tüm internet, kurulum, yazıcı, sürücü ve ağ işlemlerini başarıyla tamamladınız.</p>' },
   ],
 };
