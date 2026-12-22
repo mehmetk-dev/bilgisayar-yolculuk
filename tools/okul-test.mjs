@@ -129,7 +129,7 @@ for (const [day, hour, course, shift] of [[5,10,'Robotik','Sabah'], [6,12,'Bilgi
   test.qa('.shifts button')[1].click();
   assert.match(test.q('.shifts .active').textContent,/Öğlen/);
   test.q('.modebtn').click();
-  assert.match(test.q('.snote').textContent,/ev modu/);
+  assert.match(test.q('.modebtn').textContent,/Ders saatine dön/);
   await wait(100);
   test.close();
 }
@@ -324,26 +324,17 @@ ss = {};
 
 let mergePage = page('index');
 await wait();
-assert.ok(!mergePage.q('.school .mergebtn').hidden, 'Eski kayıt birleştirme düğmesi görünmeli');
-mergePage.q('.school .mergebtn').click();
-await wait();
-const rows = mergePage.qa('.school .mrow');
-assert.equal(rows.length, 2, 'Hem ahmet hem Misafir yerel kaydı bulunmalı');
-// İlk satır: ahmet -> otomatik olarak Supabase'deki Ahmet seçili gelmeli
-assert.equal(rows[0].querySelector('select').value, 'stu-ahmet');
-rows[0].querySelector('button').click();
-await wait(150);
-// İkinci satır: Misafir -> Ahmet seçip birleştir
-const guestRow = mergePage.qa('.school .mrow')[1];
-guestRow.querySelector('select').value = 'stu-ahmet';
-guestRow.querySelector('button').click();
+assert.equal(mergePage.q('.mergebtn,.refresh,.localbtn'), null);
+mergePage.q('.courses button').click();
+mergePage.qa('.shifts button')[1].click();
+mergePage.q('[data-ad="ahmet"]').click();
 await wait(150);
 
 const mergedLessons = db['stu-ahmet'].pc.v.lessons;
 assert.equal(mergedLessons['bilgisayara-giris']?.done, true, 'Sunucudaki mevcut ders korunmalı');
 assert.equal(mergedLessons.fare?.done, true, 'Yereldeki 1. eski ders birleşmeli');
 assert.equal(mergedLessons.klavye?.done, true, 'Yereldeki 2. eski ders birleşmeli');
-assert.equal(mergedLessons.masausto?.done, true, 'Misafir dersi de seçilen öğrenciye birleşmeli');
+assert.equal(mergedLessons.masausto, undefined, 'Misafir kaydı başka öğrenciye aktarılmamalı');
 assert.equal(db['stu-ahmet'].pc.v.logs.hiz[0].wpm, 24, 'Yazma hızı geçmişi korunmalı');
 console.log('legacy local + cloud lossless merge passed');
 mergePage.close();

@@ -5,12 +5,12 @@ const apikey = 'sb_publishable_fYnYTMc_ooceu6RD4NMJ2Q_C2rlVzml';
 const prefix = 'okul-v1:';
 
 const COURSES = [
-  { id: 'pc', label: '💻 Bilgisayar Öğrencileri', prefix: 'Bilgisayar', robo: false },
-  { id: 'robo', label: '🤖 Robotik Kodlama', prefix: 'Robotik', robo: true },
+  { id: 'pc', label: 'Bilgisayar', prefix: 'Bilgisayar', robo: false },
+  { id: 'robo', label: 'Robotik Kodlama', prefix: 'Robotik', robo: true },
 ];
 const SHIFTS = [
-  ['Sabah', '🌅 Sabah Dersi'],
-  ['Öğlen', '☀️ Öğlen Dersi'],
+  ['Sabah', 'Sabah'],
+  ['Öğlen', 'Öğlen'],
 ];
 const STD_CLASSES = COURSES.flatMap((c) => SHIFTS.map(([s]) => `${c.prefix} · ${s}`));
 
@@ -443,8 +443,6 @@ export function school(box, robo, local, before = () => {}) {
     box.schoolToken = null;
     box.hidden = true;
   }
-  const open = () => school(box, robo, local, before);
-
   const homeKey = prefix + 'ev-modu';
   let homeMode = !!read(homeKey, false);
 
@@ -453,13 +451,7 @@ export function school(box, robo, local, before = () => {}) {
     const hour = now.getHours();
     const autoShift = hour < 13 ? 'Sabah' : 'Öğlen';
     const autoCourse = robo ? 'robo' : day === 1 ? 'robo' : 'pc';
-    const note =
-      day === 1
-        ? `📅 Pazartesi · Robotik Kodlama (${autoShift}) otomatik açıldı`
-        : day === 2
-          ? `📅 Salı · ${hour < 13 ? '13.00’e kadar Sabah' : '13.00 sonrası Öğlen'} grubu otomatik açıldı`
-          : `📅 ${hour < 13 ? '13.00’e kadar Sabah' : '13.00 sonrası Öğlen'} grubu otomatik açıldı`;
-    return { autoCourse, autoShift, note };
+    return { autoCourse, autoShift };
   }
 
   const sched = scheduleDefaults();
@@ -488,70 +480,70 @@ export function school(box, robo, local, before = () => {}) {
   box.hidden = false;
   box.innerHTML = `<div class="pickbox school" role="dialog" aria-label="Sınıf ve öğrenci seçimi">
  <style>
-  .school{max-height:92dvh;overflow:auto;max-width:640px;width:95vw;text-align:center}
-  .school button,.school select,.school input{font:inherit;padding:.58em .9em;border-radius:12px;border:1px solid #9eb5cc;margin:3px;max-width:96%}
-  .school select,.school input{background:white;color:#18364d}
-  .school button{background:#edf6ff;color:#143855;cursor:pointer;font-weight:600}
-  .school button:hover,.school button.active{background:#1559ae;color:white;border-color:#1559ae}
-  .school .tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:6px 0}
-  .school .tabs button{flex:1 1 180px;margin:0}
-  .school .shifts button{flex:1 1 140px}
-  .school .names{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-height:30vh;overflow:auto;margin:12px 0;padding:4px}
-  .school .names button{margin:0;padding:.65em 1.1em;font-size:1.03em}
-  .school .addform{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0 6px}
-  .school .addform input{flex:1 1 210px;margin:0}
-  .school .addform button{background:#1559ae;color:white;border-color:#1559ae;margin:0}
-  .school .sfoot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid #d7e3ef;font-size:.92em}
-  .school .sfoot button,.school .sfoot a{padding:.45em .8em;font-weight:500;text-decoration:none;border-radius:10px}
-  .school .sfoot a{background:#edf6ff;color:#143855;border:1px solid #9eb5cc;display:inline-flex;align-items:center}
-  .school .mergebox{text-align:left;background:#f5f9ff;border:1px solid #bdd2ea;border-radius:12px;padding:10px 12px;margin-top:10px}
-  .school .mrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #e1ebf5}
-  .school .mrow:last-child{border-bottom:0}
-  .school .minfo{flex:1 1 170px;min-width:150px}
-  .school .minfo small{display:block;color:#486581;font-size:.85em}
-  .school .mrow select{flex:1 1 200px;margin:0;padding:.45em .6em;font-size:.92em}
-  .school .mrow button{margin:0;padding:.45em .8em;font-size:.92em}
-  .school .mok{color:#136f3a;font-size:.84em;font-weight:600}
-  .school .sbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:4px 0 8px;padding:6px 10px;background:#f3f8ff;border:1px solid #d2e3f5;border-radius:10px;font-size:.86em;color:#27496d}
-  .school .sbar button{margin:0;padding:.3em .7em;font-size:.92em;border-radius:8px}
-  .school p.smsg{margin:6px 0;color:#2c4c6b;overflow-wrap:anywhere}
+  .pickbox.school{box-sizing:border-box;width:min(760px,100%);max-height:calc(100dvh - 36px);padding:clamp(14px,3vw,28px);gap:16px;background:white;color:#142949;border-radius:24px;box-shadow:0 24px 90px #081a3940;text-align:left;font-size:max(16px,.86em);line-height:1.35}
   .school [hidden]{display:none!important}
+  .school button,.school input,.school a{font:inherit;font-weight:600;margin:0;border:1px solid transparent;border-radius:12px;padding:10px 12px;background:white;color:#234367;cursor:pointer;min-width:0;overflow-wrap:anywhere;text-decoration:none}
+  .school button:hover,.school a:hover{background:#edf4ff;border-color:#97b6ef}
+  .school :focus-visible{outline:3px solid #1970dc;outline-offset:-3px}
+  .school .sbar,.school .sfoot,.school .addform{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .school .sbar,.school .sfoot{justify-content:space-between}
+  .school h2{font-size:1.55em;letter-spacing:-.03em;margin:0;color:#142949}
+  .school .modebtn,.school .sfoot>*{font-size:.92em;color:#26579e;padding:8px}
+  .school .modebtn{background:#eef4ff}
+  .school .list{display:flex;flex-direction:column;gap:12px;min-height:120px}
+  .school .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .school .courses button{border-color:#dbe4f1;display:flex;justify-content:center;align-items:center;gap:9px}
+  .school .courses svg{width:23px;flex:none}
+  .school .courses .active,.school .addform button{color:white;background:#225bce;border-color:#225bce}
+  .school .addform button:hover{background:#1847aa}
+  .school .shifts{background:#eef2f8;border-radius:13px;padding:4px}
+  .school .shifts button{text-align:center;background:transparent;padding:7px;color:#50617a}
+  .school .shifts .active{background:white;color:#184cb0;box-shadow:0 2px 5px #13305c1a;border-radius:10px}
+  .school p.smsg{margin:0;color:#50617a;font-size:.94em}
+  .school .names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:auto;scrollbar-width:thin;min-height:0;max-height:42dvh}
+  .school .names:empty{display:none}
+  .school .names button{display:block;text-align:center;padding:12px 8px;border-color:#e0e7f1;font-size:.96em}
+  .school .names button:is(:hover,.active){background:#f1f6ff;border-color:#6997eb}
+  .school .addform input{flex:1 1 160px;cursor:text;border-color:#ccd7e6;font-weight:400}
+  .school .sfoot{border-top:1px solid #e4eaf3;padding-top:10px}
+  .school .sbar,.school .sfoot,.school .list>:not(.names){flex-shrink:0}
+  @media(max-width:620px){
+    .school .names{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .school .courses svg{display:none}
+    .school .names button{padding:11px 6px;font-size:.9em}
+    .school .addform button{flex:auto}
+    .school .courses button{padding:9px 4px}
+    .school .sfoot>*{padding:6px 2px;font-size:.85em}
+    .pickbox.school,.school .list{gap:10px}
+  }
  </style>
- <h2>☁ Sınıf Girişi</h2>
- <p class="smsg" role="status">Öğrenci listesi yükleniyor…</p>
- <div class="list" hidden>
-  <div class="sbar">
-   <span class="snote"></span>
-   <button type="button" class="modebtn"></button>
-  </div>
-  <div class="tabs courses" role="tablist" aria-label="Kurs seçimi"></div>
-  <div class="tabs shifts" role="tablist" aria-label="Sabah veya öğlen grubu"></div>
+ <div class="sbar">
+  <h2>Sınıf Girişi</h2>
+  <button type="button" class="modebtn" hidden></button>
+ </div>
+ <div class="list">
+  <div class="tabs courses" role="group" aria-label="Kurs seçimi"></div>
+  <div class="tabs shifts" role="group" aria-label="Sabah veya öğlen grubu"></div>
+  <p class="smsg" role="status">Öğrenci listesi yükleniyor…</p>
   <div class="names"></div>
-  <form class="addform">
-   <input required maxlength="40" placeholder="Listede yoksan adını soyadını yaz" aria-label="Öğrenci adı">
-   <button type="submit">➕ Kaydol ve Başla</button>
+  <form class="addform" hidden>
+   <input required maxlength="40" placeholder="Adın ve soyadın" aria-label="Öğrenci adı">
+   <button type="submit">Kaydol ve başla</button>
   </form>
  </div>
- <div class="mergewrap" hidden></div>
  <div class="sfoot">
-  <button type="button" class="mergebtn" hidden></button>
-  <a href="index.html#ozet" class="ozetlink">📊 Sınıf Özeti</a>
-  <button type="button" class="refresh">🔄 Yenile</button>
+  <a href="index.html#ozet" class="ozetlink">Sınıf özeti</a>
   <button type="button" class="guest">Misafir devam et</button>
-  <button type="button" class="localbtn">Yerel kayıtlar</button>
  </div>
 </div>`;
 
   const q = (s) => box.querySelector(s),
     msg = q('.smsg'),
-    sNote = q('.snote'),
     modeBtn = q('.modebtn'),
     coursesEl = q('.courses'),
     shiftsEl = q('.shifts'),
     names = q('.names'),
-    nameInput = q('.addform input'),
-    mergeBtn = q('.mergebtn'),
-    mergeWrap = q('.mergewrap');
+    nameInput = q('.addform input');
 
   q('.ozetlink').onclick = () => {
     if (!robo) leave();
@@ -560,10 +552,9 @@ export function school(box, robo, local, before = () => {}) {
   const fail = (e) => {
     msg.textContent = e?.message?.includes('Eşitleme')
       ? e.message
-      : 'Sunucuya bağlanılamadı. İnterneti kontrol edip Yenile’ye bas ya da Yerel kayıtlar ile devam et.';
+      : 'Sunucuya bağlanılamadı. Bağlantını kontrol edip sayfayı yenile.';
   };
 
-  q('.refresh').onclick = open;
 
   if (student) {
     q('.guest').textContent = 'Oturumu kapat';
@@ -590,18 +581,6 @@ export function school(box, robo, local, before = () => {}) {
       /* yoksay */
     }
     leave();
-  };
-
-  q('.localbtn').onclick = () => {
-    leave();
-    sessionStorage.removeItem('okul-aktif');
-    local();
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'btn';
-    b.textContent = '☁ Sınıf girişine dön';
-    b.onclick = open;
-    box.querySelector('.pickbox')?.append(b);
   };
 
   async function enter(p, targetRobo) {
@@ -665,107 +644,11 @@ export function school(box, robo, local, before = () => {}) {
 
   let allStudents = [];
 
-  function renderMergePanel() {
-    const legacy = scanLegacy();
-    if (!legacy.length) {
-      mergeBtn.hidden = true;
-      mergeWrap.hidden = true;
-      return;
-    }
-    mergeBtn.hidden = false;
-    mergeBtn.textContent = `📥 Eski kayıtları birleştir (${legacy.length})`;
-    mergeBtn.onclick = () => {
-      mergeWrap.hidden = !mergeWrap.hidden;
-      if (!mergeWrap.hidden) drawMergeRows(legacy);
-    };
-    if (!mergeWrap.hidden) drawMergeRows(legacy);
-  }
-
-  function drawMergeRows(legacy) {
-    const sinif = activeSinif();
-    mergeWrap.innerHTML = `<div class="mergebox">
-      <b>📥 Bu bilgisayardaki eski ders kayıtlarını Supabase ile eşle</b>
-      <p class="smsg" style="font-size:.86em;margin:4px 0 8px">Her satırda bu bilgisayarda eskiden çalışılmış yerel kayıt görünür. Karşısından Supabase öğrencisini seçip <b>Birleştir</b>’e basın; her iki taraftaki tamamlanan dersler birleşir, hiçbir ilerleme silinmez.</p>
-      <div class="mrows"></div>
-    </div>`;
-    const rowsEl = mergeWrap.querySelector('.mrows');
-    for (const item of legacy) {
-      const doneInfo = read(prefix + 'aktar:' + item.id);
-      const row = document.createElement('div');
-      row.className = 'mrow';
-      const exact = !item.isGuest
-        ? allStudents.find((x) => x.ad.toLocaleLowerCase('tr') === item.name.toLocaleLowerCase('tr'))
-        : null;
-      const targetClass = item.preferRobo ? `Robotik · ${shift}` : sinif;
-
-      const sel = document.createElement('select');
-      sel.setAttribute('aria-label', `${item.name} için hedef öğrenci`);
-      if (item.isGuest) {
-        sel.add(new Option('— Eşlenecek öğrenciyi seçin —', ''));
-      }
-      const sortedStudents = [...allStudents].sort((a, b) =>
-        a.id === exact?.id
-          ? -1
-          : b.id === exact?.id
-            ? 1
-            : a.sinif.localeCompare(b.sinif, 'tr') || a.ad.localeCompare(b.ad, 'tr'),
-      );
-      for (const st of sortedStudents) {
-        sel.add(new Option(`${st.ad} (${st.sinif})`, st.id));
-      }
-      if (!item.isGuest) {
-        sel.add(new Option(`➕ Yeni ekle: ${item.name} (${targetClass})`, '__new__'));
-      }
-      if (doneInfo?.to && sortedStudents.some((s) => s.id === doneInfo.to)) sel.value = doneInfo.to;
-      else if (exact) sel.value = exact.id;
-      else if (!item.isGuest) sel.value = '__new__';
-
-      const info = document.createElement('div');
-      info.className = 'minfo';
-      info.innerHTML = `<b>${escHtml(item.name)}</b><small>${escHtml(item.summary)}</small>${
-        doneInfo ? `<span class="mok">✓ Eşlendi: ${escHtml(doneInfo.ad)} (${escHtml(doneInfo.sinif)})</span>` : ''
-      }`;
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = doneInfo ? 'Yeniden birleştir' : 'Birleştir';
-      btn.onclick = async () => {
-        if (!sel.value) {
-          sel.focus();
-          return;
-        }
-        btn.disabled = true;
-        btn.textContent = 'Birleştiriliyor…';
-        try {
-          let target = allStudents.find((s) => String(s.id) === sel.value);
-          if (sel.value === '__new__') {
-            const { id } = await request('ekle', { sinif: targetClass, ad: clean(item.name) });
-            target = { id, sinif: targetClass, ad: clean(item.name) };
-            allStudents = (await request('liste')).liste;
-          }
-          await mergeLegacyToStudent(target, item);
-          draw(allStudents);
-        } catch (e) {
-          fail(e);
-          btn.disabled = false;
-          btn.textContent = 'Tekrar dene';
-        }
-      };
-
-      row.append(info, sel, btn);
-      rowsEl.append(row);
-    }
-  }
-
   function draw(list) {
     allStudents = list;
-    q('.list').hidden = false;
-
+    q('.addform').hidden = modeBtn.hidden = false;
     const curSched = scheduleDefaults();
-    sNote.textContent = homeMode
-      ? '🏠 Eski düzen (ev modu) — kurs ve seans serbestçe seçilir'
-      : curSched.note;
-    modeBtn.textContent = homeMode ? '🏫 Ders saatine göre seç' : '🏠 Eski hâline dön (Ev)';
+    modeBtn.textContent = homeMode ? 'Ders saatine dön' : 'Ev moduna geç';
     modeBtn.onclick = () => {
       homeMode = !homeMode;
       try {
@@ -789,8 +672,13 @@ export function school(box, robo, local, before = () => {}) {
     for (const c of COURSES) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.textContent = c.label;
+      const path = c.robo
+        ? 'M12 3v4M5 7h14v13H5zM2 12v4m20-4v4M9 12v1m6-1v1m-5 4h4'
+        : 'M3 4h18v13H3zM12 17v4m-4 0h8';
+      b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+      b.append(c.label);
       b.classList.toggle('active', !customClass && courseId === c.id);
+      b.setAttribute('aria-pressed', b.classList.contains('active'));
       b.onclick = () => {
         customClass = '';
         courseId = c.id;
@@ -807,6 +695,7 @@ export function school(box, robo, local, before = () => {}) {
       b.type = 'button';
       b.textContent = cnt ? `${label} (${cnt})` : label;
       b.classList.toggle('active', !customClass && shift === s);
+      b.setAttribute('aria-pressed', b.classList.contains('active'));
       b.onclick = () => {
         customClass = '';
         shift = s;
@@ -824,6 +713,7 @@ export function school(box, robo, local, before = () => {}) {
       b.type = 'button';
       b.textContent = extra;
       b.classList.toggle('active', customClass === extra);
+      b.setAttribute('aria-pressed', b.classList.contains('active'));
       b.onclick = () => {
         customClass = extra;
         draw(allStudents);
@@ -837,14 +727,16 @@ export function school(box, robo, local, before = () => {}) {
       .sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
 
     names.replaceChildren();
+    names.scrollTop = 0;
     msg.textContent = inGroup.length
-      ? `${sinif} — başlamak için ismine tıkla:`
-      : `${sinif} grubunda henüz kayıtlı öğrenci yok. Aşağıdan adını yazıp başla:`;
+      ? 'Başlamak için adını seç'
+      : 'Bu grupta henüz öğrenci yok. Adını yazıp kaydolabilirsin.';
 
     for (const p of inGroup) {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = p.ad;
+      b.setAttribute('aria-label', p.ad);
       b.dataset.ad = p.ad.toLocaleLowerCase('tr');
       if (student?.id === p.id) b.classList.add('active');
       b.onclick = () => enter(p, activeCourse().robo);
@@ -873,7 +765,6 @@ export function school(box, robo, local, before = () => {}) {
       }
     };
 
-    renderMergePanel();
   }
 
   request('liste')
