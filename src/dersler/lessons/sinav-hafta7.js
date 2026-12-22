@@ -42,6 +42,9 @@ export function practical7(seed) {
         desktopReady(c);
         c.d.closeAll();
       },
+      leave: (c) => {
+        c.d.screen.querySelector('.dk-snip [data-m="x"]')?.click();
+      },
       on: (ev, c) => {
         if (ev.type === 'snip-cancel' && ev.small) {
           c.warn('Seçtiğiniz alan çok küçüktü. Tekrar Yeni’ye basıp biraz daha geniş sürükleyin.');
@@ -98,6 +101,8 @@ export function practical7(seed) {
       hint: `Araçlar’dan A (Metin) simgesini seçip tuvale tıklayın, "${topic} Günü" yazıp Enter’a basın. Sonra Ctrl + S ile Resimler klasörüne kart-${n}.png olarak kaydedin.`,
       setup: (c) => {
         desktopReady(c);
+        const old = c.d.find('paint');
+        if (old && !/^\*?Adsız\s*-\s*Paint$/i.test(old.title || '')) c.d.destroy(old);
         const w = maxed(c, 'paint');
         w?.api?.setTrace?.('');
       },
@@ -118,7 +123,7 @@ export function practical7(seed) {
         }
         const okName = [`kart-${n}`, `kart-${n}.png`].includes(lower(ev.name));
         if (!okName || ev.folder !== 'pictures') {
-          c.warn(`Çalışmayı <b>Resimler</b> klasörüne <b>kart-${n}.png</b> adıyla kaydedin.`);
+          c.warn(`Çalışmayı <b>Resimler</b> klasörüne <b>kart-${n}.png</b> adıyla kaydedin. Farklı ad veya klasör seçmek için <b>Dosya → Farklı kaydet</b> (Ctrl + Shift + S) kullanın.`);
           return false;
         }
         return true;
@@ -278,10 +283,22 @@ export function practical7(seed) {
       },
       on: (ev, c) => {
         if (ev.type === 'app-open' && ev.app === 'osk') {
-          c.note(`Ekran Klavyesi açıldı. Not Defteri’nin yazı alanına tıklayıp tuşlarla <b>${oskWord}</b> yazın.`);
+          const np = c.d.ensure('notepad');
+          const ta = np?.el.querySelector('textarea');
+          if (ta) {
+            ta.focus({ preventScroll: true });
+            c.d.lastInput = ta;
+          }
+          c.note(`Ekran Klavyesi açıldı. Not Defteri’nin yazı alanına tuşlarla <b>${oskWord}</b> yazın.`);
           return false;
         }
-        return ev.type === 'osk-key' && lower(npText(c)).includes(lower(oskWord));
+        if (ev.type !== 'osk-key') return false;
+        if (lower(npText(c)).includes(lower(oskWord))) return true;
+        const ta = c.d.find('notepad')?.el.querySelector('textarea');
+        if (ta && c.d.lastInput !== ta) {
+          c.warn('Yazı Not Defteri’ne gitmedi. Önce Not Defteri’nin beyaz yazı alanına bir kez tıklayın, sonra Ekran Klavyesi tuşlarıyla yazın.');
+        }
+        return false;
       },
     },
     {
@@ -308,6 +325,16 @@ export function practical7(seed) {
       },
       on: (ev, c) => {
         if (ev.type === 'dictation' && ev.on) {
+          if (!ev.field) {
+            const np = c.d.find('notepad');
+            const ta = np?.el.querySelector('textarea');
+            if (ta && !np.min) {
+              ta.focus({ preventScroll: true });
+              c.d.lastInput = ta;
+              const st = c.d.screen.querySelector('.dk-dict .dd-st');
+              if (st) st.textContent = 'Dinliyor…';
+            }
+          }
           c.note('Sesle yazma açıldı. Üst şeritteki <b>Konuş (benzetim)</b> düğmesine basın.');
           return false;
         }

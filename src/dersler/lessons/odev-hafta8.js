@@ -74,10 +74,10 @@ export const ODEV8_GOREVLER = [
     '🔑',
   ],
   [
-    'Windows Güvenliği hızlı tarama ve Windows Update',
-    '<b>Başlat → Windows Güvenliği → Virüs ve tehdit koruması → Hızlı tarama</b> düğmesine basın, bitmesini bekleyip sonucu kâğıda yazın. Ardından <b>Ayarlar → Windows Update</b> sayfasına (Windows 10’da: <b>Ayarlar → Güncelleştirme ve Güvenlik → Windows Update</b>) girin: <b>“Güncelsiniz”</b> mi yazıyor, yoksa bekleyen güncelleme var mı? Varsa açık işlerinizi kaydedip güncellemeyi başlatın.',
-    'Kapatırken “Güncelleştir ve kapat” ya da açılırken “Güncelleştirmeler yapılıyor, bilgisayarınızı kapatmayın” yazısı çıkarsa bekleyin; güç düğmesine basmayın, fişi çekmeyin. “Sürücü güncelleyici” reklam programlarını indirmeyin.',
-    '🛡',
+    'Aygıt Yöneticisi, sürücüler ve Windows Update',
+    '<b>⊞ Başlat</b> düğmesine <b>sağ tıklayıp Aygıt Yöneticisi</b>’ni açın (Windows 10 ve 11’de yol aynıdır). Aygıt kategorilerine göz atın ve herhangi bir aygıtın yanında <b>⚠ sarı ünlem</b> (eksik ya da sorunlu sürücü işareti) olup olmadığını kontrol edin; <b>hiçbir aygıtı devre dışı bırakmadan veya kaldırmadan</b> pencereyi kapatın. Ardından <b>Ayarlar → Windows Update</b> sayfasına (Windows 10’da: <b>Ayarlar → Güncelleştirme ve Güvenlik → Windows Update</b>) girip sistemin ve sürücülerin güncel olup olmadığına bakın.',
+    'Sürücüleri yalnızca Windows Update (Gelişmiş seçenekler → İsteğe bağlı güncelleştirmeler) ya da cihaz üreticisinin kendi resmî sitesinden alın; internetteki “Sürücü güncelleyici” reklam programlarını asla indirmeyin. Kapatırken “Güncelleştir ve kapat” ya da “Güncelleştirmeler yapılıyor, bilgisayarınızı kapatmayın” çıkarsa bekleyin; güç düğmesine basmayın, fişi çekmeyin.',
+    '🔧',
   ],
   [
     'İşletim sistemi sürümü ve yedek hazırlığı',
