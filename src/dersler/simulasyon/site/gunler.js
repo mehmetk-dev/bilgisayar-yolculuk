@@ -131,7 +131,7 @@ export function assignment(day,l,selection) {
       'Kurula tabloyu ve gövdede katılım sayısını, evet sayısını ve kararı gönderin.',
       mail(board,[9,6,'kabul'],x),'A2 vekilini tekrar saymayın. Çekimser katılımı artırır. Blok satırlarında B ile D arasını toplayın.');
     case 17:return task('Karar defterine yeni ödeme bilgilerini işleyin. Kalan borcu yalnızca ilgili daireyle paylaşın.',
-      [['Daire','Eski borç','Bugün yatan'],['A2',l.debts[1],200],['B4',l.debts[9],f],['Karar','K-06','Yıllık bütçe kabul edildi']],
+      [['Daire','Eski borç','Bugün yatan'],['A2',l.debts[1],200],['B4',l.debts[9],f],['Karar','K-06','60.600 TL yıllık bütçe kabul edildi']],
       [F('Bugün gelen',f+200),F('A2 kalan',0),F('B4 kalan',200),F('Yeni kasa',cash+f+200)],
       'Son ödemeler.xlsx içinde D2 ve D3’e kalanları, D4’e toplamı yazın. Word’de K-06, bütçe, kabul ve yıllık tutarı içeren karar PDF’sini hazırlayın.',
       'B4’e özel ek içermeyen hesap yanıtı yazın. B4 kodu, bugün yatırdığı tutar ve kalan borç bulunsun. Karar belgesi ve tablo yönetimde kalacak.',
@@ -148,7 +148,7 @@ export function assignment(day,l,selection) {
       [F('Hizmet toplamı',3400),F('Tüketim',2100),F('Bakım',repair),F('Genel gider',expense)],
       'Dağılım.xlsx dosyasında D2–D5’e B ve C toplamlarını, D6’ya genel toplamı yazın. Üç slayt oluşturun. İlk başlık Çamlık Sitesi, ikincisi gider grafiği, üçüncüsü tahsilat, gider ve kasa tutarları olsun.',
       'Kurula yalnızca Excel ve sunuyu ekleyin. Gövdede Ocak ayı ve kapanış bakiyesi bulunsun.',
-      mail(board,['Ocak',cash],['xlsx','pptx']),'Tabloyu kaydedin. Sunu’da Ctrl + M ile slayt ekleyip ikinci slaytta Ekle → Grafik → Satış tablosundan al komutunu kullanın. Grafik kaynağı burada gider tablosudur.',
+      mail(board,['Ocak',cash],['xlsx','pptx']),'Tabloyu kaydedin. Sunu’da Ctrl + M ile slayt ekleyip ikinci slaytta Ekle → Grafik → Gider tablosundan al komutunu kullanın.',
       {slides:true});
     case 20:return task('Ocak ayını kapatın. Özel belgeleri yönetim arşivinde tutun. İki blok için yalnızca toplu mali sonuçları paylaşın.',
       [['Denetim','Kaynak'],['Açılış ve hareketler','Kasa sekmesi'],['Açık bakiye','Daireler sekmesi'],['Arşiv','Belgeler → Ocak kapanış']],

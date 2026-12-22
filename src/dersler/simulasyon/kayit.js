@@ -4,7 +4,7 @@ export const MAX_SIM_BYTES = 15 * 1024;
 
 export function mergeSim(base = {}, extra = {}) {
   const out = { ...base, ...extra };
-  for (const key of ['buro','magaza']) {
+  for (const key of ['buro','magaza','site']) {
     const a = base[key], b = extra[key];
     if (!a || !b) continue;
     // İki mesleği ayrı birleştir. Eski oturum tamamlanan günü geri açamaz.
@@ -43,6 +43,9 @@ function packDraft(day, draft, key) {
   const { word, mail } = draft;
   return {
     ...common,
+    site: key === 'site' && draft.site ? {
+      answers: draft.site.answers.map(v=>text(v)), reviewed: !!draft.site.reviewed, filtered: !!draft.site.filtered,
+    } : undefined,
     table: draft.table && documentDraft(draft.table),
     editing: draft.editing && documentDraft(draft.editing),
     word: word && documentDraft(word),
@@ -82,7 +85,7 @@ export function openOfficeProgress(readPC, writePC, key = 'buro') {
   }
 
   function checkDay(day) {
-    if (day !== current.days.length + 1 || day > 5) throw Error('Bu iş günü açık değil.');
+    if (day !== current.days.length + 1 || day > (key === 'site' ? 20 : 5)) throw Error('Bu iş günü açık değil.');
   }
 
   return {
@@ -101,7 +104,16 @@ export function openOfficeProgress(readPC, writePC, key = 'buro') {
       checkDay(day);
       if (result?.ok !== true || result.day !== day) throw Error('Teslim henüz doğrulanmadı.');
       const summary = { day, hints: current.hints, completed: Date.now() };
-      if (key === 'magaza') {
+      if (key === 'site') {
+        if (day === 1) summary.fee = result.fee;
+        if (day === 9) summary.firm = result.firm;
+        if ([17,18,19].includes(day)) summary.record = documentDraft(result.record);
+        if (day === 20) {
+          // Arşiv onaylandıktan sonra eski dosya kopyalarını taşımaya gerek yok.
+          const days = current.days.map(({record,...rest}) => rest);
+          return save({ ...empty(), days: [...days,summary] });
+        }
+      } else if (key === 'magaza') {
         if (result.values?.length !== [0,4,4,2,2,1][day] || !result.values.every(Number.isFinite)) throw Error('Gün sonu değerleri eksik.');
         summary.values = [...result.values];
       } else {

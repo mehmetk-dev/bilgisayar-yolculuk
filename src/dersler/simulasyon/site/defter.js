@@ -10,9 +10,9 @@ export const dates = [4,5,6,7,8,11,12,13,14,15,18,19,20,21,22,25,26,27,28,29];
 export const money = n => n.toLocaleString('tr-TR')+' TL';
 export const sum = a => a.reduce((n,v)=>n+v,0);
 export const offers = [
-  {name:'Doruk',base:2950,extra:450,months:6,arrival:15},
-  {name:'Ada',base:3200,extra:400,months:12,arrival:15},
-  {name:'Koru',base:3650,extra:250,months:24,arrival:14},
+  {name:'Doruk',base:2950,extra:450,months:6,arrival:17},
+  {name:'Ada',base:3200,extra:400,months:12,arrival:17},
+  {name:'Koru',base:3650,extra:250,months:24,arrival:16},
 ];
 export const feeFor = name => 1000 + [...(name || '')].reduce((n,c)=>(n+c.codePointAt(0))%3,0)*100;
 export function ledger(days, fallback=1000) {
