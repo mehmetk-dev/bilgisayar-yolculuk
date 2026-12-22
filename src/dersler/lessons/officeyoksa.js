@@ -1,102 +1,149 @@
-// Ek ders (10. hafta): evde Microsoft Office yoksa ücretsiz seçenekler. Tarayıcıda Word/Excel/PowerPoint (office.com),
-// Google Dokümanlar, LibreOffice; dosya uzantıları ve uyumu; “ücretsiz Office” vaat eden sahte sitelere ve crack'e karşı uyarı.
-// Bilgi adımları ve karar soruları (rehberSoru); etkileşimli benzetim yoktur.
-import { desktopReady } from './common.js';
-import { rehberSoru } from './kalip.js';
+// Her görev tek başına açılabilir. Hesap, ağ bağlantısı ve kurulum gerekmez.
+const title = 'Kurs buluşması';
+const message = 'Cumartesi saat 14.00’te kütüphanede buluşuyoruz.';
+const options = [
+  ['W','Web için Word','Microsoft hesabı · office.com','OneDrive','blue'],
+  ['G','Google Dokümanlar','Google hesabı · docs.google.com','Google Drive','teal'],
+  ['L','LibreOffice','Bilgisayara kurulur · libreoffice.org','Bilgisayarınız','amber']
+];
 
+function panel(el, heading, body) {
+  el.className = 'ev-ofis';
+  el.innerHTML = `<div class="ev-shell"><header><small>EVDE OFİS · BENZETİM</small><strong>${heading}</strong></header>
+    <div class="ev-body">${body}<div role="status"></div></div></div>`;
+  el.scrollTop = 0;
+}
+
+function exercise(title, instructions, hint, done, render) {
+  return {
+    title, html:'<p>'+instructions+'</p>', hint, done,
+    on: e => e.type === 'ev-ofis-ok',
+    scene(el,c) {
+      let finished = false;
+      render(el,(error,success)=>{
+        if (finished) return;
+        const status = el.querySelector('[role=status]');
+        status.textContent = error || '✓ '+success;
+        if (error) return c.warn(error);
+        finished = true;
+        status.className = 'ev-success';
+        for(const control of el.querySelectorAll('button,input,select,textarea')) control.disabled = true;
+        c.emit('ev-ofis-ok');
+      });
+    }
+  };
+}
+
+function choices(heading, items, success) {
+  return (el,check)=>{
+    panel(el, heading, items.map(([mark,name,detail,location,color])=>
+      `<button type="button" class="ev-option ev-${color}"><span>${mark}</span><b>${name}</b>
+      <small>${detail}</small><small>${location}</small></button>`).join(''));
+    el.querySelectorAll('button').forEach((btn,i)=>{
+      btn.onclick = ()=>{
+        el.querySelectorAll('button').forEach(b=>b.classList.remove('ev-picked'));
+        if (!items[i][5]) btn.classList.add('ev-picked');
+        check(items[i][5],success);
+      };
+    });
+  };
+}
+
+const sample = `<article><b>${title}</b><p>${message}</p></article>`;
 export const officeYoksa = {
-  id: 'office-yoksa', icon: '🆓', title: 'Evde Office yoksa: ücretsiz seçenekler', minutes: 20, stage: 'desktop',
-  desc: 'Evdeki bilgisayarda Word ve Excel yoksa ne yapılır: tarayıcıda Word, Google Dokümanlar, LibreOffice; dosya uzantıları; sahte “ücretsiz Office” sitelerine dikkat.',
-  summary: [
-    ['Tarayıcıda Word/Excel', 'office.com adresi + ücretsiz Microsoft hesabı (Outlook ya da Hotmail adresi); dosyalar OneDrive\'a kaydolur; internet gerekir'],
-    ['Google Dokümanlar', 'docs.google.com + Gmail hesabı; Dokümanlar, E-Tablolar, Slaytlar; dosyalar Google Drive\'a kaydolur'],
-    ['LibreOffice', 'Bilgisayara kurulan ücretsiz program: Writer (Word), Calc (Excel), Impress (PowerPoint); yalnızca libreoffice.org\'dan indirin; Pardus\'ta hazır gelir'],
-    ['Uzantılar', '.docx Word, .xlsx Excel, .pptx PowerPoint; .odt ve .ods LibreOffice\'in kendi biçimi'],
-    ['Başkasına gönderirken', '.docx ya da PDF tercih edin'],
-    ['İşlev adları', 'Türkçe Excel\'de TOPLA, ORTALAMA, EĞER; İngilizcesi SUM, AVERAGE, IF; programın dil ayarına göre İngilizce ad gerekebilir'],
-    ['Asla', '“Ücretsiz Office”, “crack”, “etkinleştirici” indirmeyin: virüs ve şifre hırsızlığı riski'],
+  id:'office-yoksa', icon:'🆓', title:'Evde Office yoksa: ücretsiz seçenekler',
+  minutes:15, stage:'scene', progressVersion:2,
+  desc:'Kurs buluşması için duyuru yazın, paylaşılacak dosyayı seçin ve giderleri hesaplayın.',
+  summary:[
+    ['Web için Word','Microsoft hesabınızla tarayıcıda çalışın. Belgelerinizi OneDrive’da bulun.'],
+    ['Google Dokümanlar','Google Drive’daki belgenizi Dosya → İndir menüsünden Word belgesi veya PDF olarak alın.'],
+    ['LibreOffice','Writer ile yazı, Calc ile tablo, Impress ile sunu hazırlayın. Kurulumdan sonra çevrimdışı çalışabilirsiniz.'],
+    ['Dosya biçimleri','Word .docx, Excel .xlsx, PowerPoint .pptx kullanır. Writer .odt, Calc .ods biçiminde de kaydeder. Göndermeden önce görünümü kontrol edin.'],
+    ['Güvenli kurulum','LibreOffice için libreoffice.org adresini kullanın. Kaynağı belirsiz etkinleştiricileri çalıştırmayın.']
   ],
-  steps: [
-    {
-      title: 'Evde Office yok',
-      html: `<p>Kursta <b>Word</b> ve <b>Excel</b> öğreniyorsunuz. Eve gelince bilgisayarda ya <b>hiç Office yok</b> ya da açınca “<b>Ürün etkinleştirilemedi</b>” uyarısı çıkıyor.</p>
-        <p>Üzülmeyin. Aynı işi yapan <b>ücretsiz</b> yollar var. Bu derste üç tanesini göreceğiz. Ayrıca <b>korsan program indirmenin</b> neden tehlikeli olduğunu öğreneceğiz.</p>`,
-      setup: (c) => { desktopReady(c); c.d.closeAll(); },
-    },
-    {
-      title: 'Üç ücretsiz seçenek',
-      html: `<table class="sum"><tr><th></th><th>Nerede çalışır?</th><th>Ne gerekir?</th><th>Dosya nereye kaydolur?</th></tr>
-        <tr><th>Tarayıcıda Word, Excel</th><td>Tarayıcıda (office.com)</td><td>Ücretsiz Microsoft hesabı, internet</td><td>OneDrive</td></tr>
-        <tr><th>Google Dokümanlar</th><td>Tarayıcıda (docs.google.com)</td><td>Gmail hesabı, internet</td><td>Google Drive</td></tr>
-        <tr><th>LibreOffice</th><td>Bilgisayara kurulur</td><td>Bir kez indirip kurmak</td><td>Bilgisayarınıza</td></tr></table>
-        <p>Önce tarayıcıdakileri, sonra LibreOffice'i göreceğiz.</p>`,
-    },
-    {
-      title: 'Tarayıcıda Word ve Excel',
-      html: `<p><b>Microsoft</b>, Word, Excel ve PowerPoint'in <b>tarayıcıda çalışan ücretsiz</b> sürümünü sunar.</p>
-        <ul>
-          <li>Adres çubuğuna <b>office.com</b> yazın (ya da <b>microsoft365.com</b>).</li>
-          <li>Ücretsiz bir <b>Microsoft hesabıyla</b> girin. Outlook ya da Hotmail adresiniz varsa o hesaptır.</li>
-          <li>Yazdıklarınız <b>OneDrive</b>'a kaydolur.</li>
-        </ul>
-        <p>Kursta gördüğünüz Word ve Excel'e çok benzer. <b>Ama:</b> internet olmadan çalışmaz ve bazı ileri özellikleri yoktur.</p>`,
-    },
-    {
-      title: 'Google Dokümanlar',
-      html: `<p><b>Google</b> da aynı işleri ücretsiz yapar. <b>Gmail</b> hesabınızla <b>docs.google.com</b> adresine girersiniz.</p>
-        <ul>
-          <li><b>Dokümanlar</b> Word'ün, <b>E-Tablolar</b> Excel'in, <b>Slaytlar</b> PowerPoint'in karşılığıdır.</li>
-          <li>Dosyalarınız <b>Google Drive</b>'a kaydolur.</li>
-          <li>Torununuzun gönderdiği <b>Word dosyasını açabilirsiniz</b>.</li>
-          <li>Bitince <b>Dosya → İndir</b> deyip dosyayı <b>Word</b> ya da <b>PDF</b> olarak bilgisayarınıza alabilirsiniz.</li>
-        </ul>
-        <p class="mut">Bu iki yol da internet ister. İnternetin olmadığı yerde çalışacaksanız LibreOffice daha uygundur.</p>`,
-    },
-    {
-      title: 'LibreOffice',
-      html: `<p><b>LibreOffice</b>, bilgisayarınıza <b>kurulan</b> ücretsiz bir programdır. İnternet olmadan da çalışır. Üç ana parçası var:</p>
-        <table class="sum"><tr><th>Writer</th><td>Word'ün karşılığı</td></tr><tr><th>Calc</th><td>Excel'in karşılığı</td></tr><tr><th>Impress</th><td>PowerPoint'in karşılığı</td></tr></table>
-        <p><b>.docx</b> ve <b>.xlsx</b> dosyalarını açar, aynı biçimde kaydedebilir. Çok süslü ya da karmaşık belgelerde biçim <b>biraz kayabilir</b>.</p>
-        <p><b>Önemli:</b> yalnızca resmî sitesinden, <b>libreoffice.org</b> adresinden indirin. <b>Pardus</b> yüklü bilgisayarlarda (ör. birçok okulda) LibreOffice <b>hazır gelir</b>; kurmanız gerekmez.</p>`,
-    },
-    {
-      title: 'Dosya uzantıları ve uyum',
-      html: `<p>Dosya adının sonundaki <b>uzantı</b>, dosyanın hangi programa ait olduğunu söyler:</p>
-        <table class="sum"><tr><th>.docx</th><td>Word belgesi</td></tr><tr><th>.xlsx</th><td>Excel tablosu</td></tr><tr><th>.pptx</th><td>PowerPoint sunusu</td></tr><tr><th>.odt, .ods</th><td>LibreOffice'in kendi biçimi (yazı, tablo)</td></tr></table>
-        <p>Dosyayı başkasına gönderecekseniz <b>.docx</b> ya da <b>PDF</b> olarak kaydedin. Böylece karşı taraf nerede açarsa açsın okur.</p>
-        <p><b>Excel ipucu:</b> işlev adları dile göre değişir. Türkçe Excel'de <b>TOPLA</b>, <b>ORTALAMA</b>, <b>EĞER</b>; İngilizcede <b>SUM</b>, <b>AVERAGE</b>, <b>IF</b>. LibreOffice ve Google E-Tablolar Türkçe adları çoğu zaman kabul eder; dil ayarına göre <b>İngilizce ad gerekebilir</b>.</p>`,
-    },
-    {
-      title: 'Dikkat: crack ve sahte siteler',
-      html: `<p>İnternette “<b>Office ücretsiz, hemen indir</b>”, “<b>crack</b>”, “<b>etkinleştirici</b>” diyen siteler çıkabilir. <b>İndirmeyin.</b></p>
-        <ul>
-          <li>Bu programlar çoğu zaman <b>virüs</b> taşır.</li>
-          <li>Kurulunca <b>şifrelerinizi çalabilirler</b> (e-posta, banka).</li>
-          <li>Ayrıca korsan yazılım kullanmak yasa dışıdır.</li>
-        </ul>
-        <p>Zaten ihtiyacınız olan her şey <b>yasal ve ücretsiz</b> yukarıdaki üç yoldadır. Program indirecekseniz yalnızca <b>resmî siteden</b> indirin.</p>`,
-    },
-    rehberSoru({
-      title: 'Torunun dosyası',
-      html: '<p>Torununuz size <b>mektup.docx</b> gönderdi. Eve geldiniz, bilgisayarınızda Office yok. Ne yaparsınız?</p>',
-      opts: ['Arama motorunda “Word crack” aratıp bulduğum ilk programı kurarım', 'Gmail hesabımla Google Dokümanlar\'a girer ya da LibreOffice Writer ile açarım', 'Dosyayı silerim, açılamaz'], ok: 1,
-      wrong: 'Birinci seçenek virüs riski taşır, üçüncüsü gereksiz. Ücretsiz ve güvenli bir yol düşünün.',
-      why: 'Doğru. .docx dosyasını Google Dokümanlar da LibreOffice Writer da açar. Bitirince .docx ya da PDF olarak kaydedip geri gönderebilirsiniz.',
-    }),
-    rehberSoru({
-      title: 'Hemen indir!',
-      html: '<p>Bir sitede kocaman yazıyor: “<b>Office tamamen ücretsiz! Hemen indir!</b>” Siteyi tanımıyorsunuz. Ne yaparsınız?</p>',
-      opts: ['İndirir ve hemen kurarım, belki doğrudur', 'İndirmem; ücretsiz ve yasal yolları kullanırım', 'Banka kartı bilgilerimi yazıp üye olurum'], ok: 1,
-      wrong: 'Tanımadığınız “ücretsiz” sitelerden program indirmek ve oraya bilgi yazmak risklidir.',
-      why: 'Doğru. Tanımadık sitelerden program indirmeyin, kart ya da şifre bilgisi yazmayın. Tarayıcıda office.com ya da Google Dokümanlar\'ı kullanın; program gerekirse yalnızca libreoffice.org\'dan indirin.',
-    }),
-    rehberSoru({
-      title: 'Pardus bilgisayar',
-      html: '<p>Kursta <b>Pardus</b> kurulu bir bilgisayardasınız. Elinizde <b>hesap.xlsx</b> adlı bir Excel dosyası var. Nasıl açarsınız?</p>',
-      opts: ['Açamam, Pardus\'ta Excel yok', 'Önce Excel kurmam gerekir', 'LibreOffice Calc ile açarım; Pardus\'ta hazır gelir'], ok: 2,
-      wrong: 'Pardus\'ta Office paketi için ayrı bir şey kurmanız gerekmez. Hangi program hazır geliyordu?',
-      why: 'Doğru. LibreOffice Calc, .xlsx dosyalarını açar ve kaydedebilir. Karmaşık tablolarda biçim biraz kayabilir; gönderirken .xlsx ya da PDF kullanın.',
-    }),
-    { final: true, title: 'Tebrikler! 🎉', html: '<p>Evde Office olmasa da çalışabilirsiniz:</p>' },
-  ],
+  steps:[
+    exercise('Evden hangi yolu seçersiniz?',
+      'Kurs arkadaşlarınız için bir buluşma düzenliyorsunuz. Evde Office kurulu değil. Bu bir benzetimdir. İnternetiniz ve <b>Microsoft hesabınız</b> var. Duyuruyu kurulum yapmadan <b>OneDrive</b>’a kaydedecek seçeneği seçin.',
+      'Kartların son satırında dosyanın nerede saklandığı yazıyor.',
+      'Tarayıcıdaki Word ile başlayabilirsiniz. Bu derste her şey örnek, hesap açmanız gerekmiyor.',
+      choices('Duyuruyu nerede hazırlayalım?',[
+        options[0],
+        [...options[1],'Bu da tarayıcıda çalışır. Ancak dosyanız Google Drive’a kaydolur.'],
+        [...options[2],'LibreOffice önce bilgisayara kurulur. Bu görevde tarayıcıdan çalışın.']
+      ],'Web için Word seçildi.')),
+    exercise('Duyuruyu oluşturun',
+      'Word’de <b>Boş belge</b> açın. Dosyanın adını <b>Kurs buluşması</b> yapın. Metindeki boşluğa <b>14.00</b> yazın ve kaydı kontrol edin.',
+      'Belge adı üstte, saat alanı beyaz sayfanın içindedir.',
+      'Web için Word değişiklikleri otomatik kaydeder. Belgeyi OneDrive’da adıyla bulabilirsiniz.',
+      (el,check)=>{
+        panel(el,'Web için Word · OneDrive',`<button type="button">＋ Boş belge</button>
+          <form hidden><label>Dosya adı<input maxlength="60" placeholder="Belge 1"></label>
+          <article><b>Kurs buluşması</b><p>Cumartesi saat <input aria-label="Buluşma saati" maxlength="5" placeholder="00.00">’te kütüphanede buluşuyoruz.</p></article>
+          <button type="submit">Kaydı kontrol et</button></form>`);
+        const open=el.querySelector('button'), form=el.querySelector('form');
+        const [name,time]=el.querySelectorAll('input');
+        open.onclick=()=>{open.hidden=true;form.hidden=false;name.focus();};
+        form.onsubmit=e=>{
+          e.preventDefault();
+          check(name.value.trim().toLocaleLowerCase('tr')!==title.toLocaleLowerCase('tr')?'Dosya adı olarak Kurs buluşması yazın.':
+            !/^14[.:]00$/.test(time.value.trim())?'Saati 14.00 olarak girin.':'','OneDrive / Kurs buluşması.docx');
+        };
+      }),
+    ...[false,true].map(print=>exercise(print?'Panoya asılacak kopya':'Düzenlenebilir kopya',
+      print?'Duyuru hazır. Baskıda sayfa düzenini korumak için Google Dokümanlar’dan bir <b>PDF</b> kopyası alın.':
+        'Arkadaşınız aynı duyuruyu Google Dokümanlar’da açtı. Öğretmeniniz metni <b>Word’de düzenlemek</b> istiyor. Dosya menüsünden uygun kopyayı indirin.',
+      'Dosya → İndir yolunu izleyin. '+(print?'PDF belgesini seçin.':'Word belgesinin uzantısı .docx olur.'),
+      'Google Drive’daki asıl belge yerinde kalır. İndirilen kopya ayrı bir dosyadır.',
+      (el,check)=>{
+        panel(el,'Google Dokümanlar · Google Drive',`<button type="button">Dosya ▾</button>
+          <button type="button" hidden>İndir ▾</button>
+          <div hidden><button type="button">Microsoft Word (.docx)</button>
+          <button type="button">PDF belgesi (.pdf)</button></div>${sample}`);
+        const [file,download,word,pdf]=el.querySelectorAll('button');
+        file.onclick=()=>{download.hidden=false;download.focus();};
+        download.onclick=()=>{word.parentElement.hidden=false;word.focus();};
+        word.onclick=()=>check(print?'Word belgesi düzenleme içindir. Baskı için PDF seçin.':'','İndirilenler / Kurs buluşması.docx');
+        pdf.onclick=()=>check(print?'':'Öğretmeniniz metni değiştirecek. Word biçimini seçin.','İndirilenler / Kurs buluşması.pdf');
+      })),
+    exercise('İnternet kesildi',
+      'Buluşma giderleri <b>giderler.xlsx</b> dosyasında. Bilgisayarınızda LibreOffice kurulu. Tabloyu hangi uygulamayla açarsınız?',
+      'Excel’in karşılığı Calc’tır.','Calc ile bilgisayarınızdaki tabloyu internet olmadan düzenleyebilirsiniz.',
+      choices('giderler.xlsx · Birlikte aç',[
+        ['W','Writer','Metin belgesi','.odt · .docx','blue','Writer yazı yazmak içindir. Tablo uygulamasını seçin.'],
+        ['C','Calc','Hesap tablosu','.ods · .xlsx','teal'],
+        ['I','Impress','Sunu','.odp · .pptx','amber','Impress sunu hazırlar. Giderler için hesap tablosu gerekiyor.']
+      ],'giderler.xlsx Calc ile açıldı.')),
+    exercise('Masrafı hesaplayın',
+      'Çay için <b>120 TL</b>, kurabiye için <b>80 TL</b> ödediniz. B4 hücresine <b>=B2+B3</b> yazıp Enter’a basın. Sonra tabloyu kaydedin.',
+      'Formül eşittir işaretiyle başlar. Hücre adreslerini + ile birleştirin.',
+      'Hücreleri topladığınızda giderler değişirse toplam da güncellenir.',
+      (el,check)=>{
+        panel(el,'LibreOffice Calc · giderler.xlsx',`<form><table><thead><tr><th></th><th>A</th><th>B</th></tr></thead>
+          <tbody><tr><th>1</th><td>Gider</td><td>Tutar (TL)</td></tr><tr><th>2</th><td>Çay</td><td>120</td></tr>
+          <tr><th>3</th><td>Kurabiye</td><td>80</td></tr><tr><th>4</th><td>Toplam</td><td><input aria-label="B4" placeholder="=" maxlength="32"></td></tr></tbody></table>
+          <button type="submit">Hesapla</button> <button type="button" disabled>Kaydet</button></form>`);
+        const input=el.querySelector('input'), [calc,save]=el.querySelectorAll('button');
+        el.querySelector('form').onsubmit=e=>{
+          e.preventDefault();
+          if(!/^=(B2\+B3|B3\+B2|(SUM|TOPLA)\(B2:B3\))$/.test(input.value.toUpperCase().replace(/\s/g,'')))
+            return check('Toplamı sayı olarak yazmak yerine B2 ve B3 hücrelerini toplayın.');
+          el.querySelector('[role=status]').textContent='Toplam 200 TL. Şimdi Kaydet düğmesine basın.';input.value='200';input.readOnly=true;calc.disabled=true;save.disabled=false;save.focus();
+        };
+        save.onclick=()=>check('','Belgeler / giderler.xlsx · Toplam 200 TL');
+      }),
+    exercise('Güvenli indirme',
+      'Evdeki diğer bilgisayara LibreOffice kuracaksınız. Hangi kaynağı açarsınız? Bu örnekler gerçek bağlantı içermez.',
+      'Büyük indirme düğmelerinden önce sitenin alan adını kontrol edin.',
+      'Kurulum dosyasını resmî kaynaktan alın.',
+      choices('İndirme kaynağını kontrol edin',[
+        ['↓','Office etkinleştirici','Reklam','hemen-indir.example','amber','Bilinmeyen etkinleştiricileri çalıştırmayın.'],
+        ['L','LibreOffice','The Document Foundation','libreoffice.org','teal'],
+        ['↓','LibreOffice ücretsiz','Dosya arşivi','libreoffice.org.indir.example','blue','Adresin sonuna bakın. Bu adres libreoffice.org ile bitmiyor.']
+      ],'Resmî kaynak seçildi.')),
+    {final:true,title:'Buluşma dosyalarınız hazır',html:'<p>Alıştırmada oluşturduğunuz kopyaları sağda inceleyin. İsterseniz duyurunun düz metnini bilgisayarınıza indirebilirsiniz.</p>',
+      scene(el){
+        panel(el,'Buluşma klasörü · Örnek dosyalar',sample+`<p>Word · Kurs buluşması.docx</p><p>Baskı · Kurs buluşması.pdf</p><p>Calc · giderler.xlsx · 200 TL</p>
+          <a download="Kurs buluşması.txt" href="data:text/plain;charset=utf-8,${encodeURIComponent(title+'\n\n'+message)}">Duyuruyu indir (.txt)</a>`);
+      }}
+  ]
 };
