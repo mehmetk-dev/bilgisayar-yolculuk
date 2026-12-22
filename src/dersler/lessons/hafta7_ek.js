@@ -263,44 +263,99 @@ export const alintiPratik = {
 };
 
 export const ayarlarParkur = {
-  id: 'ayarlar-parkur', icon: '🏁', title: 'Ayarlar parkuru', minutes: 25, stage: 'desktop', parkur: true,
-  desc: 'Orta seviye: 11 görev, yönlendirme yok. Süreler tutulur.',
+  id: 'ayarlar-parkur', icon: '🏁', title: 'Ayarlar parkuru', minutes: 30, stage: 'desktop', parkur: true,
+  desc: 'Orta seviye: 15 görev, yönlendirme yok. Süreler tutulur.',
   steps: [
     {
       title: 'Ayarlar parkuru',
-      html: '<p>Ayarlar\'da öğrendiklerinizi <b>11 görevle</b> tekrar edeceğiz. Nasıl yapılacağı yazmıyor; takılırsanız 💡 İpucu.</p><div class="box">Eğitmen notu: son ekranda her görevin süresi görünür.</div>',
+      html: '<p>Ayarlar ve Windows araçlarında öğrendiklerinizi <b>15 görevle</b> tekrar edeceğiz. Nasıl yapılacağı yazmıyor; takılırsanız 💡 İpucu.</p><div class="box">Eğitmen notu: son ekranda her görevin süresi görünür.</div>',
       setup: (c) => { desktopReady(c); c.d.closeAll(); },
     },
     { title: '1. Ayarlar\'ı açın', html: '<p><b>Ayarlar</b> uygulamasını açın.</p>', hint: 'Başlat → ⚙ Ayarlar.', on: (ev) => ev.type === 'app-open' && ev.app === 'settings' },
     { title: '2. Koyu mod', html: '<p><b>Koyu modu</b> açın.</p>', hint: 'Kişiselleştirme → Renkler → Koyu mod.', setup: settingsAt(), on: (ev) => ev.type === 'toggle' && ev.key === 'dark' && ev.on },
-    { title: '3. Açık moda dönün', html: '<p>Koyu modu yeniden <b>kapatın</b>.</p>', setup: settingsAt(), on: (ev) => ev.type === 'toggle' && ev.key === 'dark' && !ev.on },
-    { title: '4. Arka plan', html: '<p>Masaüstü arka planını <b>Orman</b> yapın.</p>', hint: 'Kişiselleştirme → Arka plan.', setup: settingsAt(), on: (ev) => ev.type === 'wallpaper' && ev.key === 'orman' },
+    { title: '3. Arka plan', html: '<p>Masaüstü arka planını <b>Orman</b> yapın.</p>', hint: 'Kişiselleştirme → Arka plan.', setup: settingsAt(), on: (ev) => ev.type === 'wallpaper' && ev.key === 'orman' },
     {
-      title: '5. Parlaklık', html: '<p>Ekran parlaklığını <b>60 ile 80 arasına</b> getirin.</p>', hint: 'Sistem → Ekran → Parlaklık çubuğu.', setup: settingsAt(),
+      title: '4. Parlaklık', html: '<p>Ekran parlaklığını <b>60 ile 80 arasına</b> getirin.</p>', hint: 'Sistem → Ekran → Parlaklık çubuğu.', setup: settingsAt(),
       on: (ev, c) => ev.type === 'setting' && ev.key === 'brightness' && c.d.settings.brightness >= 60 && c.d.settings.brightness <= 80,
     },
-    { title: '6. Yazıları büyütün', html: '<p>Metin boyutunu <b>en az %120</b> (ör. %130) yapıp uygulayın.</p>', hint: 'Erişilebilirlik → Metin boyutu çubuğu → Uygula.', setup: settingsAt(), on: (ev) => ev.type === 'text-scale' && ev.value >= 120 },
-    { title: '7. Eski boyuta dönün', html: '<p>Metin boyutunu yeniden <b>%100</b> yapın.</p>', setup: settingsAt(), on: (ev) => ev.type === 'text-scale' && ev.value === 100 },
+    { title: '5. Yazıları büyütün', html: '<p>Metin boyutunu <b>en az %120</b> (ör. %130) yapıp uygulayın.</p>', hint: 'Erişilebilirlik → Metin boyutu çubuğu → Uygula.', setup: settingsAt(), on: (ev) => ev.type === 'text-scale' && ev.value >= 120 },
+    { title: '6. Eski boyuta dönün', html: '<p>Metin boyutunu yeniden <b>%100</b> yapın.</p>', setup: settingsAt(), on: (ev) => ev.type === 'text-scale' && ev.value === 100 },
     {
-      title: '8. Açık ağa bağlanın', html: '<p>Bir kafedesiniz: <b>Kafe_Ücretsiz</b> ağına bağlanın.</p>', hint: 'Ağ ve internet → Kafe_Ücretsiz → Bağlan. Çıkan uyarıyı okuyun.', setup: settingsAt(),
+      title: '7. Açık ağa bağlanın', html: '<p>Bir kafedesiniz: <b>Kafe_Ücretsiz</b> ağına bağlanın.</p>', hint: 'Ağ ve internet → Kafe_Ücretsiz → Bağlan. Çıkan uyarıyı okuyun.',
+      setup: (c) => { if (!c.d.settings.wifi) { c.d.settings.wifi = true; c.d.applySettings(); } const w = c.d.ensure('settings'); w.api.onSettings?.(); },
       on: (ev) => ev.type === 'wifi-connect' && ev.ok && /Kafe/.test(ev.name),
       done: 'Bağlandınız; ama bu ağ şifresiz ve güvensiz. Burada banka işlemi yapmayın!',
     },
     {
-      title: '9. Ev ağına dönün', html: '<p>Eve döndünüz: <b>EvAğı</b>\'na bağlanın. Şifre modemin altında yazıyor: <b>evagi2024</b></p>', hint: 'EvAğı → Bağlan → şifreyi yazıp İleri.', setup: settingsAt(),
+      title: '8. Ev ağına dönün', html: '<p>Eve döndünüz: <b>EvAğı</b>\'na bağlanın. Şifre modemin altında yazıyor: <b>evagi2024</b></p>', hint: 'EvAğı → Bağlan → şifreyi yazıp İleri.',
+      setup: (c) => { if (!c.d.settings.wifi) { c.d.settings.wifi = true; c.d.applySettings(); } const w = c.d.ensure('settings'); w.api.onSettings?.(); },
       on: (ev, c) => {
         if (ev.type === 'wifi-connect' && !ev.ok) c.note('Şifre yanlış. Büyük-küçük harfe dikkat ederek yeniden yazın: evagi2024');
         return ev.type === 'wifi-connect' && ev.ok && ev.name === 'EvAğı';
       },
     },
     {
-      title: '10. Saat dilimi', html: '<p>Londra\'daki oğlunuzun saatini merak ettiniz. Saat dilimini <b>Londra</b> yapın, saatin değiştiğini görün, sonra yeniden <b>İstanbul</b> yapın.</p>', hint: 'Saat ve dil → Saat dilimi listesi.', setup: settingsAt(),
+      title: '9. Saat dilimi', html: '<p>Londra\'daki oğlunuzun saatini merak ettiniz. Saat dilimini <b>Londra</b> yapın, saatin değiştiğini görün, sonra yeniden <b>İstanbul</b> yapın.</p>', hint: 'Saat ve dil → Saat dilimi listesi.', setup: settingsAt(),
       on: (ev, c) => {
         if (ev.type === 'tz' && /Londra/.test(ev.tz)) { c.s.l = true; c.note('Sağ alttaki saat 3 saat geri gitti. Şimdi yeniden İstanbul.'); }
         return !!c.s.l && ev.type === 'tz' && /İstanbul/.test(ev.tz);
       },
     },
-    { title: '11. Güncelleştirmeler', html: '<p>Bilgisayarın güncel olup olmadığını <b>denetleyin</b>.</p>', hint: 'Windows Update → Güncelleştirmeleri denetle.', setup: settingsAt(), on: (ev) => ev.type === 'update-check' },
-    { final: true, title: 'Parkur bitti! 🏁', html: '<p>Bütün ayarları kendiniz yaptınız.</p>' },
+    {
+      title: '10. Fare: çift tıklama hızı',
+      html: '<p><b>Ek fare ayarları</b>’nı açın, <b>çift tıklama hızını 3 veya daha az</b> yapıp klasör kutusuna çift tıklayarak deneyin.</p>',
+      hint: 'Bluetooth ve cihazlar → Fare → Ek fare ayarları → Çift tıklama hızı çubuğunu 3 veya altına çekip klasöre çift tıklayın.',
+      setup: (c) => { c.d.settings.dblSpeed = 8; c.d.applySettings(); const w = c.d.ensure('settings'); w.api.mouseProps?.(false); w.api.onSettings?.(); },
+      leave: (c) => { c.d.find('settings')?.api?.mouseProps?.(false); },
+      on: (ev, c) => {
+        if (ev.type === 'dbl-speed' && ev.speed > 3) c.note(`Hız şu an ${ev.speed}. 3 veya daha küçük yapın.`);
+        if (ev.type === 'dbl-test' && ev.speed > 3) { c.warn('Klasör açıldı ama hız hâlâ yüksek. 3 veya daha az yapıp tekrar deneyin.'); return false; }
+        return ev.type === 'dbl-test' && ev.speed <= 3;
+      },
+    },
+    {
+      title: '11. Bluetooth kulaklık',
+      html: '<p><b>Bluetooth</b>’u açın ve <b>Kablosuz Kulaklık K-30</b> cihazına bağlanın.</p>',
+      hint: 'Bluetooth ve cihazlar → Bluetooth anahtarını açın → ＋ Cihaz ekle → Kablosuz Kulaklık K-30 → Bağlan.',
+      setup: (c) => { c.d.settings.bluetooth = false; c.d.settings.btDevices = []; c.d.applySettings(); const w = c.d.ensure('settings'); w.api.onSettings?.(); },
+      on: (ev, c) => {
+        if (ev.type === 'bt-unknown') { c.note('Tanımadığınız cihaza bağlanmayın; Kablosuz Kulaklık K-30’u seçin.'); return false; }
+        if (ev.type !== 'bt-pair') return false;
+        if (ev.unknown) { c.warn('Tanımadığınız cihaza bağlandınız. Kaldırıp Kablosuz Kulaklık K-30’a bağlanın.'); return false; }
+        return /Kulaklık/.test(ev.name);
+      },
+    },
+    {
+      title: '12. Oturum açma PIN’i',
+      html: '<p>Hesabınıza 4–6 rakamlı güvenli bir <b>PIN</b> ekleyin (1234 ya da 1111 olmasın).</p>',
+      hint: 'Hesaplar → PIN (Windows Hello) → Ekle → aynı PIN’i iki kutuya yazıp Kaydet.',
+      setup: (c) => { c.d.settings.pin = ''; c.d.applySettings(); const w = c.d.ensure('settings'); w.api.onSettings?.(); },
+      on: (ev, c) => {
+        if (ev.type !== 'pin-set') return false;
+        if (!ev.ok) { c.warn('PIN kaydedilemedi. 4–6 rakam, iki kutu aynı ve 1234/1111 gibi kolay olmasın.'); return false; }
+        return true;
+      },
+    },
+    { title: '13. Güncelleştirmeler', html: '<p>Bilgisayarın güncel olup olmadığını <b>denetleyin</b>.</p>', hint: 'Windows Update → Güncelleştirmeleri denetle.', setup: settingsAt(), on: (ev) => ev.type === 'update-check' },
+    {
+      title: '14. Denetim Masası: güç',
+      html: '<p><b>Denetim Masası</b>’nı açın ve <b>Güç Seçenekleri</b>’nden <b>Ekranı kapat</b> süresini <b>5 dakika</b> yapıp kaydedin.</p>',
+      hint: 'Başlat → "denetim" yazıp Denetim Masası’nı açın → Güç Seçenekleri → Ekranı kapat: 5 dakika → Değişiklikleri kaydet.',
+      setup: (c) => { c.d.settings.screenOff = 10; const old = c.d.find('denetim'); if (old) c.d.close(old); },
+      on: (ev, c) => {
+        if (ev.type !== 'cp-power') return false;
+        if (ev.screenOff === 5) return true;
+        c.warn(`Ekranı kapat süresi ${ev.screenOff} dakika olarak kaydedildi. 5 dakika seçip Değişiklikleri kaydet’e basın.`);
+        return false;
+      },
+    },
+    {
+      title: '15. Masaüstüne kısayol',
+      html: '<p>Dosya Gezgini’nde <b>Belgeler</b> içindeki <b>Faturalar</b> klasörünün <b>masaüstüne kısayolunu</b> oluşturun.</p>',
+      hint: 'Dosya Gezgini → Belgeler → Faturalar’a sağ tık → Diğer seçenekleri göster → Gönder → Masaüstü (kısayol oluştur).',
+      setup: (c) => { const w = maxed(c, 'explorer', { folder: 'docs' }); if (w?.api?.folder !== 'docs') w?.api?.go?.('docs'); },
+      on: (ev) => ev.type === 'shortcut' && /Faturalar/.test(ev.target),
+    },
+    { final: true, title: 'Parkur bitti! 🏁', html: '<p>Bütün ayarları ve Windows araçlarını kendiniz kullandınız.</p>' },
   ],
 };

@@ -1,6 +1,8 @@
 // 8. hafta ek dersleri: internette bilgi bulmak, tuzakları tanımak, internet parkuru
 import { desktopReady, maxed } from './common.js';
 import { info, ayir, sec, rehberSoru } from './kalip.js';
+import { MEB_KURS } from '../apps/sites.js';
+import { HIZ_HOST, MODEM_HOST, MODEM_ETIKET } from '../apps/siteler-ag.js';
 
 const brOpen = (c, url) => maxed(c, 'browser', url ? { url } : {});
 const brEnsure = (c) => { if (!c.d.find('browser')) brOpen(c); };
@@ -171,60 +173,163 @@ export const tuzaklar = {
 };
 
 export const internetParkur = {
-  id: 'internet-parkur', icon: '🏁', title: 'İnternet parkuru', minutes: 25, stage: 'desktop', parkur: true,
-  desc: 'Orta seviye: 11 görev, yönlendirme yok. Süreler tutulur.',
+  id: 'internet-parkur', icon: '🏁', title: 'İnternet parkuru', minutes: 35, stage: 'desktop', parkur: true,
+  desc: 'Orta seviye: 15 görev, yönlendirme yok. Süreler tutulur.',
   steps: [
     {
       title: 'İnternet parkuru',
-      html: '<p>8. haftada öğrendiklerinizi <b>11 görevle</b> tekrar edeceğiz. Nasıl yapılacağı yazmıyor; takılırsanız 💡 İpucu.</p><div class="box">Eğitmen notu: son ekranda her görevin süresi görünür.</div>',
-      setup: (c) => { desktopReady(c); c.d.closeAll(); },
+      html: '<p>8. haftada öğrendiklerinizi <b>15 görevle</b> tekrar edeceğiz: arama, yer imleri, MEB ders notu, güvenli indirme, temiz program kurma ve kaldırma, yazıcı, hız testi ve modem Wi-Fi güvenliği. Nasıl yapılacağı yazmıyor; takılırsanız 💡 İpucu.</p><div class="box">Eğitmen notu: son ekranda her görevin süresi görünür.</div>',
+      setup: (c) => { desktopReady(c); c.d.closeAll(); c.d.settings.netSim = false; c.d.settings.noInternet = false; },
     },
     {
       title: '1. Tarayıcıyı arayarak açın', html: '<p>İnternet tarayıcısını <b>Başlat\'tan arayarak</b> açın.</p>', hint: 'Başlat → “internet” yazın → Enter.',
       on: (ev) => ev.type === 'start-open' && ev.app === 'browser',
     },
-    { title: '2. Tarif arayın', html: '<p><b>börek tarifi</b> arayın.</p>', setup: brEnsure, on: (ev) => ev.type === 'web-search' && /b[öo]rek/i.test(ev.q) },
-    { title: '3. Tarifi açın', html: '<p>Sonuçlardan ıspanaklı börek tarifini açın.</p>', setup: brEnsure, on: (ev) => ev.type === 'web-nav' && ev.path === '/borek' },
     {
-      title: '4. Sonuna kadar okuyun', html: '<p>Sayfanın <b>en sonuna</b> kadar kaydırın; orada gizli bir kelime var.</p>', hint: 'Fare tekerleğini kendinize doğru çevirin.',
-      setup: (c) => { if (!/borek/.test(c.d.find('browser')?.api.url || '')) brOpen(c, 'www.lezzetli-tarifler.com.tr/borek'); },
-      on: (ev) => ev.type === 'web-scroll' && ev.atBottom,
-      done: 'Gizli kelime: AFİYET.',
+      title: '2. Tarif arayıp açın', html: '<p><b>börek tarifi</b> arayın ve sonuçlardan <b>Ispanaklı Börek Tarifi</b>\'ni açın.</p>', hint: 'Arama kutusuna “börek tarifi” yazıp Enter’a basın; çıkan sonuçlardan Ispanaklı Börek Tarifi’ne tıklayın.',
+      setup: brEnsure,
+      on: (ev) => ev.type === 'web-nav' && ev.path === '/borek',
     },
-    { title: '5. Yeni sekme', html: '<p>Yeni bir sekme açın.</p>', setup: brEnsure, on: (ev) => ev.type === 'web-tab-new' },
     {
-      title: '6. Adresi yazın', html: '<p>Adres çubuğuna <b>www.program-indir.com.tr</b> yazıp gidin.</p>', setup: brEnsure,
+      title: '3. Sonuna kadar okuyup yer işaretine ekleyin', html: '<p>Sayfanın <b>en sonuna</b> kadar kaydırıp gizli kelimeyi bulun ve bu sayfayı <b>yer işaretlerine (favorilere)</b> ekleyin.</p>', hint: 'Fare tekerleğiyle en alta inin; ardından adres çubuğunun sağındaki ☆ yıldız simgesine (veya Ctrl + D) tıklayın.',
+      setup: (c) => {
+        if (!/borek/.test(c.d.find('browser')?.api.url || '')) brOpen(c, 'www.lezzetli-tarifler.com.tr/borek');
+        c.d.bookmarks = (c.d.bookmarks || []).filter((b) => !b.url.includes('/borek'));
+        c.d.find('browser')?.api.refresh?.();
+      },
+      on: (ev, c) => {
+        if (ev.type === 'web-scroll' && ev.atBottom) {
+          c.s.bot = true;
+          if (!c.s.bm) c.note('Gizli kelime: AFİYET. Şimdi sayfayı ☆ yıldızla yer işaretlerine ekleyin.');
+        }
+        if (ev.type === 'web-bookmark' && !ev.removed && ev.url.includes('/borek')) {
+          c.s.bm = true;
+          if (!c.s.bot) c.note('Yer işaretine eklendi. Şimdi sayfanın en sonuna kadar kaydırın.');
+        }
+        return !!(c.s.bot && c.s.bm);
+      },
+      done: 'Gizli kelime AFİYET bulundu ve tarif yer işaretlerine kaydedildi.',
+    },
+    {
+      title: '4. Yeni sekmede MEB kurs notunu indirin', html: `<p><b>Yeni bir sekme</b> açın, <b>${MEB_KURS.host}</b> adresine gidip <b>Bilgisayar İşletmenliği Kurs Duyurusu</b>’ndan başlangıç notunu PDF olarak indirin.</p>`, hint: `＋ ile yeni sekme açın → ${MEB_KURS.host} yazıp Enter → Bilgisayar İşletmenliği Kurs Duyurusu → Başlangıç notunu indir (PDF).`,
+      setup: brEnsure,
+      on: (ev, c) => {
+        if (ev.type === 'web-tab-new') c.s.t = true;
+        if (ev.type === 'web-nav' && ev.error) c.warn('Adres bulunamadı; harfleri kontrol edin: ' + MEB_KURS.host);
+        if (ev.type === 'download' && ev.name === MEB_KURS.file) {
+          if (!c.s.t) c.note('Ders notu indirildi; bir dahaki sefere önce ＋ ile yeni sekme açmayı unutmayın.');
+          return true;
+        }
+        return false;
+      },
+    },
+    {
+      title: '5. Program indirme sayfasını açın', html: '<p>Adres çubuğuna <b>www.program-indir.com.tr</b> yazıp gidin ve <b>Resim Gösterici</b> sayfasını açın.</p>', hint: 'Adres çubuğuna www.program-indir.com.tr yazıp Enter’a basın; listeden Resim Gösterici’ye tıklayın.',
+      setup: brEnsure,
       on: (ev, c) => {
         if (ev.type === 'web-nav' && ev.error) c.warn('Adres bulunamadı; harfleri kontrol edin.');
-        return ev.type === 'web-nav' && ev.host === 'www.program-indir.com.tr';
+        return ev.type === 'web-nav' && ev.host === 'www.program-indir.com.tr' && ev.path === '/resim-gosterici';
       },
     },
-    { title: '7. Programın sayfası', html: '<p><b>Resim Gösterici</b>\'nin sayfasını açın.</p>', setup: brEnsure, on: (ev) => ev.type === 'web-nav' && ev.path === '/resim-gosterici' },
     {
-      title: '8. Doğru bağlantıdan indirin', html: '<p>Programı <b>reklamlara tıklamadan</b> indirin.</p>', hint: 'Programın adının ve boyutunun yazdığı sade bağlantı.',
+      title: '6. Tuzaklara düşmeden indirin', html: '<p>Programı <b>sahte reklam düğmelerine tıklamadan</b> indirin.</p>', hint: 'Program kartının içindeki “Resim Gösterici\'yi indir (12 MB)” sade bağlantısına tıklayın.',
       setup: (c) => { if (!/resim-gosterici/.test(c.d.find('browser')?.api.url || '')) brOpen(c, 'www.program-indir.com.tr/resim-gosterici'); },
       on: (ev, c) => {
-        if (ev.type === 'web-ad') c.warn('Bu bir <b>reklamdı</b>! Sade bağlantıyı bulun.');
-        return ev.type === 'download';
+        if (ev.type === 'web-ad') c.warn('Bu bir <b>reklamdı</b>! Programın adının ve boyutunun yazdığı sade bağlantıyı bulun.');
+        return ev.type === 'download' && /ResimGosterici/i.test(ev.name);
       },
     },
     {
-      title: '9. İndirilenler', html: '<p>İndirdiğiniz dosyanın durduğu klasörü açın.</p>', hint: 'İndirme kutusundaki “Klasörde göster” ya da Dosya Gezgini → İndirilenler.',
-      on: (ev) => ev.type === 'download-folder' || (ev.type === 'nav' && ev.folder === 'downloads') || (ev.type === 'app-open' && ev.app === 'explorer' && ev.args?.folder === 'downloads'),
-    },
-    {
-      title: '10. Kurulumu başlatın', html: '<p>Kurulum dosyasını açın ve izin penceresinde doğru cevabı verin.</p>', hint: 'Dosyaya çift tıklayın. Programı siz indirdiniz: Evet.',
+      title: '7. İndirilenler’den kurulumu başlatın', html: '<p><b>İndirilenler</b> klasörünü açın, <b>ResimGosterici_Kurulum.exe</b> dosyasını çalıştırın ve izin penceresinde doğru cevabı verin.</p>', hint: 'İndirme kutusundaki “Klasörde göster” ya da Dosya Gezgini → İndirilenler → dosyaya çift tıklayın → Evet.',
+      setup: (c) => { if (!c.d.fs.find('downloads', 'ResimGosterici_Kurulum.exe')) c.d.fs.write('downloads', 'ResimGosterici_Kurulum.exe', { setup: 'viewer' }); },
       on: (ev, c) => {
         if (ev.type === 'uac' && ev.answer === 'no') c.note('Hayır dediniz. Programı siz indirdiyseniz Evet diyebilirsiniz; dosyaya yeniden çift tıklayın.');
         return ev.type === 'uac' && ev.answer === 'yes';
       },
-      done: 'Kurulum başladı. Gerisini Program kurma dersinde yapmıştık.',
     },
     {
-      title: '11. Hepsini kapatın', html: '<p>Kurulum penceresi dahil bütün pencereleri kapatın.</p>',
+      title: '8. Ek yazılımları reddederek kurulumu tamamlayın', html: '<p>Kurulum sihirbazını tamamlayın; <b>Ek bileşenler</b> adımında <b>iki istenmeyen ek yazılım kutucuğunun da işaretini kaldırın</b>.</p>', hint: 'İleri → Lisansı kabul et → İleri → İleri → Ek bileşenlerde iki işareti de kaldırın → İleri → Kur → Son.',
+      setup: (c) => {
+        c.d.setSetting('toolbar', false);
+        c.s.dirty = true;
+        if (!c.d.find('setup')) {
+          const n = c.d.fs.find('downloads', 'ResimGosterici_Kurulum.exe') || c.d.fs.write('downloads', 'ResimGosterici_Kurulum.exe', { setup: 'viewer' });
+          c.d.open('setup', { node: n.id });
+        }
+      },
+      on: (ev, c) => {
+        if (ev.type === 'setup-extra') c.s.dirty = !!ev.all;
+        if (ev.type === 'setup-page' && ev.page === 'ready' && c.s.dirty) {
+          c.warn('Ek yazılım kutucukları hâlâ işaretli! <b>&lt; Geri</b> ile dönüp iki işareti de kaldırın.');
+          return false;
+        }
+        if (ev.type === 'setup-done' && ev.product === 'viewer') {
+          if (!ev.extras?.length) return true;
+          c.d.setSetting('toolbar', false);
+          c.warn('Ek yazılımlar da kuruldu! İndirilenler’den kurulumu yeniden açıp iki kutucuğu da boşaltın.');
+        }
+        return false;
+      },
+      done: 'Temiz kurulum tamamlandı; istenmeyen araç çubuğu kurulmadı.',
+    },
+    {
+      title: '9. Programı kaldırın', html: '<p><b>Ayarlar → Uygulamalar</b> bölümünden <b>Resim Gösterici</b> programını kaldırın.</p>', hint: 'Başlat → Ayarlar → Uygulamalar → Resim Gösterici → Kaldır.',
+      setup: (c) => {
+        if (!c.d.settings.installed.includes('viewer')) c.d.settings.installed.push('viewer');
+        c.d.find('settings')?.api?.onSettings?.();
+      },
+      on: (ev) => ev.type === 'uninstall' && ev.app === 'viewer',
+    },
+    {
+      title: '10. Yazıcı ekleyin', html: '<p><b>Ayarlar → Bluetooth ve cihazlar → Yazıcılar ve tarayıcılar</b>’da <b>Renkli Yazıcı R-200 (Ağ)</b> yazıcısını ekleyin.</p>', hint: 'Ayarlar → Bluetooth ve cihazlar → Yazıcılar ve tarayıcılar → ＋ Cihaz ekle → bulunan yazıcıda Cihaz ekle.',
+      setup: (c) => {
+        c.d.settings.printers = ['PDF olarak kaydet'];
+        c.d.find('settings')?.api?.onSettings?.();
+      },
+      on: (ev) => ev.type === 'printer-add',
+    },
+    {
+      title: '11. Test sayfası yazdırın', html: '<p>Eklediğiniz <b>Renkli Yazıcı R-200</b> yazıcısından <b>Test sayfası yazdır</b> düğmesiyle çıktı gönderin.</p>', hint: 'Yazıcılar ve tarayıcılar listesinde R-200 satırındaki “Test sayfası yazdır” düğmesine tıklayın.',
+      setup: (c) => {
+        if (c.d.settings.printers.length < 2) c.d.settings.printers.push('Renkli Yazıcı R-200 (Ağ)');
+        const w = c.d.ensure('settings');
+        w.api.go('devices');
+      },
+      on: (ev) => ev.type === 'print' && /R-200/.test(ev.printer),
+    },
+    {
+      title: '12. İnternet hızını ölçün', html: `<p>Tarayıcıda <b>${HIZ_HOST}</b> adresine gidin ve bağlantı hızınızı ölçün.</p>`, hint: `Adres çubuğuna ${HIZ_HOST} yazıp Enter → BAŞLAT düğmesine tıklayın.`,
+      setup: (c) => {
+        if (c.d.webState?.['hiztesti.com.tr']) c.d.webState['hiztesti.com.tr'].result = null;
+        brEnsure(c);
+      },
+      on: (ev) => ev.type === 'speed-test',
+    },
+    {
+      title: '13. Modem arayüzüne girin', html: `<p>Tarayıcıda <b>${MODEM_HOST}</b> adresini açın ve yönetim bilgileriyle (<b>${MODEM_ETIKET.user}</b> / <b>${MODEM_ETIKET.pass}</b>) giriş yapın.</p>`, hint: `Adres çubuğuna ${MODEM_HOST} yazıp Enter → Kullanıcı adı: ${MODEM_ETIKET.user}, Şifre: ${MODEM_ETIKET.pass} → Giriş Yap.`,
+      setup: (c) => {
+        if (c.d.webState?.['1.1']) delete c.d.webState['1.1'];
+        brEnsure(c);
+      },
+      on: (ev, c) => {
+        if (ev.type === 'router-login-fail') c.warn(ev.wifiPass ? 'Bu Wi-Fi şifresi; yönetim şifresi olan Kp7mR4xZ yazılmalı.' : 'Kullanıcı adı admin, yönetim şifresi Kp7mR4xZ olmalı.');
+        return ev.type === 'router-login';
+      },
+    },
+    {
+      title: '14. Wi-Fi şifresini değiştirin', html: '<p>Modem menüsünden <b>Kablosuz (Wi-Fi)</b> bölümüne girin ve güçlü bir yeni Wi-Fi şifresi (ör. <b>Gul-Cay-Bahce-47</b>) kaydedin.</p>', hint: 'Soldaki menüden Kablosuz (Wi-Fi) → şifre kutusuna en az 12 karakterli yeni şifre yazın → Ayarları Kaydet.',
+      setup: brEnsure,
+      on: (ev, c) => {
+        if (ev.type === 'router-reset-click') c.warn('Fabrika ayarlarına dönmeyin! Kablosuz (Wi-Fi) bölümünü seçin.');
+        if (ev.type === 'wifi-pass-weak') c.warn(ev.soft ? 'Şifre kısa; 12 ve üzeri karakter önerilir.' : 'Zayıf ya da eski şifre kabul edilmedi. Yeni ve güçlü bir şifre yazın.');
+        return ev.type === 'wifi-pass-saved';
+      },
+    },
+    {
+      title: '15. Hepsini kapatın', html: '<p>Açık bütün pencereleri kapatıp masaüstünü temiz bırakın.</p>', hint: 'Her pencerenin sağ üstündeki ✕ düğmesine tıklayın.',
       check: (c) => !c.d.wins.length,
       on: (ev, c) => ev.type === 'win-close' && !c.d.wins.length,
     },
-    { final: true, title: 'Parkur bitti! 🏁', html: '<p>İnternette güvenle gezinip indirme yapabiliyorsunuz.</p>' },
+    { final: true, title: 'Parkur bitti! 🏁', html: '<p>8. haftanın tüm internet, kurulum, yazıcı ve ağ işlemlerini başarıyla tamamladınız.</p>' },
   ],
 };

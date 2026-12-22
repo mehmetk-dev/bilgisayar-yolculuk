@@ -463,14 +463,23 @@ const aramaIle = (app, name) => (ev, c) => {
 };
 
 export const masaustuParkur = {
-  id: 'masaustu-parkur', icon: '🏁', title: 'Masaüstü parkuru', minutes: 20, stage: 'desktop', parkur: true,
-  desc: 'Orta seviye: 10 görev, yönlendirme yok. Süreler tutulur.',
+  id: 'masaustu-parkur', icon: '🏁', title: 'Masaüstü parkuru', minutes: 25, stage: 'desktop', parkur: true,
+  desktop: { settings: { installed: ['takvim'], toolbar: true } },
+  desc: 'Orta seviye: 12 görev, yönlendirme yok. Süreler tutulur.',
   steps: [
     {
       title: 'Masaüstü parkuru',
-      html: `<p>Bu hafta öğrendiklerinizi <b>10 görevle</b> tekrar edeceğiz. Görevlerde nasıl yapılacağı yazmıyor; takılırsanız <b>💡 İpucu</b>'na bakın.</p>
+      html: `<p>Bu hafta öğrendiklerinizi <b>12 görevle</b> tekrar edeceğiz. Görevlerde nasıl yapılacağı yazmıyor; takılırsanız <b>💡 İpucu</b>'na bakın.</p>
         <div class="box">Eğitmen notu: son ekranda her görevin süresi listelenir, en uzun süren kırmızı görünür.</div>`,
-      setup: (c) => { desktopReady(c); c.d.closeAll(); c.d.setSetting('muted', false); c.d.setSetting('volume', 70); },
+      setup: (c) => {
+        desktopReady(c);
+        c.d.closeAll();
+        if (!c.d.settings.installed.includes('takvim')) c.d.settings.installed.push('takvim');
+        c.d.settings.toolbar = true;
+        c.d.settings.startupOff = (c.d.settings.startupOff || []).filter((id) => id !== 'toolbar');
+        c.d.setSetting('muted', false);
+        c.d.setSetting('volume', 70);
+      },
     },
     {
       title: '1. Paint\'i arayarak açın', html: '<p>⊞ Başlat\'ı açın ve <b>yazarak arayıp</b> Paint\'i açın.</p>',
@@ -478,65 +487,137 @@ export const masaustuParkur = {
       on: aramaIle('paint', 'Paint'),
     },
     {
-      title: '2. Hesap Makinesi\'ni arayarak açın', html: '<p>Hesap Makinesi\'ni de aynı yolla, <b>yazarak arayıp</b> açın.</p>',
-      hint: `Başlat → <b>hesap</b> yazın → ${K('Enter')}.`,
-      on: aramaIle('calc', 'Hesap Makinesi'),
-    },
-    {
-      title: '3. Hesap yapın', html: '<p>Pazardan 1250 TL\'lik alışveriş yaptınız, 375 TL indirim var. Ne kadar ödersiniz? Hesap Makinesi\'nde bulun.</p>',
+      title: '2. Hesap Makinesi\'nde hesap yapın', html: '<p>Pazardan 1250 TL\'lik alışveriş yaptınız, 375 TL indirim var. Ne kadar ödersiniz? Hesap Makinesi\'nde bulun.</p>',
       hint: '1250 − 375 = yapın. Eksi işareti hesap makinesinde <b>−</b> düğmesidir.',
       setup: (c) => c.d.ensure('calc'),
       on: (ev, c) => {
-        if (ev.type === 'calc-result' && ev.value !== 875) c.warn(`Sonuç ${ev.value} çıktı. C ile silip 1250 − 375 = yapın.`);
-        return ev.type === 'calc-result' && ev.value === 875;
+        if (ev.type === 'calc-result' && Math.abs(ev.value - 875) >= 0.001) c.warn(`Sonuç ${ev.value} çıktı. C ile silip 1250 − 375 = yapın.`);
+        return ev.type === 'calc-result' && Math.abs(ev.value - 875) < 0.001;
       },
       done: '875 TL.',
     },
     {
-      title: '4. Paint\'i öne getirin', html: '<p>Hesap Makinesi önde. <b>Görev çubuğunu</b> kullanarak Paint\'i öne getirin.</p>',
-      hint: 'Ekranın en altındaki şeritte 🎨 simgesine tıklayın.',
+      title: '3. Pencereler arasında geçin', html: '<p>Önce <b>görev çubuğundan</b> Paint\'i öne getirin; sonra <b>Alt + Tab</b> (ya da görev çubuğu) ile Hesap Makinesi\'ne dönün.</p>',
+      hint: `Alttaki görev çubuğunda 🎨 simgesine tıklayın. Ardından ${K('Alt', 'Tab')} (ya da 🧮 simgesi) ile Hesap Makinesi\'ne geçin.`,
       setup: (c) => { c.d.ensure('paint'); c.d.ensure('calc'); },
-      on: (ev) => ev.type === 'taskbar-click' && ev.app === 'paint',
+      on: (ev, c) => {
+        if (ev.type === 'taskbar-click' && ev.app === 'paint') {
+          c.s.paint = true;
+          c.note('Paint öne geldi. Şimdi Alt + Tab (ya da görev çubuğu) ile Hesap Makinesi\'ne dönün.');
+          return false;
+        }
+        return !!c.s.paint && (ev.type === 'alttab' || (ev.type === 'taskbar-click' && ev.app === 'calc'));
+      },
     },
     {
-      title: '5. Hesap Makinesi\'ne geçin', html: '<p>Şimdi Hesap Makinesi\'ne geri geçin. Bu sefer <b>klavyeyi</b> deneyin.</p>',
-      hint: `${K('Alt')} tuşunu basılı tutup ${K('Tab')}'a bir kez basın, sonra bırakın. Olmazsa görev çubuğunu kullanabilirsiniz.`,
-      setup: (c) => { c.d.ensure('calc'); c.d.ensure('paint'); },
-      on: (ev) => ev.type === 'alttab' || (ev.type === 'taskbar-click' && ev.app === 'calc'),
+      title: '4. İki pencereyi yan yana koyun', html: '<p><b>Not Defteri</b> penceresini ekranın <b>sol yarısına</b>, <b>Hesap Makinesi</b> penceresini <b>sağ yarısına</b> yan yana yerleştirin.</p>',
+      hint: 'Not Defteri\'nin başlık çubuğundan tutup ekranın sol kenarına sürükleyin (ya da ☐ üzerinde bekleyip Sol yarı deyin). Sağdaki listeden Hesap Makinesi\'ni seçin.',
+      setup: (c) => {
+        for (const app of ['notepad', 'calc']) {
+          const w = c.d.ensure(app);
+          w.max = false; w.snap = null; c.d.layout(w);
+        }
+      },
+      on: (ev, c) => {
+        if (ev.type !== 'win-snap') return false;
+        const snapOf = (app, side) => { const w = c.d.find(app); return !!w && w.snap === side && !w.max && !w.min; };
+        const okL = snapOf('notepad', 'left'), okR = snapOf('calc', 'right');
+        if (okL && okR) return true;
+        if (okL) c.note('Not Defteri sol yarıda. Şimdi Hesap Makinesi\'ni sağ yarıya yerleştirin.');
+        else if (okR) c.note('Hesap Makinesi sağ yarıda. Şimdi Not Defteri\'ni sol yarıya yerleştirin.');
+        else c.warn('Not Defteri sol yarıda, Hesap Makinesi sağ yarıda olmalı.');
+        return false;
+      },
+      done: 'İki pencere yan yana yerleşti.',
     },
     {
-      title: '6. Masaüstünü gösterin', html: '<p>Pencereleri kapatmadan <b>hepsini birden</b> küçültüp masaüstünü gösterin.</p>',
+      title: '5. Masaüstünü gösterin', html: '<p>Pencereleri kapatmadan <b>hepsini birden</b> küçültüp masaüstünü gösterin.</p>',
       hint: 'Saatin hemen sağındaki dikey çizgili <b>Masaüstünü göster</b> düğmesine tıklayın.',
-      setup: (c) => { c.d.ensure('paint'); c.d.ensure('calc'); },
-      on: (ev) => ev.type === 'show-desktop' && ev.hidden,
+      setup: (c) => { if (!c.d.wins.some((w) => !w.min)) { c.d.ensure('paint'); c.d.ensure('calc'); } },
+      on: (ev) => ev.type === 'show-desktop' && ev.hidden > 0,
     },
     {
-      title: '7. Not Defteri\'ni ekranı kaplatın', html: '<p>Not Defteri\'ni açın ve penceresini <b>bütün ekranı kaplayacak</b> şekilde büyütün.</p>',
-      hint: 'Masaüstündeki Not Defteri simgesine çift tıklayın. Sonra pencerenin sağ üstündeki ☐ düğmesine tıklayın.',
-      on: (ev) => ev.type === 'win-max' && ev.app === 'notepad',
-    },
-    {
-      title: '8. Sesi kapatın', html: '<p>Bir telefon görüşmesi yapacaksınız. Bilgisayarın sesini <b>tamamen kapatın</b> (🔇).</p>',
-      hint: 'Sağ alttaki ses simgesine tıklayın. Açılan kutuda hoparlör düğmesine basın ya da ses çubuğunu <b>0</b>’a çekin.',
+      title: '6. Yapışkan Not ekleyin', html: '<p><b>Yapışkan Notlar</b>\'ı açın, yeni bir not oluşturup içine kısa bir hatırlatma yazın (ör. <b>Eczaneye uğra</b>).</p>',
+      hint: 'Başlat → Yapışkan Notlar → <b>Yeni not</b> → sarı kâğıda tıklayıp en az 5 harflik bir not yazın.',
       setup: (c) => c.d.closeMenus(),
-      check: (c) => c.d.settings.muted || c.d.settings.volume === 0,
-      on: (ev) => ev.type === 'setting' && ((ev.key === 'muted' && ev.value) || (ev.key === 'volume' && ev.value === 0)),
+      on: (ev) => ev.type === 'sticky-text' && ev.text.trim().length >= 5,
+      done: 'Notunuz kendiliğinden kaydedildi.',
     },
     {
-      title: '9. Sesi açıp kısın', html: '<p>Görüşme bitti. Sesi yeniden açın ve düzeyini <b>30 civarına</b> getirin.</p>',
-      hint: 'Sağ alttaki simgeye tıklayın, çubuğu sola doğru sürükleyin. Çubuğu oynatmak sessizi de kapatır.',
+      title: '7. Alarm kurun', html: '<p><b>Saat</b> uygulamasında <b>Alarm</b> bölümüne girin ve adına <b>İlaç saati</b> yazarak yeni bir alarm ekleyin.</p>',
+      hint: 'Başlat → Saat → soldan Alarm → sağ üstte + → Alarm adı kutusuna <b>İlaç saati</b> yazıp <b>Ekle</b>\'ye basın.',
+      setup: (c) => c.d.closeMenus(),
+      on: (ev, c) => {
+        if (ev.type !== 'alarm-add') return false;
+        if ((ev.label || '').trim().length < 3) { c.warn('Alarma bir ad yazın (ör. İlaç saati) ve tekrar ekleyin.'); return false; }
+        return true;
+      },
+      done: 'Alarmınız kuruldu.',
+    },
+    {
+      title: '8. Takvim\'e randevu ekleyin', html: '<p><b>Takvim</b> uygulamasını açın; seçili güne <b>10:30</b> saatine, <b>15 dk önce</b> hatırlatmalı bir <b>Doktor randevusu</b> ekleyin.</p>',
+      hint: 'Başlat → Takvim → altta Randevu ekle bölümüne başlığı yazın, saati 10:30 ve hatırlatmayı 15 dk önce seçip Ekle\'ye basın.',
+      setup: (c) => { if (!c.d.settings.installed.includes('takvim')) c.d.settings.installed.push('takvim'); c.d.closeMenus(); },
+      on: (ev, c) => {
+        if (ev.type !== 'cal-add') return false;
+        if (!ev.title || ev.title.trim().length < 3) { c.warn('Randevunun adını yazın.'); return false; }
+        if (ev.time !== '10:30' || ev.remind !== 15) { c.warn('Saati 10:30, hatırlatmayı 15 dk önce seçip Ekle\'ye basın.'); return false; }
+        return true;
+      },
+      done: 'Randevunuz hatırlatıcısıyla birlikte Takvim\'e eklendi.',
+    },
+    {
+      title: '9. Sesi 30 civarına getirin', html: '<p>Bilgisayarın sesini açık tutarak düzeyini <b>20 ile 40 arasına</b> getirin.</p>',
+      hint: 'Sağ alttaki 🔊 simgesine tıklayın, ses çubuğunu 30 civarına sürükleyin.',
+      setup: (c) => { c.d.closeMenus(); c.d.setSetting('muted', false); c.d.setSetting('volume', 75); },
       on: (ev, c) => {
         if (ev.type !== 'setting') return false;
         const { volume, muted } = c.d.settings;
         if (ev.key === 'volume' && volume > 40) c.note(`Ses düzeyi ${volume}. Biraz daha sola çekin.`);
+        if (ev.key === 'volume' && volume < 20) c.note(`Ses düzeyi ${volume}. Biraz sağa çekin.`);
         return !muted && volume >= 20 && volume <= 40;
       },
       done: (c) => `Ses düzeyi ${c.d.settings.volume}.`,
     },
     {
-      title: '10. Hepsini kapatın', html: '<p>Açık bütün pencereleri kapatın. Kaydetmek isteyip istemediğiniz sorulursa <b>Kaydetme</b> deyin.</p>',
+      title: '10. Donan programı kapatın', html: '<p><b>Kelime İşlemci</b> yanıt vermiyor (dondu). <b>Görev Yöneticisi</b>\'ni açıp bu görevi sonlandırın.</p>',
+      hint: `Görev çubuğunun boş yerine sağ tıklayın → Görev Yöneticisi (ya da ${K('Ctrl', 'Shift', 'Esc')}). Kelime İşlemci satırını seçip <b>Görevi sonlandır</b>\'a basın.`,
+      setup: (c) => { const w = c.d.ensure('word'); if (!w.hung) c.d.hang(w); },
+      on: (ev, c) => {
+        if (ev.type === 'win-close' && ev.app === 'word' && ev.hung) {
+          c.warn('Bu görevde Görev Yöneticisi\'ni kullanın. Pencere yeniden açıldı; Görev Yöneticisi → Görevi sonlandır deyin.');
+          const w = c.d.open('word');
+          c.d.hang(w);
+          return false;
+        }
+        return ev.type === 'task-end' && ev.app === 'word';
+      },
+      done: 'Yanıt vermeyen program kapatıldı.',
+    },
+    {
+      title: '11. Başlangıç uygulamasını kapatın', html: '<p>Görev Yöneticisi\'nde <b>Başlangıç uygulamaları</b> sekmesine geçin ve <b>Süper Arama Yardımcısı</b>\'nı <b>Devre dışı bırak</b>ın.</p>',
+      hint: 'Soldan Başlangıç uygulamaları → Süper Arama Yardımcısı satırına tıklayın → sağ üstte <b>Devre dışı bırak</b>.',
+      setup: (c) => {
+        c.d.settings.toolbar = true;
+        c.d.settings.startupOff = (c.d.settings.startupOff || []).filter((id) => id !== 'toolbar');
+        const w = c.d.ensure('taskmgr');
+        w.api?.onArgs?.({ tab: 'proc' });
+      },
+      on: (ev, c) => {
+        if (ev.type === 'startup-toggle' && ev.id === 'toolbar' && !ev.on) return true;
+        if (ev.type === 'startup-toggle' && !ev.on) c.warn('Süper Arama Yardımcısı satırını seçip Devre dışı bırak\'a basın.');
+        return false;
+      },
+      done: 'Açılışı yavaşlatan uygulama devre dışı bırakıldı.',
+    },
+    {
+      title: '12. Hepsini kapatın', html: '<p>Açık bütün pencereleri kapatın. Kaydetmek isteyip istemediğiniz sorulursa <b>Kaydetme</b> deyin.</p>',
       hint: 'Küçülmüş pencereler görev çubuğunda bekliyor: önce simgelerine tıklayıp açın, sonra ✕.',
-      setup: (c) => c.d.closeMenus(),
+      setup: (c) => {
+        c.d.closeMenus();
+        for (const w of c.d.wins) if (w.hung) c.d.hang(w, false);
+        if (!c.d.wins.length) c.d.ensure('calc');
+      },
       check: (c) => !c.d.wins.length,
       on: (ev, c) => ev.type === 'win-close' && !c.d.wins.length,
     },

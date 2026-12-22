@@ -87,17 +87,123 @@ function practical(no,seed) {
       connect('Depolama ve çevre',pick(['Sabit disk (SSD)','SATA'],['Harici yazıcı','USB-A']),['SATA','USB-A','HDMI']),
       connect('Yazılım türü',pick(['Windows 11','Sistem yazılımı'],['Kelime İşlemci (Word)','Uygulama yazılımı']),['Sistem yazılımı','Uygulama yazılımı','Donanım'])
     ]);
-    case 5: return desktop('Pencereler arasında çalışın',[
-      action('Başlat menüsü','Not Defteri’ni Başlat menüsünden açın.','Masaüstü simgesi yerine Başlat listesini kullanın.',event('start-open',e=>e.app==='notepad')),
-      action('İkinci pencere','Not Defteri açıkken Dosya Gezgini’ni açın.','Görev çubuğundaki klasör simgesini kullanın.',event('app-open',(e,c)=>e.app==='explorer'&&!!c.d.find('notepad')),open('notepad')),
-      move(side),
-      action('Görev çubuğu','Dosya Gezgini’ni küçültüp görev çubuğundan geri getirin.','— ile küçültün, klasör simgesine tıklayın.',(e,c)=>{
-        if(e.app!=='explorer')return false;
-        if(e.type==='win-min')c.s.min=true;
-        return e.type==='win-restore'&&c.s.min;
-      },open('explorer')),
-      action('Görev Yöneticisi','Görev Yöneticisi’ni açın.','Ctrl + Shift + Esc tuşlarına basın ya da görev çubuğuna sağ tıklayıp Görev Yöneticisi’ni seçin.',event('app-open',e=>e.app==='taskmgr'))
-    ]);
+    case 5: {
+      const calTime = hour.replace('.', ':');
+      const [searchApp, searchName, searchWord] = pick(['notepad', 'Not Defteri', 'not'], ['paint', 'Paint', 'paint'], ['calc', 'Hesap Makinesi', 'hesap']);
+      const calcTask = pick(
+        { text: `Hesap Makinesi’nde <b>${a} TL</b> ve <b>${b} TL</b> tutarındaki iki faturanın toplamını hesaplayın.`, target: a + b, hint: `C ile temizleyip ${a} + ${b} = yapın.` },
+        { text: `<b>${a + 100} TL</b> tutarındaki alışverişten <b>${b} TL</b> indirim düşüldü. Ödenecek tutarı Hesap Makinesi’nde bulun.`, target: a + 100 - b, hint: `C ile temizleyip ${a + 100} − ${b} = yapın.` },
+        { text: `<b>${amount * 40} TL</b>’lik üründe <b>%20 indirim</b> var. İndirimli fiyatı Hesap Makinesi’nde hesaplayın.`, target: amount * 32, hint: `${amount * 40} − 20 % = sırasıyla hesaplayın.` }
+      );
+      const [leftApp, leftName, rightApp, rightName] = side === 'sola'
+        ? ['notepad', 'Not Defteri', 'calc', 'Hesap Makinesi']
+        : ['calc', 'Hesap Makinesi', 'notepad', 'Not Defteri'];
+      const snapped = (c, app, s) => { const w = c.d.find(app); return !!w && w.snap === s && !w.max && !w.min; };
+      const stickyText = `${topic} listesi ${n}`;
+      const alarmLabel = pick('İlaç saati', 'Kurs saati', 'Çay molası');
+      const alarmTime = ['09:30', '13:15', '17:45'][Math.floor(seed / 3) % 3];
+      const calTitle = `${topic} buluşması ${n}`;
+      const calRemind = pick(15, 30, 5);
+      const volMin = pick(20, 30, 70), volMax = volMin + 15;
+      const [hungApp, hungName] = pick(['word', 'Kelime İşlemci'], ['paint', 'Paint'], ['photos', 'Fotoğraflar']);
+      const [startId, startName] = pick(['toolbar', 'Süper Arama Yardımcısı'], ['sync', 'Bulut Eşitleme'], ['music', 'Müzik Çalar Yardımcısı']);
+      return desktop('Masaüstü, donatılar ve pencereler', [
+        action('Başlat araması', `⊞ Başlat menüsünü açıp <b>yazarak arayın</b> ve <b>${searchName}</b> programını <b>Enter</b> ile açın.`,
+          `⊞ Başlat’a tıklayın, klavyeden “${searchWord}” yazın ve Enter’a basın.`, (e, c) => {
+            if (e.type === 'start-open' && e.app === searchApp) {
+              if (e.via === 'search') return true;
+              c.warn(`Listeden tıklamak yerine ⊞ Başlat’ta “${searchWord}” yazıp Enter ile açın.`);
+            }
+            if (e.type === 'icon-open' && e.name === searchName) c.warn(`Masaüstünden değil, ⊞ Başlat’ta “${searchWord}” yazıp Enter ile açın.`);
+            return false;
+          }, c => { const w = c.d.find(searchApp); if (w) c.d.destroy(w); c.d.closeMenus(); }),
+        action('Hesap Makinesi', calcTask.text, calcTask.hint, event('calc-result', (e, c) => {
+          if (Math.abs(e.value - calcTask.target) < 0.001) return true;
+          c.warn('Sonuç beklenen tutarla eşleşmiyor. C ile temizleyip işlemi tekrar deneyin.');
+        }), open('calc')),
+        action('Yan yana pencereler', `<b>${leftName}</b> penceresini ekranın <b>sol yarısına</b>, <b>${rightName}</b> penceresini <b>sağ yarısına</b> yan yana yerleştirin.`,
+          `Bir pencerenin başlık çubuğundan tutup ekranın sol veya sağ kenarına sürükleyin (ya da ☐ üzerinde bekleyip yarı seçin); diğerini karşı yarıya yerleştirin.`, (e, c) => {
+            if (e.type !== 'win-snap') return false;
+            const okL = snapped(c, leftApp, 'left'), okR = snapped(c, rightApp, 'right');
+            if (okL && okR) return true;
+            if (okL) c.note(`${leftName} sol yarıda. Şimdi ${rightName} penceresini sağ yarıya yerleştirin.`);
+            else if (okR) c.note(`${rightName} sağ yarıda. Şimdi ${leftName} penceresini sol yarıya yerleştirin.`);
+            else if (snapped(c, leftApp, 'right') || snapped(c, rightApp, 'left')) c.warn(`Yönleri kontrol edin: ${leftName} sol yarıda, ${rightName} sağ yarıda olmalı.`);
+            return false;
+          }, c => {
+            for (const app of [leftApp, rightApp]) {
+              const w = c.d.ensure(app);
+              w.max = false; w.snap = null; c.d.layout(w);
+            }
+          }),
+        action('Yapışkan Notlar', `<b>Yapışkan Notlar</b> uygulamasını açın, yeni bir not oluşturup içine <b>${stickyText}</b> yazın.`,
+          `⊞ Başlat → Yapışkan Notlar → Yeni not → sarı kâğıda tıklayıp “${stickyText}” yazın.`,
+          event('sticky-text', e => lower(e.text).includes(lower(stickyText))), c => { c.d.closeMenus(); }),
+        action('Saat ve alarm', `<b>Saat</b> uygulamasında <b>Alarm</b> bölümüne girin; saati <b>${alarmTime}</b>, adını <b>${alarmLabel}</b> yaparak yeni alarm ekleyin.`,
+          `⊞ Başlat → Saat → soldan Alarm → sağ üstte + → Saat: ${alarmTime}, Alarm adı: ${alarmLabel} → Ekle.`,
+          event('alarm-add', (e, c) => {
+            if (e.time === alarmTime && lower(e.label).includes(lower(alarmLabel))) return true;
+            c.warn(`Saati ${alarmTime}, alarm adını “${alarmLabel}” yazıp Ekle’ye basın.`);
+          }), c => { c.d.closeMenus(); }),
+        action('Takvim randevusu', `<b>Takvim</b> uygulamasını açın; <b>${calTitle}</b> adıyla saat <b>${calTime}</b> ve <b>${calRemind} dk önce</b> hatırlatmalı bir randevu ekleyin.`,
+          `⊞ Başlat → Takvim → altta Randevu ekle alanına başlığı, saati (${calTime}) ve hatırlatmayı (${calRemind} dk önce) girip Ekle’ye basın.`,
+          event('cal-add', (e, c) => {
+            if (lower(e.title).includes(lower(calTitle)) && e.time === calTime && e.remind === calRemind) return true;
+            c.warn(`Başlık “${calTitle}”, saat ${calTime} ve hatırlatma “${calRemind} dk önce” olmalı.`);
+          }), c => { if (!c.d.settings.installed.includes('takvim')) c.d.settings.installed.push('takvim'); c.d.closeMenus(); }),
+        action('Ses ve Masaüstünü göster', `Sağ alttaki ses ayarından sesi <b>${volMin} ile ${volMax}</b> arasına getirin (ses açık kalsın) ve açık pencereleri kapatmadan <b>Masaüstünü göster</b> ile küçültün.`,
+          `Sağ alttaki 🔊 simgesinden ses çubuğunu ${volMin}–${volMax} aralığına çekin; sonra en sağ alt köşedeki dikey Masaüstünü göster çizgisine tıklayın.`, (e, c) => {
+            if (e.type === 'show-desktop' && e.hidden > 0) c.s.desk = true;
+            const { volume, muted } = c.d.settings;
+            const volOk = !muted && volume >= volMin && volume <= volMax;
+            if (volOk && c.s.desk) return true;
+            if (e.type === 'setting' && volOk && !c.s.desk) c.note('Ses düzeyi tamam. Şimdi en sağ alt köşedeki Masaüstünü göster düğmesine tıklayın.');
+            if (e.type === 'show-desktop' && c.s.desk && !volOk) c.note(`Masaüstü gösterildi. Şimdi sağ alttaki 🔊 simgesinden sesi ${volMin}–${volMax} arasına getirin.`);
+            return false;
+          }, c => {
+            c.d.setSetting('muted', false);
+            c.d.setSetting('volume', volMin >= 50 ? 30 : 80);
+            if (!c.d.wins.some(w => !w.min)) c.d.ensure('notepad');
+            c.d.closeMenus();
+          }),
+        action('Donan programı kapatma', `<b>${hungName}</b> yanıt vermiyor (dondu). <b>Görev Yöneticisi</b>’ni açarak bu görevi sonlandırın.`,
+          `Görev çubuğunun boş yerine sağ tıklayıp Görev Yöneticisi’ni açın (ya da Ctrl + Shift + Esc). ${hungName} satırını seçip Görevi sonlandır’a basın.`, (e, c) => {
+            if (e.type === 'win-close' && e.app === hungApp && e.hung) {
+              c.warn(`Bu görevde donan programı Görev Yöneticisi’nden kapatın. ${hungName} yeniden açıldı; Görevi sonlandır’ı kullanın.`);
+              const w = c.d.open(hungApp);
+              c.d.hang(w);
+              return false;
+            }
+            return e.type === 'task-end' && e.app === hungApp;
+          }, c => {
+            const w = c.d.ensure(hungApp);
+            if (!w.hung) c.d.hang(w);
+          }),
+        action('Başlangıç uygulaması', `Görev Yöneticisi’nde <b>Başlangıç uygulamaları</b> sekmesine geçin ve <b>${startName}</b> uygulamasını <b>Devre dışı bırak</b>ın.`,
+          `Görev Yöneticisi’nde soldan Başlangıç uygulamaları → ${startName} satırına tıklayın → sağ üstte Devre dışı bırak.`,
+          event('startup-toggle', (e, c) => {
+            if (e.id === startId && !e.on) return true;
+            if (!e.on) c.warn(`Doğru uygulamayı seçin: “${startName}” satırına tıklayıp Devre dışı bırak’a basın.`);
+          }), c => {
+            c.d.settings.toolbar = true;
+            c.d.settings.startupOff = (c.d.settings.startupOff || []).filter(id => id !== startId);
+            const w = c.d.ensure('taskmgr');
+            w.api?.onArgs?.({ tab: 'proc' });
+          }),
+        action('Masaüstünü temizleme', 'Küçültülmüş olanlar dahil tüm açık pencereleri kapatın.',
+          'Görev çubuğundaki açık pencereleri geri getirip sağ üstteki ✕ ile kapatın. Kaydetme sorulursa Kaydetme deyin.',
+          event('win-close', (_, c) => !c.d.wins.length), c => {
+            c.d.closeMenus();
+            for (const w of c.d.wins) if (w.hung) c.d.hang(w, false);
+            if (!c.d.wins.length) c.d.ensure('calc');
+          })
+      ], c => {
+        if (!c.d.settings.installed.includes('takvim')) c.d.settings.installed.push('takvim');
+        c.d.settings.toolbar = true;
+        c.d.setSetting('muted', false);
+        c.d.setSetting('volume', 60);
+      });
+    }
     case 6: {
       const name='Arşiv '+n;
       return desktop('İndirilenleri düzenleyin',[
@@ -340,7 +446,7 @@ function advanced(no,n,amount,day,hour,topic,pick,scene,desktop) {
 const topics = {
   1:'fare2 pencereler pencereler surukle pencereler fare2 pencereler ackapa',
   2:'klavye isaretler klavye rakamlar isaretler', 3:'secme secme kisayol-yarisi kopya-oyun notdefteri', 4:'portlar portlar parcalar portlar donanim',
-  5:'masaustu masaustu yan-yana masaustu gorev', 6:'klasor-agaci dosyalar dosyalar dosyalar',
+  5:'masaustu hesap-makinesi yan-yana donatilar donatilar takvim-randevu masaustu gorev gorev-ayrinti masaustu', 6:'klasor-agaci dosyalar dosyalar dosyalar',
   7:'paint tebrik-karti paint ayarlar temalar', 8:'adres internet internet', 9:'eposta eposta-iletme eposta',
   10:'dilekce dilekce belge-duzen apartman-duyuru tablo-ince sayfa-duzeni dilekce belge-gonder',
   11:'hesap1 hesap2 hesap1 hesap3 hesap4 excel-bicim hesap3 hesap1',
@@ -359,7 +465,7 @@ export function examFor(no) {
   const {name,stage}=practical(no,0);
   const exam={
     id:'uygulama-'+no, icon:'🎯', title:'Uygulama sınavı · '+name, stage, exam:true,
-    desc:'Bağımsız görevler · Süre sınırı yok · Başarı puanı 70/100', minutes:[10,11,12].includes(no)?25:15,
+    desc:'Bağımsız görevler · Süre sınırı yok · Başarı puanı 70/100', minutes:[5,10,11,12].includes(no)?25:15,
     restartOnResume:stage==='desktop',
     prepare(seed){
       const {steps,setup}=practical(no,seed);
