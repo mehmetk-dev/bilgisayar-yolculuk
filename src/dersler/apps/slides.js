@@ -1384,7 +1384,7 @@ export function slides({ desk, body, args, emit, setTitle }) {
       const change = !!sl.chart;
       if (t.dataset.chart === 'sales') {
         const data = desk.officeChart?.();
-        if (!data) return desk.toast('Grafik', 'Belgeler → Hafta → Satış.xlsx dosyasını ve tutarları kontrol edin.', '📊');
+        if (!data) return desk.toast('Grafik', 'Belgeler’deki satış tablosunu ve tutarları kontrol edin. Son değişiklikleri kaydettiğinizden emin olun.', '📊');
         sl.chart = {type:'bar',data};
       } else sl.chart = { type: t.dataset.chart, data: sl.chart ? sl.chart.data : structuredClone(CHART_DEMO) };
       chartOpen = true;

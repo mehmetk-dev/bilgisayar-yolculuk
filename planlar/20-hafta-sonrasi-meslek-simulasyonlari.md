@@ -1,8 +1,10 @@
 # 20. hafta sonrası planı — İş Hayatı Simülasyonu (Sadeleştirilmiş Plan)
 
-**Durum** · İlk iki gün hazır. S4 sınıf gözlemi beklenirken 3–5. günler isteğe bağlı önizleme olarak eklendi. İkinci günün özetinde **3. güne başla · Önizleme** düğmesi görünür. [Dersleri açın](../dist/index.html) ve **İş Hayatı Simülasyonu → İşe başla** kartını seçin. Doğrudan açmak için dersler adresinin sonuna `#is/buro` ekleyin.
+**Çınar Market** · [Mağaza sorumlusu kılavuzu ve teslim anahtarı](cinar-market-magaza-sorumlusu.md) eklendi. Beş iş günü `#is/magaza` adresinden açılır. Mağaza ilerlemesi `pc.sim.magaza` altında, büro ilerlemesi `pc.sim.buro` altında saklanır.
 
-**Test kapsamı** · `npm run test:simulasyon` uygulamayı derler, kayıt ve teslim kurallarını sınar, benzetilmiş okul sunucusuna iki oturumla bağlanır ve Chromium’da beş günü oynatıp yazdırma görünümünü sınar. Chromium başka konumdaysa `CHROME_BIN` değişkeniyle yolunu verin. Canlı Supabase’e test verisi gönderilmedi. Word, PDF ve ek içeren tarayıcı örneğinde ikinci gün taslağı 2.028 bayt ölçüldü. Bu değer her öğrenci için sabit değildir.
+**Yıldız Ticaret** · İlk iki gün hazır. S4 sınıf gözlemi beklenirken 3–5. günler isteğe bağlı önizleme olarak eklendi. İkinci günün özetinde **3. güne başla · Önizleme** düğmesi görünür. [Dersleri açın](../dist/index.html) ve **İş Hayatı Simülasyonu → İşe başla** kartını seçin. Doğrudan açmak için dersler adresinin sonuna `#is/buro` ekleyin.
+
+**Test kapsamı** · `npm run test:simulasyon` uygulamayı derler, kayıt ve teslim kurallarını sınar, benzetilmiş okul sunucusuna iki oturumla bağlanır ve Chromium’da iki mesleğin toplam on gününü oynatıp yazdırma görünümünü sınar. Chromium başka konumdaysa `CHROME_BIN` değişkeniyle yolunu verin. Canlı Supabase’e test verisi gönderilmedi. Word, PDF ve ek içeren tarayıcı örneğinde ikinci gün taslağı 2.028 bayt ölçüldü. Bu değer her öğrenci için sabit değildir.
 
 **Kayıt sınırları** · Gün içinde klasör ve belge konumları, duyuru metni, logo referansı, etkin Word taslağı, Excel hücreleri, slayt metin ve grafikleri, haftalık arşiv, bir e-posta taslağı ve ekleri saklanır. Gelişmiş Office biçimlendirmeleri, pencere konumları ve tüm yazışma geçmişi saklanmaz. Alıştırmada yalnızca kurgusal veriler kullanılmalıdır. Öğretmen özeti ders yüzdesinden bağımsız olarak günü, toplam ipucunu ve son teslim sorununu gösterir.
 
@@ -106,12 +108,12 @@ Klavye (`15 × 450`), Fare (`24 × 250`), Monitör (`8 × 4500`), Kulaklık (`12
 - **4. gün** · Şüpheli fatura Önemsiz klasörüne taşınır. Öğrenci Teklif.docx dosyasını geri yükler. Ege Ofis’e gönderilen PDF’de 10 klavye, 480 TL birim fiyat ve 4.800 TL toplam aranır.
 - **5. gün** · Belgeler → Hafta içinde öğrencinin önceki iki teslimi bulunur. Sunu’da ikinci slaytta Ekle → Grafik → Satış tablosundan al komutu tutarları bu tablodan okur. Gönderilen üç slayt, grafikteki beş tutar ve ZIP içindeki iki dosya denetlenir. Gün sonunda tek sayfalık belge ve beceri karnesi yazdırılabilir.
 
-## 4. Faz 3 — Ek Meslekler (Mevcut Ofis Araçlarıyla %100 Uyumlu)
+## 4. Faz 3 — Ek meslekler
 
-Yeni arayüz veya özel donanım ekranı gerektirmeyen, doğrudan mevcut simülasyon uygulamalarıyla çalışan 3 meslek:
+Mağaza sorumlusu uygulandı. Diğer iki meslek plan aşamasında.
 
 1. **Apartman / Site Yöneticisi (Çamlık Sitesi · Kolay-Orta):** Aidat tablosunda ödemeyenleri filtreleme (`Excel`), genel kurul duyurusu hazırlama (`Word` → `PDF`), gelir-gider özetini komşulara `Gizli (Bcc)` ile kişisel verileri ifşa etmeden gönderme (`E-posta`).
-2. **Mağaza Sorumlusu (Çınar Market · Orta):** Stok listesinde mükerrer barkodu temizleme ve azalan ürünleri filtreleme (`Excel`), indirim afişi hazırlama (`Canva` benzetimi veya `Word`), iade tutarını düşüp haftalık net satış raporu gönderme (`Excel` + `E-posta`).
+2. **Mağaza Sorumlusu (Çınar Market · Orta · Uygulandı):** Stok listesinde mükerrer barkodu temizleme ve azalan ürünleri filtreleme (`Excel`), indirim afişi hazırlama (`Word`), iade tutarını düşüp haftalık net satış raporu gönderme (`Excel` + `E-posta`).
 3. **Ön Muhasebe / Resepsiyon (Ufuk Ofis veya Mavi Kıyı Otel · Zor):** Gelir-gider mutabakatında hatalı satırı bulma, KDV/oran hesaplı teklif taslağını PDF yapma, vadesi geçen müşteriye nazik hatırlatma postası gönderme.
 
 ---

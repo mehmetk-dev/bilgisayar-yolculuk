@@ -1,15 +1,17 @@
-// pc.sim.buro: tamamlanmış günlerin küçük özetleri + yalnızca açık günün taslağı.
+// pc.sim.buro ve pc.sim.magaza: tamamlanmış günlerin küçük özetleri + yalnızca açık günün taslağı.
 // Bir günün iki farklı cihazdaki dosyalarını birbirine karıştırma.
 export const MAX_SIM_BYTES = 15 * 1024;
 
 export function mergeSim(base = {}, extra = {}) {
   const out = { ...base, ...extra };
-  const a = base.buro, b = extra.buro;
-  if (!a || !b) return out;
-  // Eski bir sekme tamamlanmış günü geri açamaz veya sıfırlanan taslağı diriltemez.
-  const order = a.days.length - b.days.length || a.attempt - b.attempt ||
-    a.revision - b.revision || a.updated - b.updated;
-  out.buro = order >= 0 ? a : b;
+  for (const key of ['buro','magaza']) {
+    const a = base[key], b = extra[key];
+    if (!a || !b) continue;
+    // İki mesleği ayrı birleştir. Eski oturum tamamlanan günü geri açamaz.
+    const order = a.days.length - b.days.length || a.attempt - b.attempt ||
+      a.revision - b.revision || a.updated - b.updated;
+    out[key] = order >= 0 ? a : b;
+  }
   return out;
 }
 
@@ -32,15 +34,16 @@ function documentDraft({ name, folder, text: body, logo, pdf, cells, zip, slides
   return { pdf: pdf === true, name: text(name), folder: text(folder), text: text(body), logo: logo === 'yildiz' ? logo : '' };
 }
 
-function packDraft(day, draft) {
+function packDraft(day, draft, key) {
   const files = (draft.files || []).map(({ id, parent, name, source, deletedFrom, doc }) => ({
     doc: doc && documentDraft(doc), id: text(id), parent: text(parent), name: text(name), source: text(source), deletedFrom: text(deletedFrom),
   }));
   const common = { files, event: !!draft.event, spam: !!draft.spam, restored: !!draft.restored, response: text(draft.response) };
-  if (day === 1) return common;
+  if (key === 'buro' && day === 1) return common;
   const { word, mail } = draft;
   return {
     ...common,
+    table: draft.table && documentDraft(draft.table),
     editing: draft.editing && documentDraft(draft.editing),
     word: word && documentDraft(word),
     mail: mail && {
@@ -54,13 +57,13 @@ function packDraft(day, draft) {
 
 // readPC ve writePC aynı öğrenci profiline bağlı olmalı. Başarısız yazma
 // false döndürür veya hata fırlatır. Eski sekmeden gelen değişiklik reddedilir.
-export function openOfficeProgress(readPC, writePC) {
-  const read = () => readPC()?.sim?.buro || empty();
+export function openOfficeProgress(readPC, writePC, key = 'buro') {
+  const read = () => readPC()?.sim?.[key] || empty();
   let current = read();
 
   function save(next) {
     const pc = readPC() || {};
-    const stored = pc.sim?.buro || empty();
+    const stored = pc.sim?.[key] || empty();
     if (stored.revision !== current.revision || stored.updated !== current.updated ||
         stored.days.length !== current.days.length || stored.attempt !== current.attempt) {
       throw Error('Başka bir oturumda ilerleme değişti. Günü yeniden açın.');
@@ -69,7 +72,7 @@ export function openOfficeProgress(readPC, writePC) {
     if (JSON.stringify(next) === JSON.stringify(current)) return;
     next.revision = current.revision + 1;
     next.updated = Date.now();
-    const sim = { ...pc.sim, buro: next };
+    const sim = { ...pc.sim, [key]: next };
     const json = JSON.stringify(sim);
     if (new Blob([json]).size >= MAX_SIM_BYTES) {
       throw Error('Taslak 15 KiB sınırını aşıyor. Önceki kayıt korundu.');
@@ -87,7 +90,7 @@ export function openOfficeProgress(readPC, writePC) {
     pause(day, draft, { hints = current.hints, issue = current.issue } = {}) {
       checkDay(day);
       if (!Number.isSafeInteger(hints) || hints < 0) throw Error('İpucu sayısı geçersiz.');
-      save({ ...current, hints, issue: text(issue), draft: packDraft(day, draft) });
+      save({ ...current, hints, issue: text(issue), draft: packDraft(day, draft, key) });
     },
     restart(day) {
       checkDay(day);
@@ -98,9 +101,14 @@ export function openOfficeProgress(readPC, writePC) {
       checkDay(day);
       if (result?.ok !== true || result.day !== day) throw Error('Teslim henüz doğrulanmadı.');
       const summary = { day, hints: current.hints, completed: Date.now() };
-      if (day === 2) summary.notice = documentDraft(result.notice);
-      if (day === 3) summary.cells = { ...result.cells };
-      if (day === 4) summary.quote = documentDraft(result.quote);
+      if (key === 'magaza') {
+        if (result.values?.length !== [0,4,4,2,2,1][day] || !result.values.every(Number.isFinite)) throw Error('Gün sonu değerleri eksik.');
+        summary.values = [...result.values];
+      } else {
+        if (day === 2) summary.notice = documentDraft(result.notice);
+        if (day === 3) summary.cells = { ...result.cells };
+        if (day === 4) summary.quote = documentDraft(result.quote);
+      }
       save({ ...empty(), days: [...current.days, summary] });
     },
   };

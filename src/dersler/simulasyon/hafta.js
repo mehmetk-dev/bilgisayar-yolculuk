@@ -1,4 +1,5 @@
-import { evaluate, parseNumber } from '../apps/sheet.js';
+import { cellReader } from './hesap.js';
+import { parseNumber } from '../apps/sheet.js';
 import { splitAddrs, deliverMail } from '../apps/mail.js';
 import { readDoc, rebuild } from './buro.js';
 
@@ -43,17 +44,7 @@ export function salesTable() {
 }
 
 function calculate(cells) {
-  const cache = new Map(), stack = new Set();
-  function get(addr) {
-    if (stack.has(addr)) throw Error('Döngü');
-    if (cache.has(addr)) return cache.get(addr);
-    stack.add(addr);
-    const raw = cells[addr] || '';
-    const value = raw.startsWith('=') ? evaluate(raw.slice(1), get, () => false) : parseNumber(raw) ?? raw;
-    cache.set(addr, value);
-    stack.delete(addr);
-    return value;
-  }
+  const get = cellReader(cells);
   return Array.from({length:7}, (_,i) => get('D'+(i+2)));
 }
 

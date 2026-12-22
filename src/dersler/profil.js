@@ -28,5 +28,5 @@ export function pcProfile(localKey) {
     return write(next);
   }
 
-  return { read, saveLessons, openOffice: () => openOfficeProgress(read, write) };
+  return { read, saveLessons, openOffice: key => openOfficeProgress(read, write, key) };
 }

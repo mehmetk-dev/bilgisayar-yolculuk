@@ -1,3 +1,4 @@
+import {runMarket} from './magaza-akisi.mjs';
 import puppeteer from 'puppeteer-core';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
@@ -31,9 +32,40 @@ const reload = async () => {
   await page.reload();
   await page.waitForSelector('.job-panel');
 };
+  const send = async (to, files, body = '') => {
+    await click('[data-tool=mail]');
+    await click('.w11ml-new');
+    await page.type('.w11ml-to', to);
+    await page.type('.w11ml-subj', 'Teslim');
+    if (body) { await click('.w11ml-body'); await page.keyboard.sendCharacter(body); }
+    for (const [folder,name] of files) {
+      await click('.w11ml-attach');
+      await click('.dlg-side [data-folder='+folder+']');
+      await click('.dlg-files [data-file="'+name+'"]', 2);
+    }
+    await reload();
+    await click('.w11ml-send');
+  };
+  const input = async (addr, value) => {
+    await click('td[data-a='+addr+']');
+    await click('.xl-formula');
+    await key('KeyA');
+    await page.keyboard.sendCharacter(value);
+    await page.keyboard.press('Enter');
+  };
+  const key = async k => {
+    await page.keyboard.down('Control');
+    await page.keyboard.press(k);
+    await page.keyboard.up('Control');
+  };
+  const title = async value => {
+    await click('.pp-slide [data-k=title]');
+    await page.keyboard.sendCharacter(value);
+  };
 try {
   await page.goto(pathToFileURL('dist/index.html').href);
-  await click('.job-card');
+  if (!process.argv.includes('--market')) {
+  await click('.job-card.buro');
   await wait('Aramıza hoş geldiniz');
   if (process.env.JOB_SCREEN) await page.screenshot({path:process.env.JOB_SCREEN + '.start.png'});
   await click('[data-submit]');
@@ -41,11 +73,7 @@ try {
   await click('[data-hint]');
   await click('[data-tool=explorer]');
   await page.waitForSelector('.ex-view');
-  const key = async k => {
-    await page.keyboard.down('Control');
-    await page.keyboard.press(k);
-    await page.keyboard.up('Control');
-  };
+
   const create = async name => {
     await page.focus('.ex');
     await page.keyboard.down('Shift');
@@ -170,26 +198,8 @@ try {
   await wait('İki iş günü tamamlandı');
   await click('.job-panel summary');
   await wait('Mavi Salon');
-  const send = async (to, files) => {
-    await click('[data-tool=mail]');
-    await click('.w11ml-new');
-    await page.type('.w11ml-to', to);
-    await page.type('.w11ml-subj', 'Teslim');
-    for (const [folder,name] of files) {
-      await click('.w11ml-attach');
-      await click('.dlg-side [data-folder='+folder+']');
-      await click('.dlg-files [data-file="'+name+'"]', 2);
-    }
-    await reload();
-    await click('.w11ml-send');
-  };
-  const input = async (addr, value) => {
-    await click('td[data-a='+addr+']');
-    await click('.xl-formula');
-    await key('KeyA');
-    await page.keyboard.sendCharacter(value);
-    await page.keyboard.press('Enter');
-  };
+
+
   await click('[data-next]');
   await wait('Satış raporu');
   await click('[data-tool=mail]');
@@ -237,10 +247,7 @@ try {
   await page.click(await item('Hafta'), {button:'right'});
   await click('.dk-menu [data-cmd=compress]');
   await click('[data-tool=slides]');
-  const title = async value => {
-    await click('.pp-slide [data-k=title]');
-    await page.keyboard.sendCharacter(value);
-  };
+
   await title('Haftalık satış');
   await key('KeyM');
   await title('Ürün tutarları');
@@ -278,6 +285,9 @@ try {
   await page.waitForFunction(() => !document.querySelector('.job-panel') && DERS.lesson?.id === 'fare1');
   assert.deepEqual(errors, []);
   console.log('Büro, Word, logo, PDF, e-posta, yeniden giriş ve öğretmen özeti geçti.');
+  }
+  await runMarket({page, click, key, input, send, title, wait, reload});
+  assert.deepEqual(errors, []);
 } catch (e) {
   console.error(await page.evaluate(() => [document.querySelector('.job-panel')?.innerText, document.querySelector('.dlg-files')?.innerText, document.querySelector('.w11ml-err')?.textContent, document.querySelector('.wd-page')?.innerText]));
   if (process.env.JOB_SCREEN) await page.screenshot({path: process.env.JOB_SCREEN});

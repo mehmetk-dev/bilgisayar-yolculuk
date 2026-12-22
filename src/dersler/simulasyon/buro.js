@@ -124,7 +124,7 @@ export function checkSent(fs, mail) {
   return { day: 2, ok: true, notice: readDoc(file.content, file.name, meeting) };
 }
 
-export function seed(fs, day, draft) {
+export function seed(fs, day, draft, office = true) {
   for (const n of Object.values(fs.nodes)) if (!n.root) delete fs.nodes[n.id];
   const create = (parent, name, type = 'folder', content) => fs.create(parent, { name, type, content }, true).id;
   const original = i => ({ ...structuredClone(originals[i][2]), officeSource: i });
@@ -144,7 +144,7 @@ export function seed(fs, day, draft) {
       });
       if (before === pending.length) throw Error('Taslak klasörleri okunamadı.');
     }
-  } else if (day <= 2) {
+  } else if (office && day <= 2) {
     const root = day === 2 && create('docs', ROOT);
     originals.slice(0, day === 1 ? 7 : 8).forEach(([name, group], i) => {
       const parent = i === 7 ? 'docs' : root;

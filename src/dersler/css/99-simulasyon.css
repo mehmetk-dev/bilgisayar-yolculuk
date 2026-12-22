@@ -40,3 +40,12 @@
   .job-paper h3 ~ p { display:flex; justify-content:space-between; gap:4mm; padding:3mm 0; border-bottom:1px solid #aec9d1; font-size:11pt }
   .job-paper footer { margin-top:12mm; font-size:10pt }
 }
+.job-list { margin:1.25em 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr)); gap:12px }
+.job-list h2 { grid-column:1/-1; font-size:1.18em; margin:0 }
+#home .job-list .job-card { margin:0; padding:18px 20px }
+#home .job-card.magaza, .job-panel.market .job-head { background:#155341 }
+.job-panel.market .market-file { font-weight:650; padding:.55em .7em; background:#e7f5e8; color:#154d3a; border-radius:8px }
+.job-panel.market .job-tools { display:grid; grid-template-columns:repeat(2,1fr) }
+.job-panel.market .job-tools button { background:#eff7f1; text-align:center; color:#154d3a }
+.job-panel.market .job-tools button:last-child:nth-child(odd) { grid-column:1/-1 }
+.job-panel.market .job-tools button:hover { background:#cfe8d6 }

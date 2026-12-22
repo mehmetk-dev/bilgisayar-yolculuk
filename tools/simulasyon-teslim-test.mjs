@@ -7,6 +7,7 @@ const { outputFiles } = await build({
   stdin: { resolveDir: process.cwd(), contents: `
     export * from './src/dersler/simulasyon/buro.js';
     export * from './src/dersler/simulasyon/hafta.js';
+    export * from './src/dersler/simulasyon/magaza.js';
     export { VFS } from './src/dersler/vfs.js';
   ` }, format: 'iife', globalName: 'office', bundle: true, write: false,
 });
@@ -91,3 +92,55 @@ assert.equal(send(5,[deck,stale]).issue,'Haftalık arşiv');
 deck.content.slides[1].chart.data[1][1]=6000;
 assert.equal(send(5,[deck,archive]).issue,'Grafik');
 console.log('3–5. gün formül, revizyon, teklif, grafik, arşiv ve eski ek denetimleri geçti.');
+
+const {marketJobs,marketData,marketSheet,checkMarket} = context.office;
+const days = [];
+function marketSubmit(day, cells, body='', other=[], event=true, to=marketJobs[day-1].to) {
+  const job = marketJobs[day-1];
+  const internal = [2,4].includes(day);
+  const attachments = internal ? [...other] : [{name:job.file,content:{cells}},...other];
+  if (internal) fs.write('docs',job.file,{cells});
+  return checkMarket(day,{to,folder:'sent',body,attachments},fs,marketData(day,days),event);
+}
+const advance = result => {
+  assert.ok(result.ok,result.message);
+  days.push(result);
+};
+const counts = marketData(1,days);
+assert.equal(marketSubmit(1,counts).issue,'Excel kontrolü');
+for (const c of 'ABCD') delete counts[c+'6'];
+assert.equal(marketSubmit(1,counts).issue,'Excel kontrolü');
+counts.C3='9';
+assert.equal(marketSubmit(1,counts,'',[],true,'yanlis@posta.ornek').issue,'Alıcı');
+advance(marketSubmit(1,counts));
+const inventory = marketData(2,days);
+for (let i=2;i<=5;i++) inventory['D'+i]='=B'+i+'-C'+i;
+const order = 'Kahve 10 adet\nBal 9 adet';
+assert.equal(marketSubmit(2,inventory,order,[],false).issue,'Filtre');
+assert.equal(marketSubmit(2,inventory,order,[excel]).issue,'İç kayıt');
+assert.equal(marketSubmit(2,inventory,'Kahve 10 adet\nBal 90 adet').issue,'Sipariş');
+assert.equal(marketSubmit(2,{...inventory,D3:'=6'},order).issue,'Excel kontrolü');
+advance(marketSubmit(2,inventory,order));
+const promo = {...marketData(3,days),D2:'=B2*(1-C2)',D3:'=B3-B3*C3'};
+assert.equal(marketSheet(3,promo,marketData(3,days),false),'');
+const poster = price => ({name:'Afiş.pdf',content:{format:'pdf',html:'<h1>Çınar Market</h1><p>Kahve '+price+' TL</p><p>Bal 135 TL</p>'}});
+assert.equal(marketSubmit(3,promo,'',[poster(108)]).issue,'Excel kontrolü');
+promo.C2='20%';
+assert.equal(marketSubmit(3,promo,'',[poster(96)],false).issue,'Fiyat onayı');
+assert.equal(marketSubmit(3,promo,'',[poster(108)]).issue,'Kampanya afişi');
+advance(marketSubmit(3,promo,'',[poster(96)]));
+const refund = {...marketData(4,days), D2:'2', E2:'=D2*B2',F2:'=C2+D2'};
+assert.equal(marketSubmit(4,refund,'CM-104 240 TL').issue,'İade yanıtı');
+assert.equal(marketSubmit(4,refund,'CM-104 192 TL',[excel]).issue,'İç kayıt');
+advance(marketSubmit(4,refund,'CM-104 iadeniz 192 TL'));
+const weekly = {...marketData(5,days),D6:'=TOPLA(D2:D5)'};
+for (let i=2;i<=5;i++) weekly['D'+i]='=B'+i+'-C'+i;
+const chart = {name:'Rapor.pptx',content:{slides:[{title:'Çınar Market'},
+  {chart:{data:[['Kahve',1680],['Çay',240],['Bal',1140],['Zeytinyağı',480]]}},
+  {title:'3.348 TL net, 192 TL iade'}]}};
+assert.equal(marketSubmit(5,weekly,'',[chart]).issue,'Net satış grafiği');
+chart.content.slides[1].chart.data[0][1]=1488;
+assert.equal(marketSubmit(5,{...weekly,D6:'=TOPLA(D2:D5)-192'},'',[chart]).issue,'Excel kontrolü');
+advance(marketSubmit(5,weekly,'',[chart]));
+assert.equal(days[4].values[0],3348);
+console.log('Mağaza sayım, filtre, sipariş, indirim değişikliği, iade ve net satış denetimleri geçti.');

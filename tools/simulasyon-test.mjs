@@ -110,3 +110,21 @@ assert.throws(() => blocked.restart(1), /kaydedilemedi/);
 assert.equal(blocked.state().draft.files.length, 1);
 assert.equal(guest.openOffice().state().draft.files.length, 1);
 console.log('Gün kilidi, taslak, sıfırlama, profil ayrımı, iki cihaz ve kayıt çakışması geçti.');
+
+const separate = device(null, {}, 'both');
+const office = separate.openOffice();
+const market = separate.openOffice('magaza');
+office.pause(1,{files});
+market.pause(1,{editing:{cells:{A1:'Ürün'}},mail:{body:'Sayım'}},{hints:2});
+const versions = separate.read();
+office.complete(1,{ok:true,day:1});
+market.restart(1);
+const newer = separate.read();
+assert.equal(newer.sim.buro.days.length,1);
+assert.equal(newer.sim.magaza.attempt,1);
+assert.equal(versions.sim.magaza.draft.mail.body,'Sayım');
+const mixed = separate.mergeField('pc', {sim:{buro:newer.sim.buro,magaza:versions.sim.magaza}},
+  {sim:{buro:versions.sim.buro,magaza:newer.sim.magaza}});
+assert.equal(mixed.sim.buro.days.length,1);
+assert.equal(mixed.sim.magaza.attempt,1);
+console.log('İki meslekte taslak, sıfırlama ve karışık sürüm birleştirme geçti.');
