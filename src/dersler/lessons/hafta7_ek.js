@@ -279,7 +279,7 @@ export const ayarlarParkur = {
       on: (ev, c) => ev.type === 'setting' && ev.key === 'brightness' && c.d.settings.brightness >= 60 && c.d.settings.brightness <= 80,
     },
     { title: '5. Yazıları büyütün', html: '<p>Metin boyutunu <b>en az %120</b> (ör. %130) yapıp uygulayın.</p>', hint: 'Erişilebilirlik → Metin boyutu çubuğu → Uygula.', setup: settingsAt(), on: (ev) => ev.type === 'text-scale' && ev.value >= 120 },
-    { title: '6. Eski boyuta dönün', html: '<p>Metin boyutunu yeniden <b>%100</b> yapın.</p>', setup: settingsAt(), on: (ev) => ev.type === 'text-scale' && ev.value === 100 },
+    { title: '6. Eski boyuta dönün', html: '<p>Metin boyutunu yeniden <b>%100</b> yapın.</p>', setup: settingsAt(), leave: (c) => { c.d.settings.textScale = 100; c.d.applySettings(); }, on: (ev) => ev.type === 'text-scale' && ev.value === 100 },
     {
       title: '7. Açık ağa bağlanın', html: '<p>Bir kafedesiniz: <b>Kafe_Ücretsiz</b> ağına bağlanın.</p>', hint: 'Ağ ve internet → Kafe_Ücretsiz → Bağlan. Çıkan uyarıyı okuyun.',
       setup: (c) => { if (!c.d.settings.wifi) { c.d.settings.wifi = true; c.d.applySettings(); } const w = c.d.ensure('settings'); w.api.onSettings?.(); },
