@@ -405,7 +405,7 @@ export const surukle = {
       title: 'Kart dizme oyunu',
       html: '<p>Kartları tutup aşağıdaki yerlerine sürükleyin: <b>A, 2, 3, 4, 5</b>. Yanlış yere bırakırsanız kart geri döner.</p>',
       mouse: '🖱 Kartı tut, yerine bırak',
-      setup: (c) => maxed(c, 'kartlar'),
+      setup: (c) => maxed(c, 'kartlar', { mode: 'drag' }),
       leave: (c) => c.d.closeAll(),
       on: (ev) => ev.type === 'cards-done',
       done: 'Bütün kartları dizdiniz!',

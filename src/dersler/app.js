@@ -86,7 +86,7 @@ const npDialogs = new Dialogs($('#work'), (ev) => onEvent(ev));
 const np = new Notepad($('#np'), onEvent, { dialogs: npDialogs, global: true });
 np.active = false;
 let desk = null; // ilk masaüstü dersi açılınca kurulur
-const getDesk = () => (desk ||= new Desktop($('#desk'), onEvent));
+const getDesk = () => (desk ||= new Desktop($('#desk'), onEvent, () => store.sound));
 
 let lesson = null; // açık ders
 let idx = 0;       // adım sırası

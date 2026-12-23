@@ -1,8 +1,7 @@
 // Fare alıştırma oyunları: Hedef (tık / çift tık / sağ tık), Mayın Tarlası, Kart Dizme (sürükle-bırak),
-// Simge Eşleştirme (hafıza oyunu). Görünüm Microsoft Minesweeper / Solitaire Collection havasında
+// Balon Şenliği. Görünüm Microsoft Minesweeper / Solitaire Collection havasında
 // (renkli taşlar, yeşil çuha); tüm simgeler SVG.
 import { ic } from '../w11ikon.js';
-import { APP_ICONS } from './appicons.js';
 
 const SVGF = (body) => `<svg class="wi" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${body}</svg>`;
 const FACE = {
@@ -184,7 +183,96 @@ export function mayin({ body, emit }) {
 }
 
 // ---------------------------------------------------------------- Kart Dizme (sürükle-bırak)
-export function kartlar({ body, emit }) {
+// Önce oynanabilir bir yol oluştur, sonra masaya karışık dağıt.
+function kartZinciri(body, emit) {
+  body.classList.add('w11a', 'kz');
+  const modes = ['Açık', 'Gizemli', 'Usta'];
+  let cards, start, history, mode = 0;
+  const records = modes.map((_, i) => {
+    try { return Number(localStorage.getItem('kartZinciri.best.' + i)) || 0; }
+    catch { return 0; }
+  });
+  function deal() {
+    start = 3 + Math.floor(Math.random() * 5);
+    let value = start;
+    let direction = Math.random() < .5 ? 1 : -1;
+    cards = [];
+    for (let i = 0; i < 12; i++) {
+      if (Math.random() < .28) direction *= -1;
+      if (value === 1 || value === 9) direction = value === 1 ? 1 : -1;
+      value += direction;
+      // Kilitli kart, çözüm yolunda gerekmeden önce açılır.
+      const hidden = mode * 3;
+      const unlock = Math.max(0, i - (11 - hidden)) * (mode === 1 ? 3 : 1);
+      const suit = (value + cards.filter(c => c.value === value).length) % 4;
+      cards.splice(Math.floor(Math.random() * (i + 1)), 0, { value, unlock, suit });
+    }
+    history = [];
+    render();
+  }
+
+  function render() {
+    const last = history.at(-1);
+    const top = last ? cards[last.index].value : start;
+    const used = new Set(history.map(h => h.index));
+    const fits = n => Math.abs(n - top) === 1;
+    const free = !cards.some((n, i) => !used.has(i) && n.unlock <= history.length && fits(n.value));
+    const count = history.length;
+    const won = count === cards.length;
+    const score = history.reduce((sum, h) => sum + h.run * 10, 0);
+    const stars = score === 780 ? '★★★' : score >= 400 ? '★★☆' : '★☆☆';
+    const choices = [top - 1, top + 1].filter(fitsBoard => fitsBoard >= 1 && fitsBoard <= 9).join(' veya ');
+    if (won && score > records[mode]) {
+      records[mode] = score;
+      try { localStorage.setItem('kartZinciri.best.' + mode, String(score)); } catch {}
+    }
+    const next = (mode + 1) % modes.length;
+    const goal = mode ? 'Kapalı kartlar sayaç sıfırlanınca açılır.' : 'Bir büyük ya da bir küçük.';
+
+    body.innerHTML = `<div class="kz-table">
+      <div class="kz-head"><select aria-label="Masa seçin (yeni tur başlar)">${modes.map((name,i) => `<option ${mode === i ? 'selected' : ''}>${name} masa</option>`).join('')}</select><span>${count}/12 · ${score} puan</span></div>
+      <div class="kz-progress"><div style="width:${100 * count / 12}%"></div></div>
+      <div class="kz-status" role="status">${won ?
+        `<strong>${stars}</strong> ${score === 780 ? 'Tek seride bitirdiniz!' : 'Masa temiz!'} Rekor: ${records[mode]}` :
+        `<b>${top}</b><div>${free ? 'Seri bitti. Yeni seriyi istediğiniz kartla başlatın.' :
+          `<strong>${choices}</strong> seçin.<br>${last ? last.run + ' kartlık seri · Sıradaki +' + (last.run + 1) * 10 : goal}`}</div>`}
+      </div>
+      ${won ? '<div class="kz-result">En uzun seri <b>' + Math.max(...history.map(h => h.run)) + ' kart</b><br>' + (score === 780 ? 'Kusursuz tur! Sıradaki masayı deneyin.' : 'Tek seride 780 puana ulaşabilirsiniz.') + '</div>' :
+        `<div class="kz-grid">${cards.map((n, i) => used.has(i) ? '<span></span>' :
+          n.unlock > count ? `<span class="kz-back" aria-label="${n.unlock-count} hamle sonra açılır">🔒 ${n.unlock-count}</span>` :
+          `<button type="button" data-index="${i}" style="--ink:${n.suit % 2 ? '#ae2145' : '#143659'}"><b>${n.value}</b><small aria-hidden="true">${['♠','♥','♣','♦'][n.suit]}</small></button>`).join('')}</div>`}
+      <div class="kz-actions">
+        ${won ? `<button type="button" data-next>${modes[next]} masa →</button>` : '<button type="button" data-undo ' + (count ? '' : 'disabled') + '>↶ Geri al</button>'}
+        <button type="button" data-new>${won ? 'Tekrar oyna' : 'Yeni dağıtım'}</button>
+        ${!won && records[mode] ? `<span>★ ${records[mode]}</span>` : ''}
+      </div></div>`;
+    body.querySelector('select').onchange = e => { mode = e.target.selectedIndex; deal(); };
+    if (won) { emit('cards-done', { score }); return; }
+    body.querySelectorAll('[data-index]').forEach(button => {
+      const index = Number(button.dataset.index);
+      button.onclick = () => {
+        if (!free && !fits(cards[index].value)) {
+          body.querySelectorAll('[data-index]').forEach(b => {
+            b.classList.toggle('suggest', fits(cards[b.dataset.index].value));
+          });
+          return;
+        }
+        history.push({ index, run: free ? 1 : (last?.run || 0) + 1 });
+        render();
+      };
+    });
+  }
+  body.addEventListener('click', e => {
+    if (e.target.closest('[data-next]')) { mode = (mode + 1) % modes.length; deal(); }
+    if (e.target.closest('[data-new]')) deal();
+    if (e.target.closest('[data-undo]')) { history.pop(); render(); }
+  });
+  deal();
+  return {};
+}
+
+export function kartlar({ body, emit, args }) {
+  if (args?.mode !== 'drag') return kartZinciri(body, emit);
   body.classList.add('w11a', 'w11kd');
   const CARDS = ['A', '2', '3', '4', '5'];
   let placed;
@@ -243,73 +331,205 @@ export function kartlar({ body, emit }) {
   return {};
 }
 
-// Simge Eşleştirme: program simgeleriyle adlarını eşleştiren hafıza oyunu (ders arası etkinliği).
-// İpucu düğmesi eşleşmemiş bir çifti kısaca gösterir; bütün çiftler bulununca 'esleme-done' yayılır.
-export function esleme({ body, emit }) {
-  body.classList.add('w11a', 'w11es');
-  const POOL = [
-    ['calc', 'Hesap Makinesi'], ['notepad', 'Not Defteri'], ['paint', 'Paint'], ['browser', 'Tarayıcı'],
-    ['mail', 'Posta'], ['explorer', 'Dosya Gezgini'], ['word', 'Kelime İşlemci'], ['sheet', 'Hesap Tablosu'],
-    ['store', 'Mağaza'], ['photos', 'Fotoğraflar'],
-  ];
-  const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(([, x]) => x);
-  let first = null, lock = false, found = 0, moves = 0, total = 6, hintLeft = 3;
-
-  function counter() {
-    body.querySelector('.w11es-n').textContent = found;
-    body.querySelector('.w11es-m').textContent = moves;
-    body.querySelector('.w11es-h').textContent = hintLeft;
-    body.querySelector('.w11es-hint').disabled = hintLeft <= 0;
+// Uygulama kimliği ve bitiş olayı eski ders kayıtlarıyla uyumlu kalır.
+export function esleme({ body, emit, desk }) {
+  body.classList.add('w11a', 'bln');
+  const cols = 7, rows = 6, turns = 12;
+  const symbols = ['♥', '★', '◆', '✿', '▲'];
+  const names = ['Kalp', 'Yıldız', 'Elmas', 'Çiçek', 'Üçgen'];
+  const icons = ['', '💣', '🚀', '🌈'];
+  const powers = ['', 'Bomba', 'Roket', 'Gökkuşağı'];
+  let colors = 4, board, moves, score, best, level, collected, specials, maxCombo, goal;
+  let audio, muted = false, busy = false, timer;
+  const random = () => ({ color: Math.floor(Math.random() * colors), type: 0 });
+  const key = () => 'balon.v2.' + colors;
+  const motion = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  body.innerHTML = `<div class="bln-wrap">
+    <div class="bln-head"><select aria-label="Zorluk seçin, yeni tur başlar"><option>Sakin</option><option selected>Klasik</option><option>Usta</option></select>
+      <b></b><span></span><button type="button" class="bln-sound" aria-label="Oyun sesi"></button></div>
+    <div class="bln-track"></div>
+    <div class="bln-goal"></div><div class="bln-field"></div>
+    <div class="bln-note" role="status"></div>
+  </div>`;
+  const field = body.querySelector('.bln-field');
+  const note = body.querySelector('.bln-note');
+  const sound = body.querySelector('.bln-sound');
+  function soundState() {
+    const on = !muted && (desk?.soundEnabled?.() ?? true);
+    sound.textContent = on ? '🔊' : '🔇';
+    sound.setAttribute('aria-pressed', String(on));
+    return on;
+  }
+  sound.onclick = () => {
+    if (desk?.soundEnabled?.() === false) note.textContent = 'Önce dersin sesini açın.';
+    else muted = !muted;
+    soundState();
+  };
+  function play(combo, win = false) {
+    if (!soundState()) return;
+    try {
+      audio ||= new AudioContext();
+      if (audio.state === 'suspended') audio.resume().catch(() => {});
+      const tones = win ? [523, 659, 784, 1047] : [330, 440, 554, 660, 880].slice(0, combo);
+      tones.forEach((f, i) => {
+        const osc = audio.createOscillator(), gain = audio.createGain();
+        const t = audio.currentTime + i * .085;
+        osc.frequency.setValueAtTime(win ? f : f * 1.8, t);
+        osc.frequency.exponentialRampToValueAtTime(f, t + .075);
+        gain.gain.setValueAtTime(.001, t);
+        gain.gain.exponentialRampToValueAtTime(.085, t + .008);
+        gain.gain.exponentialRampToValueAtTime(.0001, t + .19);
+        osc.connect(gain).connect(audio.destination);
+        osc.start(t);
+        osc.stop(t + .2);
+      });
+    } catch { /* Ses desteği olmadan da oynanabilir. */ }
+  }
+  const cells = Array.from({ length: cols * rows }, (_, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.onclick = () => pop(i);
+    button.onpointerenter = () => highlight(i);
+    button.onfocus = () => highlight(i);
+    field.append(button);
+    return button;
+  });
+  const result = document.createElement('div');
+  result.className = 'bln-result';
+  field.append(result);
+  function near(i) {
+    return [i - cols, i + cols, i - 1, i + 1].filter(j => board[j] && Math.abs(j % cols - i % cols) <= 1);
+  }
+  function group(i) {
+    const set = new Set([i]);
+    for (const j of set) {
+      for (const k of near(j)) if (board[k].color === board[i].color) set.add(k);
+    }
+    return set;
+  }
+  // Aynı özel balon, birden fazla patlamaya denk gelse de yalnızca bir kez çalışır.
+  function plan(i) {
+    const hit = group(i);
+    const size = hit.size;
+    let combo = 0;
+    if (size === 1 && !board[i].type) return { hit, size, combo };
+    for (const j of hit) {
+      const { type, color } = board[j];
+      if (!type) continue;
+      combo++;
+      board.forEach((ball, k) => {
+        const dx = Math.abs(j % cols - k % cols);
+        const dy = Math.abs(Math.floor(j / cols) - Math.floor(k / cols));
+        if ((type === 1 && dx <= 1 && dy <= 1) || (type === 2 && !dy) ||
+            (type === 3 && ball.color === color)) hit.add(k);
+      });
+    }
+    return { hit, size, combo };
+  }
+  function highlight(i) {
+    if (busy) return;
+    const selected = i == null ? new Set() : plan(i).hit;
+    cells.forEach((b, j) => b.classList.toggle('lit', selected.has(j) && selected.size > 1));
+  }
+  field.onpointerleave = () => highlight(null);
+  function draw() {
+    if (!board.some((b, i) => b.type || group(i).size > 1)) board[0].color = board[1].color;
+    body.querySelector('.bln-head b').textContent = score + ' puan';
+    body.querySelector('.bln-head span').textContent = turns - moves + ' hamle';
+    body.querySelector('.bln-track').innerHTML = '<i></i>'.repeat(turns - moves) + '<i class="spent"></i>'.repeat(moves);
+    body.querySelector('.bln-goal').textContent = 'Bölüm ' + level + ' · ' + goal.label + ' ' + goal.value() + '/' + goal.target + (goal.value() >= goal.target ? ' ✓' : '');
+    cells.forEach((b, i) => {
+      const { color, type } = board[i];
+      b.className = 'ball ball' + color + (type ? ' special' : '');
+      b.textContent = icons[type] || symbols[color];
+      b.setAttribute('aria-label', names[color] + ' ' + powers[type] + ', ' + plan(i).hit.size + ' balon');
+      b.disabled = moves === turns;
+    });
   }
   function reset() {
-    const pairs = shuffle(POOL).slice(0, 6);
-    total = pairs.length;
-    const cards = shuffle(pairs.flatMap(([id, n], p) => [{ k: 'ic', id, n, p }, { k: 'ad', id, n, p }]));
-    first = null; lock = false; found = 0; moves = 0; hintLeft = 3;
-    body.innerHTML = `<div class="w11es-tip">Program <b>simgeleri</b>yle <b>adlarını</b> eşleştirin: her turda iki kart açın; eşleşen çiftler açık kalır.</div>
-      <div class="w11es-grid">${cards.map((c, i) => `<button type="button" class="w11es-c" data-p="${c.p}" aria-label="Kapalı kart ${i + 1}">
-        <span class="w11es-f">?</span>
-        <span class="w11es-b">${c.k === 'ic' ? APP_ICONS[c.id] : `<b>${c.n}</b>`}</span></button>`).join('')}</div>
-      <div class="w11es-bar"><span>Bulunan: <b class="w11es-n">0</b> / ${total} çift · Deneme: <b class="w11es-m">0</b></span>
-        <button type="button" class="w11es-hint w11-btn">💡 İpucu (<b class="w11es-h">3</b>)</button></div>
-      <div class="w11es-msg"></div>`;
+    clearTimeout(timer);
+    busy = false;
+    cells.forEach(b => b.getAnimations().forEach(a => a.cancel()));
+    moves = score = collected = specials = maxCombo = best = 0;
+    try { best = Number(localStorage.getItem(key())) || 0; } catch {}
+    const extra = Math.min(4, Math.floor((level - 1) / 4));
+    goal = [
+      { label: 'Balon patlat', target: 45 + extra * 5, value: () => collected },
+      { label: 'Özel balon kullan', target: 3 + extra, value: () => specials },
+      { label: 'Puan topla', target: 1800 + extra * 500, value: () => score },
+      { label: 'Kombo yap', target: 2 + Math.floor(extra / 2), value: () => maxCombo },
+    ][(level - 1) % 4];
+    board = cells.map(random);
+    [1, 2, 3].forEach((type, i) => { board[[15, 19, 31][i]].type = type; });
+    result.hidden = true;
+    note.textContent = 'Bitişik çiftleri patlatın. 4 → 💣  5 → 🚀  6+ → 🌈';
+    soundState();
+    draw();
   }
-  function hint() {
-    if (lock || hintLeft <= 0 || found === total) return;
-    const open = [...body.querySelectorAll('.w11es-c:not(.done)')];
-    const p = open[0]?.dataset.p;
-    const pair = open.filter((c) => c.dataset.p === p);
-    if (pair.length < 2) return;
-    hintLeft--; counter(); lock = true;
-    pair.forEach((c) => c.classList.add('peek'));
-    body.querySelector('.w11es-msg').textContent = 'Bu çifte iyi bakın: birazdan kapanacak.';
-    setTimeout(() => { pair.forEach((c) => c.classList.remove('peek')); lock = false; }, 1600);
-  }
-  body.addEventListener('click', (e) => {
-    if (e.target.closest('.w11es-hint')) { hint(); return; }
-    if (e.target.closest('.w11es-again')) { reset(); return; }
-    const card = e.target.closest('.w11es-c');
-    if (!card || lock || card.classList.contains('open') || card.classList.contains('done')) return;
-    card.classList.add('open');
-    const msg = body.querySelector('.w11es-msg');
-    if (!first) { first = card; msg.textContent = ''; return; }
-    moves++; counter();
-    if (first.dataset.p === card.dataset.p) {
-      const a = first; first = null;
-      a.classList.add('done'); card.classList.add('done');
-      found++; counter();
-      emit('esleme-match', { found, total });
-      msg.textContent = 'Eşleşti! ✔';
-      if (found === total) {
-        msg.innerHTML = `🎉 Bütün çiftleri <b>${moves}</b> denemede buldunuz! <button type="button" class="w11es-again w11-btn acc">Tekrar oyna</button>`;
-        emit('esleme-done', { moves });
-      }
-    } else {
-      const a = first; first = null; lock = true;
-      msg.textContent = 'Eşleşmedi — yerlerini aklınızda tutun, birazdan kapanacaklar.';
-      setTimeout(() => { a.classList.remove('open'); card.classList.remove('open'); lock = false; }, 900);
+  function pop(i) {
+    if (busy || moves === turns) return;
+    const { hit, size, combo } = plan(i);
+    if (hit.size < 2 && !combo) {
+      note.textContent = 'Bitişik bir grup ya da özel balon seçin.';
+      return;
     }
-  });
+    busy = true;
+    moves++;
+    const reward = !combo && size >= 4 ? Math.min(3, size - 3) : 0;
+    const gain = 5 * hit.size * hit.size * Math.max(1, combo);
+    score += gain;
+    collected += hit.size;
+    specials += combo;
+    maxCombo = Math.max(combo, maxCombo);
+    if (soundState()) setTimeout(() => { if (body.isConnected) play(combo + 1); }, 0);
+    note.textContent = '+' + gain + ' puan · ' + (combo > 1 ? 'Zincirleme kombo ×' + combo + '!' :
+      reward ? icons[reward] + ' ' + powers[reward] + ' kazandınız!' : hit.size + ' balon patladı!');
+    const animate = motion();
+    if (animate) {
+      let n = 0;
+      for (const j of hit) {
+        cells[j].animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)', filter: 'brightness(1.6)' },
+          { transform: 'scale(.1)', opacity: 0, boxShadow: '0 0 0 20px white' }],
+          { duration: 145, delay: Math.min(150, n++ * 12), fill: 'forwards' });
+      }
+    }
+    timer = setTimeout(() => {
+      cells.forEach(b => b.getAnimations().forEach(a => a.cancel()));
+      const bonus = { color: board[i].color, type: reward };
+      for (let x = 0; x < cols; x++) {
+        let dest = (rows - 1) * cols + x;
+        for (let src = dest; src >= 0; src -= cols) {
+          if (hit.has(src) && !(reward && src === i)) continue;
+          board[dest] = src === i ? bonus : board[src];
+          if (animate && dest !== src) cells[dest].animate([{ transform: 'translateY(-' + (dest-src)/cols*110 + '%)' }, { transform: 'none' }], 180);
+          dest -= cols;
+        }
+        for (; dest >= 0; dest -= cols) {
+          board[dest] = random();
+          if (animate) cells[dest].animate([{ transform: 'scale(.1)' }, { transform: 'scale(1)' }], 180);
+        }
+      }
+      busy = false;
+      draw();
+      if (moves === turns) finish();
+    }, animate ? 145 + Math.min(150, hit.size * 12) : 0);
+  }
+  function finish() {
+    const won = goal.value() >= goal.target;
+    if (score > best) {
+      best = score;
+      try { localStorage.setItem(key(), String(best)); } catch {}
+    }
+    if (won && soundState()) setTimeout(() => { if (body.isConnected) play(1, true); }, 0);
+    result.innerHTML = `<strong>${won ? 'Hedef tamam!' : 'Tur tamamlandı!'}</strong><b>${score} puan</b>
+      <span>${collected} balon · ${specials} özel güç</span><button type="button">${won ? 'Sonraki bölüm →' : 'Tekrar oyna'}</button>`;
+    result.hidden = false;
+    result.querySelector('button').onclick = () => { if (won) level++; reset(); };
+    note.textContent = 'Bu zorluktaki rekorunuz: ' + best;
+    emit('esleme-done', { moves, score });
+  }
+  body.querySelector('select').onchange = e => { colors = 3 + e.target.selectedIndex; level = 1; reset(); };
+  level = 1;
   reset();
-  return {};
+  return { destroy() { clearTimeout(timer); audio?.close().catch(() => {}); } };
 }

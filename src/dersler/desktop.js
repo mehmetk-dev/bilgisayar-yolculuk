@@ -77,7 +77,8 @@ const pad = (n) => String(n).padStart(2, '0');
 const volumeIcon = ({ muted, volume }) => muted || !volume ? MONO.vol0 : volume < 40 ? MONO.vol1 : MONO.vol2;
 
 export class Desktop {
-  constructor(root, onEvent) {
+  constructor(root, onEvent, soundEnabled = () => true) {
+    this.soundEnabled = soundEnabled;
     this.root = root;
     this.emitRaw = onEvent;
     this.fs = new VFS();

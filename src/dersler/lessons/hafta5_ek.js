@@ -228,7 +228,7 @@ export const oyunlar = {
   summary: [
     ['Mayın Tarlası: sol tık', 'Kareyi açar; rakam, çevresindeki mayın sayısıdır'],
     ['Mayın Tarlası: sağ tık', 'Mayın olduğunu düşündüğünüz kareye bayrak'],
-    ['Kart Dizme', 'Kartları sürükleyerek sıraya dizin'],
+    ['Kart Dizme', 'Bir büyük veya bir küçük kartı seçerek seri yapın'],
     ['Görev çubuğu / Alt + Tab', 'Oyunlar arasında geçiş'],
   ],
   steps: [
@@ -272,15 +272,12 @@ export const oyunlar = {
       on: (ev) => ev.type === 'app-open' && ev.app === 'kartlar',
     },
     {
-      title: 'Kartları dizin',
-      html: '<p>Kartları tutup <b>sırayla</b> yerlerine sürükleyin.</p>',
-      mouse: '🖱 Tut, taşı, bırak',
+      title: 'Kart Zinciri',
+      html: '<p>Üstteki sayıdan <b>bir büyük ya da bir küçük</b> karta tıklayın. Örneğin 5 ile başladıysanız 4 veya 6 seçebilirsiniz.</p><p>Seri uzadıkça puan artar. Hamle kalmazsa istediğiniz karttan devam edin. Hedef 12 kartı toplamak!</p><p>Yeni bir tur için üstteki menüden <b>Gizemli</b> veya <b>Usta</b> masasını seçin. Kapalı kartların üzerindeki sayı, kaç hamle sonra açılacaklarını gösterir.</p>',
+      hint: 'Farklı bir yol denemek için Geri al düğmesine basın.',
       setup: (c) => c.d.ensure('kartlar'),
-      on: (ev, c) => {
-        if (ev.type === 'card-drop' && !ev.ok && !ev.none) c.note('Bu kart oraya gelmiyor; sırayı kontrol edin.');
-        return ev.type === 'cards-done';
-      },
-      done: 'Sürükle-bırak artık parmaklarınızda!',
+      on: (ev) => ev.type === 'cards-done',
+      done: 'Masayı temizlediniz!',
     },
     {
       title: 'Mayın Tarlası\'na dönün',

@@ -85,7 +85,7 @@ export const APPS = {
   hedef: { name: 'Hedef Oyunu', icon: APP_ICONS.hedef, w: 0.84, h: 0.88, keywords: ['oyun', 'fare'], create: hedef },
   mayin: { name: 'Mayın Tarlası', icon: APP_ICONS.mayin, w: 0.46, h: 0.86, keywords: ['oyun', 'mayın'], create: mayin },
   kartlar: { name: 'Kart Dizme', icon: APP_ICONS.kartlar, w: 0.8, h: 0.8, keywords: ['oyun', 'kart', 'solitaire'], create: kartlar },
-  esleme: { name: 'Simge Eşleştirme', icon: APP_ICONS.esleme, w: 0.72, h: 0.88, keywords: ['oyun', 'simge', 'eşleştirme', 'hafıza'], create: esleme },
+  esleme: { name: 'Balon Şenliği', icon: APP_ICONS.esleme, w: 0.72, h: 0.88, keywords: ['oyun', 'balon', 'patlat', 'simge', 'eşleştirme', 'hafıza'], create: esleme },
 };
 
 export const START_APPS = ['notepad', 'calc', 'paint', 'explorer', 'settings', 'browser', 'mail', 'word', 'sheet', 'slides', 'store', 'bulut', 'taskmgr', 'snip', 'photos', 'music', 'mayin', 'hedef', 'kartlar', 'viewer', 'takvim', 'hava', 'notlar', 'kayit', 'saat', 'guvenlik', 'osk'];

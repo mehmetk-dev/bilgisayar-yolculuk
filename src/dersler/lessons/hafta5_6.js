@@ -99,13 +99,13 @@ export const masaustu = {
       on: (ev, c) => ev.type === 'win-close' && !c.d.wins.length,
     },
     {
-      title: 'Oyun molası: Simge Eşleştirme',
-      html: '<p>Ders bitmeden küçük bir mola: <b>Simge Eşleştirme</b> oyunu açıldı. Her turda iki kart açın; program <b>simgesi</b>yle <b>adını</b> eşleştirin. Bütün çiftleri bulunca adım tamamlanır.</p><p class="mut">Takılırsanız <b>💡 İpucu</b> düğmesine basın: bir çifti kısaca gösterir. Bu oyunu daha sonra da oynayabilirsiniz: Başlat\'ta <b>"eşleştirme"</b> yazıp aratın.</p>',
-      hint: 'Açtığınız kartların yerini aklınızda tutun; eşleşmeyen çift yaklaşık bir saniye sonra kapanır.',
+      title: 'Oyun molası: Balon Şenliği',
+      html: '<p>Yan yana veya alt alta duran <b>aynı şekilli</b> balonlardan birine tıklayın. En az iki balon birlikte patlar. Grup büyüdükçe puanınız artar.</p><p>12 hamlede hedefi yakalarsanız yeni bölüm açılır. Tur bitince derse devam edebilirsiniz. Tekrar oynamak için Başlat menüsünde <b>balon</b> aratabilirsiniz.</p>',
+      hint: '4 normal balon bomba, 5 roket, 6 veya fazlası gökkuşağı verir. Bomba çevresini, roket satırını, gökkuşağı kendi rengini temizler. Birini diğeriyle patlatırsanız puanınız katlanır!',
       setup: (c) => { desktopReady(c); maxed(c, 'esleme'); },
       leave: (c) => c.d.closeAll(),
       on: (ev) => ev.type === 'esleme-done',
-      done: 'Bütün çiftleri eşleştirdiniz! Simgeleri tanımak, gerçek bilgisayarda da programları daha hızlı bulmanızı sağlar.',
+      done: 'Tur tamamlandı! İsterseniz yeni bir tur oynayın veya derse devam edin.',
     },
     {
       title: 'Gerçek bilgisayarda: ⊞ Windows tuşu',
