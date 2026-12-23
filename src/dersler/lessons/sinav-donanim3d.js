@@ -1093,7 +1093,13 @@ function buildPortMesh(name) {
     add(core, arrayGeo(G.box(0.08, 0.04, 0.16), [...Array(7)].map((_, i) => [-0.46 + i * 0.135, 0.04, 0.1])), M.gold);
   }
   if (core) {
-    core.scale.setScalar(2.2);
+    // Soketlerin iç yüzeyi metal kalkanın önünde kalsın.
+    const size = name === 'Ethernet' ? 1.94 : 2.2;
+    core.scale.setScalar(size);
+    if (name === 'HDMI' || name === 'USB-A' || name === 'Ethernet') {
+      core.scale.z = 0.5;
+      core.position.z = name === 'Ethernet' ? 0.76 : 0.5;
+    }
     g.add(core);
   }
   return g;
@@ -1149,7 +1155,7 @@ function buildCasePanelScene(root, device, correctPort, options) {
   });
   add(pcCase, G.rbox(22.6, 6.7, 0.26, 0.22), M.anodizedBlack, [0, 10.6, 0.04]);
   add(pcCase, G.rbox(21.6, 5.9, 0.18, 0.14), shieldMat, [0, 10.6, 0.16]);
-  for (const sx of [-10.3, 0, 10.3]) for (const sy of [-2.45, 2.45]) {
+  for (const sx of [-10.3, 10.3]) for (const sy of [-2.45, 2.45]) {
     add(pcCase, G.cyl(0.2, 0.2, 0.14, 12), M.nickel, [sx, 10.6 + sy, 0.28], [PI / 2, 0, 0]);
   }
 
@@ -1336,9 +1342,9 @@ function buildCasePanelScene(root, device, correctPort, options) {
 
   return {
     slots,
-    cameraPos: new THREE.Vector3(2.4, 13.6, 26.5),
-    cameraTarget: new THREE.Vector3(2.0, 8.2, -2.2),
-    zoomPos: new THREE.Vector3(-3.0, 11.4, 8.8),
+    cameraPos: new THREE.Vector3(2.5, 14.6, 33.0),
+    cameraTarget: new THREE.Vector3(2.0, 9.2, -2.2),
+    zoomPos: new THREE.Vector3(-3.0, 11.4, 12.5),
     zoomTarget: new THREE.Vector3(-3.0, 10.6, -8.5),
     onStateChange(chosen, progress, time) {
       // Kasa arkasındaki 120 mm egzoz fanı sürekli döner
@@ -2015,6 +2021,8 @@ export function hardware3DTask(title, [device, port], options) {
           renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
           renderer.setSize(w, h, false);
           camera.aspect = w / h;
+          // Dar ekranda da üç port yakın planda kadraja sığsın.
+          if (!isSoft && !isBoard) camera.zoom = Math.min(1, camera.aspect / 1.6);
           camera.updateProjectionMatrix();
         };
         resize();
