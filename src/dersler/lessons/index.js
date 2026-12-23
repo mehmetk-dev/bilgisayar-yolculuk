@@ -1,3 +1,7 @@
+import { epostaParkur } from './sinav-hafta9.js';
+import { parkur10 as dilekceParkur } from './sinav-hafta10.js';
+import { parkur11 as tabloParkur } from './sinav-hafta11.js';
+import { gunlukParkur } from './sinav-hafta13.js';
 import {groupOffice} from './ofis.js';
 // Derslerin haftalara göre listesi (20 haftalık program)
 import { wordPratik, excelPratik, sunuPratik } from './office-pratik.js';
@@ -13,8 +17,8 @@ import { bluetooth, hesapPin } from './bluetooth.js';
 import { bakimGuvenlik } from './bakimguvenlik.js';
 import { medya } from './medya.js';
 import { epostaIletme, sifreSifirla } from './eposta3.js';
-import { apartmanDuyuru, sayfaDuzeni, tabloInce, simgeSekil, dilekceParkur, mebProva } from './kelime2.js';
-import { hucreInce, doldurDondur, calismaSayfalari, excelYazdir, tabloParkur, excelBicim } from './excel2.js';
+import { apartmanDuyuru, sayfaDuzeni, tabloInce, simgeSekil, mebProva } from './kelime2.js';
+import { hucreInce, doldurDondur, calismaSayfalari, excelYazdir, excelBicim } from './excel2.js';
 import { slaytDuzen, smartArt, animasyon, anıAlbumu } from './sunu2.js';
 import { pdfCalis, whatsappWeb } from './gunluk2.js';
 import { eNabiz, ilanTuzak, eHizmetParkur } from './hizmet.js';
@@ -25,7 +29,7 @@ import { kayipDosya } from './kayipdosya.js';
 import { ingilizce } from './ingilizce.js';
 import { internetKesildi } from './internetkesildi.js';
 import { epostaTemizlik } from './epostatemizlik.js';
-import { epostaParkur, gunlukParkur, guvenlikParkur } from './parkurlar.js';
+import { guvenlikParkur } from './parkurlar.js';
 import { yedekleme, ikiAdim, sosyalMedya } from './bilgiguvenligi.js';
 import { belgeGonder } from './belgegonder.js';
 import { officeYoksa } from './officeyoksa.js';

@@ -57,6 +57,59 @@ export async function runLessons({ page, wait, errors }) {
         cancelable: true,
       }),
     );
+  if (process.argv.includes('--hafta9-13')) {
+    for (const no of [9,10,11,12,13]) {
+      await test('Hafta ' + no, async () => {
+        await go('uygulama-' + no);
+        for (let i=1; i<D.lesson.steps.length-1; i++) {
+          D.showStep(i);
+          await wait(20);
+          assert.equal(D.idx,i);
+          assert(!D.done,D.lesson.steps[i].title);
+          if(no===12 && D.lesson.steps[i].title==='Kontenjan tablosu'){
+            click('.pp-th[data-i="1"]');
+            click('[data-table="2x3"]');
+            const cells=qa('.pp-slide .pp-tc');
+            const values=[...D.lesson.steps[i].html.matchAll(/<b>(.*?)<\/b>/g)].map(m=>m[1]);
+            assert.equal(cells.length,6);
+            values.forEach((value,k)=>{
+              cells[k].textContent=value;
+              cells[k].dispatchEvent(new w.Event('input',{bubbles:true}));
+              assert.equal(D.done,k===5);
+            });
+          }
+          if(no===12 && D.lesson.steps[i].title==='Başvuruları karşılaştırın'){
+            click('.pp-th[data-i="1"]');
+            click('[data-chart="bar"]');
+            const total=D.lesson.steps[i].html.match(/Sabah <b>(\d+)/)[1];
+            const inputs=qa('.pp-cdata tbody input');
+            ['Sabah',total,'Öğle','10','Akşam','8','',''].forEach((value,k)=>{
+              inputs[k].value=value;
+              inputs[k].dispatchEvent(new w.Event('input',{bubbles:true}));
+            });
+            assert(D.done,'Sütun grafiği');
+          }
+          if(no===12 && D.lesson.steps[i].review==='smartart'){
+            click('.pp-th[data-i="1"]');
+            click('[data-art="surec"]');
+            assert(D.done,'SmartArt');
+          }
+        }
+        await go(['eposta','dilekce','tablo','sunu','gunluk'][no-9]+'-parkur');
+        await next();
+        assert.equal(D.idx,1);
+        await go('test'+no);
+        for(let i=1;i<D.lesson.steps.length-1;i++){
+          D.showStep(i);
+          assert(q('#scene button'), D.lesson.steps[i].title);
+        }
+      });
+    }
+    pc.close();
+    assert.equal(errors.length,0);
+    assert.equal(failures,0);
+    return;
+  }
   await test('browser', async () => {
     await go('tarayicilar');
     const act = (a) => click('[data-web="' + a + '"]'),

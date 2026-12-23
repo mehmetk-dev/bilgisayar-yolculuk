@@ -1,3 +1,8 @@
+import { TOPICS_9, practical9 } from './sinav-hafta9.js';
+import { TOPICS_10, practical10 } from './sinav-hafta10.js';
+import { TOPICS_11, practical11 } from './sinav-hafta11.js';
+import { TOPICS_12, practical12 } from './sinav-hafta12.js';
+import { TOPICS_13, practical13 } from './sinav-hafta13.js';
 import { customerSteps, announcementSteps } from './sinav-yazi.js';
 import { hardware3DTask } from './sinav-donanim3d.js';
 import { TOPICS_6, practical6 } from './sinav-hafta6.js';
@@ -5,7 +10,6 @@ import { TOPICS_7, practical7 } from './sinav-hafta7.js';
 import { TOPICS_8, practical8 } from './sinav-hafta8.js';
 import { desktopReady, put } from './common.js';
 import { task, field, select, pdf, poster } from './atolye.js';
-import { BELEDIYE_HOST } from '../apps/siteler-belge.js';
 import { BANKA_HOST, BANKA_SIFRE, FATURA_BANKA } from '../apps/siteler-banka.js';
 import { KURS_TC } from '../apps/siteler-gunluk.js';
 import { CANVA_HOST } from '../apps/siteler-canva.js';
@@ -19,10 +23,6 @@ const event = (type, match = () => true) => (e,c) => e.type === type && match(e,
 const state = check => (_,c) => check(c);
 const open = app => c => c.d.ensure(app);
 const cell = (c,key) => c.d.find('sheet')?.api?.cell(key) || {};
-const wordInfo = c => c.d.find('word')?.api?.info();
-const word = c => wordInfo(c)?.blocks || [];
-const deckInfo = c => c.d.find('slides')?.api?.info();
-const slides = c => deckInfo(c)?.slides || [];
 const formula = (c,key,total,refs) => {
   const {raw,value} = cell(c,key);
   const f=String(raw).toUpperCase().replace(/[\s$]/g,'');
@@ -40,7 +40,6 @@ const move = side => action('Pencereyi taşıma','Dosya Gezgini penceresini beli
 const namedFolder = (c,name) => c.d.fs.children('docs').find(n=>n.type==='folder'&&lower(n.name)===lower(name));
 const create = name => action('Klasör oluşturma','Belgeler içinde <b>'+name+'</b> adlı bir klasör oluşturun.',
   'Dosya Gezgini → Belgeler → Yeni → Klasör.',state(c=>!!namedFolder(c,name)));
-const titleOf = (c,i,t) => lower(slides(c)[i]?.title)===lower(t);
 const calculate = (a,b) => action('Hesaplama',`Hesap Makinesi’nde <b>${a} + ${b}</b> işlemini yapın.`,
   'C ile temizleyin. İki sayıyı aralarına + koyarak girin ve = düğmesine basın.',event('calc-result',(e,c)=>{
     if(e.value===a+b && +e.a===a && +e.b===b) return true;
@@ -54,7 +53,6 @@ function practical(no,seed) {
   const side=pick('sağa','sola');
   const day=pick('Salı','Cuma','Pazar'), hour=['11.00','14.30','16.00'][Math.floor(seed/3)%3];
   const topic=pick('Kitap','Çiçek','Kahve');
-  const photo='portre-'+n+'.jpg';
   const amount=pick(25,35,45);
   const desktop = (name,steps,setup) => ({name,steps,setup,stage:'desktop'});
   const scene = (name,steps) => ({name,steps,stage:'scene'});
@@ -261,135 +259,11 @@ function practical(no,seed) {
     case 6: return practical6(seed);
     case 7: return practical7(seed);
     case 8: return practical8(seed);
-    case 9: return desktop('E-postayı ekle yanıtlayın',[
-      action('Gelen ileti','E-posta uygulamasında Bilgisayar Hocası’nın “Bu haftaki ders” iletisini açın.','Gelen Kutusu’nda göndereni arayın.',event('mail-open',e=>e.key==='hoca')),
-      action('Yanıt hazırlama','Bu iletiye yanıt vermek için yazma alanını açın.','İletiyi açın ve Yanıtla düğmesini kullanın.',event('mail-compose',e=>e.reply)),
-      action('Doğru eki gönderme',`Hocanın iletisine yanıt olarak <b>Kayıt ${n}</b> yazın. Belgeler’den <b>liste-${n}.txt</b> dosyasını ekleyip gönderin.`,'Dosya ekle → Belgeler. Yanlış gönderirseniz özgün iletiyi açıp tekrar yanıtlayın.',event('mail-send',(e,c)=>{
-        if(e.replyKey==='hoca'&&lower(e.body).trim().split('\n')[0].trim()==='kayıt '+n&&e.attachments.length===1&&e.attachments[0]==='liste-'+n+'.txt')return true;
-        c.warn('İlk satırı, ek dosyasını ve doğru iletiye yanıt verdiğinizi kontrol edin.');
-      }))
-    ],c=>{put(c,'docs','liste-'+n+'.txt','file','Kayıt '+n);put(c,'docs','eski-liste.txt');});
-    case 10: {
-      const docName = `etkinlik-${n}.docx`;
-      const docTitle = `${topic} Günü Duyurusu`;
-      const docHtml = `<p>${docTitle}</p>
-<p>Halk Eğitim Merkezi bünyesinde ${day} günü saat ${hour} itibarıyla ${n} kişilik salonda ${lower(topic)} etkinliği düzenlenecektir. Katılım ücretsiz olup tüm kursiyerlerimiz davetlidir.</p>
-<p>Etkinlik süresince aşağıdaki oturum planı uygulanacaktır. Katılımcıların başlangıç saatinden on beş dakika önce salonda bulunmaları rica olunur.</p>
-<table class="wd-t"><tr><td>Oturum</td><td>Saat</td><td>Salon</td></tr><tr><td>Açılış</td><td>${hour}</td><td>Salon ${n}</td></tr><tr><td>Atölye</td><td>15.00</td><td>Salon ${n}</td></tr></table>`;
-      const near = (x, y) => Math.abs((x || 0) - y) < 0.06;
-      const opened = c => { const d = wordInfo(c); return d?.folder === 'docs' && lower(d.fileName) === lower(docName); };
-      const headingOk = c => {
-        const h = word(c).find(x => lower(x.text) === lower(docTitle));
-        const szOk = h?.sizes?.length ? h.sizes.every(s => near(s, 14)) : h?.size === 14;
-        return !!(h && h.bold && h.align === 'center' && szOk);
-      };
-      const bodyOk = c => {
-        const blks = word(c);
-        const p1 = blks.find(x => lower(x.text).includes('düzenlenecektir'));
-        const p2 = blks.find(x => lower(x.text).includes('rica olunur'));
-        return !!(p1 && p2 && [p1, p2].every(p => p.align === 'justify' && near(p.lh, 1.5)));
-      };
-      const listOk = c => word(c).some(x => (x.tag === 'UL' || x.tag === 'OL') && (x.items || []).filter(s => s.trim()).length >= 2);
-      const tableOk = c => !!wordInfo(c)?.table?.headShade;
-      const pageOk = c => {
-        const d = wordInfo(c);
-        const l = d?.layout;
-        const mgOk = l?.margin === 'normal' || (l?.margin === 'ozel' && ['top', 'bottom', 'left', 'right'].every(k => near(l.mg?.[k], 2.5)));
-        return !!(mgOk && d?.pageNum);
-      };
-      return desktop('Word ile resmî duyuru ve çizelge', [
-        action('Belgeyi açma', `Belgeler klasöründeki <b>${docName}</b> belgesini Kelime İşlemci’de açın.`, 'Dosya Gezgini → Belgeler → dosyaya çift tıklayın. Ya da Kelime İşlemci → Dosya → Aç.', state(opened)),
-        action('Başlık biçimlendirme', `İlk satırdaki <b>${docTitle}</b> başlığını <b>kalın</b>, <b>ortalı</b> ve <b>14 punto</b> yapın.`, 'Başlığı seçin; Giriş sekmesinden Kalın (Ctrl + B), Ortala (Ctrl + E) ve yazı tipi boyutunu 14 yapın.', state(headingOk)),
-        action('Paragraf düzeni', 'İki gövde paragrafını <b>iki yana yaslayın</b> ve <b>1,5 satır aralığı</b> verin.', 'İki paragrafı seçip Giriş → İki Yana Yasla (Ctrl + J) ve Satır Aralığı → 1,5 seçin.', state(bodyOk)),
-        action('Madde listesi', 'Belgeye en az <b>2 maddelik</b> bir <b>madde işaretli veya numaralı liste</b> ekleyin (ör. Kimlik, Kalem).', 'Yeni bir satıra geçip Giriş → Madde İşaretleri veya Numaralandırma düğmesine basın; her maddeden sonra Enter.', state(listOk)),
-        action('Tablo başlığı', 'Belgedeki tablonun <b>ilk satırındaki</b> (Oturum, Saat, Salon) tüm hücreleri <b>gölgelendirin</b>.', 'Tablonun ilk satırındaki üç hücreyi seçip Tablo Tasarımı → Gölgelendirme menüsünden bir renk seçin.', state(tableOk)),
-        action('Sayfa düzeni ve numara', 'Kenar boşluklarını <b>Normal (2,5 cm)</b> yapın ve sayfanın altına <b>sayfa numarası</b> ekleyin.', 'Düzen → Kenar Boşlukları → Normal. Ardından Ekle → Sayfa Numarası → Sayfanın Altı.', state(pageOk)),
-        save('doc-save', 'duyuru-' + n, 'docx', headingOk),
-        action('PDF kopyası', `Düzenlenen belgeyi <b>duyuru-${n}.pdf</b> adıyla <b>PDF</b> olarak kaydedin.`, 'Dosya → PDF olarak kaydet.', event('doc-pdf', (e, c) => file('duyuru-' + n, 'pdf')(e) && headingOk(c)))
-      ], c => { put(c, 'docs', docName, 'file', { html: docHtml, layout: { margin: 'dar' } }); });
-    }
-    case 11: {
-      const sheetName = `satis-${n}.xlsx`;
-      const qty = [10, 4, 2, 5];
-      const price = [amount + 30, 25, 300 + (seed % 5) * 10, 20 + (seed % 4) * 5];
-      const tots = qty.map((q, i) => q * price[i]);
-      const grand = tots.reduce((s, v) => s + v, 0);
-      const avg = grand / tots.length;
-      const seedCells = {
-        A1: 'Ürün', B1: 'Adet', C1: 'Birim Fiyat', D1: 'Tutar', E1: 'Durum',
-        A2: 'Defter', B2: String(qty[0]), C2: String(price[0]),
-        A3: 'Kalem', B3: String(qty[1]), C3: String(price[1]),
-        A4: 'Çanta', B4: String(qty[2]), C4: String(price[2]),
-        A5: 'Dosya', B5: String(qty[3]), C5: String(price[3]),
-        A6: 'Genel Toplam', A7: 'Ortalama'
-      };
-      const opened = c => lower(cell(c, 'A1').raw) === 'ürün' && cell(c, 'B2').value === qty[0] && cell(c, 'C2').value === price[0];
-      const rowsOk = c => tots.every((t, i) => formula(c, 'D' + (i + 2), t, ['B' + (i + 2), 'C' + (i + 2)]));
-      const sumOk = c => {
-        const { raw, value } = cell(c, 'D6');
-        const expr = String(raw).toLocaleUpperCase('tr').replace(/[\s$]/g, '');
-        if (value !== grand || !expr.startsWith('=')) return false;
-        if (expr === '=TOPLA(D2:D5)') return true;
-        return ['D2', 'D3', 'D4', 'D5'].every(r => expr.includes(r));
-      };
-      const avgOk = c => {
-        const { raw, value } = cell(c, 'D7');
-        const expr = String(raw).toLocaleUpperCase('tr').replace(/[\s$]/g, '');
-        return typeof value === 'number' && Math.abs(value - avg) < 0.01 && expr.startsWith('=') && expr.includes('ORTALAMA(') && expr.includes('D2') && expr.includes('D5');
-      };
-      const ifOk = c => tots.every((t, i) => {
-        const r = i + 2;
-        const { raw, value } = cell(c, 'E' + r);
-        const expr = String(raw).toLocaleUpperCase('tr').replace(/[\s$]/g, '');
-        return expr.startsWith('=') && expr.includes('EĞER(') && expr.includes('D' + r) && lower(value) === (t >= 500 ? 'yüksek' : 'normal');
-      });
-      const fmtOk = c => ['A1', 'B1', 'C1', 'D1', 'E1'].every(a => cell(c, a).bold) && [2, 3, 4, 5, 6, 7].every(r => cell(c, 'D' + r).f === 'tl');
-      const chartOk = c => !!c.d.find('sheet')?.api?.chart;
-      return desktop('Satış ve bütçe tablosu analizi', [
-        action('Tabloyu açma', `Belgeler klasöründeki <b>${sheetName}</b> dosyasını Hesap Tablosu’nda açın.`, 'Dosya Gezgini → Belgeler → dosyaya çift tıklayın. Ya da Hesap Tablosu → Dosya → Aç.', (e, c) => opened(c) || (e.type === 'xl-open' && lower(e.name) === lower(sheetName))),
-        action('Tutar formülü', '<b>D2:D5</b> hücrelerinde her ürün için <b>Adet × Birim Fiyat</b> tutarını formülle hesaplayın.', 'D2 hücresine =B2*C2 yazıp Enter’a basın; sonra D5’e kadar aşağı doldurun.', state(rowsOk)),
-        action('Genel toplam', '<b>D6</b> hücresinde dört ürünün toplam tutarını <b>TOPLA</b> formülüyle hesaplayın.', 'D6’ya =TOPLA(D2:D5) yazın ya da ∑ Otomatik Toplam düğmesini kullanın.', state(sumOk)),
-        action('Ortalama tutar', '<b>D7</b> hücresinde dört ürünün ortalama tutarını <b>ORTALAMA</b> formülüyle hesaplayın.', 'D7 hücresine =ORTALAMA(D2:D5) yazıp Enter’a basın.', state(avgOk)),
-        action('Koşullu değerlendirme', '<b>E2:E5</b> hücrelerinde tutarı <b>500 ve üzeri</b> olanlar için <b>"Yüksek"</b>, diğerleri için <b>"Normal"</b> yazdıran <b>EĞER</b> formülünü kurun.', 'E2’ye =EĞER(D2>=500;"Yüksek";"Normal") yazıp Enter’a basın; sonra E5’e kadar aşağı doldurun.', state(ifOk)),
-        action('Başlık ve para biçimi', 'Başlık satırını (<b>A1:E1</b>) <b>kalın</b> yapın ve tutarları (<b>D2:D7</b>) <b>TL para birimi</b> biçimine çevirin.', 'A1:E1’i seçip Kalın (Ctrl + B) yapın. D2:D7’yi seçip ₺ Para Birimi düğmesine basın.', state(fmtOk)),
-        action('Grafik ekleme', 'Tablodaki verileri görselleştirmek için bir <b>grafik</b> (sütun, çizgi veya pasta) ekleyin.', 'Ürün ve tutar hücrelerini seçip araç çubuğundan Sütun grafiği düğmesine basın.', state(chartOk)),
-        save('xl-save', 'rapor-' + n, 'xlsx', c => rowsOk(c) && sumOk(c))
-      ], c => { put(c, 'docs', sheetName, 'file', { cells: seedCells, fmt: {}, colW: { 0: 14, 1: 8, 2: 12, 3: 12, 4: 12 } }); });
-    }
-    case 12: {
-      const picName = `etkinlik-${n}.jpg`;
-      const titles = [topic + ' Günü', 'Program', 'Etkinlik Alanı', 'Salon ' + n];
-      const subText = day + ' ' + hour;
-      const deckCore = c => {
-        const d = deckInfo(c);
-        return !!(d && d.slides.length === 4 && d.theme && d.theme !== 'beyaz' && titles.every((t, i) => lower(d.slides[i].title) === lower(t)));
-      };
-      const themeNumOk = c => {
-        const d = deckInfo(c);
-        return !!(d && d.theme && d.theme !== 'beyaz' && (d.slideNum || d.hf?.num));
-      };
-      const fxOk = c => {
-        const s = slides(c);
-        return s.length === 4 && s.every(x => x.trans && x.trans !== 'none') && s.some(x => (x.anim && x.anim !== 'none') || (x.anims && x.anims.length > 0));
-      };
-      return desktop('Dört slaytlık tanıtım sunusu', [
-        action('Kapak slaytı', `Sunu’da ilk slaydın başlığını <b>${titles[0]}</b>, alt başlığını <b>${subText}</b> yapın.`, 'İlk slayttaki başlık ve alt başlık kutularına tıklayıp yazın.', state(c => titleOf(c, 0, titles[0]) && lower(slides(c)[0]?.sub) === lower(subText))),
-        action('İçerik slaytı', `<b>Başlık ve içerik</b> düzeninde ikinci slayt ekleyin; başlığı <b>${titles[1]}</b> olsun ve altına en az <b>3 madde</b> yazın.`, 'Giriş → Yeni Slayt → Başlık ve içerik. Her maddeden sonra Enter’a basın.', state(c => titleOf(c, 1, titles[1]) && (slides(c)[1]?.items?.length || 0) >= 3)),
-        action('Resimli slayt', `Üçüncü slayt ekleyin; başlığı <b>${titles[2]}</b> olsun ve Resimler klasöründeki <b>${picName}</b> resmini bu slayda ekleyin.`, `Giriş → Yeni Slayt. Ardından Ekle → Resim → ${picName} → Aç.`, state(c => titleOf(c, 2, titles[2]) && !!slides(c)[2]?.img)),
-        action('Kapanış slaytı', `Dördüncü slayt ekleyin; başlığı <b>${titles[3]}</b> olsun. Sunuda toplam <b>4 slayt</b> bulunmalı.`, 'Soldan 3. slayda tıklayın, Giriş → Yeni Slayt ile dördüncü slaytı ekleyin.', state(c => slides(c).length === 4 && titleOf(c, 3, titles[3]))),
-        action('Tema ve slayt numarası', 'Beyaz dışında bir <b>tasarım teması</b> seçin ve slaytlara <b>slayt numarası</b> ekleyin.', 'Tasarım sekmesinden bir tema seçin. Ardından Ekle → Slayt Numarası (veya Üstbilgi ve Altbilgi) ile numaraları açın.', state(themeNumOk)),
-        action('Geçiş ve animasyon', '<b>Tüm slaytlara</b> bir <b>geçiş efekti</b> uygulayın ve en az bir slayda <b>animasyon</b> ekleyin.', 'Geçişler → bir efekt seçip Tümüne Uygula. Sonra Animasyonlar sekmesinden bir nesneye/slayda efekt verin.', state(fxOk)),
-        save('ppt-save', 'program-' + n, 'pptx', deckCore),
-        action('Gösteri', 'Dört slaytı baştan sona <b>slayt gösterisi</b> olarak izleyip son slaytta çıkın.', 'F5 ile gösteriyi başlatın, sağ ok ile ilerleyin ve son slaytta Esc kullanın.', event('ppt-show-exit', (e, c) =>
-          e.from === 0 && !e.rehearse && e.allSeen && (e.finished || e.at === 3) && deckCore(c)))
-      ], c => { put(c, 'pictures', picName, 'file', { emoji: '🏛️', bg: ['#ffe0b2', '#90caf9'] }); });
-    }
-    case 13: return desktop('Başvuru fotoğrafı hazırlayın',[
-      action('Fotoğrafı açma',`Paint içinde Resimler’den <b>${photo}</b> dosyasını açın.`,'Paint → Dosya → Aç.',event('open',(e,c)=>e.name===photo&&c.d.active?.app==='paint')),
-      action('Orantılı küçültme','Fotoğrafın oranını koruyarak 800 × 600 piksele küçültün.','Yeniden boyutlandır → yüzde 50. En boy oranını koruyun.',event('paint-resize',e=>e.w===800&&e.h===600&&e.keep)),
-      action('Yeni kopya',`800 × 600 boyutundaki resmi <b>aday-${n}</b> adıyla kaydedin.`,'Farklı Kaydet → PNG veya JPEG.',event('save',e=>e.w===800&&e.h===600&&[file('aday-'+n,'png'),file('aday-'+n,'jpg')].some(f=>f(e)))),
-      action('Yol tarifi','Haritalar uygulamasında (harita.ornek.com) <b>Kültür Merkezi</b> için <b>toplu taşıma</b> yol tarifi alın.','Tarayıcıda harita.ornek.com adresine gidin, Nereye kutusuna Kültür Merkezi yazıp Toplu taşıma seçin.',event('map-route',e=>e.to==='kultur'&&e.mode==='bus'))
-    ],c=>put(c,'pictures',photo,'file',{emoji:'👤',bg:['#c8e6c9','#bbdefb'],w:1600,h:1200}));
+    case 9: return practical9(seed);
+    case 10: return practical10(seed);
+    case 11: return practical11(seed);
+    case 12: return practical12(seed);
+    case 13: return practical13(seed);
     case 14: {
       const f=FATURA_BANKA;
       return desktop('Randevu ve fatura işlemleri',[
@@ -477,11 +351,8 @@ const topics = {
   1:'fare2 pencereler pencereler surukle pencereler fare2 pencereler ackapa',
   2:'klavye isaretler klavye rakamlar isaretler', 3:'secme secme kisayol-yarisi kopya-oyun notdefteri', 4:'portlar portlar portlar portlar parcalar parcalar portlar portlar donanim donanim',
   5:'masaustu hesap-makinesi yan-yana donatilar donatilar takvim-randevu masaustu gorev gorev-ayrinti gorev masaustu', 6:TOPICS_6,
-  7:TOPICS_7, 8:TOPICS_8, 9:'eposta eposta-iletme eposta',
-  10:'dilekce dilekce belge-duzen apartman-duyuru tablo-ince sayfa-duzeni dilekce belge-gonder',
-  11:'hesap1 hesap2 hesap1 hesap3 hesap4 excel-bicim hesap3 hesap1',
-  12:'sunu slayt-duzen sunu slayt-duzen sunu-kurallar animasyon sunu sunu-ani',
-  13:'foto-boyut foto-boyut foto-boyut harita', 14:'randevu randevu fatura-ode fatura-ode',
+  7:TOPICS_7, 8:TOPICS_8, 9:TOPICS_9, 10:TOPICS_10, 11:TOPICS_11, 12:TOPICS_12, 13:TOPICS_13,
+  14:'randevu randevu fatura-ode fatura-ode',
   15:'kisisel-veri sosyal-medya-guvenlik sosyal-medya-guvenlik',
   16:'canva-giris canva-giris canva-giris canva-afis',
   17:'yapay-zeka yz-excel-kontrol yz-excel-kontrol yz-excel-kontrol',
@@ -495,12 +366,13 @@ export function examFor(no) {
   const {name,stage}=practical(no,0);
   const exam={
     id:'uygulama-'+no, icon:'🎯', title:'Uygulama sınavı · '+name, stage, exam:true,
-    desc:'Bağımsız görevler · Süre sınırı yok · Başarı puanı 70/100', minutes:[5,6,7,8,10,11,12].includes(no)?25:15,
+    desc:'Bağımsız görevler · Süre sınırı yok · Başarı puanı 70/100', minutes:no>=9 && no<=13 ? 40 : [5,6,7,8].includes(no)?25:15,
     restartOnResume:stage==='desktop',
     prepare(seed){
       const {steps,setup}=practical(no,seed);
       exam.setup=setup;
       const intro=`<p>${steps.length} görev var. İşlemleri alıştırma alanında yapın. Sonuçlar otomatik kontrol edilir.</p>
+        ${[10,11,12].includes(no) ? '<p>Her görev için ayrı bir taslak açılır. Yalnızca istenen işlemi yapın. Kaydetmeniz gerektiğinde görevde belirtilir.</p>' : ''}
         <p>İpucu açarsanız o görevin puanının %80’ini alabilirsiniz. Geçtiğiniz görev 0 puandır. Geri dönüş yoktur. 70 puanla başarılı olursunuz.</p>
         <p>Süre sınırı yok. ${stage==='desktop'?'Masaüstü sıfırlandığı için sınavı tek oturumda bitirin.':''}</p>`;
       exam.steps=[{title:name,html:intro,setup:stage==='desktop'?c=>{desktopReady(c);c.d.closeAll();}:undefined,

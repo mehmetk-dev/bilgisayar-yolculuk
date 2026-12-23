@@ -12,13 +12,14 @@ const outfile = resolve(cache, 'siteler.cjs');
 await build({ entryPoints: ['src/dersler/apps/sites.js'], bundle: true, platform: 'node', outfile, loader: { '.webp':'dataurl' } });
 const { SITES, SEARCH_HOST } = createRequire(import.meta.url)(outfile);
 const context = host => ({
-  desk: { settings: {}, now: () => new Date(2026,11,12), toast() {} },
-  loc: { host, path: '/' }, state: {}, webData: { settings:{}, cookies:[] },
+  desk: { settings: {}, fs: { children: () => [] }, now: () => new Date(2026,11,12), toast() {} },
+  loc: { host, path: '/' }, state: {}, webData: { webState:{}, settings:{}, cookies:[] },
   emit() {}, refresh() {}, perm: () => '', go(path) { this.loc.path = path; },
 });
 for (const [host,site] of Object.entries(SITES)) {
   const page = site.render('/', '', context(host));
-  assert(page.title && page.html.includes('class="wp'), host);
+  const office = ['office.com','www.office.com','microsoft365.com'].includes(host);
+  assert(page.title && page.html.includes(host === 'docs.google.com' ? 'class="eo-google eo-upload' : office ? 'class="eo-home' : 'class="wp'), host);
 }
 const search = (q, tab='all') => SITES[SEARCH_HOST].render('/search',q,{ ...context(SEARCH_HOST),state:{tabQ:q,tab} }).html;
 for (const [q,expected] of Object.entries({

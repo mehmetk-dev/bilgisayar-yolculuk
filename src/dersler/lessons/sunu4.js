@@ -189,12 +189,20 @@ const geziBaslik = (s) => s?.layout === 'title' && norm(s.title) === 'kapadokya 
 const geziFoto = (s) => s?.imgSource?.folder === 'pictures' && s.imgSource.name.toLocaleLowerCase('tr') === 'peri bacaları.jpg';
 const geziSon = (s) => s?.layout === 'only' && norm(s.title) === 'teşekkürler';
 const gecisVar = (s) => !!s.trans && s.trans !== 'none';
+const programHazir = d => d.slides[1]?.art === 'surec' && new Set(d.slides[1].items.map(norm).filter(Boolean)).size >= 3;
+const kapakHaric = d => d.slideNum && d.hf?.hideTitle;
+const fotografGiris = d => d.slides[2]?.anims?.some(a => a.t === 'img' && a.kind === 'in');
+const kayitNotu = d => norm(d.notes?.[3] || '').includes('25 ekim');
 function geziTamam(d, c) {
   const { slides } = d;
   if (slides.length !== 5 || !geziBaslik(slides[0]) || norm(slides[1].title) !== 'gezi programı'
     || slides[1].items.length < 3 || norm(slides[2].title) !== 'peri bacaları' || !geziFoto(slides[2])
     || norm(slides[3].title) !== 'ücret ve kayıt' || !geziSon(slides[4]) || !d.theme || d.theme === 'beyaz') {
     c.note('Beş slaydın sırasını, başlıklarını, 2. slaydın maddelerini, 3. slaydın fotoğrafını ve renkli temayı kontrol edin.');
+    return false;
+  }
+  if (!programHazir(d) || !kapakHaric(d) || !fotografGiris(d) || !kayitNotu(d)) {
+    c.note('Programın süreç şemasını, kapak dışındaki numaraları, fotoğrafın giriş efektini ve 4. slaydın 25 Ekim notunu kontrol edin.');
     return false;
   }
   if (!slides.every(gecisVar)) {
@@ -205,9 +213,9 @@ function geziTamam(d, c) {
 }
 
 export const sunuParkur = {
-  id: 'sunu-parkur', icon: '🏁', title: 'Sunu parkuru', minutes: 25, stage: 'desktop', parkur: true, progressVersion: 2,
+  id: 'sunu-parkur', icon: '🏁', title: 'Sunu parkuru', minutes: 40, stage: 'desktop', parkur: true, progressVersion: 3,
   restartOnResume: true,
-  desc: 'Orta seviye: yarım kalmış bir sunuyu başlık, madde, fotoğraf, tema ve geçişle tamamlayıp PDF olarak kaydetmek. Süreler tutulur.',
+  desc: 'Gezi sunusunu hazırlayın, programı şemaya dönüştürün, gösteriyi deneyin ve düzenlenebilir dosyayla PDF kopyasını teslim edin.',
   setup: (c) => {
     put(c, 'docs', GEZI_DOSYA, 'file', GEZI);
     put(c, 'pictures', 'peri bacaları.jpg', 'file', { emoji: '🏜', bg: ['#ffcc80', '#90caf9'] });
@@ -254,7 +262,32 @@ export const sunuParkur = {
       ...durum((c) => { const { slides } = info(c); return slides.length === 5 && geziSon(slides[4]); }),
     },
     {
-      title: '8. Kaydedin', html: '<p>Yeni slayda da <b>geçiş</b> verin. Sonra sunuyu <b>kaydedin</b> (aynı adla, aynı yere).</p>',
+      title: '8. Gezi akışı', html: '<p>İkinci slayttaki en az üç farklı program maddesini <b>Süreç</b> oklarıyla gösterin.</p>',
+      hint: 'Gezi programı slaydında Giriş → SmartArt’a Dönüştür → Süreç.',
+      ...durum(c => programHazir(info(c))),
+    },
+    {
+      title: '9. Sayfa takibi', html: '<p>Kapak hariç bütün slaytlarda slayt numarası görünsün.</p>',
+      hint: 'Ekle → Üst Bilgi ve Alt Bilgi. Slayt numarası ile Başlık slaydında gösterme seçeneklerini işaretleyip tümüne uygulayın.',
+      ...durum(c => kapakHaric(info(c))),
+    },
+    {
+      title: '10. Fotoğrafı öne çıkarın', html: '<p>Üçüncü slayttaki fotoğrafa bir <b>giriş animasyonu</b> verin.</p>',
+      hint: 'Fotoğrafı seçin. Animasyonlar sekmesinde Giriş grubundan Belirme’yı seçin.',
+      ...durum(c => fotografGiris(info(c))),
+    },
+    {
+      title: '11. Kayıt hatırlatması', html: '<p>Dördüncü slaydın konuşmacı notlarına son kayıt tarihi olan <b>25 Ekim</b> bilgisini ekleyin.</p>',
+      hint: 'Ücret ve kayıt slaydının altındaki Notlar alanına yazın.',
+      ...durum(c => kayitNotu(info(c))),
+    },
+    {
+      title: '12. Genel prova', html: '<p>Son slayda da geçiş verin. Gösteriyi kapaktan başlatın, beş slaydı da gösterip kapanışta çıkın.</p>',
+      hint: 'Son slayda geçiş verin. F5 ile başlayın. Animasyonları ve slaytları sağ okla ilerletin. Teşekkürler slaydında Esc’ye basın.',
+      on: (e,c) => e.type === 'ppt-show-exit' && !e.rehearse && e.from === 0 && e.allSeen && (e.finished || e.at === 4) && geziTamam(info(c),c),
+    },
+    {
+      title: '13. Kaydedin', html: '<p>Sunuyu <b>kaydedin</b> (aynı adla, aynı yere).</p>',
       hint: `${K('Ctrl', 'S')} ya da Dosya → Kaydet.`,
       on: (ev, c) => {
         if (ev.type !== 'ppt-save' && ev.type !== 'ppt-pdf') return false;
@@ -266,7 +299,7 @@ export const sunuParkur = {
       },
     },
     {
-      title: '9. PDF', html: '<p>Sunuyu <b>sanal PDF olarak</b> Belgeler\'e kaydedin.</p>',
+      title: '14. PDF', html: '<p>Sunuyu <b>sanal PDF olarak</b> Belgeler\'e kaydedin.</p>',
       hint: 'Dosya → 📤 Dışarı Aktar → 📕 PDF/XPS Belgesi Oluştur → Kaydet. (Ya da Dosya → Farklı Kaydet → Kayıt türü: PDF.)',
       on: (ev, c) => {
         if (ev.type !== 'ppt-pdf') return false;

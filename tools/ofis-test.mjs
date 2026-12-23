@@ -67,79 +67,53 @@ try {
   assert.equal(linked.slides[1].shapes[0].link,'slayt:3');
   assert.equal(linked.slides[1].shapes[1].link,'next');
   const exam=no=>visible(no).at(-2).steps;
-  // Hafta 10 (Word) uygulama sınavı doğrulaması (seed=0 → n=10, topic='Kitap')
-  const wordDoc={
-    folder:'docs', fileName:'etkinlik-10.docx', pageNum:'orta', layout:{margin:'normal'},
-    table:{headShade:true},
-    blocks:[
-      {tag:'P',text:'Kitap Günü Duyurusu',bold:true,align:'center',sizes:[14],size:14},
-      {tag:'P',text:'Halk Eğitim Merkezi bünyesinde Salı günü saat 11.00 itibarıyla 10 kişilik salonda kitap etkinliği düzenlenecektir.',align:'justify',lh:1.5},
-      {tag:'P',text:'Etkinlik süresince aşağıdaki oturum planı uygulanacaktır. Katılımcıların başlangıç saatinden on beş dakika önce salonda bulunmaları rica olunur.',align:'justify',lh:1.5},
-      {tag:'UL',text:'Kimlik\nKalem',items:['Kimlik','Kalem']},
-    ],
+  // Bağımsız görevlerin hem doğru hem de eksik teslimlerini sınayın.
+  const check=(no,title,api,event,expected=true)=>{
+    const step=exam(no).find(s=>s.title===title);
+    assert(step,title);
+    assert.equal(!!step.on(event,{d:{find:()=>({api})},warn(){}}),expected,title);
   };
-  const wCtx={d:{find:()=>({api:{info:()=>wordDoc}})}};
-  assert.equal(exam(10).length,10);
-  assert(exam(10)[1].on({},wCtx));
-  assert(exam(10)[2].on({},wCtx));
-  assert(exam(10)[3].on({},wCtx));
-  assert(exam(10)[4].on({},wCtx));
-  assert(exam(10)[5].on({},wCtx));
-  assert(exam(10)[6].on({},wCtx));
-  assert(exam(10)[7].on({type:'doc-save',name:'duyuru-10.docx'},wCtx));
-  assert(exam(10)[8].on({type:'doc-pdf',name:'duyuru-10.pdf'},wCtx));
-
-  // Hafta 11 (Excel) uygulama sınavı doğrulaması (seed=0 → n=10, amount=25)
-  const cells={
-    A1:'Ürün',B1:'Adet',C1:'Birim Fiyat',D1:'Tutar',E1:'Durum',
-    A2:'Defter',B2:10,C2:55,D2:'=B2*C2',E2:'=EĞER(D2>=500;"Yüksek";"Normal")',
-    A3:'Kalem',B3:4,C3:25,D3:'=B3*C3',E3:'=EĞER(D3>=500;"Yüksek";"Normal")',
-    A4:'Çanta',B4:2,C4:300,D4:'=B4*C4',E4:'=EĞER(D4>=500;"Yüksek";"Normal")',
-    A5:'Dosya',B5:5,C5:20,D5:'=B5*C5',E5:'=EĞER(D5>=500;"Yüksek";"Normal")',
-    D6:'=D2+100+600+100',D7:'=ORTALAMA(D2:D5)',
-  };
-  const vals={D2:550,D3:100,D4:600,D5:100,D6:1350,D7:337.5,E2:'Yüksek',E3:'Normal',E4:'Yüksek',E5:'Normal'};
-  const api={
-    chart:{range:'A1:D5'},
-    cell:a=>({raw:cells[a],value:a in vals?vals[a]:cells[a],bold:/^[A-E]1$/.test(a),f:/^D[2-7]$/.test(a)?'tl':null}),
-  };
-  const ctx={d:{find:()=>({api})}};
-  assert.equal(exam(11).length,10);
-  assert(exam(11)[1].on({},ctx));
-  assert(exam(11)[2].on({},ctx));
-  assert(!exam(11)[3].on({},ctx));
-  cells.D6='=TOPLA(D2:D5)';
-  assert(exam(11)[3].on({},ctx));
-  assert(exam(11)[4].on({},ctx));
-  assert(exam(11)[5].on({},ctx));
-  assert(exam(11)[6].on({},ctx));
-  assert(exam(11)[7].on({},ctx));
-  assert(exam(11)[8].on({type:'xl-save',name:'rapor-10.xlsx'},ctx));
-  cells.D6='1350';
-  assert(!exam(11)[8].on({type:'xl-save',name:'rapor-10.xlsx'},ctx));
-
-  // Hafta 12 (PowerPoint) uygulama sınavı doğrulaması (seed=0 → n=10, topic='Kitap', day='Salı', hour='11.00')
-  const deck={
-    theme:'mavi', slideNum:true,
-    slides:[
-      {title:'Kitap Günü',sub:'Salı 11.00',items:[],img:false,trans:'fade',anim:'none',anims:[]},
-      {title:'Program',sub:'',items:['Kayıt masası','Açılış','Atölye'],img:false,trans:'fade',anim:'fade',anims:[]},
-      {title:'Etkinlik Alanı',sub:'',items:[],img:true,trans:'fade',anim:'none',anims:[]},
-      {title:'Salon 10',sub:'',items:[],img:false,trans:'fade',anim:'none',anims:[]},
-    ],
-  };
-  api.info=()=>deck;
-  assert.equal(exam(12).length,10);
-  assert(exam(12)[1].on({},ctx));
-  assert(exam(12)[2].on({},ctx));
-  assert(exam(12)[3].on({},ctx));
-  assert(exam(12)[4].on({},ctx));
-  assert(exam(12)[5].on({},ctx));
-  assert(exam(12)[6].on({},ctx));
-  assert(exam(12)[7].on({type:'ppt-save',name:'program-10.pptx'},ctx));
-  const show={type:'ppt-show-exit',from:0,at:3,allSeen:true};
-  assert(exam(12)[8].on(show,ctx));
-  assert(!exam(12)[8].on({...show,allSeen:false},ctx));
-  assert(!exam(12)[8].on({...show,type:'ppt-show-start'},ctx));
+  const doc={text:'Kitap Günü Salon 10',blocks:[{text:'Kitap Günü',bold:true,align:'center',size:14,sizes:[14]}]};
+  const wordApi={info:()=>doc};
+  check(10,'Duyuru başlığı',wordApi,{type:'doc-input'});
+  doc.blocks[0].sizes.push(11);
+  check(10,'Duyuru başlığı',wordApi,{type:'doc-input'},false);
+  for(const [title,type,name] of [['Düzenlenebilir kopya','doc-save','duyuru-10.docx'],['Paylaşım kopyası','doc-pdf','duyuru-10.pdf']]){
+    check(10,title,wordApi,{type,name,folder:'docs'});
+    check(10,title,wordApi,{type,name,folder:'desktop'},false);
+  }
+  const raw={D2:'=B2*C2',D3:'=B3*C3',D4:'=B4*C4',D5:'=TOPLA(D2:D4)',D6:'=ORTALAMA(D2:D4)'};
+  const vals={D2:500,D3:100,D4:600,D5:1200,D6:400};
+  const sheetApi={cell:a=>({raw:raw[a],value:vals[a]})};
+  for(const [title,key] of [['Tutarları hesaplama','D2'],['Satış özeti','D5']]){
+    check(11,title,sheetApi,{type:'xl-edit'});
+    const original=raw[key];
+    raw[key]=String(vals[key]);
+    check(11,title,sheetApi,{type:'xl-edit'},false);
+    raw[key]=original;
+  }
+  const save={type:'xl-save',name:'rapor-10.xlsx',folder:'docs'};
+  check(11,'Raporu saklama',sheetApi,save);
+  vals.D5=0;
+  check(11,'Raporu saklama',sheetApi,save,false);
+  const deck={theme:'mavi',slides:[{layout:'title',title:'Fotoğraf Atölyesi',sub:'10 Mayıs'}, {}, {}]};
+  const ppt={info:()=>deck};
+  check(12,'Davet kapağı',ppt,{type:'ppt-input'});
+  deck.slides[0].sub='11 Mayıs';
+  check(12,'Davet kapağı',ppt,{type:'ppt-input'},false);
+  deck.slides.forEach(s=>s.trans='fade');
+  check(12,'Görsel bütünlük',ppt,{type:'ppt-trans'});
+  deck.slides[2].trans='none';
+  check(12,'Görsel bütünlük',ppt,{type:'ppt-trans'},false);
+  const show={type:'ppt-show-exit',from:0,at:2,allSeen:true};
+  check(12,'Sahne kontrolü',ppt,show);
+  for(const patch of [{allSeen:false},{from:1},{rehearse:true},{type:'ppt-show-start'}]){
+    check(12,'Sahne kontrolü',ppt,{...show,...patch},false);
+  }
+  for(const [label,type,ext] of [['Düzenlenebilir sunu','ppt-save','pptx'],['Paylaşım kopyası','ppt-pdf','pdf']]){
+    const event={type,folder:'docs',name:'Atölye-12.'+ext};
+    check(12,label,ppt,event);
+    check(12,label,ppt,{...event,folder:'desktop'},false);
+  }
   console.log('Ofis haftaları (24/26/15 ders), 5 formülün iki veri kümesi ve sınav kontrolleri doğrulandı.');
 } finally {rmSync(tmp,{recursive:true,force:true});}

@@ -49,11 +49,19 @@ try {
     }
   }
 
-  // Tüm 18 haftanın uygulama sınavları, testleri ve ödevleri
+  // Tüm 20 haftanın uygulama sınavları, testleri ve ödevleri
   for (const { lessons, no } of weeks) {
     const exam = lessons.find((l) => l.exam);
     assert.equal(lessons.filter((l) => l.exam).length, 1);
     assert.equal(lessons[lessons.indexOf(exam) + 1].id, 'test' + no);
+    if(no>=9 && no<=13){
+      const route=lessons.find(l=>l.id===['eposta','dilekce','tablo','sunu','gunluk'][no-9]+'-parkur');
+      assert(route?.parkur && route.steps.at(-1).final, 'Parkur '+no);
+      assert(route.steps.slice(1,-1).every(s=>s.title && s.html && s.on && s.hint), route.id);
+      assert(lessons.find(l=>l.test).steps.filter(s=>s.quiz).length>=20);
+      assert(new Set(exam.steps.slice(1,-1).map(s=>s.review)).size>=9,'Konu kapsamı '+no);
+      assert(exam.steps.length>=15,'Görev sayısı '+no);
+    }
     assert(lessons.some((l) => l.optional));
     assert(lessons.filter((l) => l.optional).every((l) => l.steps.every((s) => !s.manual)));
     for (const seed of [0, 1, 2, 79, 1142]) {
@@ -79,6 +87,21 @@ try {
       assert.equal(examResult(exam, { stats }).score, 100 - exam.steps[1].points);
     }
   }
+  const taskFor=(no,title)=>{
+    const exam=weeks.find(w=>w.no===no).lessons.find(l=>l.exam);
+    exam.prepare(0);
+    return exam.steps.find(s=>s.title===title);
+  };
+  const bcc=taskFor(9,'Gizli kopyayla duyuru yapın');
+  const message={type:'mail-send',subject:'Gezi 10',body:'Saat 10.00',toList:['ahmet@ornek.com'],bcc:['elif@ornek.com'],cc:[]};
+  const ctx={warn(){}};
+  assert(bcc.on(message,ctx));
+  assert(!bcc.on({...message,cc:message.bcc,bcc:[]},ctx));
+  const print=taskFor(13,'Faturadan tek sayfa çıkarın');
+  const invoice={type:'pdf-print',name:'elektrik faturası.pdf',from:2,pagesPrinted:1};
+  assert(print.on(invoice,ctx));
+  assert(!print.on({...invoice,from:1},ctx));
+  assert(!print.on({...invoice,pagesPrinted:2},ctx));
   console.log('20 hafta, 20 sınav, 100 örnek, 16-20 dersleri, Canva/iLovePDF/Google Formlar ve puanlama doğrulandı.');
 } finally {
   rmSync(tmp, { recursive: true, force: true });

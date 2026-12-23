@@ -41,9 +41,38 @@ const key=(node,k,ctrlKey=true,shiftKey=false)=>node.dispatchEvent(new w.Keyboar
 const wait=()=>new Promise(r=>setTimeout(r,15));
 try{
   const outfile=join(tmp,'apps.cjs');
-  await build({stdin:{contents:['sheet','word','slides'].map(name=>"export * from './src/dersler/apps/"+name+".js';").join('\n'),
+  await build({stdin:{contents:['sheet','word','slides'].map(name=>"export * from './src/dersler/apps/"+name+".js';").join('\n') + "export {examFor} from './src/dersler/lessons/uygulama.js';",
     resolveDir:process.cwd()},platform:'node',loader:{'.webp':'dataurl'},bundle:true,outfile});
-  const {sheet,word,slides}=require(outfile);
+  const {sheet,word,slides,examFor}=require(outfile);
+  // Gerçek simülatörlerle her bağımsız taslağı aç. İlk olay boş taslağa puan vermemeli.
+  for (const no of [10,11,12]) {
+    const exam=examFor(no);
+    for(const step of exam.steps.slice(1,-1)){
+      let current;
+      const ctx={d:{
+        power:'desktop',closeAll(){current=null;},find:()=>current,
+        fs:{find(){},create(folder,file){return file;}},
+        ensure(name,args){
+          const factory={word,sheet,slides}[name];
+          if(!factory)return {max:true};
+          const [api,query]=app(factory,args);
+          return current={api,query,max:true,name};
+        }
+      }};
+      step.setup?.(ctx);
+      if(!current) continue;
+      const type={word:'doc-input',sheet:'xl-edit',slides:'ppt-input'}[current.name];
+      assert(!step.on({type},ctx),step.title);
+      if(no===12 && step.review==='sunu' && step.title==='Davet kapağı'){
+        const boxes=current.query('.pp-slide').querySelectorAll('[contenteditable="true"]');
+        for(const [i,value] of ['Fotoğraf Atölyesi','10 Mayıs'].entries()){
+          boxes[i].textContent=value;
+          boxes[i].dispatchEvent(new w.Event('input',{bubbles:true}));
+          assert.equal(step.on({type},ctx),i===1);
+        }
+      }
+    }
+  }
   const [doc,d]=app(word);
   const footer=d('.wd-ftxt'),page=d('.wd-page');
   d('[data-pn="orta"]').click();
