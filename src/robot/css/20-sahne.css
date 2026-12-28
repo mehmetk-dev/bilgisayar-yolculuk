@@ -181,3 +181,46 @@ select.rep option, .sb select option { color: #2b2340; background: #fff; }
   font-variant-numeric: tabular-nums;
   padding: .42em;
 }
+
+/* Gece sprinti. Panel sahneyle birlikte ölçeklenir. */
+.sact[data-race] .sside { background: #11162f; color: white; padding: .65em; border-radius: 1.1em; }
+.sact[data-race] .game-hud { background: #242f56; color: #c4f4ff; }
+.sact[data-race=win] .game-hud { background: #166653; color: white; }
+.sact[data-race=loss] .game-hud { background: #822744; color: white; }
+.sact[data-race] .keypad button {
+  background: linear-gradient(#50ecff,#0cb7f9);
+  box-shadow: inset 0 -4px #0873bf;
+  font-weight: 950;
+  font-style: italic;
+  letter-spacing: .14em;
+  color: #071732;
+  min-height: 48px;
+}
+.sact[data-race] .keypad button:disabled { opacity: .55; }
+.sact[data-race] .keypad button:active { transform: translateY(2px); }
+.race-panel { position: absolute; inset: 0; pointer-events: none; font: 800 12px system-ui; color: #9cb0d5; }
+.race-clock, .race-best { position: absolute; bottom: 7px; width: 125px; display: grid; text-align: center; }
+.race-clock { left: 0; }
+.race-best { right: 0; }
+.race-panel b { font-size: 18px; font-variant-numeric: tabular-nums; color: white; }
+.race-best b { color: #ffdd69; }
+.race-meter { position: absolute; bottom: 0; inset-inline: 0; height: 54px; display: flex; justify-content: center; align-items: center; gap: 4px; background: #10162e; transform: skew(-12deg); }
+.race-meter i { width: 19px; height: 19px; background: #303e63; border-radius: 3px; }
+.race-meter i.lit { background: #36ecff; box-shadow: 0 0 8px #36ecff80; }
+.race-lamps { position: absolute; top: 165px; left: 201px; width: 78px; height: 30px; display: flex; align-items: center; justify-content: space-evenly; border-radius: 14px; background: #090d20; border: 2px solid #627195; }
+.race-lamps i { width: 15px; height: 15px; border-radius: 50%; background: #ff485e; box-shadow: 0 0 8px #ff485e; }
+:is([data-race=run],[data-race=win]) .race-lamps i { background: #4dffb6; box-shadow: 0 0 8px #4dffb6; }
+[data-race] .spr { filter: drop-shadow(0 4px 4px #0009); }
+[data-race] .spr[data-name=Mavi] { transition: left .11s ease-out; }
+[data-race=run] .spr::before {
+  content: ''; position: absolute; width: 42px; height: 16px; left: -38px; top: 11px;
+  background: linear-gradient(90deg, transparent, #ff7828, #fff5b8);
+  clip-path: polygon(100% 0,100% 100%,0 85%,50% 55%,0 12%);
+  animation: sprint-flame .14s ease-in-out infinite alternate;
+  transform-origin: right;
+}
+@keyframes sprint-flame { to { transform: scaleX(.58); } }
+@media (prefers-reduced-motion: reduce) {
+  [data-race=run] .spr::before { animation: none; }
+  [data-race] .spr[data-name=Mavi] { transition: none; }
+}

@@ -291,7 +291,7 @@ export const b50 = {
 const gas = [[['key', 'right'], ['chx', 40]]];
 const rival = [[['flag'], ['glide', 8, 180, -60]]];
 const sprint = {
-  type: 'scratch', pad: ['right'], blocks: ['key','chx','flag','glide'],
+  type: 'scratch', pad: ['right'], keyLabels: { right: 'GAZ  →' }, blocks: ['key','chx','flag','glide'],
   setup: { backdrop: 'sprint', sprites: [
     sp('Mavi', 'maviAraba', -180, 60), sp('Kırmızı', 'kirmiziAraba', -180, -60),
   ] },
@@ -323,11 +323,14 @@ export const b51 = {
       hint: 'Ekrandaki sağ oku da kullanabilirsin. Yeni yarış için 🏁 Oyna’ya bas.',
       goals: [{ t: 'Mavi önce bitirsin', f: a => {
         if (!a.flagged()) return false;
+        if (a.mem.finishTime) return !!a.mem.win;
         if (a.t >= 8 || a.sp('Kırmızı').x >= 180) a.mem.lost = true;
-        if (!a.mem.lost && finish(a) && hasGas(a)) a.mem.win ??= a.t.toFixed(1);
+        if (!a.mem.lost && finish(a) && hasGas(a)) a.mem.win = a.t.toFixed(2);
+        if (a.mem.lost || a.mem.win) a.mem.finishTime = a.t;
         return !!a.mem.win;
       } }],
-      hud: a => a.mem.win ? '🏆 Kazandın! ' + a.mem.win + ' sn' : a.mem.lost ? 'Kırmızı kazandı · 🏁 Tekrar dene' :
+      hud: a => !a.flagged() ? 'Mavi sensin  •  Başlamak için Oyna’ya bas' :
+        a.mem.win ? '🏆 Kazandın!  ' + a.mem.win.replace('.', ',') + ' sn' : a.mem.lost ? 'Kırmızı kazandı  •  Yeniden dene' :
         '→ Gaz  ·  ' + Math.max(0, Math.ceil((180 - a.sp('Mavi').x) / 40)) + ' basış kaldı',
       sol: raceCode, play: taps(Array(9).fill('right')) },
   ],

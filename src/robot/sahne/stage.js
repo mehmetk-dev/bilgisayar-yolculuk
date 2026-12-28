@@ -172,6 +172,7 @@ export function createStage(host, opt = {}) {
     const k2 = KEYMAP[e.key];
     if (!k2) return;
     if (k2 === 'space' || k2.length > 1) e.preventDefault();
+    if (opt.canPress && (e.repeat || !opt.canPress())) return;
     unlockSound();
     w.keyDown(k2);
   };

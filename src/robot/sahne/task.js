@@ -1,3 +1,4 @@
+import { sprintPanel } from './sprint.js';
 // Scratch görevi: talimat + hedef listesi, blok editörü ve sahne bir arada
 import { createWorld, programUses } from './runtime.js';
 import { createStage, thumb } from './stage.js';
@@ -156,7 +157,10 @@ export function renderScratch(el, step, done, prev, ctx) {
   const persist = () => save(draftKey(ctx, ctx.i), { setup: step.library ? setup : null, progs });
   const allVars = () => Object.keys(setup.vars || {});
 
-  const stage = createStage(q('.stghost'), { showVars: step.showVars, onMouse: step.hideMouseCoords ? undefined : (m) => { mxy.textContent = `fare  x: ${m.x}  y: ${m.y}`; } });
+  const race = step.arcade && setup.backdrop === 'sprint';
+  const stage = createStage(q('.stghost'), {
+    canPress: race ? () => w?.log.flags && !w.mem.finishTime : undefined,
+    showVars: step.showVars, onMouse: step.hideMouseCoords ? undefined : (m) => { mxy.textContent = `fare  x: ${m.x}  y: ${m.y}`; } });
   let editor = makeEditor();
   if (musical || step.blocks.some(op => ['sound', 'soundW'].includes(op))) {
     q('.sact').addEventListener('pointerdown', unlockSound, true);
@@ -167,6 +171,7 @@ export function renderScratch(el, step, done, prev, ctx) {
     playNote(60, 0.8);
     listen.blur();
   };
+  const updateRace = race ? sprintPanel(q('.sact'), load, save) : null;
   const pad = [...el.querySelectorAll('.keypad button')];
   for (const button of pad) button.onclick = () => {
     button.blur();
@@ -220,6 +225,7 @@ export function renderScratch(el, step, done, prev, ctx) {
       if (g.use) { if (latch[k] !== ok) { latch[k] = ok; changed = true; } }
       else if (ok && !latch[k]) { latch[k] = true; changed = true; if (!musical) play('ok'); }
     });
+    updateRace?.(api);
     if (hud) {
       const message = step.hud(api);
       if (hud.textContent !== message) hud.textContent = message;
@@ -233,7 +239,7 @@ export function renderScratch(el, step, done, prev, ctx) {
     persist();
     if (!musical) play('win');
     confetti();
-    toast('ok', `<b>${step.win || 'Harika! Görevi tamamladın! 🎉'}</b><br><small>İstersen denemeye devam et, sonra <b>Devam ▶</b> düğmesine bas.</small>`, 6000);
+    if (!race) toast('ok', `<b>${step.win || 'Harika! Görevi tamamladın! 🎉'}</b><br><small>İstersen denemeye devam et, sonra <b>Devam ▶</b> düğmesine bas.</small>`, 6000);
     done();
   }
 
@@ -259,7 +265,7 @@ export function renderScratch(el, step, done, prev, ctx) {
         feedback.textContent = message;
         feedback.hidden = !message;
       }
-      const sp = w.sprite(editor.sprite);
+      const sp = race && q('.sact').classList.contains('playing') ? null : w.sprite(editor.sprite);
       if (sp && setup.backdrop === 'ilkAdres') {
         const xy = sp.x + ',' + sp.y;
         if (spinfo.dataset.xy !== xy) {

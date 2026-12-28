@@ -1,3 +1,4 @@
+import { circuit, raceCar } from './sprint.js';
 // Kukla kostümleri ve dekorlar (hepsi SVG, internetsiz çalışır)
 // Kostümler Scratch'teki gibi SAĞA bakacak şekilde çizilir; w,h sahnedeki boyutudur (%100 büyüklükte)
 import { roboSVG } from '../robo.js';
@@ -79,23 +80,13 @@ const dice = (n) => {
   return svg('0 0 50 50', `<rect x="2" y="2" width="46" height="46" rx="10" fill="#fff" stroke="#2b2340" stroke-width="3"/>${P[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.6" fill="${n === 1 ? '#e0457b' : '#2b2340'}"/>`).join('')}`);
 };
 
-const racer = color => svg('0 0 80 44', `
-  <path stroke="#121928" stroke-width="10" stroke-linecap="round" d="M14 6h13M14 38h13M55 6h10M55 38h10"/>
-  <rect x="4" y="6" width="72" height="32" rx="11" fill="${color}" stroke="#101c35" stroke-width="2"/>
-  <path stroke="white" stroke-width="5" d="M6 22H75"/>
-  <path fill="#14263e" stroke="#9ce6ff" stroke-width="2" d="M23 11H50Q61 22 50 33H23Z"/>
-  <path stroke="${color}" stroke-width="13" d="M36 11V33"/>
-  <path stroke="#fff6ad" stroke-width="5" d="M72 11v6M72 27v6"/>
-  <rect x="2" y="4" width="6" height="36" rx="2" fill="#152339"/>
-`);
-
 export const COSTUMES = {
   kedi: { name: 'Kedi', w: 95, h: 78, frames: [catBody([[26, 66], [58, 66]], 'M20 52 Q4 40 10 18'), catBody([[20, 64], [64, 64]], 'M20 52 Q2 46 4 24')] },
   kopek: { name: 'Köpek', w: 95, h: 78, frames: [dogBody([[24, 66], [58, 66]]), dogBody([[18, 64], [64, 64]])] },
   robo: { name: 'Robo', w: 66, h: 70, frames: [roboArms(0), roboArms(-60)] },
   balik: { name: 'Balık', w: 80, h: 52, frames: [fish(0), fish(8)] },
-  maviAraba: { name: 'Mavi yarış arabası', w: 58, h: 32, frames: [racer('#137afa')] },
-  kirmiziAraba: { name: 'Kırmızı yarış arabası', w: 58, h: 32, frames: [racer('#f33343')] },
+  maviAraba: { name: 'Mavi yarış arabası', w: 70, h: 39, frames: [raceCar('#137afa', 1)] },
+  kirmiziAraba: { name: 'Kırmızı yarış arabası', w: 70, h: 39, frames: [raceCar('#f33343', 2)] },
   ari: { name: 'Arı', w: 64, h: 50, frames: [bee(0), bee(6)] },
   kus: { name: 'Kuş', w: 68, h: 53, frames: [bird(true), bird(false)] },
   roket: { name: 'Roket', w: 88, h: 40, frames: [rocket(false), rocket(true)] },
@@ -199,17 +190,5 @@ export const BACKDROPS = {
   labirent1: { name: 'Labirent 1', walls: MAZE1, svg: bd(`<rect width="480" height="360" fill="#eaf7e4"/>${wallSVG(MAZE1, '#2f9e57', '#1d6b39')}`) },
   labirent2: { name: 'Labirent 2', walls: MAZE2, svg: bd(`<rect width="480" height="360" fill="#eef1ff"/>${wallSVG(MAZE2, '#5b6ee1', '#2d3aa0')}`) },
   ...GAME_SCENES,
-  sprint: { name: 'Sprint pisti', svg: bd(`
-    <rect width="480" height="360" fill="#168658"/>
-    <path stroke="#f9fafb" stroke-width="252" d="M0 180H480"/>
-    <path stroke="#ec4747" stroke-width="252" stroke-dasharray="24 24" d="M0 180H480"/>
-    <path stroke="#303a50" stroke-width="228" d="M0 180H480"/>
-    <path stroke="#b7c5da" stroke-width="3" stroke-dasharray="17 13" d="M0 180H480"/>
-    <path stroke="white" stroke-width="3" d="M60 66V294"/>
-    <rect x="411" y="66" width="18" height="228" fill="white"/>
-    <path stroke="#111827" stroke-width="9" stroke-dasharray="9 9" d="M415.5 66V294M424.5 75V294"/>
-    <g fill="white" font-family="sans-serif" font-weight="bold" font-size="17" text-anchor="middle">
-      <text x="60" y="35">START</text><text x="420" y="35">BİTİŞ</text>
-      <text x="240" y="338">−180　 →　 0　 →　 +180</text>
-    </g>`) },
+  sprint: { name: 'Sprint pisti', svg: bd(circuit) },
 };
