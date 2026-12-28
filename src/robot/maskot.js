@@ -52,9 +52,9 @@ secimler.agiz = ['Gülümse', 'Şaşkın', 'Kedi', 'Ses dalgası', 'Sakin'];
 secimler.yanak = ['Allık', 'Çiller', 'Sade'];
 secimler.ekran = ['Gece', 'Okyanus', 'Mor', 'Orman', 'Vişne'];
 secimler.trim = secimler.kafa;
-secimler.yen = ['Metal', 'Kısa kol', 'Balon kol', 'Çizgili', 'Deri'];
-secimler.yaka = ['Yakasız', 'Atkı', 'Papyon', 'Denizci', 'Fular'];
-secimler.kemer = ['Kemersiz', 'Tokalı', 'Alet çantası', 'Kuşak'];
+secimler.yen = ['Orijinal', 'Kısa kol', 'Balon kol', 'Çizgili', 'Deri'];
+secimler.yaka = ['Orijinal', 'Atkı', 'Papyon', 'Denizci', 'Fular'];
+secimler.kemer = ['Orijinal', 'Tokalı', 'Alet çantası', 'Kuşak'];
 export const baslik = {
   trim: 'Kumaş ve süsleme',
   yen: 'Kollar',
@@ -186,76 +186,90 @@ export function ciz(raw, frame = '-6 -11 112 124') {
     r(26, 55, 48, 36, 10, b, 2.6) + p('M29 79Q47 87 71 79V84Q70 90 62 90H37Q30 90 29 84Z', '#12275030', 0);
   // Küçük önizlemelerde yalnızca seçilen giysinin katmanlarını çiz.
   const stitch = (d) => `<path d="${d}" fill="none" stroke="${ink}" stroke-opacity=".65" stroke-width=".9" stroke-dasharray="1.6 2"/>`;
+  // Özel parça, giysinin aynı bölgedeki hazır parçasının yerini alır.
+  const neckline = svg => m.yaka ? '' : svg;
+  const waistband = svg => m.kemer ? '' : svg;
+  const shoulder = svg => m.yen ? '' : svg;
+  // Göğüs detaylarını yaka ile kemer arasında kalan alana sığdır.
+  const fitChest = (top, bottom, svg) => {
+    const y = m.yaka ? Math.max(top, 67) : top;
+    const end = m.kemer ? Math.min(bottom, 78) : bottom;
+    if (y === top && end === bottom) return svg;
+    const start = m.kemer && top >= 70 ? Math.max(m.yaka ? 67 : 68, y - 3) : y;
+    return g(svg, `translate(0 ${start}) scale(1 ${(end - start) / (bottom - top)}) translate(0 ${-top})`);
+  };
   const suit = [
     // Pilot ceketi, kürklü yaka, fermuar ve kapaklı cepler.
-    () => r(28, 84, 44, 7, 3, trim, 1.6) +
+    () => waistband(r(28, 84, 44, 7, 3, trim, 1.6)) +
       r(48, 59, 4, 31, 1, metal, 1.3) +
-      pair(p('M36 54L50 63L44 70L28 60L31 55Z', white, 1.6) +
-        p('M30 71H44V81L37 84L30 81Z', a, 1.4) +
+      pair(neckline(p('M36 54L50 63L44 70L28 60L31 55Z', white, 1.6)) +
+        fitChest(71, 84, p('M30 71H44V81L37 84L30 81Z', a, 1.4) +
         p('M30 71H44V74L37 77L30 74Z', trim, 1.3) +
-        c(37, 75, 1.2, gold, .7) + stitch('M31 87H46')) +
+        c(37, 75, 1.2, gold, .7)) + waistband(stitch('M31 87H46'))) +
       r(48, 66, 4, 6, 1, gold, 1),
     // Kapüşonlu sweatshirt, kordonlar ve kanguru cep.
-    () => p('M24 60Q24 49 37 53L50 60L63 53Q76 49 76 60Q74 69 50 68Q26 69 24 60Z', a) +
-      p('M31 57Q50 63 69 57Q50 73 31 57Z', trim, 1.4) +
-      r(28, 86, 44, 5, 2, trim, 1.5) +
-      p('M39 74H61Q62 80 68 81V86H32V81Q38 80 39 74Z', b, 1.6) +
-      stitch('M35 83L41 76H59L65 83') +
-      pair(r(41, 64, 2.7, 12, 1.3, white, 1) + r(40.5, 74, 3.7, 4, 1, trim, 1)),
+    () => (m.yaka ? pair(p('M37 53Q24 49 24 61Q25 67 34 68L37 63Z', a, 1.6)) : '') +
+      neckline(p('M24 60Q24 49 37 53L50 60L63 53Q76 49 76 60Q74 69 50 68Q26 69 24 60Z', a) +
+      p('M31 57Q50 63 69 57Q50 73 31 57Z', trim, 1.4)) +
+      waistband(r(28, 86, 44, 5, 2, trim, 1.5)) +
+      (m.kemer ? r(36, 70, 28, 5, 2, trim, 1.3) + r(39, 71, 3, 4, 1, white, .8) : p('M39 74H61Q62 80 68 81V86H32V81Q38 80 39 74Z', b, 1.6) +
+      stitch('M35 83L41 76H59L65 83')) +
+      neckline(waistband(pair(r(41, 64, 2.7, 12, 1.3, white, 1) + r(40.5, 74, 3.7, 4, 1, trim, 1)))),
     // Bale elbisesi, çapraz korsaj ve çift katlı tütü.
     () => pair(p('M32 56H39L50 70L61 73L59 77L36 69Z', trim, 1.2)) +
       p('M29 77L17 91Q25 98 33 93Q41 99 50 94Q59 99 67 93Q75 98 83 91L71 77Z', trim) +
       p('M30 76L20 86Q28 92 35 87Q42 92 50 88Q58 92 65 87Q72 92 80 86L70 76Z', b, 1.5) +
       pair(p('M36 77L29 88L35 86L40 77ZM44 78L40 89L45 88L47 78Z', '#ffffff77', 0)) +
-      r(26, 73, 48, 5, 2, a, 1.5) +
-      pair(p('M50 76Q37 66 39 77Q38 85 50 76Z', a, 1.3)) + c(50, 76, 3, gold, 1.2),
+      waistband(r(26, 73, 48, 5, 2, a, 1.5) +
+      pair(p('M50 76Q37 66 39 77Q38 85 50 76Z', a, 1.3)) + c(50, 76, 3, gold, 1.2)),
     // Basınç giysisi, omuz koruması, hava hortumları ve göğüs ünitesi.
-    () => pair(p('M24 68Q21 55 35 55L40 62L33 70Z', white, 1.6) +
-        p('M46 78Q28 94 29 70', 'none', 6) +
+    () => pair(shoulder(p('M24 68Q21 55 35 55L40 62L33 70Z', white, 1.6)) +
+        waistband(p('M46 78Q28 94 29 70', 'none', 6) +
         p('M46 78Q28 94 29 70', 'none', 3).replace('stroke-width', 'stroke="' + trim + '" stroke-width') +
-        r(25, 66, 8, 6, 2, a, 1.5)) +
-      r(33, 54, 34, 9, 4, metal) + r(35, 56, 30, 3, 1, white, 0) +
-      r(36, 65, 28, 18, 4, white, 1.8) + r(39, 68, 12, 12, 3, trim, 1.4) +
+        r(25, 66, 8, 6, 2, a, 1.5))) +
+      neckline(r(33, 54, 34, 9, 4, metal) + r(35, 56, 30, 3, 1, white, 0)) +
+      fitChest(65, 83, r(36, 65, 28, 18, 4, white, 1.8) + r(39, 68, 12, 12, 3, trim, 1.4) +
       c(45, 74, 4, ink, 0) + p('M45 74L48 71L46 75Z', white, 0) +
-      [70,74,78].map(y => r(54, y, 7, 2, 1, ink, 0)).join(''),
+      [70,74,78].map(y => r(54, y, 7, 2, 1, ink, 0)).join('')),
     // Kruvaze kaptan ceketi, apoletler ve kravat.
-    () => p('M34 56H66L50 79Z', white, 1.5) + p('M47 58H53L52 63L55 70L50 76L45 70L48 63Z', a, 1.3) +
-      pair(p('M35 55L50 77L34 68L38 65L30 62Z', trim, 1.6) +
-        r(24, 56, 11, 6, 2, ink, 1) + r(26, 57, 3, 4, .5, gold, 0) + r(30, 57, 2, 4, .5, gold, 0) +
-        c(39, 75, 2.3, gold, 1.2) + c(39, 83, 2.3, gold, 1.2)) +
-      stitch('M50 78L46 81V90'),
+    () => (m.yaka ? pair(p('M30 56L44 71L32 66L35 63L28 61Z', trim, 1.4)) : '') +
+      neckline(p('M34 56H66L50 79Z', white, 1.5) + p('M47 58H53L52 63L55 70L50 76L45 70L48 63Z', a, 1.3)) +
+      pair(neckline(p('M35 55L50 77L34 68L38 65L30 62Z', trim, 1.6)) +
+        shoulder(r(24, 56, 11, 6, 2, ink, 1) + r(26, 57, 3, 4, .5, gold, 0) + r(30, 57, 2, 4, .5, gold, 0)) +
+        c(39, 75, 2.3, gold, 1.2) + waistband(c(39, 83, 2.3, gold, 1.2))) +
+      waistband(stitch('M50 78L46 81V90')),
     // Spor forması, V yaka ve çift şeritli kısa kollar.
-    () => pair(p('M36 55L26 56L18 66L29 73L33 67L32 86H38L40 61Z', trim, 1.6) +
-        p('M21 63L31 69L29 72L19 66Z', a, 1) + stitch('M30 58L36 66V85')) +
-      p('M35 56L50 62L65 56L62 61L50 67L38 61Z', a, 1.5) +
-      p('M41 70H58V74L50 86H44L52 74H41Z', white, 1.5) + stitch('M31 88H69'),
+    () => pair(shoulder(p('M36 55L26 56L18 66L29 73L33 67L32 86H38L40 61Z', trim, 1.6) +
+        p('M21 63L31 69L29 72L19 66Z', a, 1) + stitch('M30 58L36 66V85'))) +
+      neckline(p('M35 56L50 62L65 56L62 61L50 67L38 61Z', a, 1.5)) +
+      fitChest(70, 86, p('M41 70H58V74L50 86H44L52 74H41Z', white, 1.5)) + waistband(stitch('M31 88H69')),
     // Sihirbaz cübbesi, yüksek yaka ve kuşak.
     () => pair(p('M32 56L46 63L48 83L42 94L22 96L29 76Z', b) +
         p('M48 73L39 94L44 93L52 76Z', trim, 1.3) +
-        p('M25 51L40 57L50 73L32 65Z', a, 1.7) +
-        p('M30 56L39 60L45 68Z', '#ffffff70', 0)) +
-      r(26, 76, 48, 7, 2, trim, 1.6) + p('M54 81L64 94L65 88L72 89L60 80Z', a, 1.5) +
-      p('M46 79Q50 74 57 79L54 84H48Z', gold, 1.2),
+        neckline(p('M25 51L40 57L50 73L32 65Z', a, 1.7) +
+        p('M30 56L39 60L45 68Z', '#ffffff70', 0))) +
+      waistband(r(26, 76, 48, 7, 2, trim, 1.6) + p('M54 81L64 94L65 88L72 89L60 80Z', a, 1.5) +
+      p('M46 79Q50 74 57 79L54 84H48Z', gold, 1.2)),
     // Bahçıvan tulumu, tokalı askılar ve alet cebi.
     () => pair(r(32, 55, 7, 17, 2, trim, 1.4)) +
       p('M32 65H68V74L74 78V86Q72 92 64 92H36Q28 92 26 86V78L32 74Z', a) +
       pair(r(32, 62, 7, 9, 2, trim, 1.4) + c(35.5, 67.5, 1.7, gold, .9)) +
       p('M49 79Q47 66 40 69Q39 76 49 79Q48 69 57 68Q59 76 49 79Z', '#7dcc66', 1.3) +
-      p('M39 76H61V86L50 89L39 86Z', trim, 1.5) + stitch('M41 78V84L50 87L59 84V78'),
+      waistband(p('M39 76H61V86L50 89L39 86Z', trim, 1.5) + stitch('M41 78V84L50 87L59 84V78')),
     // Kahraman zırhı, eklemli omuz plakaları ve kemer.
-    () => pair(p('M37 57Q25 47 17 62L22 70L34 67Z', a) +
-        p('M20 62L30 56L25 61Z', white, 0) +
-        p('M28 65L50 72V82L31 76Z', trim, 1.5) +
-        p('M29 66L47 72L34 70Z', '#ffffff88', 0) +
-        p('M31 76L50 82L35 84Z', b, 1.3)) +
-      p('M35 55L50 61L65 55L60 64L50 68L40 64Z', a, 1.6) +
-      r(27, 83, 46, 7, 2, ink, 1) + pair(r(32, 84, 9, 5, 1, gold, .8)) + r(44, 82, 12, 8, 2, trim, 1.5),
+    () => pair(shoulder(p('M37 57Q25 47 17 62L22 70L34 67Z', a) +
+        p('M20 62L30 56L25 61Z', white, 0)) +
+        fitChest(65, 82, p('M28 65L50 72V82L31 76Z', trim, 1.5) +
+        p('M29 66L47 72L34 70Z', '#ffffff88', 0)) +
+        waistband(p('M31 76L50 82L35 84Z', b, 1.3))) +
+      neckline(p('M35 55L50 61L65 55L60 64L50 68L40 64Z', a, 1.6)) +
+      waistband(r(27, 83, 46, 7, 2, ink, 1) + pair(r(32, 84, 9, 5, 1, gold, .8)) + r(44, 82, 12, 8, 2, trim, 1.5)),
     // Şef ceketi, boyun bağı, asimetrik kapama ve çift sıra düğme.
     () => p('M30 60H63V90H36Q26 90 26 80V67Z', b, 1.4) +
-      pair([70, 77, 84].map(y => c(37, y, 2, trim, 1.1)).join('')) +
-      p('M29 55L50 62L71 55L66 64L50 68L34 64Z', white, 1.6) +
+      pair((m.kemer ? [69, 75] : [70, 77, 84]).map(y => c(37, y, 2, trim, 1.1)).join('')) +
+      neckline(p('M29 55L50 62L71 55L66 64L50 68L34 64Z', white, 1.6) +
       p('M34 57L50 63L66 57L63 63L52 67L59 74L54 75L50 71L46 77L41 75L48 67L37 63Z', a, 1.3) +
-      r(47, 63, 6, 6, 1.5, trim, 1.2) + stitch('M30 87H69'),
+      r(47, 63, 6, 6, 1.5, trim, 1.2)) + waistband(stitch('M30 87H69')),
   ][m.kiyafet]();
 
   const ears = [
@@ -328,10 +342,10 @@ export function ciz(raw, frame = '-6 -11 112 124') {
     face + hat, 'translate(7 -2) scale(.86)');
   const collar = [
     '',
-    p('M59 58L65 77L73 74L65 56Z', trim) + r(30, 53, 40, 9, 4, trim) + p('M34 57Q50 61 66 57', 'none', 1),
+    p('M56 57L64 67L70 63L64 56Z', trim) + r(30, 53, 40, 9, 4, trim) + p('M34 57Q50 61 66 57', 'none', 1),
     pair(p('M50 59Q32 46 36 65Q41 67 50 61Z', trim)) + r(46, 56, 8, 8, 3, a, 1),
-    p('M30 54H70L50 70Z', trim) + p('M35 55L50 66L65 55L50 62Z', white, 0),
-    p('M31 54Q50 57 69 54L49 67Z', trim) + p('M41 60L50 64L61 59L50 62Z', a, 0),
+    p('M30 54H70L50 66Z', trim) + p('M35 55L50 63L65 55L50 60Z', white, 0),
+    p('M31 54Q50 57 69 54L49 65Z', trim) + p('M41 60L50 64L61 59L50 62Z', a, 0),
   ][m.yaka];
   const belt = [
     '',
@@ -339,7 +353,8 @@ export function ciz(raw, frame = '-6 -11 112 124') {
     r(25, 80, 50, 6, 2, ink) + pair(r(25, 78, 14, 13, 3, trim) + r(25, 78, 14, 6, 2, b, 1) + c(32, 84, 1.5, gold, 0)),
     p('M26 78Q52 84 74 78V86Q52 91 26 86Z', trim) + p('M60 82L67 92L72 90L65 81Z', a) + c(62, 82, 4, trim, 1),
   ][m.kemer];
-  const chassis = body + suit + collar + belt;
+  const fittedBelt = m.kiyafet === 2 ? g(belt, 'translate(0 19) scale(1 .68)') : belt;
+  const chassis = body + suit + collar + fittedBelt;
   // Palet tek parça olduğu için iki bacak birlikte hareket eder.
   const foot = g(legs, 'translate(0 4)');
   const leg = (m.ayak === 1 ? '' : foot) + joints;

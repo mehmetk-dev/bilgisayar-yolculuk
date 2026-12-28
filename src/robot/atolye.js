@@ -36,18 +36,23 @@ export function atolye(refresh) {
   let lastDesign;
   const thumbnails = new Map();
   function thumbnail(part, index) {
-    const key = part + index;
+    const outfit = ['yen', 'yaka', 'kemer'].includes(part)
+      ? { kiyafet: m.kiyafet }
+      : part === 'kiyafet' ? { yen: m.yen, yaka: m.yaka, kemer: m.kemer } : {};
+    const key = part + index + JSON.stringify(outfit);
     if (!thumbnails.has(key)) {
       const closeUp = ['goz', 'agiz', 'yanak', 'ekran'].includes(part);
       const portrait = ['tip', 'aksesuar'].includes(part);
       const frame = closeUp ? '22 17 56 34' : portrait ? '9 -11 82 66' :
         ({ kiyafet: '18 50 64 49', kol: '-3 69 28 30', ayak: '13 84 74 29',
           yen: '5 49 31 34', yaka: '21 45 58 32', kemer: '20 72 60 26' })[part];
-      const svg = ciz({ [part]: index }, frame).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+      const svg = ciz({ ...outfit, [part]: index }, frame).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+      if (thumbnails.size >= 100) thumbnails.delete(thumbnails.keys().next().value);
       thumbnails.set(key, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
     }
     return thumbnails.get(key);
   }
+  let outfitKey;
   function paint() {
     const design = JSON.stringify(m);
     if (lastDesign !== design) {
@@ -59,6 +64,15 @@ export function atolye(refresh) {
       lastDesign = design;
     }
     q('.undo').disabled = !undo.length;
+    const nextKey = [m.kiyafet, m.yen, m.yaka, m.kemer].join('/');
+    if (nextKey !== outfitKey) {
+      outfitKey = nextKey;
+      for (const b of options.querySelectorAll('[data-part="kiyafet"], [data-part="yen"], [data-part="yaka"], [data-part="kemer"]')) {
+        const img = b.querySelector('img');
+        const src = thumbnail(b.dataset.part, Number(b.dataset.index));
+        if (img.getAttribute('src') !== src) img.src = src;
+      }
+    }
     for (const b of options.querySelectorAll('[data-part]')) {
       const { part, index } = b.dataset;
       b.setAttribute('aria-pressed', m[part] === Number(index));
