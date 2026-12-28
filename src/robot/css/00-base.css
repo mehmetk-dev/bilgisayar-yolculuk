@@ -58,8 +58,8 @@ button.link { background: none; border: 0; box-shadow: none; color: var(--acc); 
 .robo .ant line { stroke: #35506b; stroke-width: 3; stroke-linecap: round; }
 .robo .bulb { fill: #ff5d8f; animation: glow 1.6s ease-in-out infinite; }
 .robo .arm { transform-box: fill-box; }
-.robo .arm-l { transform-origin: 82% 25%; }
-.robo .arm-r { transform-origin: 18% 25%; }
+.robo .arm-l { transform-origin: 82% 14%; }
+.robo .arm-r { transform-origin: 18% 14%; }
 .robo .wheel { fill: #35506b; }
 .robo .body { fill: #ffb547; stroke: #c9802a; stroke-width: 3; }
 .robo .heart { fill: #ff5d8f; animation: glow 1.2s ease-in-out infinite; }

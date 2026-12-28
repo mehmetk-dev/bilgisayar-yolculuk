@@ -124,14 +124,30 @@ export function ciz(raw) {
     p('M1 66L11 62L17 69L12 78L3 76Z', h) + star(9, 70, 0.44),
   ][m.kol];
   const arm =
-    p('M28 61L13 68L9 81L18 84L32 70Z', metal) +
-    c(16, 73, 6, ink) + c(16, 73, 3, '#bed2e6', 0) +
-    p('M32 58L21 56L14 62L15 69L27 71Z', h) +
-    p('M18 63L22 59L30 60', 'none', 1.6).replace('stroke-width', 'stroke="white" stroke-width') +
-    r(18, 65, 7, 2, 1, ink, 0) +
-    p('M10 74L20 77L16 86L5 82Z', b) +
-    g(hand, 'translate(0 16)');
-  const joints = pair(r(30, 84, 13, 14, 4, metal) + c(36.5, 94, 6, ink) + c(36.5, 94, 3, '#bcd1ea', 0));
+    r(13, 63, 10, 23, 4, metal) +
+    p('M32 58L20 55L12 61L12 70L27 71Z', h) +
+    p('M15 62L21 58L29 60L21 60Z', white, 0) +
+    r(15, 65, 8, 2, 1, ink, 0) +
+    c(16, 82, 6, ink) + c(16, 82, 3, '#bed2e6', 0) +
+    r(8, 94, 9, 11, 3, metal) +
+    p('M10 85L22 88L19 101L5 98L6 90Z', b) +
+    p('M8 95L19 97L18 100L7 97Z', '#14284955', 0) +
+    r(10, 89, 7, 3, 1, ink, 0) + r(11, 90, 5, 1, .5, '#73faff', 0) +
+    g(hand, 'translate(3 36)');
+  const waist =
+    r(33, 86, 34, 18, 5, ink) +
+    [92, 96].map(y => r(36, y, 28, 2, 1, metal, 0)).join('') +
+    p('M29 100H71V106L61 111H39L29 106Z', h) +
+    r(43, 101, 14, 6, 2, ink, 1) + r(46, 103, 8, 2, 1, '#73faff', 0);
+  const joints = pair(
+    r(31, 104, 12, 36, 4, metal) +
+    r(34, 108, 3, 27, 1, '#dceafa', 0) +
+    p('M29 107L45 109L43 118H31Z', b) +
+    r(29, 125, 15, 15, 4, h) +
+    p('M31 128H34V137H31Z', '#ffffff88', 0) +
+    r(37, 130, 5, 2, 1, ink, 0) + r(37, 134, 5, 2, 1, ink, 0) +
+    c(37, 122, 7, ink) + c(37, 122, 4.7, metal, 0) + c(37, 122, 2.5, a, 1)
+  );
   const neck = r(39, 44, 22, 16, 4, metal) + r(40, 51, 20, 3, 1, ink, 0);
   const badge = /[1-4]/.test(m.rozet)
     ? r(39, 62, 22, 22, 4, ink, 1) + [...m.rozet].map((v, i) =>
@@ -240,7 +256,7 @@ export function ciz(raw) {
     pair(p('M17 42Q18 59 34 59H50V62H32Q17 61 17 47Z', '#13294b33', 0)) +
     p('M28 22Q48 18 72 22L66 23H32Z', '#ffffff90', 0) +
     pair(r(18, 35, 4, 11, 2, metal, 1) + c(22, 53, 1.4, ink, 0)) +
-    face + hat, 'translate(7 -2) scale(.86)');
+    face + hat, 'translate(15 6) scale(.7)');
   const chassis = body + suit + pair(c(31, 61, 1.6, metal, 1)) + badge;
-  return `<svg class="robo" viewBox="-6 -11 112 124" fill="none" stroke="${ink}" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${back}${joints}${g(legs, 'translate(0 4)')}${arms}${neck}${chassis}${head}</svg>`;
+  return `<svg class="robo" viewBox="-6 -2 112 160" fill="none" stroke="${ink}" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${back}${g(legs, 'translate(0 49)')}${joints}${waist}${arms}${neck}${chassis}${head}</svg>`;
 }
