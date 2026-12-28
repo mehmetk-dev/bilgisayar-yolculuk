@@ -209,9 +209,13 @@ for (let i = 0; i < 2; i++) {
   pick(4, 'agiz', 2);
   pick(4, 'yanak', 1);
   pick(4, 'ekran', 3);
-  r.q('.atolye nav').children[5].click();
-  r.q('.patterns button').click();
-  r.q('.pixels button').click();
+  pick(3, 'trim', 6);
+  pick(5, 'yen', 3);
+  pick(5, 'yaka', 2);
+  pick(5, 'kemer', 1);
+  pick(2, 'kol', 5);
+  r.q('.gesture').click();
+  assert.ok(r.q('.preview.dance .torso'));
   const before = r.q('.preview svg').outerHTML;
   r.q('.surpriz').click();
   r.q('.undo').click();
@@ -223,7 +227,7 @@ for (let i = 0; i < 2; i++) {
   r.w.dispatchEvent(new r.w.Event('online'));
   await wait();
   assert.equal(db['stu-1']['robo-maskot'].v.ad, 'Nova');
-  assert.equal(db['stu-1']['robo-maskot'].v.rozet, '1303033333333330333000300');
+  assert.equal(db['stu-1']['robo-maskot'].v.yaka, 2);
   r.close();
 
   r = page('robot');

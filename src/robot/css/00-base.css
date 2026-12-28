@@ -58,8 +58,8 @@ button.link { background: none; border: 0; box-shadow: none; color: var(--acc); 
 .robo .ant line { stroke: #35506b; stroke-width: 3; stroke-linecap: round; }
 .robo .bulb { fill: #ff5d8f; animation: glow 1.6s ease-in-out infinite; }
 .robo .arm { transform-box: fill-box; }
-.robo .arm-l { transform-origin: 82% 14%; }
-.robo .arm-r { transform-origin: 18% 14%; }
+.robo .arm-l { transform-origin: 82% 23%; }
+.robo .arm-r { transform-origin: 18% 23%; }
 .robo .wheel { fill: #35506b; }
 .robo .body { fill: #ffb547; stroke: #c9802a; stroke-width: 3; }
 .robo .heart { fill: #ff5d8f; animation: glow 1.2s ease-in-out infinite; }
@@ -79,13 +79,66 @@ button.link { background: none; border: 0; box-shadow: none; color: var(--acc); 
 .sbot.wave .robo, .sbot.think .robo { animation: float 3s ease-in-out infinite; }
 .sbot.think .robo { transform-origin: 50% 90%; animation: tilt 2.4s ease-in-out infinite; }
 .sbot.think .bulb { animation: glow 0.5s infinite; }
-.sbot.dance .robo { transform-origin: 50% 95%; animation: dance 0.8s ease-in-out infinite; }
-.sbot.dance .arm-l { animation: wave 0.4s ease-in-out infinite alternate-reverse; }
-.sbot.dance .arm-r { animation: wave 0.4s ease-in-out infinite alternate; }
+.sbot.dance .robo { animation: robo-groove 1.6s ease-in-out infinite; }
+.sbot.dance .torso, .sbot.dance .helmet {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: robo-sway 1.6s ease-in-out infinite;
+}
+.sbot.dance .helmet { animation: robo-nod .8s ease-in-out infinite; }
+.sbot.dance .arm-l { animation: robo-left 1.6s ease-in-out infinite; }
+.sbot.dance .arm-r { animation: robo-right 1.6s ease-in-out infinite; }
+.sbot.dance :is(.step-l, .step-r) {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: robo-step 1.6s ease-in-out infinite;
+}
+.sbot.dance .step-r { animation-name: robo-kick; }
+@keyframes robo-groove {
+  0%, 50%, 100% { transform: translate(0, 0); }
+  12.5%, 37.5% { transform: translate(-3%, -2%); }
+  25% { transform: translate(-5%, 0); }
+  62.5%, 87.5% { transform: translate(3%, -2%); }
+  75% { transform: translate(5%, 0); }
+}
+@keyframes robo-sway {
+  0%, 50%, 100% { transform: translateY(2px); }
+  25% { transform: rotate(-7deg); }
+  75% { transform: rotate(7deg); }
+}
+@keyframes robo-nod {
+  0%, 100% { transform: rotate(-5deg); }
+  25%, 75% { transform: translateY(3px); }
+  50% { transform: rotate(5deg); }
+}
+@keyframes robo-left {
+  0%, 50%, 100% { transform: rotate(-8deg); }
+  25% { transform: rotate(24deg); }
+  65%, 88% { transform: rotate(118deg); }
+  77% { transform: rotate(75deg); }
+}
+@keyframes robo-right {
+  0%, 50%, 100% { transform: rotate(8deg); }
+  15%, 38% { transform: rotate(-118deg); }
+  27% { transform: rotate(-75deg); }
+  75% { transform: rotate(-24deg); }
+}
+@keyframes robo-step {
+  0%, 53%, 100% { transform: none; }
+  72% { transform: translateY(-4px) rotate(23deg); }
+  86% { transform: translateY(-3px) rotate(9deg); }
+}
+@keyframes robo-kick {
+  0%, 47%, 100% { transform: none; }
+  22% { transform: translateY(-4px) rotate(-23deg); }
+  36% { transform: translateY(-3px) rotate(-9deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sbot.dance .robo, .sbot.dance .robo *, .atolye .preview .robo, .atolye .preview .robo * { animation: none; }
+}
 @keyframes wave { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-40deg); } }
 @keyframes float { 50% { transform: translateY(-8px); } }
 @keyframes tilt { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
-@keyframes dance { 0%, 100% { transform: rotate(-8deg) translateY(0); } 50% { transform: rotate(8deg) translateY(-10px); } }
 
 /* harita (ana ekran) */
 .mwrap { max-width: 56em; margin: 0 auto; }

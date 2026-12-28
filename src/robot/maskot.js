@@ -13,7 +13,6 @@ export const renkler = [
   '#586480',
   '#31acbd',
 ];
-export const pikselRenkleri = ['#162947', '#72faff', '#ffda54', '#ff7098', '#ffffff'];
 export const secimler = {
   tip: ['Yuvarlak', 'Köşeli', 'Kapsül', 'Kedi', 'Tavşan', 'Ejderha', 'Ayıcık', 'Uzaylı'],
   kiyafet: [
@@ -30,7 +29,7 @@ export const secimler = {
   ],
   aksesuar: ['Anten', 'Yıldız', 'Gözlük', 'Taç', 'Fiyonk', 'Kulaklık', 'Şapka', 'Çiçek', 'Vizör', 'Bere'],
   goz: ['Parlak', 'Neşeli', 'Kalp', 'Kararlı', 'Yıldız', 'Kocaman'],
-  kol: ['Eldiven', 'Kıskaç', 'Pati', 'Zırh'],
+  kol: ['Eldiven', 'Kıskaç', 'Pati', 'Zırh', 'Boks', 'Pençe'],
   ayak: ['Bot', 'Palet', 'Roket', 'Paten', 'Yay'],
   sirt: ['Sade', 'Kelebek', 'Jet çanta', 'Ejder kanadı', 'Pelerin'],
   kafa: [
@@ -50,9 +49,17 @@ export const secimler = {
 };
 secimler.govde = secimler.detay = secimler.kafa;
 secimler.agiz = ['Gülümse', 'Şaşkın', 'Kedi', 'Ses dalgası', 'Sakin'];
-secimler.yanak = ['Allık', 'Çiller', 'Şimşek', 'LED', 'Sade'];
+secimler.yanak = ['Allık', 'Çiller', 'Sade'];
 secimler.ekran = ['Gece', 'Okyanus', 'Mor', 'Orman', 'Vişne'];
+secimler.trim = secimler.kafa;
+secimler.yen = ['Metal', 'Kısa kol', 'Balon kol', 'Çizgili', 'Deri'];
+secimler.yaka = ['Yakasız', 'Atkı', 'Papyon', 'Denizci', 'Fular'];
+secimler.kemer = ['Kemersiz', 'Tokalı', 'Alet çantası', 'Kuşak'];
 export const baslik = {
+  trim: 'Kumaş ve süsleme',
+  yen: 'Kollar',
+  yaka: 'Yaka',
+  kemer: 'Bel',
   agiz: 'Ağız',
   yanak: 'Yanaklar',
   ekran: 'Yüz ekranı',
@@ -74,13 +81,14 @@ export function tasarim(raw = {}, seed = '') {
   for (const [k, arr] of Object.entries(secimler)) {
     v = (Math.imul(v, 1664525) + 1013904223) >>> 0;
     m[k] =
-      Number.isInteger(raw?.[k]) && arr[raw[k]] ? raw[k] : seed ? v % arr.length : { govde: 1, detay: 2 }[k] || 0;
+      Number.isInteger(raw?.[k]) && arr[raw[k]] ? raw[k] : seed ? v % arr.length : { govde: 1, detay: 2, trim: 7 }[k] || 0;
   }
-  m.rozet = typeof raw?.rozet === 'string' && /^[0-4]{25}$/.test(raw.rozet) ? raw.rozet : '0'.repeat(25);
+  if (raw?.yanak === 4) m.yanak = 2;
   return m;
 }
-export function ciz(raw) {
+export function ciz(raw, frame = '-6 -11 112 124') {
   const m = tasarim(raw),
+    trim = renkler[m.trim],
     h = renkler[m.kafa],
     b = renkler[m.govde],
     a = renkler[m.detay],
@@ -111,82 +119,145 @@ export function ciz(raw) {
     p('M29 56Q24 81 9 98L32 95L50 101L68 95L91 98Q76 81 71 56Z', a),
   ][m.sirt];
   const legs = [
-    pair(r(31, 84, 10, 14, 4, metal) + p('M41 93H31Q23 93 24 102H42Z', h) + r(29, 95, 9, 2, 1, '#ffffffaa', 0) + r(24, 99, 18, 4, 1, ink, 0)),
+    r(31, 84, 10, 14, 4, metal) + p('M41 93H31Q23 93 24 102H42Z', h) + r(29, 95, 9, 2, 1, '#ffffffaa', 0) + r(24, 99, 18, 4, 1, ink, 0),
     r(19, 87, 62, 15, 7, ink) + [28, 43, 57, 72].map((x) => c(x, 94, 5, metal, 0) + c(x, 94, 2, b, 0)).join(''),
-    pair(p('M26 94Q33 115 41 94', gold) + p('M30 85H39L43 94H25Z', metal) + r(25, 91, 18, 4, 1, a, 1)),
-    pair(r(29, 86, 13, 11, 4, h) + r(21, 92, 22, 7, 3, a) + c(26, 101, 3, white) + c(39, 101, 3, white)),
-    pair(p('M33 87L40 91L28 94L40 97L32 100', 'none', 3) + r(22, 99, 21, 5, 2, a)),
+    p('M26 94Q33 115 41 94', gold) + p('M30 85H39L43 94H25Z', metal) + r(25, 91, 18, 4, 1, a, 1),
+    r(29, 86, 13, 11, 4, h) + r(21, 92, 22, 7, 3, a) + c(26, 101, 3, white) + c(39, 101, 3, white),
+    p('M33 87L40 91L28 94L40 97L32 100', 'none', 3) + r(22, 99, 21, 5, 2, a),
   ][m.ayak];
   const hand = [
-    r(2, 65, 14, 13, 5, a) + r(4, 68, 10, 3, 1, '#ffffff88', 0) + p('M7 75V78M11 75V78', 'none', 1.4),
-    p('M13 65Q0 62 2 74L7 69L10 74L6 79Q19 78 13 65Z', metal),
-    c(9, 71, 7, h) + c(4, 66, 3, h) + c(10, 64, 3, h) + c(15, 66, 3, h) + c(9, 72, 3, a, 0),
-    p('M1 66L11 62L17 69L12 78L3 76Z', h) + star(9, 70, 0.44),
+    // Eldiven
+    r(4, 62, 10, 5, 2, metal, 1.5) +
+      r(2, 65, 12, 10, 4, a, 1.7) +
+      [[2, 71, 6], [6, 71, 8], [10, 71, 7]].map(([x, y, len]) =>
+        r(x, y, 4, len, 2, a, 1.35) + r(x + .6, y + 2.2, 2.8, 1.3, .6, ink, 0)).join('') +
+      p('M13 67Q17 67 17 72Q17 76 14 75L11 72Q10 69 13 67Z', a, 1.6) +
+      r(4, 67, 6, 2, 1, '#ffffff99', 0),
+    // Kıskaç
+    r(5, 62, 8, 7, 2, a, 1.7) +
+      p('M8 65L2 69L1 75L6 79L5 73L9 70L13 73L12 79L17 75L16 69L10 65Z', metal, 1.7) +
+      c(9, 68, 4, h, 1.6) + c(9, 68, 1.6, ink, 0) +
+      c(3.7, 72, 1, white, 0) + c(14.3, 72, 1, white, 0),
+    // Pati
+    r(4, 62, 10, 5, 2, a, 1.6) +
+      r(2, 65, 14, 11, 5, h, 1.8) +
+      p('M5 68Q9 65 13 68Q15 70 12 71Q9 74 6 71Q3 70 5 68Z', a, .9) +
+      [[4, 75], [9, 77], [14, 75]].map(([x, y]) =>
+        c(x, y, 3, h, 1.4) + c(x, y, 1.55, a, 0)).join(''),
+    // Zırh
+    r(4, 62, 10, 8, 2, metal, 1.6) +
+      r(2, 67, 13, 11, 3, ink, 1) +
+      [2, 6, 10].map(x => r(x, 72, 4, 6, 1.4, metal, 1.2) + r(x + .5, 73, 3, 2, .5, white, 0)).join('') +
+      p('M12 67L17 69V75L14 76L11 72Z', a, 1.6) +
+      p('M1 67L5 64H12L14 69L10 73H4L1 71Z', h, 1.6) +
+      p('M3 68L6 66H11L9 68Z', white, 0) +
+      r(5, 69.5, 5, 1.5, .6, ink, 0),
+    // Boks
+    r(3, 62, 12, 6, 2, a, 1.7) + r(5, 63.5, 8, 2.5, 1, white, 0) +
+      p('M4 67C1 68 0 77 5 79Q16 81 16 74Q16 68 12 67Z', a, 1.9) +
+      p('M11 69Q15 65 17 70Q18 75 14 75Q11 74 11 71Z', a, 1.6) +
+      p('M3 75Q3 69 8 69Q5 71 5 75Z', '#ffffffaa', 0),
+    // Pençe
+    r(4, 62, 10, 7, 2, metal, 1.6) +
+      [0, 5, 10].map(x => g(
+        p('M1 70L5 69L6 75L3 80L3 75Z', white, 1.3) + c(3, 70, 2, a, 1.3),
+        'translate(' + x + ' 0)')).join('') +
+      p('M1 69L4 64H13L17 69L14 72L9 70L4 72Z', h, 1.6) +
+      r(5, 66, 7, 2, 1, ink, 0),
   ][m.kol];
-  const arm =
-    r(13, 63, 10, 23, 4, metal) +
-    p('M32 58L20 55L12 61L12 70L27 71Z', h) +
-    p('M15 62L21 58L29 60L21 60Z', white, 0) +
-    r(15, 65, 8, 2, 1, ink, 0) +
-    c(16, 82, 6, ink) + c(16, 82, 3, '#bed2e6', 0) +
-    r(8, 94, 9, 11, 3, metal) +
-    p('M10 85L22 88L19 101L5 98L6 90Z', b) +
-    p('M8 95L19 97L18 100L7 97Z', '#14284955', 0) +
-    r(10, 89, 7, 3, 1, ink, 0) + r(11, 90, 5, 1, .5, '#73faff', 0) +
-    g(hand, 'translate(3 36)');
-  const waist =
-    r(33, 86, 34, 18, 5, ink) +
-    [92, 96].map(y => r(36, y, 28, 2, 1, metal, 0)).join('') +
-    p('M29 100H71V106L61 111H39L29 106Z', h) +
-    r(43, 101, 14, 6, 2, ink, 1) + r(46, 103, 8, 2, 1, '#73faff', 0);
-  const joints = pair(
-    r(31, 104, 12, 36, 4, metal) +
-    r(34, 108, 3, 27, 1, '#dceafa', 0) +
-    p('M29 107L45 109L43 118H31Z', b) +
-    r(29, 125, 15, 15, 4, h) +
-    p('M31 128H34V137H31Z', '#ffffff88', 0) +
-    r(37, 130, 5, 2, 1, ink, 0) + r(37, 134, 5, 2, 1, ink, 0) +
-    c(37, 122, 7, ink) + c(37, 122, 4.7, metal, 0) + c(37, 122, 2.5, a, 1)
-  );
+
+  const sleeve = [
+    p('M32 58L21 56L14 62L15 69L27 71Z', h) + r(18, 65, 7, 2, 1, ink, 0),
+    p('M31 56Q16 50 10 67L23 73L31 67Z', b) + p('M12 64L24 69L23 73L10 67Z', trim, 1),
+    c(21, 63, 11, b) + p('M17 55Q10 61 16 68Q14 60 21 55Z', white, 0) +
+      g(r(12, 68, 15, 5, 2, trim, 1), 'rotate(24 19 70)'),
+    p('M32 56Q17 52 9 71L22 77L30 66Z', trim) +
+      p('M16 60L27 65L24 68L14 63ZM12 66L23 71L21 74L10 69Z', b, 0),
+    p('M31 55L18 56L10 67L23 74L31 66Z', ink) + p('M15 64L20 58H29L23 68Z', trim, 0) + c(20, 61, 1.5, gold, 0),
+  ][m.yen];
+  const arm = p('M28 61L13 68L9 81L18 84L32 70Z', metal) +
+    c(16, 73, 6, ink) + c(16, 73, 3, '#bed2e6', 0) + sleeve +
+    p('M10 74L20 77L16 86L5 82Z', b) + g(hand, 'translate(0 16)');
+  const joints = r(30, 84, 13, 14, 4, metal) + c(36.5, 94, 6, ink) + c(36.5, 94, 3, '#bcd1ea', 0);
   const neck = r(39, 44, 22, 16, 4, metal) + r(40, 51, 20, 3, 1, ink, 0);
-  const badge = /[1-4]/.test(m.rozet)
-    ? r(39, 62, 22, 22, 4, ink, 1) + [...m.rozet].map((v, i) =>
-        v === '0' ? '' : r(41 + i % 5 * 3.6, 64 + Math.floor(i / 5) * 3.6, 3.6, 3.6, .45, pikselRenkleri[v], 0)).join('')
-    : '';
   const arms =
     '<g class="arm arm-l">' + arm + '</g><g class="arm arm-r">' + g(arm, 'translate(100 0) scale(-1 1)') + '</g>';
   const body =
     r(26, 55, 48, 36, 10, b, 2.6) + p('M29 79Q47 87 71 79V84Q70 90 62 90H37Q30 90 29 84Z', '#12275030', 0);
+  // Küçük önizlemelerde yalnızca seçilen giysinin katmanlarını çiz.
+  const stitch = (d) => `<path d="${d}" fill="none" stroke="${ink}" stroke-opacity=".65" stroke-width=".9" stroke-dasharray="1.6 2"/>`;
   const suit = [
-    pair(p('M32 59H39V86H32Z', white) + r(32, 71, 7, 6, 1, metal, 1)) +
-      r(42, 66, 16, 14, 4, ink) +
-      heart(50, 73, 0.6, a),
-    p('M25 61Q27 74 50 65Q73 74 75 61Z', a) +
-      pair(p('M43 67V75', 'none') + c(43, 75, 1.6, white, 0)) +
-      p('M37 85L41 78H59L63 85Z', b, 1.5),
-    p('M29 76L17 90Q21 96 30 92Q35 98 43 93Q50 99 57 93Q65 98 70 92Q79 96 83 90L71 76Z', a) +
-      pair(p('M39 79L32 89L39 88', white, 0)) +
-      r(27, 73, 46, 5, 2, gold, 1) +
-      heart(50, 68, 0.75, white),
-    pair(r(27, 61, 6, 19, 2, white, 1)) +
-      r(35, 64, 30, 19, 4, white) +
-      r(38, 67, 24, 6, 2, ink, 0) +
-      [42, 50, 58].map((x, i) => c(x, 78, 2, [a, h, gold][i], 0)).join(''),
-    p('M27 59L50 78L73 59Z', white) + p('M32 61L50 73L68 61Z', ink, 0) + p('M50 69L42 83L50 80L58 83Z', a),
-    pair(p('M29 61L35 61L35 87L29 84Z', a, 0)) + p('M43 68L49 65H55V84H48V72L43 74Z', white, 1),
-    p('M28 61L50 73L72 61L79 94L52 88L21 94Z', b) +
-      p('M27 61L50 70L73 61L54 81L50 72L46 81Z', a) +
-      star(50, 71, 0.69),
-    pair(r(33, 58, 7, 18, 2, a, 1)) +
-      r(30, 69, 40, 21, 4, a) +
-      pair(c(36, 73, 2, gold, 1)) +
-      r(42, 74, 16, 11, 3, b, 1) +
-      p('M50 82Q37 71 50 78Q60 68 50 82', white, 0),
-    p('M34 63H66L62 79L50 87L38 79Z', a) + p('M50 65L42 76H49L47 84L59 71H52L56 65Z', gold, 1),
-    p('M26 61L50 76L74 61L61 59H39Z', a) +
-      pair(c(40, 76, 2, ink, 0) + c(40, 83, 2, ink, 0)) +
-      p('M50 72L45 80L50 84L55 80Z', a),
-  ][m.kiyafet];
+    // Pilot ceketi, kürklü yaka, fermuar ve kapaklı cepler.
+    () => r(28, 84, 44, 7, 3, trim, 1.6) +
+      r(48, 59, 4, 31, 1, metal, 1.3) +
+      pair(p('M36 54L50 63L44 70L28 60L31 55Z', white, 1.6) +
+        p('M30 71H44V81L37 84L30 81Z', a, 1.4) +
+        p('M30 71H44V74L37 77L30 74Z', trim, 1.3) +
+        c(37, 75, 1.2, gold, .7) + stitch('M31 87H46')) +
+      r(48, 66, 4, 6, 1, gold, 1),
+    // Kapüşonlu sweatshirt, kordonlar ve kanguru cep.
+    () => p('M24 60Q24 49 37 53L50 60L63 53Q76 49 76 60Q74 69 50 68Q26 69 24 60Z', a) +
+      p('M31 57Q50 63 69 57Q50 73 31 57Z', trim, 1.4) +
+      r(28, 86, 44, 5, 2, trim, 1.5) +
+      p('M39 74H61Q62 80 68 81V86H32V81Q38 80 39 74Z', b, 1.6) +
+      stitch('M35 83L41 76H59L65 83') +
+      pair(r(41, 64, 2.7, 12, 1.3, white, 1) + r(40.5, 74, 3.7, 4, 1, trim, 1)),
+    // Bale elbisesi, çapraz korsaj ve çift katlı tütü.
+    () => pair(p('M32 56H39L50 70L61 73L59 77L36 69Z', trim, 1.2)) +
+      p('M29 77L17 91Q25 98 33 93Q41 99 50 94Q59 99 67 93Q75 98 83 91L71 77Z', trim) +
+      p('M30 76L20 86Q28 92 35 87Q42 92 50 88Q58 92 65 87Q72 92 80 86L70 76Z', b, 1.5) +
+      pair(p('M36 77L29 88L35 86L40 77ZM44 78L40 89L45 88L47 78Z', '#ffffff77', 0)) +
+      r(26, 73, 48, 5, 2, a, 1.5) +
+      pair(p('M50 76Q37 66 39 77Q38 85 50 76Z', a, 1.3)) + c(50, 76, 3, gold, 1.2),
+    // Basınç giysisi, omuz koruması, hava hortumları ve göğüs ünitesi.
+    () => pair(p('M24 68Q21 55 35 55L40 62L33 70Z', white, 1.6) +
+        p('M46 78Q28 94 29 70', 'none', 6) +
+        p('M46 78Q28 94 29 70', 'none', 3).replace('stroke-width', 'stroke="' + trim + '" stroke-width') +
+        r(25, 66, 8, 6, 2, a, 1.5)) +
+      r(33, 54, 34, 9, 4, metal) + r(35, 56, 30, 3, 1, white, 0) +
+      r(36, 65, 28, 18, 4, white, 1.8) + r(39, 68, 12, 12, 3, trim, 1.4) +
+      c(45, 74, 4, ink, 0) + p('M45 74L48 71L46 75Z', white, 0) +
+      [70,74,78].map(y => r(54, y, 7, 2, 1, ink, 0)).join(''),
+    // Kruvaze kaptan ceketi, apoletler ve kravat.
+    () => p('M34 56H66L50 79Z', white, 1.5) + p('M47 58H53L52 63L55 70L50 76L45 70L48 63Z', a, 1.3) +
+      pair(p('M35 55L50 77L34 68L38 65L30 62Z', trim, 1.6) +
+        r(24, 56, 11, 6, 2, ink, 1) + r(26, 57, 3, 4, .5, gold, 0) + r(30, 57, 2, 4, .5, gold, 0) +
+        c(39, 75, 2.3, gold, 1.2) + c(39, 83, 2.3, gold, 1.2)) +
+      stitch('M50 78L46 81V90'),
+    // Spor forması, V yaka ve çift şeritli kısa kollar.
+    () => pair(p('M36 55L26 56L18 66L29 73L33 67L32 86H38L40 61Z', trim, 1.6) +
+        p('M21 63L31 69L29 72L19 66Z', a, 1) + stitch('M30 58L36 66V85')) +
+      p('M35 56L50 62L65 56L62 61L50 67L38 61Z', a, 1.5) +
+      p('M41 70H58V74L50 86H44L52 74H41Z', white, 1.5) + stitch('M31 88H69'),
+    // Sihirbaz cübbesi, yüksek yaka ve kuşak.
+    () => pair(p('M32 56L46 63L48 83L42 94L22 96L29 76Z', b) +
+        p('M48 73L39 94L44 93L52 76Z', trim, 1.3) +
+        p('M25 51L40 57L50 73L32 65Z', a, 1.7) +
+        p('M30 56L39 60L45 68Z', '#ffffff70', 0)) +
+      r(26, 76, 48, 7, 2, trim, 1.6) + p('M54 81L64 94L65 88L72 89L60 80Z', a, 1.5) +
+      p('M46 79Q50 74 57 79L54 84H48Z', gold, 1.2),
+    // Bahçıvan tulumu, tokalı askılar ve alet cebi.
+    () => pair(r(32, 55, 7, 17, 2, trim, 1.4)) +
+      p('M32 65H68V74L74 78V86Q72 92 64 92H36Q28 92 26 86V78L32 74Z', a) +
+      pair(r(32, 62, 7, 9, 2, trim, 1.4) + c(35.5, 67.5, 1.7, gold, .9)) +
+      p('M49 79Q47 66 40 69Q39 76 49 79Q48 69 57 68Q59 76 49 79Z', '#7dcc66', 1.3) +
+      p('M39 76H61V86L50 89L39 86Z', trim, 1.5) + stitch('M41 78V84L50 87L59 84V78'),
+    // Kahraman zırhı, eklemli omuz plakaları ve kemer.
+    () => pair(p('M37 57Q25 47 17 62L22 70L34 67Z', a) +
+        p('M20 62L30 56L25 61Z', white, 0) +
+        p('M28 65L50 72V82L31 76Z', trim, 1.5) +
+        p('M29 66L47 72L34 70Z', '#ffffff88', 0) +
+        p('M31 76L50 82L35 84Z', b, 1.3)) +
+      p('M35 55L50 61L65 55L60 64L50 68L40 64Z', a, 1.6) +
+      r(27, 83, 46, 7, 2, ink, 1) + pair(r(32, 84, 9, 5, 1, gold, .8)) + r(44, 82, 12, 8, 2, trim, 1.5),
+    // Şef ceketi, boyun bağı, asimetrik kapama ve çift sıra düğme.
+    () => p('M30 60H63V90H36Q26 90 26 80V67Z', b, 1.4) +
+      pair([70, 77, 84].map(y => c(37, y, 2, trim, 1.1)).join('')) +
+      p('M29 55L50 62L71 55L66 64L50 68L34 64Z', white, 1.6) +
+      p('M34 57L50 63L66 57L63 63L52 67L59 74L54 75L50 71L46 77L41 75L48 67L37 63Z', a, 1.3) +
+      r(47, 63, 6, 6, 1.5, trim, 1.2) + stitch('M30 87H69'),
+  ][m.kiyafet]();
+
   const ears = [
     '',
     '',
@@ -226,8 +297,6 @@ export function ciz(raw) {
   const cheeks = [
     r(27, 47, 7, 3, 1.5, '#ff8ba5', 0),
     c(28, 45, 1, gold, 0) + c(31, 49, 1, gold, 0) + c(34, 47, 1, gold, 0),
-    p('M31 45H36L32 48H35L28 53L30 49H27Z', gold, 0),
-    [27,30,33].map(x => r(x, 47, 2, 4, 1, '#73faff', 0)).join(''),
     '',
   ][m.yanak];
   const mouth = ['M43 48Q50 55 57 48','M47 50a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
@@ -256,7 +325,25 @@ export function ciz(raw) {
     pair(p('M17 42Q18 59 34 59H50V62H32Q17 61 17 47Z', '#13294b33', 0)) +
     p('M28 22Q48 18 72 22L66 23H32Z', '#ffffff90', 0) +
     pair(r(18, 35, 4, 11, 2, metal, 1) + c(22, 53, 1.4, ink, 0)) +
-    face + hat, 'translate(15 6) scale(.7)');
-  const chassis = body + suit + pair(c(31, 61, 1.6, metal, 1)) + badge;
-  return `<svg class="robo" viewBox="-6 -2 112 160" fill="none" stroke="${ink}" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${back}${g(legs, 'translate(0 49)')}${joints}${waist}${arms}${neck}${chassis}${head}</svg>`;
+    face + hat, 'translate(7 -2) scale(.86)');
+  const collar = [
+    '',
+    p('M59 58L65 77L73 74L65 56Z', trim) + r(30, 53, 40, 9, 4, trim) + p('M34 57Q50 61 66 57', 'none', 1),
+    pair(p('M50 59Q32 46 36 65Q41 67 50 61Z', trim)) + r(46, 56, 8, 8, 3, a, 1),
+    p('M30 54H70L50 70Z', trim) + p('M35 55L50 66L65 55L50 62Z', white, 0),
+    p('M31 54Q50 57 69 54L49 67Z', trim) + p('M41 60L50 64L61 59L50 62Z', a, 0),
+  ][m.yaka];
+  const belt = [
+    '',
+    r(25, 80, 50, 7, 2, ink) + r(43, 79, 14, 9, 2, gold, 1) + r(46, 81, 8, 5, 1, trim, 0),
+    r(25, 80, 50, 6, 2, ink) + pair(r(25, 78, 14, 13, 3, trim) + r(25, 78, 14, 6, 2, b, 1) + c(32, 84, 1.5, gold, 0)),
+    p('M26 78Q52 84 74 78V86Q52 91 26 86Z', trim) + p('M60 82L67 92L72 90L65 81Z', a) + c(62, 82, 4, trim, 1),
+  ][m.kemer];
+  const chassis = body + suit + collar + belt;
+  // Palet tek parça olduğu için iki bacak birlikte hareket eder.
+  const foot = g(legs, 'translate(0 4)');
+  const leg = (m.ayak === 1 ? '' : foot) + joints;
+  const lower = m.ayak === 1 ? foot + pair(leg) :
+    `<g class="step-l">${leg}</g><g class="step-r">${g(leg, 'translate(100 0) scale(-1 1)')}</g>`;
+  return `<svg class="robo" viewBox="${frame}" fill="none" stroke="${ink}" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${back}${lower}<g class="torso">${arms}${neck}${chassis}<g class="helmet">${head}</g></g></svg>`;
 }

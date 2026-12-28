@@ -1,13 +1,13 @@
 import { maskot, psave } from './robo.js';
-import { ciz, pikselRenkleri, secimler, renkler, baslik, tasarim } from './maskot.js';
+import { ciz, secimler, renkler, baslik, tasarim } from './maskot.js';
 
 const bolumler = [
   ['Robotum', 'tip', 'goz'],
   ['Giydir', 'kiyafet', 'aksesuar'],
   ['Parçalar', 'kol', 'ayak', 'sirt'],
-  ['Renkler', 'kafa', 'govde', 'detay'],
+  ['Renkler', 'kafa', 'govde', 'detay', 'trim'],
   ['Yüz', 'agiz', 'yanak', 'ekran'],
-  ['Rozet', 'rozet'],
+  ['Terzi', 'yen', 'yaka', 'kemer'],
 ];
 export function atolye(refresh) {
   if (document.querySelector('.atolye')) return;
@@ -33,72 +33,41 @@ export function atolye(refresh) {
   const undo = [];
   let m = maskot();
   input.value = m.ad;
-  let brush = 1;
-  function setBadge(value) {
-    if (m.rozet === value) return;
-    undo.push({ ...m });
-    m.rozet = value;
-    paint();
-  }
-  function badgeEditor() {
-    options.innerHTML = `<h3>Kendi rozetini çiz</h3>
-      <div class="brushes"></div><div class="pixels"></div><div class="patterns"></div>`;
-    function button(parent, label, click) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.setAttribute('aria-label', label);
-      btn.title = label;
-      btn.onclick = click;
-      q(parent).append(btn);
-      return btn;
+  let lastDesign;
+  const thumbnails = new Map();
+  function thumbnail(part, index) {
+    const key = part + index;
+    if (!thumbnails.has(key)) {
+      const closeUp = ['goz', 'agiz', 'yanak', 'ekran'].includes(part);
+      const portrait = ['tip', 'aksesuar'].includes(part);
+      const frame = closeUp ? '22 17 56 34' : portrait ? '9 -11 82 66' :
+        ({ kiyafet: '18 50 64 49', kol: '-3 69 28 30', ayak: '13 84 74 29',
+          yen: '5 49 31 34', yaka: '21 45 58 32', kemer: '20 72 60 26' })[part];
+      const svg = ciz({ [part]: index }, frame).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+      thumbnails.set(key, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
     }
-    ['Silgi', 'Buz', 'Sarı', 'Pembe', 'Beyaz'].forEach((label, i) => {
-      const btn = button('.brushes', label, () => {
-        brush = i;
-        paint();
-      });
-      btn.style.background = pikselRenkleri[i];
-      if (!i) btn.textContent = 'Silgi';
-    });
-    for (let i = 0; i < 25; i++) {
-      button('.pixels', (Math.floor(i / 5) + 1) + '. satır ' + (i % 5 + 1) + '. sütun',
-        () => setBadge(m.rozet.slice(0, i) + brush + m.rozet.slice(i + 1)));
-    }
-    for (const [name, pattern] of Object.entries({
-      Kalp: '0303033333333330333000300',
-      Yıldız: '0020022222022200202020002',
-      Uzaylı: '1000101110111111010110001',
-      Temizle: '0'.repeat(25),
-    })) button('.patterns', name, () => setBadge(pattern)).textContent = name;
+    return thumbnails.get(key);
   }
   function paint() {
-    canvas.innerHTML = ciz(m);
+    const design = JSON.stringify(m);
+    if (lastDesign !== design) {
+      const elapsed = canvas.querySelector('.robo')?.getAnimations?.()[0]?.currentTime;
+      canvas.innerHTML = ciz(m);
+      if (elapsed != null && canvas.classList.contains('dance')) {
+        for (const animation of canvas.getAnimations({ subtree: true })) animation.currentTime = elapsed;
+      }
+      lastDesign = design;
+    }
     q('.undo').disabled = !undo.length;
-    options.querySelectorAll('.brushes button').forEach((btn, i) => btn.setAttribute('aria-pressed', i === brush));
-    options.querySelectorAll('.pixels button').forEach((btn, i) => {
-      btn.style.background = pikselRenkleri[m.rozet[i]];
-      btn.setAttribute('aria-label', btn.title + ', ' + (m.rozet[i] === '0' ? 'boş' : q('.brushes').children[m.rozet[i]].title));
-    });
     for (const b of options.querySelectorAll('[data-part]')) {
       const { part, index } = b.dataset;
       b.setAttribute('aria-pressed', m[part] === Number(index));
-      const icon = b.querySelector('.swatch');
-      if (!icon)
-        b.firstElementChild.innerHTML = ciz({
-          ...m,
-          [part]: Number(index),
-          ...(part === 'goz' ? { aksesuar: 0 } : {}),
-        });
     }
   }
   function section(i) {
     [...q('nav').children].forEach((b, j) => b.setAttribute('aria-pressed', i === j));
     options.replaceChildren();
     for (const part of bolumler[i].slice(1)) {
-      if (part === 'rozet') {
-        badgeEditor();
-        continue;
-      }
       const title = document.createElement('h3');
       title.textContent = baslik[part];
       options.append(title);
@@ -113,7 +82,7 @@ export function atolye(refresh) {
         btn.setAttribute('aria-label', baslik[part] + ' ' + label);
         btn.title = label;
         btn.innerHTML =
-          i === 3 ? `<span class="swatch" style="background:${renkler[index]}"></span>` : `<span></span>${label}`;
+          i === 3 ? `<span class="swatch" style="background:${renkler[index]}"></span>` : `<span><img alt="" decoding="async" src="${thumbnail(part, index)}"></span>${label}`;
         btn.onclick = () => {
           if (m[part] === index) return;
           undo.push({ ...m });
@@ -141,7 +110,7 @@ export function atolye(refresh) {
   };
   q('.surpriz').onclick = () => {
     undo.push(m);
-    m = tasarim({ rozet: m.rozet }, String(Math.random()));
+    m = tasarim({}, String(Math.random()));
     paint();
   };
   q('.kapat').onclick = () => dialog.close();
