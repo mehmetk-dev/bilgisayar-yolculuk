@@ -91,7 +91,7 @@ dialog.atolye {
   min-height: 0;
 }
 .atolye .preview {
-  width: min(90%, 245px);
+  width: min(100%, 290px);
   min-height: 0;
   display: grid;
   place-items: center;
@@ -99,7 +99,7 @@ dialog.atolye {
 }
 .atolye .preview svg {
   height: 100%;
-  max-height: 32dvh;
+  max-height: 38dvh;
   filter: drop-shadow(0 9px 0 #34569618);
 }
 .atolye label {
@@ -133,14 +133,14 @@ dialog.atolye {
 }
 .atolye nav {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   background: #eff3fc;
   border-radius: 16px;
   padding: 4px;
 }
 .atolye nav button {
-  padding: 12px 0;
+  padding: 7px 0;
 }
 .atolye nav button[aria-pressed='true'],
 .atolye .save {
@@ -278,3 +278,35 @@ dialog.atolye {
   margin-top: 0.7em;
   font-size: 0.85em;
 }
+.atolye .brushes, .atolye .patterns {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.atolye .brushes button, .atolye .patterns button {
+  padding: 6px;
+  min-width: 36px;
+  min-height: 36px;
+  font-size: .9em;
+  border: 1px solid #bcc9ea;
+}
+.atolye .brushes button:first-child { color: white; }
+.atolye .brushes button[aria-pressed=true] { outline: 3px solid #394fc5; outline-offset: 1px; }
+.atolye .pixels {
+  margin: 12px auto;
+  display: grid;
+  width: clamp(150px, 27dvh, 235px);
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  background: #40577a;
+  padding: 6px;
+  border-radius: 13px;
+}
+.atolye .pixels button {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  padding: 0;
+  box-shadow: none;
+}
+.atolye .pixels button:hover { outline: 2px solid #71faff; }

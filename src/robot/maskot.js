@@ -13,6 +13,7 @@ export const renkler = [
   '#586480',
   '#31acbd',
 ];
+export const pikselRenkleri = ['#162947', '#72faff', '#ffda54', '#ff7098', '#ffffff'];
 export const secimler = {
   tip: ['Yuvarlak', 'Köşeli', 'Kapsül', 'Kedi', 'Tavşan', 'Ejderha', 'Ayıcık', 'Uzaylı'],
   kiyafet: [
@@ -48,7 +49,13 @@ export const secimler = {
   ],
 };
 secimler.govde = secimler.detay = secimler.kafa;
+secimler.agiz = ['Gülümse', 'Şaşkın', 'Kedi', 'Ses dalgası', 'Sakin'];
+secimler.yanak = ['Allık', 'Çiller', 'Şimşek', 'LED', 'Sade'];
+secimler.ekran = ['Gece', 'Okyanus', 'Mor', 'Orman', 'Vişne'];
 export const baslik = {
+  agiz: 'Ağız',
+  yanak: 'Yanaklar',
+  ekran: 'Yüz ekranı',
   tip: 'Model',
   kiyafet: 'Kıyafet',
   aksesuar: 'Başlık',
@@ -69,6 +76,7 @@ export function tasarim(raw = {}, seed = '') {
     m[k] =
       Number.isInteger(raw?.[k]) && arr[raw[k]] ? raw[k] : seed ? v % arr.length : { govde: 1, detay: 2 }[k] || 0;
   }
+  m.rozet = typeof raw?.rozet === 'string' && /^[0-4]{25}$/.test(raw.rozet) ? raw.rozet : '0'.repeat(25);
   return m;
 }
 export function ciz(raw) {
@@ -103,19 +111,32 @@ export function ciz(raw) {
     p('M29 56Q24 81 9 98L32 95L50 101L68 95L91 98Q76 81 71 56Z', a),
   ][m.sirt];
   const legs = [
-    pair(r(31, 84, 10, 14, 4, metal) + p('M41 93H31Q23 93 24 102H42Z', h) + r(24, 99, 18, 4, 1, ink, 0)),
+    pair(r(31, 84, 10, 14, 4, metal) + p('M41 93H31Q23 93 24 102H42Z', h) + r(29, 95, 9, 2, 1, '#ffffffaa', 0) + r(24, 99, 18, 4, 1, ink, 0)),
     r(19, 87, 62, 15, 7, ink) + [28, 43, 57, 72].map((x) => c(x, 94, 5, metal, 0) + c(x, 94, 2, b, 0)).join(''),
     pair(p('M26 94Q33 115 41 94', gold) + p('M30 85H39L43 94H25Z', metal) + r(25, 91, 18, 4, 1, a, 1)),
     pair(r(29, 86, 13, 11, 4, h) + r(21, 92, 22, 7, 3, a) + c(26, 101, 3, white) + c(39, 101, 3, white)),
     pair(p('M33 87L40 91L28 94L40 97L32 100', 'none', 3) + r(22, 99, 21, 5, 2, a)),
   ][m.ayak];
   const hand = [
-    c(9, 71, 6, a) + shine(7, 69),
+    r(2, 65, 14, 13, 5, a) + r(4, 68, 10, 3, 1, '#ffffff88', 0) + p('M7 75V78M11 75V78', 'none', 1.4),
     p('M13 65Q0 62 2 74L7 69L10 74L6 79Q19 78 13 65Z', metal),
     c(9, 71, 7, h) + c(4, 66, 3, h) + c(10, 64, 3, h) + c(15, 66, 3, h) + c(9, 72, 3, a, 0),
     p('M1 66L11 62L17 69L12 78L3 76Z', h) + star(9, 70, 0.44),
   ][m.kol];
-  const arm = p('M30 63L12 65L10 73L31 74Z', metal) + p('M29 60L17 61L16 74L30 76Z', b) + hand;
+  const arm =
+    p('M28 61L13 68L9 81L18 84L32 70Z', metal) +
+    c(16, 73, 6, ink) + c(16, 73, 3, '#bed2e6', 0) +
+    p('M32 58L21 56L14 62L15 69L27 71Z', h) +
+    p('M18 63L22 59L30 60', 'none', 1.6).replace('stroke-width', 'stroke="white" stroke-width') +
+    r(18, 65, 7, 2, 1, ink, 0) +
+    p('M10 74L20 77L16 86L5 82Z', b) +
+    g(hand, 'translate(0 16)');
+  const joints = pair(r(30, 84, 13, 14, 4, metal) + c(36.5, 94, 6, ink) + c(36.5, 94, 3, '#bcd1ea', 0));
+  const neck = r(39, 44, 22, 16, 4, metal) + r(40, 51, 20, 3, 1, ink, 0);
+  const badge = /[1-4]/.test(m.rozet)
+    ? r(39, 62, 22, 22, 4, ink, 1) + [...m.rozet].map((v, i) =>
+        v === '0' ? '' : r(41 + i % 5 * 3.6, 64 + Math.floor(i / 5) * 3.6, 3.6, 3.6, .45, pikselRenkleri[v], 0)).join('')
+    : '';
   const arms =
     '<g class="arm arm-l">' + arm + '</g><g class="arm arm-r">' + g(arm, 'translate(100 0) scale(-1 1)') + '</g>';
   const body =
@@ -185,12 +206,22 @@ export function ciz(raw) {
       ([0, 3, 5].includes(m.goz) ? c(38, 40, m.goz === 5 ? 5 : 3.8, ink, 0) + c(37, 38, 1.5, white, 0) : '') +
       '</g></g>',
   );
+  const screen = [ink, '#084b68', '#472875', '#075347', '#70254b'][m.ekran];
+  const cheeks = [
+    r(27, 47, 7, 3, 1.5, '#ff8ba5', 0),
+    c(28, 45, 1, gold, 0) + c(31, 49, 1, gold, 0) + c(34, 47, 1, gold, 0),
+    p('M31 45H36L32 48H35L28 53L30 49H27Z', gold, 0),
+    [27,30,33].map(x => r(x, 47, 2, 4, 1, '#73faff', 0)).join(''),
+    '',
+  ][m.yanak];
+  const mouth = ['M43 48Q50 55 57 48','M47 50a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
+    'M43 49Q46 54 50 49Q54 54 57 49','M42 50H46L48 47L51 53L54 50H58','M45 50H55'][m.agiz];
   const face =
-    r(23, 25, 54, 31, 12, ink, 1) +
+    r(23, 25, 54, 31, 12, screen, 1) +
     p('M27 33Q29 27 38 27H68Q39 29 27 40Z', '#ffffff26', 0) +
     eyes +
-    pair(r(27, 47, 7, 3, 1.5, '#ff8ba5', 0)) +
-    '<path class="mouth smile" fill="none" stroke="#80f4ff" stroke-width="2.6" d="M43 48Q50 55 57 48"/><path class="mouth frown" fill="none" stroke="#80f4ff" display="none" d="M43 52Q50 45 57 52"/>';
+    pair(cheeks) +
+    '<path class="mouth smile" fill="none" stroke="#80f4ff" stroke-width="2.6" d="' + mouth + '"/><path class="mouth frown" fill="none" stroke="#80f4ff" display="none" d="M43 52Q50 45 57 52"/>';
   const flower =
     [0, 72, 144, 216, 288].map((d) => g(c(0, -6, 4.8, a, 1), 'rotate(' + d + ')')).join('') + c(0, 0, 4, gold, 1);
   const hat = [
@@ -205,5 +236,11 @@ export function ciz(raw) {
     p('M20 30L80 30L75 44L56 46L50 40L44 46L25 44Z', '#4273bfc9') + p('M30 41L39 32H45L36 41Z', white, 0),
     c(50, 0, 7, a) + p('M22 22Q25 2 50 3Q75 2 78 22Z', b) + r(16, 16, 68, 9, 4, a) + r(43, 17, 14, 7, 2, white, 1),
   ][m.aksesuar];
-  return `<svg class="robo" viewBox="-6 -11 112 120" fill="none" stroke="${ink}" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${back}${legs}${arms}${body}${suit}${ears}${shell}${face}${hat}</svg>`;
+  const head = g(ears + shell +
+    pair(p('M17 42Q18 59 34 59H50V62H32Q17 61 17 47Z', '#13294b33', 0)) +
+    p('M28 22Q48 18 72 22L66 23H32Z', '#ffffff90', 0) +
+    pair(r(18, 35, 4, 11, 2, metal, 1) + c(22, 53, 1.4, ink, 0)) +
+    face + hat, 'translate(7 -2) scale(.86)');
+  const chassis = body + suit + pair(c(31, 61, 1.6, metal, 1)) + badge;
+  return `<svg class="robo" viewBox="-6 -11 112 124" fill="none" stroke="${ink}" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${back}${joints}${g(legs, 'translate(0 4)')}${arms}${neck}${chassis}${head}</svg>`;
 }

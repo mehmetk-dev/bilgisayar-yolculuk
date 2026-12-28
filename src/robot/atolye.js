@@ -1,11 +1,13 @@
 import { maskot, psave } from './robo.js';
-import { ciz, secimler, renkler, baslik, tasarim } from './maskot.js';
+import { ciz, pikselRenkleri, secimler, renkler, baslik, tasarim } from './maskot.js';
 
 const bolumler = [
   ['Robotum', 'tip', 'goz'],
   ['Giydir', 'kiyafet', 'aksesuar'],
   ['Parçalar', 'kol', 'ayak', 'sirt'],
   ['Renkler', 'kafa', 'govde', 'detay'],
+  ['Yüz', 'agiz', 'yanak', 'ekran'],
+  ['Rozet', 'rozet'],
 ];
 export function atolye(refresh) {
   if (document.querySelector('.atolye')) return;
@@ -31,10 +33,53 @@ export function atolye(refresh) {
   const undo = [];
   let m = maskot();
   input.value = m.ad;
+  let brush = 1;
+  function setBadge(value) {
+    if (m.rozet === value) return;
+    undo.push({ ...m });
+    m.rozet = value;
+    paint();
+  }
+  function badgeEditor() {
+    options.innerHTML = `<h3>Kendi rozetini çiz</h3>
+      <div class="brushes"></div><div class="pixels"></div><div class="patterns"></div>`;
+    function button(parent, label, click) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+      btn.onclick = click;
+      q(parent).append(btn);
+      return btn;
+    }
+    ['Silgi', 'Buz', 'Sarı', 'Pembe', 'Beyaz'].forEach((label, i) => {
+      const btn = button('.brushes', label, () => {
+        brush = i;
+        paint();
+      });
+      btn.style.background = pikselRenkleri[i];
+      if (!i) btn.textContent = 'Silgi';
+    });
+    for (let i = 0; i < 25; i++) {
+      button('.pixels', (Math.floor(i / 5) + 1) + '. satır ' + (i % 5 + 1) + '. sütun',
+        () => setBadge(m.rozet.slice(0, i) + brush + m.rozet.slice(i + 1)));
+    }
+    for (const [name, pattern] of Object.entries({
+      Kalp: '0303033333333330333000300',
+      Yıldız: '0020022222022200202020002',
+      Uzaylı: '1000101110111111010110001',
+      Temizle: '0'.repeat(25),
+    })) button('.patterns', name, () => setBadge(pattern)).textContent = name;
+  }
   function paint() {
     canvas.innerHTML = ciz(m);
     q('.undo').disabled = !undo.length;
-    for (const b of options.querySelectorAll('button')) {
+    options.querySelectorAll('.brushes button').forEach((btn, i) => btn.setAttribute('aria-pressed', i === brush));
+    options.querySelectorAll('.pixels button').forEach((btn, i) => {
+      btn.style.background = pikselRenkleri[m.rozet[i]];
+      btn.setAttribute('aria-label', btn.title + ', ' + (m.rozet[i] === '0' ? 'boş' : q('.brushes').children[m.rozet[i]].title));
+    });
+    for (const b of options.querySelectorAll('[data-part]')) {
       const { part, index } = b.dataset;
       b.setAttribute('aria-pressed', m[part] === Number(index));
       const icon = b.querySelector('.swatch');
@@ -50,6 +95,10 @@ export function atolye(refresh) {
     [...q('nav').children].forEach((b, j) => b.setAttribute('aria-pressed', i === j));
     options.replaceChildren();
     for (const part of bolumler[i].slice(1)) {
+      if (part === 'rozet') {
+        badgeEditor();
+        continue;
+      }
       const title = document.createElement('h3');
       title.textContent = baslik[part];
       options.append(title);
@@ -92,7 +141,7 @@ export function atolye(refresh) {
   };
   q('.surpriz').onclick = () => {
     undo.push(m);
-    m = tasarim({}, String(Math.random()));
+    m = tasarim({ rozet: m.rozet }, String(Math.random()));
     paint();
   };
   q('.kapat').onclick = () => dialog.close();
