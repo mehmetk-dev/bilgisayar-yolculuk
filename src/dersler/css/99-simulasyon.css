@@ -144,3 +144,7 @@
   .opening-entry .cm-fields { grid-template-columns:1fr }
   .opening-entry td,.opening-entry th { padding:7px 5px }
 }
+.job-days { margin:.65em 0 }
+.job-days > div { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:.35em }
+.job-days select { font:inherit; font-weight:650; color:#12364c; background:white; border:1px solid #94adbb; border-radius:6px; padding:.35em }
+.job-days [data-resume] { width:100%; background:#e1f3ee; color:#135544; font-weight:700 }

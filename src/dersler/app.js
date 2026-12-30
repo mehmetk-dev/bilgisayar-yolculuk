@@ -1,3 +1,4 @@
+import { daySelection } from './simulasyon/gun-secimi.js';
 import { mountMonth,siteStatus } from './simulasyon/site/ekran.js';
 import { mountOffice } from './simulasyon/ekran.js';
 import { pcProfile } from './profil.js';
@@ -99,7 +100,7 @@ let stepWarns = 0;
 
 // ---- Görünüm: ana sayfa / ders ----
 let office = null;
-function route() {
+function route(requestedDay) {
   if (office) {
     if (!office.close()) {
       history.replaceState(null, '', office.hash);
@@ -125,7 +126,8 @@ function route() {
     setMini(false);
     hideGuide(false);
     const key=location.hash.slice(4);
-    const args=[getDesk(),profile.openOffice(key),$('#guide'),()=>hideGuide(false),who];
+    const progress=daySelection(profile.openOffice(key),key,requestedDay,route);
+    const args=[getDesk(),progress,$('#guide'),()=>hideGuide(false),who];
     const firstWeek=(key==='buro'||market) && args[1].state().days.length<5;
     office = firstWeek ? mountOffice(...args,market,route) : mountMonth(...args,key);
     return;

@@ -1,3 +1,4 @@
+import { practiceSummary } from './gun-secimi.js';
 import { marketJobs, prepareMarket, checkMarket, marketSheet } from './magaza.js';
 import { extraJobs, prepareWeek, checkWeek, sheetIssue } from './hafta.js';
 import { esc } from '../dialog.js';
@@ -50,7 +51,7 @@ export function mountOffice(desk, progress, guide, reveal, studentName, market, 
     if (!active) return true;
     try {
       progress.pause(day, capture(), { hints, issue });
-      $('.job-save').textContent = 'Bu cihazda kaydedildi';
+      $('.job-save').textContent = progress.practice ? '' : 'Bu cihazda kaydedildi';
       return true;
     } catch (err) {
       $('.job-save').textContent = 'Kayıt bekliyor';
@@ -70,6 +71,7 @@ export function mountOffice(desk, progress, guide, reveal, studentName, market, 
     active = false;
     clearTimeout(timer);
     reveal();
+    if (progress.practice) return practiceSummary(panel,progress,day);
     const { days } = progress.state();
     const count = days.length;
     const firstWeek = count === 5;
@@ -83,6 +85,7 @@ export function mountOffice(desk, progress, guide, reveal, studentName, market, 
       ${notice ? `<details><summary>Teslim ettiğim duyuru</summary><p>${esc(notice.name)}</p><p style="white-space:pre-wrap">${esc(notice.text)}</p></details>` : ''}
       <button class="primary" data-next>${count+1}. güne başla →</button>
       <a href="#">Derslere dön</a>`;
+    progress.navigation(panel,count,true);
     $('[data-next]').onclick = firstWeek ? continueMonth : () => start();
     guide.scrollTop = 0;
   }
@@ -180,6 +183,7 @@ export function mountOffice(desk, progress, guide, reveal, studentName, market, 
       <button data-exit>Kaydet ve çık</button><button data-reset>Bu günü baştan başlat</button>
       <small class="job-save" role="status"></small>
       <small>Alıştırma ortamı · Gerçek kişisel bilgi girmeyin.</small>`;
+    progress.navigation(panel,day);
     $('[data-reset]').onclick = () => {
       if (!confirm('Bu günün çalışmaları silinsin mi? Tamamlanan günler korunur.')) return;
       try { progress.restart(day); start(); } catch (err) { notice(err.message); }

@@ -161,6 +161,11 @@ try {
   await reload();
   await page.waitForSelector('.wd-page img');
   assert.match(await page.$eval('.wd-page', el => el.innerText), /Mavi Salon/);
+  await page.select('.job-days select','1');
+  await wait('Aramıza hoş geldiniz');
+  await click('[data-resume]');
+  await page.waitForSelector('.wd-page img');
+  assert.match(await page.$eval('.wd-page', el => el.innerText), /Mavi Salon/);
   await click('.wd-file');
   await click('.wd-menu [data-file=saveas]');
   await directory();

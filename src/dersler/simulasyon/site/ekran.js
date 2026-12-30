@@ -1,3 +1,4 @@
+import { practiceSummary } from '../gun-secimi.js';
 import { esc } from '../../dialog.js';
 import { deliverMail } from '../../apps/mail.js';
 import { snapshot, seed, rebuild, readDoc } from '../buro.js';
@@ -75,7 +76,7 @@ export function mountMonth(desk,progress,guide,reveal,name,key) {
       const m = desk.find('mail')?.api.currentDraft() || desk.mail.mails.find(m=>m.folder==='drafts');
       if (m) draft.mail={...m,attachments:m.attachments.map(a=>readDoc(a.content,a.name))};
       progress.pause(day,draft,{hints,issue});
-      $('.job-save').textContent='Bu cihazda kaydedildi';
+      $('.job-save').textContent=progress.practice ? '' : 'Bu cihazda kaydedildi';
       return true;
     } catch(e) {
       $('.job-save').textContent='Kayıt bekliyor';
@@ -147,7 +148,7 @@ export function mountMonth(desk,progress,guide,reveal,name,key) {
       book.history?()=>book.history(l,table):lodging?()=>hotel.transactions(l,table):accounting?()=>'<h2>Hareketler</h2><p>Banka '+money(l.bank)+' · Kasa '+money(l.till)+'</p><p>Yalnız onaylanan günler gösterilir. Devir ve virman tahsilata dahil değildir.</p>'+
         table([['Gün','Belge','Banka','Kasa'],...l.entries])+(l.n>=9?'<p>Seçilen baskı firması · '+l.firm.name+' · '+money(l.cost)+'</p>':''):()=>'<h2>Kasa hareketleri</h2><p>Tamamlanmış günler · Açılış tahsilata dahil değildir.</p>'+table([['Gün','Açıklama','Hareket',...(closing?[]:['Bakiye'])],...l.entries.map(([d,t,v],i)=>[d,t,money(v),...(closing?[]:[money(l.entries.slice(0,i+1).reduce((a,e)=>a+e[2],0))])])])+
         (l.n>=9?'<p>K17 · '+l.firm.name+' · '+l.firm.months+' ay garanti · '+l.firm.arrival+' Ocak · '+money(l.repair)+'</p>':''),
-      ()=>history(days,weeks,titles)
+      ()=>history(progress.completed(),weeks,titles)
     ];
     root.innerHTML='<header><b>'+brand+'</b><span>'+dates[day-1]+' Ocak 2027 · '+day+'. iş günü</span></header>'+
       (opening || day>=18?'':'<div class="cm-balances">'+[[liquid,l.cash],['Tahsilat',l.received],[outflow,l.expense]].map(([k,v])=>'<div>'+k+'<b>'+money(v)+'</b></div>').join('')+'</div>')+
@@ -209,7 +210,7 @@ export function mountMonth(desk,progress,guide,reveal,name,key) {
       'Belgeler içinde istenen klasörü oluşturup dosyaları buraya taşıyın.',
       'Göndermeden önce mesaj metnini görevle karşılaştırın. Alıcıları ve eklerin güncel olduğunu kontrol edin.'];
     if (openingDay() && !state.reviewed) tools.splice(1);
-    panel.innerHTML='<div class="job-head"> '+heading+' · '+day+' / 20</div><small>'+weeks[week(day)]+' · '+dates[day-1]+' Ocak</small><progress max="20" value="'+days.length+'"></progress><h2>'+job.title+'</h2>'+
+    panel.innerHTML='<div class="job-head"> '+heading+' · '+day+' / 20</div><small>'+weeks[week(day)]+' · '+dates[day-1]+' Ocak</small><progress max="20" value="'+progress.completed().length+'"></progress><h2>'+job.title+'</h2>'+
       '<div class="job-tools">'+tools.map(([app,t])=>'<button data-tool="'+app+'">'+t+'</button>').join('')+
        (state.reviewed?'<button data-check class="primary">Çalışmayı kontrol et</button>':'')+'</div>'+
       (state.reviewed?'<b>✓ İnceleme tamamlandı</b><div class="job-revision">'+deliveryGuide()+'</div>':
@@ -218,6 +219,7 @@ export function mountMonth(desk,progress,guide,reveal,name,key) {
       (state.reviewed?'<small>'+(job.pending?'Önce PDF taslağını hazırlayıp yöneticinin dönüşünü bekleyin.':'Konu ve metin yazıp e-posta gönderince gün değerlendirilir.')+'</small>':'')+
       '<div role="status" class="job-feedback">'+esc(issue)+'</div><div class="job-help">'+tips.slice(0,hints).map(t=>'<p>'+esc(t)+'</p>').join('')+'</div>'+
       '<button data-hint '+(hints>=3?'disabled':'')+'>İpucu · '+hints+' / 3</button><button data-exit>Kaydet ve çık</button><small class="job-save"></small><button data-reset>Bu günü baştan başlat</button>';
+    progress.navigation(panel,day);
     for (const b of panel.querySelectorAll('[data-tool]')) b.onclick=()=>{
       const app=b.dataset.tool;
       if (app==='workshop') return dashboard();
@@ -251,6 +253,7 @@ export function mountMonth(desk,progress,guide,reveal,name,key) {
   function summary() {
     active=false;
     clearTimeout(timer);
+    if (progress.practice) { reveal(); return practiceSummary(panel,progress,day); }
     days=progress.state().days;
     l=ledger(days);
     const finished=days.length===20;
@@ -261,6 +264,7 @@ export function mountMonth(desk,progress,guide,reveal,name,key) {
     panel.innerHTML='<div class="job-head"> '+heading+'</div>'+info+
       (finished?skills+'<button class="primary" data-print>Başarı belgesini yazdır</button>':'<button class="primary" data-next>'+(days.length+1)+'. güne başla →</button>')+
       '<button data-exit>Ana sayfa</button>';
+    progress.navigation(panel,days.length,true);
     if (!finished) $('[data-next]').onclick=start;
     else $('[data-print]').onclick=()=>{
       const card=document.querySelector('#printCard');
