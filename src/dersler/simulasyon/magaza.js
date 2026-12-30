@@ -12,48 +12,48 @@ const sold = [10,3,4,2];
 export const marketJobs = [
   {
     ...lead, skill:'Barkod ve sayım', subject:'Açılış sayımı', file:'Sayım.xlsx',
-    body:'Hoş geldiniz! Belgeler’deki Sayım.xlsx dosyasında aynı barkod iki kez girilmiş. Fazla kaydı temizleyin. Raf sayımı için gelen kutusundaki depo notuna bakın. Dört ürünü doğru adet ve fiyatla kaydedip Excel dosyasını bana gönderin.',
+    body:'Hoş geldiniz! Belgeler’deki Sayım.xlsx dosyasında aynı barkod iki kez girilmiş. Fazla satırın A–D arasındaki tüm hücrelerini temizleyin. Raf sayımı için gelen kutusundaki depo notuna bakın. Adetleri düzeltin, barkodları ve fiyatları koruyun. Kaydedip yalnızca Sayım.xlsx dosyasını bana gönderin.',
     note:'Kahve 12, çay 9, bal 7, zeytinyağı 10 adet. Tekrarlanan kayıt ikinci bir koli değil. Barkodlar ve fiyatlar doğru.',
-    reminder:'Yalnızca dört farklı barkod kalmalı. Çay sayımını depo notuyla karşılaştırın.',
+    reminder:'Yalnızca dört farklı barkod kalmalı. Her ürünün sayımını depo notuyla karşılaştırın.',
     hints:['E-posta’da Depo notu iletisini açın. Ürünleri ve sayıları not edin.',
       'Dosyalar → Belgeler → Sayım.xlsx içinde aynı barkodu taşıyan iki satırı bulun. Bir kopyanın tüm hücrelerini temizleyin.',
-      'A6:D6 aralığını seçip Delete tuşuna basın. Çayın sayısını C3’te 9 yapın. Ctrl + S ile kaydedip dosyayı müdüre ek olarak gönderin.'],
+      'Tekrarlanan satırda A–D aralığını seçip Delete tuşuna basın. C sütununu depo notuna göre düzeltin. Ctrl + S ile kaydedip dosyayı müdüre ek olarak gönderin.'],
     ok:'Dört barkod ve 38 ürün doğrulandı. Yarın bu sayımla satışları karşılaştıracağız.',
   },
   {
     ...lead, skill:'Stok ve sipariş', subject:'Rafları tamamlayalım', file:'Stok.xlsx', to:supplier,
-    body:'Belgeler’de Stok.xlsx dosyasını açın. D2–D5’te kalanları formülle hesaplayın. D sütununu filtreleyerek yalnızca 5’in altında kalanları gösterin. Kaydedin. Tedarikçiye bu ürünleri 12’şer adede tamamlayacak siparişi yazın. İç tabloyu eklemeyin.',
+    body:'Belgeler’de Stok.xlsx dosyasını açın. D2–D5’te her ürünün açılış adedinden satılan adedi çıkaran formüller yazın. D sütununu filtreleyerek yalnızca 5’in altında kalanları gösterin. Kaydedin. Ova Tedarik’e yalnızca filtrede kalan ürünleri sipariş edin. Her satıra önce ürün adını, sonra rafı 12’ye tamamlamak için gereken ek adedi yazın. Örnek biçim “Pirinç 6 adet”. Dosya eklemeyin.',
     reminder:'Tedarikçi her ürünü ayrı bir satırda, önce ürün adı sonra sipariş adediyle istiyor. Örneğin “Pirinç 6 adet”.',
     hints:['Kalan stok açılıştaki adetten satışın çıkarılmasıyla bulunur. Her satıra kendi formülünü yazın.',
-      'D2’ye =B2-C2 yazıp aşağı doldurun. Tablo içinde Filtre’ye basın. Kalan başlığındaki açılır listede yalnızca 2 ve 3 seçili kalsın.',
-      'Kalanları 12’den çıkarın. Ctrl + S ile kaydedin. İletiye ayrı satırlarda “Kahve 10 adet” ve “Bal 9 adet” yazın. Ek göndermeyin.'],
+      'D2’ye =B2-C2 yazıp aşağı doldurun. Tablo içinde Filtre’ye basın. Kalan başlığındaki açılır listede yalnızca sınırın altındaki değerleri seçin.',
+      'Kalanları 12’den çıkarın. Ctrl + S ile kaydedin. İletiye filtredeki her ürün için ayrı satırda ürün adını ve sipariş adedini yazın. Ek göndermeyin.'],
     ok:'Tedarikçi 10 kahve ve 9 balı teslim etti. İki ürünün de rafında 12 adet var.',
   },
   {
     ...lead, skill:'İndirim ve kampanya', subject:'Vitrin kampanyası', file:'Kampanya.xlsx',
-    body:'Belgeler’deki Kampanya.xlsx dosyasında D2 ve D3’e indirimli fiyat formüllerini yazın. Kaydettikten sonra son fiyat onayımı bekleyin. Word’de “Çınar Market” başlıklı bir afiş hazırlayın. Her ürünü ayrı satırda yeni TL fiyatıyla gösterin. Excel ve PDF’yi birlikte gönderin.',
+    body:'Belgeler’deki Kampanya.xlsx dosyasında D2 ve D3’e ilk oranlarla fiyatı hesaplayan formüller yazın. Her ürünün fiyatından kendi indirim tutarını çıkarın. Kaydettikten sonra son fiyat onayımı bekleyin. Word’de “Çınar Market” başlıklı bir afiş hazırlayın. Başlığın altına ayrı satırlarda “Kahve … TL” ve “Bal … TL” yazın. Boşluklara yalnızca onay sonrası fiyatları girin. Afişi PDF olarak kaydedip güncel Excel ile birlikte bana gönderin.',
     reminder:'Son karar geldi. Kahvede indirim %20 oldu. C2’yi %20 yapın, bal %10 kalsın. Excel’i yeniden kaydedin ve afişte yeni fiyatları kullanın.',
     hints:['Eski fiyatı, birden indirim oranını çıkararak bulduğunuz katsayıyla çarpın.',
       'D2’ye =B2*(1-C2), D3’e =B3*(1-C3) yazın. Ctrl + S ile kaydedin. Müdürün mesajını okuyup oranı güncelleyin.',
-      'Onaydan sonra kahve 96 TL, bal 135 TL olmalı. Word’de mağaza adıyla bu iki satırı yazın. Dosya → PDF olarak kaydet ile afişi çıkarın. İki eki de ekleyin.'],
+      'Onaydan sonra D sütununu kontrol edin. Word’de mağaza adının altına her ürünün adını ve güncel fiyatını TL olarak yazın. Dosya → PDF olarak kaydet ile afişi çıkarın. İki eki de ekleyin.'],
     ok:'Excel ve afiş fiyatları aynı. Kampanyada 5 kahve, 4 bal satıldı.',
   },
   {
     ...lead, skill:'İade ve müşteri yanıtı', subject:'Kısmi iade', file:'İade.xlsx', to:customer,
-    body:'Deniz Hanım’ın iletisini ve Belgeler’deki İade.xlsx dosyasını inceleyin. İade adedini D2’ye girin. E2’de geri ödemeyi, F2’de yeni raf adedini formülle bulun. Dosyayı kaydedin. Müşteriye fiş numarası ve iade tutarını yazın. İç kayıtları paylaşmayın.',
+    body:'Deniz Hanım’ın iletisini ve Belgeler’deki İade.xlsx dosyasını inceleyin. İade adedini D2’ye girin. E2’de geri ödemeyi, F2’de yeni raf adedini formülle bulun. Dosyayı kaydedin. Deniz Kaya’ya eksiz yanıt gönderin. İleti metnine fiş numarasını ve geri ödeme tutarını rakamla yazın. Tutarın sonuna TL ekleyin.',
     reminder:'Ürünler sağlam ve tekrar rafa kondu. İade tutarını kampanyadaki satış fiyatıyla hesaplayın.',
     hints:['Gelen kutusundaki müşteri talebinde kaç ürünün iade edildiğini kontrol edin.',
       'İade tutarı, kampanya fiyatı × iade adedi. Raf adedine yalnızca geri gelenleri ekleyin.',
-      'D2’ye 2, E2’ye =B2*D2 ve F2’ye =C2+D2 yazın. Kaydedin. Deniz Hanım’a CM-104 fişi için 192 TL iade edildiğini ek olmadan yazın.'],
+      'D2’ye talepteki adedi, E2’ye =B2*D2 ve F2’ye =C2+D2 yazın. Kaydedin. Deniz Hanım’a A2’deki fiş numarasını ve E2’deki tutarı TL olarak yazın. Dosya eklemeyin.'],
     ok:'Müşteriye 192 TL iade edildi. Rafta 9 kahve kaldı. Haftalık raporda iadeyi bir kez düşeceğiz.',
   },
   {
     ...lead, skill:'Net satış ve sunu', subject:'Haftalık mağaza raporu', file:'Hafta.xlsx',
-    body:'Belgeler → Hafta.xlsx içinde D2–D5’e net satışları ve D6’ya haftalık toplamı formülle yazıp kaydedin. Üç slayt hazırlayın. İlkinde mağaza adı, ikincide net satış grafiği, sonuncuda net toplam ve iade tutarı olsun. Excel ile sunuyu bana gönderin.',
+    body:'Belgeler → Hafta.xlsx içinde D2–D5’e brütten iadeyi çıkaran, D6’ya net satışları toplayan formüller yazıp kaydedin. Sunu’da üç görünür slayt hazırlayın. İlk slaydın başlık kutusuna “Çınar Market” yazın. İkincisine Ekle → Grafik → Satış tablosundan al yoluyla dört ürünün net satış grafiğini ekleyin. Son slayta haftalık net toplamı ve toplam iadeyi rakamla yazın. Excel ve PPTX dosyalarını birlikte bana gönderin.',
     reminder:'Grafik brüt satışları değil, iadeden sonraki tutarları göstermeli. İadeyi toplamdan ikinci kez düşmeyin.',
     hints:['Brüt tutardan iade tutarını çıkarın. Net satış sütununu toplayın.',
       'D2’ye =B2-C2 yazıp D5’e kadar doldurun. D6’ya =TOPLA(D2:D5) yazın. Ctrl + S ile kaydedin.',
-      'Sunu’da Ctrl + M ile slayt ekleyin. İkinci slaytta Ekle → Grafik → Satış tablosundan al yolunu kullanın. Son slayta 3.348 TL net satış ve 192 TL iade yazın. .pptx ve .xlsx dosyalarını ekleyin.'],
+      'Sunu’da Ctrl + M ile slayt ekleyin. İkinci slaytta Ekle → Grafik → Satış tablosundan al yolunu kullanın. Son slayta D6’daki net satışı ve C sütunundaki iadelerin toplamını yazın. .pptx ve .xlsx dosyalarını ekleyin.'],
     ok:'Haftalık net satış 3.348 TL. Kasa, iade ve grafik birbiriyle uyumlu.',
   },
 ];
@@ -153,8 +153,7 @@ export function prepareMarket(desk, day, state) {
 function labelledAmount(body,name,amount) {
   const lines = clean(body).split(/[\n;]+/).filter(line=>new RegExp('(^|[^\\p{L}])'+name+'(?!\\p{L})','u').test(line));
   if (lines.length !== 1) return false;
-  const after = lines[0].slice(lines[0].indexOf(name)+name.length);
-  const numbers = after.match(/\d+(?:[.,]\d+)?/g) || [];
+  const numbers = lines[0].match(/\d+(?:[.,]\d+)?/g) || [];
   return numbers.length === 1 && parseNumber(numbers[0]) === amount;
 }
 
@@ -166,7 +165,7 @@ export function checkMarket(day, mail, fs, original, event) {
   const file = ext => files.find(a=>lower(a.name).endsWith(ext))?.content;
   const privateTable = day===2 || day===4;
   if (privateTable && files.length) return fail('İç kayıt','Mağaza tablosunu dışarıya göndermeyin. Eki kaldırarak yeni bir ileti hazırlayın.');
-  if (day===2 && !event) return fail('Filtre','Kalan sütununda yalnızca 5’in altındaki iki değeri filtreleyin.');
+  if (day===2 && !event) return fail('Filtre','Kalan sütununda yalnızca 5’in altındaki değerleri filtreleyin.');
   if (day===3 && !event) return fail('Fiyat onayı','Önce ilk iki fiyatı %10 indirimle hesaplayıp kaydedin. Ardından onayımı bekleyin.');
   const cells = privateTable ? fs.find('docs',job.file)?.content?.cells : file('.xlsx')?.cells;
   const error = marketSheet(day,cells,original);
@@ -187,11 +186,11 @@ export function checkMarket(day, mail, fs, original, event) {
     const pdf = file('.pdf');
     const text = pdf?.format==='pdf' && clean(readDoc(pdf).text);
     if (files.length!==2 || !text || !text.includes('çınar market') || !labelledAmount(text,'kahve',read('D2')) ||
-        !labelledAmount(text,'bal',read('D3')) || !/\btl\b/.test(text))
+        !labelledAmount(text,'bal',read('D3')) || !/(?:tl\b|₺)/.test(text))
       return fail('Kampanya afişi','PDF’de Çınar Market başlığı ile ayrı satırlarda “Kahve … TL” ve “Bal … TL” bulunmalı. Güncel fiyatlarla tekrar PDF oluşturun.');
     values = [read('D2'),read('D3')];
   } else if (day===4) {
-    const body = clean(mail.body);
+    const body = clean(mail.body).replace(/cm\s*[-–—]\s*104/g,'cm-104').replace(/₺\s*(\d+)/g,'$1 tl');
     if (!/\bcm-104\b/.test(body) || !new RegExp('\\b'+read('E2')+'\\s*(tl\\b|₺)').test(body)) return fail('İade yanıtı','Fiş numarasıyla birlikte geri ödeme tutarını TL olarak belirtin.');
     values = [read('E2'),read('F2')];
   } else {

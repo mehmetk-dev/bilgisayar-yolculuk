@@ -1365,7 +1365,7 @@ export class Desktop {
         this.layout(win);
         // Fare ekranın sol/sağ kenarına ya da en üstüne değince pencerenin yerleşeceği yer gölge olarak görünür
         const px = ev.clientX - scr.left, py = ev.clientY - scr.top;
-        zone = px <= 6 ? 'left' : px >= scr.width - 6 ? 'right' : py <= 3 ? 'max' : null;
+        zone = document.body.classList.contains('job-mode') && (px <= 6 || px >= scr.width - 6) ? null : px <= 6 ? 'left' : px >= scr.width - 6 ? 'right' : py <= 3 ? 'max' : null;
         this.snapPreview(zone);
       };
       const up = () => {
@@ -1408,7 +1408,10 @@ export class Desktop {
     else {
       const W = this.winsEl.clientWidth || win.w, H = this.winsEl.clientHeight || win.h;
       const w = Math.min(win.w,W), h = Math.min(win.h,H);
-      s.left = Math.max(0, Math.min(win.x,W-w)) + 'px';
+      // İş masasında başlık çubuğunun bir bölümü tutmak için görünür kalsın.
+      const free = document.body.classList.contains('job-mode');
+      const overhang = free ? Math.max(0, w - 3 * win.el.querySelector(".wb-max").offsetWidth - 72) : 0;
+      s.left = Math.max(-overhang, Math.min(win.x, free ? Math.max(0, W - 80) : W - w)) + 'px';
       s.top = Math.max(0, Math.min(win.y,H-h)) + 'px';
       s.width = w + 'px';
       s.height = h + 'px';

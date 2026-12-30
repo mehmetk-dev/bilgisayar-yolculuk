@@ -15,7 +15,7 @@ function officeLedger(days){
   const first=days[2]?.cells;
   const sales=first?cellReader(first)('D7'):81400;
   const costs=[[9,'İlk sevk',firm.cost],[12,'Değişim kargosu',90],[14,'Eğitim dosyası',540],[15,'Salon',600],[16,'İkram',1800]];
-  const events=[[5,'Ege Ofis','10 klavye · teklif 4.800 TL'],[6,'S-26','Sipariş ve avans onaylı'],[7,'K-07','Adres değişikliği doğrulanamadı'],[8,'P-08','8 hazır + 2 yedek depodan'],[9,firm.name,firm.date+' Ocak teslim · '+money(firm.cost)],[10,'S-26','Teslim noktası B kapısı'],[11,'D-11','Bir klavye hasarlı'],[12,'D-11','Değişim ve tahsilat tamamlandı'],[13,'E-25','18 katılımcı'],[14,'E-25','18 dosya hazır'],[15,'E-25','25 Ocak · 11.00 · Çınar Salonu'],[16,'K-16','16 katılım · 2 mazeret'],[17,'T-17','İki açık eylem']];
+  const events=[[5,'Ege Ofis','10 klavye · birim fiyat 480 TL'],[6,'S-26','Sipariş ve avans onaylı'],[7,'K-07','Adres değişikliği doğrulanamadı'],[8,'P-08','8 hazır + 2 yedek depodan'],[9,firm.name,firm.date+' Ocak teslim · '+money(firm.cost)],[10,'S-26','Teslim noktası B kapısı'],[11,'D-11','Bir klavye hasarlı'],[12,'D-11','Değişim ve tahsilat tamamlandı'],[13,'E-25','18 katılımcı'],[14,'E-25','18 dosya hazır'],[15,'E-25','25 Ocak · 11.00 · Çınar Salonu'],[16,'K-16','16 katılım · 2 mazeret'],[17,'T-17','İki açık eylem']];
   return {...balances(n,[[6,'S-26 avans',1200],[12,'S-26 kapanış',3600]],costs),brand:'Yıldız Ticaret',firm,sales,
     quote:days[3]?.quote?.text,events:amounts(events,n),chart:[['Kargo',firm.cost+90],['Dosya',540],['Salon',600],['İkram',1800]]};
 }
@@ -23,7 +23,7 @@ export const office={
   board:'ahmet@yildizticaret.ornek',weeks:['Belge ve satış','Sipariş ve sevkiyat','Müşteri ve organizasyon','Kararlar ve denetim'],
   ledger:officeLedger,history,
   details:(l,table)=>'<h2>İş takip defteri</h2><p>İlk hafta satış raporu · '+money(l.sales)+' · Proje bütçesinden ayrı izlenir.</p>'+
-    table([['Gün','Kayıt','Sonuç'],...l.events])+'<h3>Gönderilen teklif</h3>'+table([['Ege Ofis'],[l.quote||'10 klavye · 480 TL · 4.800 TL']])
+    table([['Gün','Kayıt','Sonuç'],...l.events])+(l.n===5?'':'<h3>Gönderilen teklif</h3>'+table([['Ege Ofis'],[l.quote||'10 klavye · 480 TL · 4.800 TL']]))
 };
 export const suppliers=[{name:'Ova',qty:10,price:70},{name:'Kent',qty:12,price:65}];
 export const products=['Kahve','Çay','Bal','Zeytinyağı'];
@@ -46,7 +46,7 @@ export function retailLedger(days){
 export const market={
   board:'selin@cinarmarket.ornek',weeks:['Sayım ve kampanya','Mal kabul ve satın alma','Satış ve izlenebilirlik','Stok ve kasa denetimi'],
   ledger:retailLedger,history,
-  details:(l,table)=>'<h2>Satılabilir stok</h2><p>Karantina ve fire raf sayısına dahil değildir. Net satış '+money(l.net)+'.</p>'+
+  details:(l,table)=>'<h2>Satılabilir stok</h2><p>Karantina ve fire raf sayısına dahil değildir.</p>'+
     table([['Ürün','Kahve','Çay','Bal','Zeytinyağı'],['Rafta',...l.stock]])+
     '<h3>Stok kartı</h3>'+table([['Gün','İşlem',...products],...l.moves])
 };

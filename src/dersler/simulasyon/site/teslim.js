@@ -3,19 +3,35 @@ import { splitAddrs } from '../../apps/mail.js';
 import { verifySheet } from './tablolar.js';
 import { residents,units } from './defter.js';
 
-const normal = v=>String(v).toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/(\d):(\d\d)/g,'$1.$2')
-  .replace(/(?<![a-z0-9])(\d{1,3})[. ](?=\d{3}\b)/g,'$1').replace(/\s+/g,' ').trim();
+// Oda numaraları ve tutarlar aynı cümlede bulunabilir. Boşlukları
+// genel olarak silmek yerine yalnız aranan sayının binlik gruplarını eşleştir.
+const normal = v=>String(v).normalize('NFC').toLocaleLowerCase('tr')
+  .replace(/ı/g,'i').replace(/[–—‑−]/g,'-').replace(/\s+/g,' ').trim()
+  .replace(/(?<!\d)0?(\d{1,2})\s*[:.]\s*(\d{2})(?!\d)/g,'$1.$2')
+  .replace(/(\d),(?=\d{3}\b)/g,'$1, ')
+  .replace(/(\d)(?=tl\b)/g,'$1 ');
+const amount = text=>text.replace(/^(?:₺|tl)\s*|\s*(?:₺|tl)$/g,'')
+  .replace(/,00?$/,'').replace(/^(\d{1,3})[. ](?=\d{3}$)/,'$1');
 export function review(job,answers) {
   return job.fields.findIndex(({value},i)=>{
     const answer=normal(answers[i]??'');
-    return normal(value)!==(typeof value==='number'?answer.replace(/\s*tl$/,''):answer);
+    return normal(value)!==(typeof value==='number'?amount(answer):answer);
   });
 }
 function has(text,v) {
-  const part = normal(v).replaceAll('.','\\.');
-  return new RegExp('(?<![a-z0-9çşöüğ])'+part+'(?!'+(/^[a-zçşöüğ]+$/i.test(part)?'[0-9]':'[a-z0-9çşöüğ]')+')').test(normal(text));
+  const expected=normal(v);
+  const numeric=/^\d+$/.test(expected);
+  const word=/^[a-zçşöüğ]+$/.test(expected);
+  let part=expected.replace(/[.*+?^$()|[\]\\]/g,'\\$&');
+  if (numeric) {
+    part=part.replace(/\B(?=(\d{3})+$)/g,'[. ]?');
+    // Ne başka bir sayının parçasını ne de küsuratlı bir tutarı kabul et.
+    part='(?<!\\d[.,])'+part+'(?:,00?)?(?![.,]\\d)';
+  }
+  const end=word?'[0-9]':'[a-z0-9çşöüğ]';
+  return new RegExp('(?<![a-z0-9çşöüğ])'+part+'(?!'+end+')').test(normal(text));
 }
-const missing = (text,terms)=>terms.filter(v=>!has(text,v)).join(', ');
+const missing = (text,terms)=>terms.some(v=>!has(text,v));
 const initial = l=>[
   ['Daire listesi.docx',units.map((u,i)=>u+' · '+residents[i]).join(' / ')],
   ['Devir fişi.docx','Banka 7.900 TL + kasa 600 TL. Daire başına '+l.fee+' TL.'],
@@ -44,7 +60,7 @@ function restricted(job,text,document=false) {
 function checkDoc(job,doc) {
   if (!doc?.pdf) return 'Word’den PDF olarak kaydedin.';
   const miss = missing(doc.text,job.doc.terms);
-  return restricted(job,doc.text,true) || (miss?'PDF içinde eksik bilgi var. Kontrol edin → '+miss:'');
+  return restricted(job,doc.text,true) || (miss?'PDF içinde eksik veya hatalı bilgi var. Belgeyi görevde istenen bilgilerle karşılaştırın.':'');
 }
 function checkDeck(doc,l) {
   const slides = doc?.slides;
@@ -77,12 +93,16 @@ export function assess(fs,job,l,days,state,mail) {
     const error = verifySheet(job.sheet,table?.content?.cells);
     if (error) return fail(error);
   }
-  if (job.filter && !state.filtered) return fail(job.extended?'D sütunundan sıfır değerlerini filtreleyin.':job.hotel?'Kalan sütununda sadece R12 ve R13 görünecek şekilde filtreleyin.':job.accounting?'Açıklar tablosunda iki açık hesabı filtreleyin.':'Excel’de Kalan sütununu yalnızca borçlu dört daire görünecek şekilde filtreleyin.');
+  if (job.filter && !state.filtered) return fail('Excel’de filtreyi kontrol edin. Yalnızca görevde istenen satırları gösterin.');
   let pdf;
   if (job.doc) {
     const docs = pick('pdf');
     pdf = docs.find(d=>!checkDoc(job,d));
-    if (!pdf) return fail(checkDoc(job,docs.at(-1)));
+    if (!pdf) {
+      if (state.revised && docs.length===1 && restricted(job,docs[0].text,true))
+        return fail('İlk taslak kabul edildi. Yeni talebe göre belgeyi düzenleyip farklı bir adla PDF olarak kaydedin.');
+      return fail(checkDoc(job,docs.at(-1)));
+    }
   }
   if (job.slides) {
     const decks = pick('pptx');
@@ -99,7 +119,7 @@ export function assess(fs,job,l,days,state,mail) {
   const privacy = restricted(job,mail.subject+' '+mail.body);
   if (privacy) return fail(privacy);
   const miss = missing(mail.body,terms);
-  if (miss) return fail('İleti metninde şu bilgileri kontrol edin → '+miss);
+  if (miss) return fail('İleti metninde eksik veya hatalı bilgi var. Mesaj bölümünü kontrol edin. '+job.change);
   if (mail.attachments.length!==attachments.length) return fail('İstenen ek sayısı '+attachments.length+'. Fazladan belge paylaşmayın.');
   const day = days.length+1;
   let record = day===17 ? pdf : null;

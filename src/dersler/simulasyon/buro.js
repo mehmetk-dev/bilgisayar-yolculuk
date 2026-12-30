@@ -10,18 +10,18 @@ export const jobs = [
   {
     fromName: 'Ahmet Yılmaz', from: 'ahmet@yildizticaret.ornek', role: 'Genel müdür',
     subject: 'Aramıza hoş geldiniz',
-    body: 'Günaydın! Belgeler içinde “2026 Çalışmaları” klasörünü açın. İçine Faturalar, Müşteriler ve Toplantılar adlı üç klasör oluşturun. Masaüstündeki 7 iş belgesini adlarını değiştirmeden ilgili klasörlere taşıyın. Yarın toplantı dosyalarını kullanacağız.',
+    body: 'Belgeler’de “2026 Çalışmaları” klasörünü oluşturun. İçinde Faturalar, Müşteriler ve Toplantılar adlı üç klasör açın. Masaüstündeki yedi belgeyi adlarını değiştirmeden konularına göre bu klasörlere taşıyın. Masaüstünde kopya bırakmayın.',
     hints: ['Dosya Gezgini’nde Belgeler bölümünü açın. Ana klasörü burada oluşturun.',
-      'Ana klasörü açın ve üç alt klasörü onun içinde oluşturun. Ay adlarıyla başlayan üç belge faturadır.',
-      'Masaüstünde dosyayı seçip Ctrl + X tuşlarına basın. Hedef klasörde Ctrl + V ile yapıştırın. İki müşteri belgesini Müşteriler’e, takvim ve notları Toplantılar’a taşıyın.'],
+      'Ana klasörü açın ve üç alt klasörü onun içinde oluşturun. Dosyaların hangi konuyla ilgili olduğunu adlarından veya içeriklerinden belirleyin.',
+      'Masaüstünde dosyayı seçip Ctrl + X tuşlarına basın. Hedef klasörde Ctrl + V ile yapıştırın. Son olarak masaüstünde belge kalmadığını kontrol edin.'],
   },
   {
     fromName: 'Zeynep Kaya', from: 'zeynep@yildizticaret.ornek', role: 'Satış sorumlusu',
     subject: 'Satış toplantısı duyurusu',
-    body: 'Dünkü Toplantılar klasöründeki takvimden satış toplantısının gününü, saatini ve salonunu bulun. Word’de bu bilgilerle kısa bir duyuru yazın. Belgeler → Ortak içindeki şirket logosunu ekleyin. Word kopyasını Toplantılar’a kaydedin. PDF kopyasını yalnızca Satış Ekibi’ne gönderin.',
+    body: 'Belgeler → 2026 Çalışmaları → Toplantılar içindeki Toplantı Takvimi.docx dosyasının Satış satırını okuyun. Yeni bir Word belgesine yalnız bu toplantının gününü, saatini ve salonunu yazın. Belgeler → Ortak içinden Yıldız Logo.png görselini ekleyin. Duyuruyu Toplantılar’a .docx olarak kaydedin ve aynı içeriğin PDF’sini oluşturun. E-postanın tek alıcısı Satış Ekibi (satis@yildizticaret.ornek) olsun. Yalnızca logolu duyurunun PDF’sini ekleyip gönderin.',
     hints: ['Belgeler → 2026 Çalışmaları → Toplantılar içindeki Toplantı Takvimi.docx dosyasını açın. Satış satırını okuyun.',
       'Yeni bir Word belgesi açın. Duyuruyu yazın. Ekle → Resimler yoluyla Belgeler → Ortak içindeki Yıldız Logo.png dosyasını ekleyin.',
-      'Dosya → Farklı Kaydet ile Toplantılar’a yeni bir .docx kaydedin. Dosya menüsünden PDF olarak kaydedin. E-posta’da yeni ileti açıp Satış Ekibi’ne bu PDF’yi ekleyerek gönderin.'],
+      'Dosya → Farklı Kaydet ile Toplantılar’a yeni bir .docx kaydedin. Dosya menüsünden PDF olarak kaydedin. E-posta uygulamasında yeni ileti açıp Satış Ekibi’ne bu PDF’yi ekleyerek gönderin.'],
   },
 ];
 
@@ -31,7 +31,7 @@ const originals = [
   ['Müşteri Listesi.xlsx', 'Müşteriler', { cells: { A1: 'Müşteri', A2: 'Ege Ofis', A3: 'Kuzey Tasarım' } }],
   ['Müşteri Adresleri.xlsx', 'Müşteriler', { cells: { A1: 'Adres', A2: 'İzmir', A3: 'Ankara' } }],
   ['Toplantı Notları.docx', meeting, { html: '<h2>Toplantı notları</h2><p>Gündem: aylık satışlar ve stok planı.</p>' }],
-  ['Toplantı Takvimi.docx', meeting, { html: '<h2>Haftalık toplantı takvimi</h2><p>Depo · Salı · 10.00 · Yeşil Salon</p><p><b>Satış · Cuma · 14.00 · Mavi Salon</b></p>' }],
+  ['Toplantı Takvimi.docx', meeting, { html: '<h2>Haftalık toplantı takvimi</h2><p>Depo · Salı · 10.00 · Yeşil Salon</p><p>Satış · Cuma · 14.00 · Mavi Salon</p>' }],
   ['Yıldız Logo.png', 'Ortak', { src: LOGO }],
 ];
 const norm = s => s.normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr');

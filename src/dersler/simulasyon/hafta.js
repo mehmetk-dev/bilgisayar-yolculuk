@@ -9,29 +9,29 @@ const manager = { from: boss, fromName: 'Ahmet Yılmaz', role: 'Genel müdür', 
 export const extraJobs = [
   {
     ...manager, subject: 'Satış raporu',
-    body: 'Ekteki satış tablosunu indirin. D2–D6 hücrelerine ürün tutarlarını, D7’ye toplamı, D8’e ortalamayı formülle yazın. İlk hesaplamayı kaydedip yeni mesajımı bekleyin. Son sürümü Excel dosyası olarak bana gönderin.',
-    hints: ['E-posta’da Satış raporu iletisini açıp eki indirin. Dosya İndirilenler’e gelir.',
+    body: 'Ekteki Satış.xlsx dosyasını indirin. İlk kez kaydederken adet ve fiyatları değiştirmeyin. D2–D6’da her ürünün adedini birim fiyatıyla çarpın. D7’de beş tutarın toplamını, D8’de ortalamasını hesaplayın. Tüm sonuçlar hücrelere bağlı formüllerle güncellenmeli. Dosyayı kaydedip benden gelecek düzeltme iletisini bekleyin. Düzeltmeyi uygulayıp yeniden kaydedin. Yalnızca güncel Satış.xlsx dosyasını ekleyip bana (ahmet@yildizticaret.ornek) gönderin. Başka alıcı eklemeyin.',
+    hints: ['E-posta uygulamasında “Satış raporu” başlıklı iletisini açıp eki indirin. Dosya İndirilenler’e gelir.',
       'Her satırda adedi birim fiyatla çarpın. Son iki satır beş ürünün toplamı ve ortalamasıdır.',
-      'D2’ye =B2*C2 yazıp D6’ya kadar doldurun. D7’ye =TOPLA(D2:D6), D8’e =ORTALAMA(D2:D6) yazın. Ctrl + S ile kaydedin. Düzeltme gelince B3’ü güncelleyip tekrar kaydedin.'],
+      'D2’de B ve C sütunlarını kullanarak çarpma formülü oluşturun. Formülü D6’ya kadar doldurun. D7 ve D8 için TOPLA ve ORTALAMA işlevlerini kullanın. Ctrl + S ile kaydedin. Düzeltme gelince ilgili adedi güncelleyip tekrar kaydedin.'],
     reminder: 'Düzeltme geldi. Fare adedi 24 değil 25 olacak. Lütfen tabloyu güncelleyip yeniden kaydedin ve yeni kopyayı gönderin.',
-    ok: 'Satış raporu ulaştı. Yeni toplam 81.400 TL, ortalama 16.280 TL.',
+    ok: 'Güncel satış raporu ulaştı. Toplam ve ortalama doğru.',
   },
   {
     ...manager, to: customer, subject: 'Teklifin düzeltilmesi',
-    body: 'Gelen kutusundaki şüpheli fatura iletisini Önemsiz olarak işaretleyin. Yanlışlıkla silinen Teklif.docx dosyasını geri yükleyin. Ege Ofis için 10 klavyenin birim fiyatı 480 TL oldu. Birim fiyatı ve toplamı düzeltip yalnızca PDF’yi müşteriye gönderin.',
+    body: 'Parola isteyen fatura iletisini yanıtlamadan Önemsiz olarak işaretleyin. Geri Dönüşüm Kutusu’ndan Teklif.docx dosyasını geri yükleyip Belgeler’de açın. Ege Ofis ve 10 klavye bilgilerini koruyun. Eski fiyatları kaldırıp birim fiyatı 480 TL olarak güncelleyin ve toplam tutarı yeniden hesaplayıp yazın. Kaydedin ve güncel teklifin PDF kopyasını oluşturun. Yalnızca bu PDF’yi ekleyip tek alıcı olarak Ege Ofis’e (teklif@egeofis.ornek) gönderin.',
     hints: ['Gönderenin alan adını kontrol edin. Şüpheli iletiyi açıp Önemsiz düğmesini kullanın.',
       'Geri Dönüşüm Kutusu’nda Teklif.docx dosyasına sağ tıklayın ve Geri yükle seçeneğini kullanın. Belge, Belgeler’e döner.',
-      'Word’de 450 yerine 480, 4.500 yerine 4.800 yazın. Kaydedin, ardından PDF kopyası oluşturun. Dosyayı yeni bir e-postaya ekleyin.'],
+      'Word’de birim fiyatı değiştirin. Adet ile yeni fiyatı çarpıp eski toplamı güncelleyin. Kaydedin, ardından PDF kopyası oluşturun. Dosyayı yeni bir e-postaya ekleyin.'],
     reminder: 'Müşteri, teklifte hem birim fiyatı hem de genel toplamı görmek istiyor. Eski fiyatın belgede kalmadığından emin olun.',
-    ok: 'Şüpheli ileti ayrıldı ve müşteriye 4.800 TL tutarındaki teklif gitti.',
+    ok: 'Şüpheli ileti ayrıldı ve güncel teklif müşteriye gönderildi.',
   },
   {
     ...manager, subject: 'Haftalık sunu ve arşiv',
-    body: 'Üç slayt hazırlayın. İlk slaytta haftalık satış başlığı, ikincide ürünlerin satış tutarı grafiği, son slaytta toplam ve ortalama olsun. Belgeler’deki Hafta klasörünü ZIP olarak sıkıştırın. Sunuyu ve ZIP dosyasını tek e-postada bana gönderin.',
+    body: 'Belgeler → Hafta içindeki Satış.xlsx raporundan üç görünür slayt hazırlayın. İlk slaydın başlığı “Haftalık satış” olsun. İkinci slayta “Satış tablosundan al” ile beş ürünün satış tutarlarını gösteren grafiği ekleyin. Üçüncü slayta rapordaki toplamı ve ortalamayı rakamla yazın. Sunuyu Hafta dışında .pptx olarak kaydedin. Satış.xlsx ve Teklif.pdf içeren Hafta klasörünü ZIP yapın. Tek alıcı olarak bana (ahmet@yildizticaret.ornek) aynı e-postada yalnızca .pptx sunusunu ve Hafta klasörünün ZIP arşivini gönderin.',
     hints: ['Hafta klasöründe güncel Excel raporu ve teklif PDF’si bulunur. Sunuyu bu klasörün dışına kaydedin.',
-      'Sunu’da Ctrl + M ile slayt ekleyin. İkinci slaytta Grafik menüsünden “Satış tablosundan al” seçeneğini kullanın.',
-      'Son slayta toplam 81.400 TL ve ortalama 16.280 TL yazın. Sunuyu kaydedin. Hafta klasörüne sağ tıklayıp ZIP dosyasına sıkıştırın. İki dosyayı ayrı ayrı ekleyin.'],
-    reminder: 'Arşivi teslim etmeden önce satış raporu ve teklifin içinde olduğunu kontrol edin. Sunuyu ayrıca ekleyin.',
+      'Sunu uygulamasında Ctrl + M ile slayt ekleyin. İkinci slaytta Grafik menüsünden “Satış tablosundan al” seçeneğini kullanın.',
+      'Son slayta güncel raporun D7 ve D8 hücrelerindeki tutarları yazın. Sunuyu kaydedin. Hafta klasörüne sağ tıklayıp ZIP dosyasına sıkıştırın. İki dosyayı ayrı ayrı ekleyin.'],
+    reminder: 'Arşivi teslim etmeden önce satış raporunun ve teklifin arşivde olduğunu kontrol edin. Sunuyu ayrıca ekleyin.',
     ok: 'Haftalık sunu ve arşiv geldi. İlk iş haftanızı tamamladınız!',
   },
 ];
@@ -56,7 +56,7 @@ export function sheetIssue(cells, quantity) {
       const [name, units, price] = products[i];
       const r = i+2;
       if (cells['A'+r] !== name || parseNumber(cells['B'+r] || '') !== (i===1 ? quantity : units) ||
-          parseNumber(cells['C'+r] || '') !== price) return name + ' satırındaki ürün, adet ve fiyatı kontrol edin. Beklenen adet ' + (i===1 ? quantity : units) + '.';
+          parseNumber(cells['C'+r] || '') !== price) return name + ' satırındaki ürün, adet ve fiyatı kaynak dosya ve varsa düzeltme iletisiyle karşılaştırın.';
     }
     for (let r=2; r<=8; r++) if (!cells['D'+r]?.startsWith('=')) return 'D'+r+' hücresinde formül olmalı.';
     for (const delta of [0,1]) {
@@ -118,7 +118,7 @@ export function checkWeek(day, mail, flags) {
   const files = mail.attachments;
   const file = ext => files.find(a => a.name.toLowerCase().endsWith(ext))?.content;
   if (day === 3) {
-    if (!flags.event) return fail('İlk hesaplama','Önce 24 fare içeren ilk tabloyu formüllerle kaydedin. Düzeltme mesajını bekleyin.');
+    if (!flags.event) return fail('İlk hesaplama','Önce adetleri değiştirmeden ilk tabloyu formüllerle kaydedin. Düzeltme mesajını bekleyin.');
     const cells = file('.xlsx')?.cells;
     if (!cells || files.length !== 1) return fail('Excel eki','Yalnızca güncel .xlsx dosyasını ekleyin.');
     const error = sheetIssue(cells,25);

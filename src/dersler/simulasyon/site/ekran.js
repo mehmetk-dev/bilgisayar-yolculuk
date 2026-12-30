@@ -54,6 +54,8 @@ export function mountMonth(desk,progress,guide,reveal,name,key) {
   const $ = s=>panel.querySelector(s);
   const fs = desk.fs;
   let active=false,timer,day,days,l,job,state,hints,issue,tab,root,weekStart;
+  const openingDay=()=>accounting && day===1;
+  const deferSheet = ()=>openingDay() || day>=18 || (lodging && day===6);
   const current = ()=>assignment(day,l,state.answers[2],state.revised);
   const notify = message=>{
     reveal();
@@ -94,31 +96,62 @@ export function mountMonth(desk,progress,guide,reveal,name,key) {
       render();
     }});
   }
+  function instructions() {
+    const {to,bcc,attachments}=job.out;
+    const lines=[job.work];
+    if (job.sheet) lines.push('Excel’de her sonucu kaynak hücrelere bağlı bir formülle hesaplayın.');
+    if (job.pending) return [...lines,'İlk PDF’yi hazırlayın ve çalışmayı kontrol edin. Yeni talep gelene kadar e-posta göndermeyin.'];
+    lines.push(
+      'Kime → '+to, 'Bilgi → Boş bırakın', 'Gizli → '+(bcc.join('; ')||'Boş bırakın'),
+      'Konu → İşi özetleyen kısa bir başlık yazın.',
+      'Mesaj → '+job.change,
+      'İstenen bilgileri “Mesajınızı buraya yazın” alanına kendi cümlelerinizle yazın. Yalnızca konuya veya eke yazmak yetmez.',
+      'Ek → '+(attachments.join(' + ').toUpperCase()||'Yok'));
+    return lines;
+  }
+  function deliveryGuide() {
+    return (state.revised?'<b>Güncel talep · Teslimde aşağıdaki yeni bilgileri kullanın.</b>':'')+
+      instructions().map(line=>'<div>'+esc(line)+'</div>').join('');
+  }
   function render() {
-    const controls = job.fields.map(({label,choices},i)=>{
+    const opening=openingDay();
+    const openingHelp=[
+      'Eski kasa listesinden bugünkü kasa sayımını çıkarın.',
+      'Banka ekstresi ile kasada sayılan parayı toplayın.',
+      '“Bize ödeyecek” yazan müşteri tutarlarını toplayın.',
+      '“Biz ödeyeceğiz” yazan satırdaki tutarı girin.'
+    ];
+    const controls = job.fields.map(({label,choices,description},i)=>{
       const value = state.answers[i]||'';
       const input = choices ? '<select><option value="">Seçin…</option>'+choices.map(c=>'<option '+(value===c?'selected':'')+'>'+esc(c)+'</option>').join('')+'</select>'
         : '<input maxlength="50" autocomplete="off" value="'+esc(value)+'">';
-      return '<label>'+esc(label)+(state.reviewed?'<strong>'+esc(value)+'</strong>':input)+'</label>';
+      const help=opening?openingHelp[i]:description;
+      return '<label><span>'+esc(label)+'</span>'+
+        (state.reviewed?'<strong>'+esc(value)+'</strong>':
+          (help?'<small>'+esc(help)+'</small>':'')+input)+'</label>';
     }).join('');
     const roomPanel=lodging && job.pick!=null && !state.reviewed
-      ? '<h3>'+esc(job.fields[job.pick].label)+' · vardiya başı</h3><div class="hotel-rooms">'+hotel.rooms.map(id=>{
-          const status=hotel.status(l,id,l.today);
+      ? '<h3>'+esc(job.fields[job.pick].label)+' · vardiya başı</h3><p>Oda kartları sabah durumunu, takvim o geceki konaklamayı gösterir. Çıkış günü gece sayısına eklenmez.</p><div class="hotel-rooms">'+hotel.rooms.map(id=>{
+          const status=hotel.shiftStatus(l,id);
           return '<button data-room="'+id+'" aria-pressed="'+(state.answers[job.pick]===id)+'"><b>'+id+'</b> '+hotel.roomType(id)+'<small>'+status+'</small></button>';
         }).join('')+'</div>':'';
+    const closing=day>=19;
+    const intro=opening && !state.reviewed;
     const screens = [
-      ()=>'<h2>'+job.title+'</h2><p>'+job.brief+'</p>'+table(job.source)+roomPanel+'<h3>'+(state.reviewed?'✓ Onaylanan inceleme':'İnceleme formu')+'</h3><form><div class="cm-fields">'+controls+'</div>'+
-        (state.reviewed?'<p>'+job.work+'</p><p class="job-revision">'+job.change+'</p>':'<p role="alert"></p><button>İncelemeyi onayla →</button>')+'</form>',
-      book.details?()=>book.details(l,table):lodging?()=>hotel.schedule(l,table,weekStart):accounting?()=>'<h2>Cari hesaplar</h2><p>Alacak '+money(l.ar)+' · Borç '+money(l.ap)+'</p>'+table([['Cari','Tür','Toplam','Kapanan','Açık'],...l.accounts])+
-        '<h3>Belge dökümü</h3>'+table([['Gün','Cari','Belge','Değişim'],...l.moves]):()=>'<h2>Daire hesapları</h2><p>Ay başı aidatı '+money(l.fee)+' · Eksi devir peşin ödemedir.</p>'+table([['Daire','Sakin','Devir','Tahakkuk','Yatan','Kalan'],...units.map((u,i)=>[u,residents[i],l.carry[i],l.dues[i],l.paid[i],l.debts[i]]),['Toplam','','400',l.due,l.received,l.remaining]]),
+      ()=>(intro?'':'<h2>'+job.title+'</h2><p>'+job.brief+'</p>')+(state.revised?'<b>İlk talep · Değişiklik öncesi kayıt</b>':'')+
+        (intro?'<div class="opening-entry"><section><h3>1. Devir belgelerini okuyun</h3>':'')+table(intro?job.source.map(([name,tl,note])=>[name,tl.toLocaleString('tr-TR'),note]):job.source)+roomPanel+
+        (intro?'</section><section>':'')+'<h3>'+(intro?'2. Tutarları TL olarak girin':state.revised?'İlk inceleme · Eski bilgiler':state.reviewed?'✓ Onaylanan inceleme':'İnceleme formu')+'</h3><form><div class="cm-fields">'+controls+'</div>'+
+        (state.reviewed?'<div class="job-revision">'+deliveryGuide()+'</div>':'<p role="alert"></p><button>İncelemeyi onayla →</button>')+'</form>'+(intro?'</section></div>':''),
+      book.details?()=>book.details(l,table):lodging?()=>hotel.schedule(l,table,weekStart):accounting?()=>'<h2>Cari hesaplar</h2>'+(closing?'':'<p>Alacak '+money(l.ar)+' · Borç '+money(l.ap)+'</p>')+table([['Cari','Tür','Toplam','Kapanan','Açık'],...l.accounts])+
+        '<h3>Belge dökümü</h3>'+table([['Gün','Cari','Belge','Değişim'],...l.moves]):()=>'<h2>Daire hesapları</h2><p>Ay başı aidatı '+money(l.fee)+' · Eksi devir peşin ödemedir.</p>'+table([['Daire','Sakin','Devir','Tahakkuk','Yatan','Kalan'],...units.map((u,i)=>[u,residents[i],l.carry[i],l.dues[i],l.paid[i],l.debts[i]]),...(closing?[]:[['Toplam','','400',l.due,l.received,l.remaining]])]),
       book.history?()=>book.history(l,table):lodging?()=>hotel.transactions(l,table):accounting?()=>'<h2>Hareketler</h2><p>Banka '+money(l.bank)+' · Kasa '+money(l.till)+'</p><p>Yalnız onaylanan günler gösterilir. Devir ve virman tahsilata dahil değildir.</p>'+
-        table([['Gün','Belge','Banka','Kasa'],...l.entries])+(l.n>=9?'<p>Seçilen baskı firması · '+l.firm.name+' · '+money(l.cost)+'</p>':''):()=>'<h2>Kasa hareketleri</h2><p>Tamamlanmış günler · Açılış tahsilata dahil değildir.</p>'+table([['Gün','Açıklama','Hareket','Bakiye'],...l.entries.map(([d,t,v],i)=>[d,t,money(v),money(l.entries.slice(0,i+1).reduce((a,e)=>a+e[2],0))])])+
+        table([['Gün','Belge','Banka','Kasa'],...l.entries])+(l.n>=9?'<p>Seçilen baskı firması · '+l.firm.name+' · '+money(l.cost)+'</p>':''):()=>'<h2>Kasa hareketleri</h2><p>Tamamlanmış günler · Açılış tahsilata dahil değildir.</p>'+table([['Gün','Açıklama','Hareket',...(closing?[]:['Bakiye'])],...l.entries.map(([d,t,v],i)=>[d,t,money(v),...(closing?[]:[money(l.entries.slice(0,i+1).reduce((a,e)=>a+e[2],0))])])])+
         (l.n>=9?'<p>K17 · '+l.firm.name+' · '+l.firm.months+' ay garanti · '+l.firm.arrival+' Ocak · '+money(l.repair)+'</p>':''),
       ()=>history(days,weeks,titles)
     ];
     root.innerHTML='<header><b>'+brand+'</b><span>'+dates[day-1]+' Ocak 2027 · '+day+'. iş günü</span></header>'+
-      '<div class="cm-balances">'+[[liquid,l.cash],['Tahsilat',l.received],[outflow,l.expense]].map(([k,v])=>'<div>'+k+'<b>'+money(v)+'</b></div>').join('')+'</div>'+
-      '<nav>'+['Günün işi',...tabs,'Ay planı'].map((s,i)=>'<button aria-pressed="'+(tab===i)+'">'+s+'</button>').join('')+'</nav><article>'+screens[tab]()+'</article>';
+      (opening || day>=18?'':'<div class="cm-balances">'+[[liquid,l.cash],['Tahsilat',l.received],[outflow,l.expense]].map(([k,v])=>'<div>'+k+'<b>'+money(v)+'</b></div>').join('')+'</div>')+
+      (opening?'':'<nav>'+['Günün işi',...tabs,'Ay planı'].map((s,i)=>'<button aria-pressed="'+(tab===i)+'">'+s+'</button>').join('')+'</nav>')+'<article>'+screens[tab]()+'</article>';
     root.parentNode.scrollTop=0;
     root.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{tab=i;render();});
     if (lodging && tab===1) hotel.bindWeek(root,l,weekStart,start=>{weekStart=start;render();});
@@ -145,37 +178,44 @@ export function mountMonth(desk,progress,guide,reveal,name,key) {
       const i=review(job,state.answers);
       if (i>=0) {
         issue='İnceleme · '+job.fields[i].label;
-        form.querySelector('[role=alert]').textContent=job.fields[i].label+' alanı kaynakla uyuşmuyor. Yeniden kontrol edin.';
+        const note=opening?openingHelp[i]:job.fields[i].description;
+        form.querySelector('[role=alert]').textContent=job.fields[i].label+(state.answers[i]?.trim()?' alanı kaynakla uyuşmuyor. ':' alanı boş. ')+(note||'Yeniden kontrol edin.');
         inputs[i].setAttribute('aria-invalid','true');
         inputs[i].focus();
         schedule();
         return;
       }
       issue='';
+      // Ay sonu dosyalarındaki kontrol tutarları inceleme sırasında görünmesin.
+      if (deferSheet() && job.sheet && !fs.find('docs',job.sheet.name)) prepare(fs,job,l,days);
       state.reviewed=true;
       sidebar();
       render();
-      send('Yeni talep · '+job.title,job.change);
+      send('Yeni talep · '+job.title,instructions().join('\n'));
       reveal();
       guide.scrollTop=0;
       save();
     };
   }
   function sidebar() {
-    const {to,bcc,attachments,terms}=job.out;
     const tools=[['workshop',station],['explorer','Dosyalar']];
-    if (job.sheet) tools.push(['sheet','Excel']);
+    if (job.sheet && (!deferSheet() || state.reviewed)) tools.push(['sheet','Excel']);
     if (job.doc) tools.push(['word','Word']);
     if (job.slides) tools.push(['slides','Sunu']);
     tools.push(['mail','E-posta']);
-    const tips=[job.tip,job.sheet?'Formül örneği → '+job.sheet.checks[0].join(' = '):job.doc?'PDF’de arananlar → '+job.doc.terms.join(' · '):'Önce Belgeler içinde Ocak klasörü oluşturun.',
-      'İleti metninde arananlar → '+terms.join(' · ')+'. Güncel dosyaları kaydettikten sonra ekleyin.'];
+    const tips=[job.tip,
+      job.sheet?'Formüle = ile başlayın. Sayıları doğrudan yazmak yerine kaynak hücreleri seçin.':
+      job.doc?'PDF’yi açıp görevde istenen bilgileri belgeyle karşılaştırın. Değişiklik yaptıysanız yeniden PDF kaydedin.':
+      'Belgeler içinde istenen klasörü oluşturup dosyaları buraya taşıyın.',
+      'Göndermeden önce mesaj metnini görevle karşılaştırın. Alıcıları ve eklerin güncel olduğunu kontrol edin.'];
+    if (openingDay() && !state.reviewed) tools.splice(1);
     panel.innerHTML='<div class="job-head"> '+heading+' · '+day+' / 20</div><small>'+weeks[week(day)]+' · '+dates[day-1]+' Ocak</small><progress max="20" value="'+days.length+'"></progress><h2>'+job.title+'</h2>'+
-      (state.reviewed?'<b>✓ İnceleme tamamlandı</b><p>'+job.work+'</p><div class="job-revision">'+job.change+'</div>'+
-       '<small class="job-address">Kime → '+to+(bcc.length?'<br>Gizli → '+bcc.join('; '):'')+'<br>Ek → '+(attachments.join(' + ').toUpperCase()||'Yok')+'</small>':
+      '<div class="job-tools">'+tools.map(([app,t])=>'<button data-tool="'+app+'">'+t+'</button>').join('')+
+       (state.reviewed?'<button data-check class="primary">Çalışmayı kontrol et</button>':'')+'</div>'+
+      (state.reviewed?'<b>✓ İnceleme tamamlandı</b><div class="job-revision">'+deliveryGuide()+'</div>':
+       openingDay()?'<p>Bugün ofisin ay başındaki parasını, alacaklarını ve borçlarını kayda geçireceksiniz.</p><ol><li>Muhasebe masasında belgeleri okuyun.</li><li>Dört kutuya tutarları yazıp incelemeyi onaylayın.</li><li>Sonra Excel’de nakdi kontrol edip müdüre e-posta gönderin.</li></ol>':
        '<p>'+job.brief+'</p><b> '+station+'nda inceleme formunu doldurun.</b>')+
-      '<div class="job-tools">'+tools.map(([app,t])=>'<button data-tool="'+app+'">'+t+'</button>').join('')+'</div>'+
-      (state.reviewed?'<button data-check class="primary">Çalışmayı kontrol et</button><small>'+(job.pending?'Önce PDF taslağını hazırlayıp yöneticinin dönüşünü bekleyin.':'Konu ve metin yazıp e-posta gönderince gün değerlendirilir.')+'</small>':'')+
+      (state.reviewed?'<small>'+(job.pending?'Önce PDF taslağını hazırlayıp yöneticinin dönüşünü bekleyin.':'Konu ve metin yazıp e-posta gönderince gün değerlendirilir.')+'</small>':'')+
       '<div role="status" class="job-feedback">'+esc(issue)+'</div><div class="job-help">'+tips.slice(0,hints).map(t=>'<p>'+esc(t)+'</p>').join('')+'</div>'+
       '<button data-hint '+(hints>=3?'disabled':'')+'>İpucu · '+hints+' / 3</button><button data-exit>Kaydet ve çık</button><small class="job-save"></small><button data-reset>Bu günü baştan başlat</button>';
     for (const b of panel.querySelectorAll('[data-tool]')) b.onclick=()=>{
@@ -203,8 +243,8 @@ export function mountMonth(desk,progress,guide,reveal,name,key) {
       if (!hadSheet && job.sheet) prepare(fs,job,l,days);
       sidebar();
       render();
-      send('Son dakika değişikliği',message);
-      notify(message);
+      send('Son dakika değişikliği',instructions().join('\n'));
+      notify('İlk taslak kabul edildi. '+message);
       save();
     } else if (manual) notify(result.error||'Çalışma hazır. İstenen alıcılara e-postayı gönderin.');
   }
@@ -214,9 +254,10 @@ export function mountMonth(desk,progress,guide,reveal,name,key) {
     days=progress.state().days;
     l=ledger(days);
     const finished=days.length===20;
-    const info='<h2>'+days.length+' / 20 gün tamamlandı</h2><p>'+titles[days.length-1]+' ✓</p><p>'+liquid+' '+money(l.cash)+' · Tahsilat '+money(l.received)+' · '+outflow+' '+money(l.expense)+'</p>'+
-      (book.details?(days.length>=9?'<p>Seçim · '+l.firm.name+'</p>':'')+(key==='magaza'?'<p>Net satış · '+money(l.net)+'</p>':''):lodging?'<p>'+hotel.nights(l.bookings)+' kayıtlı oda-gece'+(days.length>=9?' · R31 süit '+l.suite:'')+'</p>':accounting?'<p>Alacak '+money(l.ar)+' · Borç '+money(l.ap)+'</p>'+(days.length>=9?'<p>'+l.firm.name+' · '+money(l.cost)+'</p>':''):days.length>=9?'<p>'+l.firm.name+' · '+l.firm.months+' ay garanti · '+money(l.repair)+'</p>':'');
+    const info='<h2>'+days.length+' / 20 gün tamamlandı</h2><p>'+titles[days.length-1]+' ✓</p>'+(!finished && days.length>=17?'':'<p>'+liquid+' '+money(l.cash)+' · Tahsilat '+money(l.received)+' · '+outflow+' '+money(l.expense)+'</p>'+
+      (book.details?(days.length>=9?'<p>Seçim · '+l.firm.name+'</p>':'')+(key==='magaza'?'<p>Net satış · '+money(l.net)+'</p>':''):lodging?'<p>'+hotel.nights(l.bookings)+' kayıtlı oda-gece'+(days.length>=9?' · R31 süit '+l.suite:'')+'</p>':accounting?'<p>Alacak '+money(l.ar)+' · Borç '+money(l.ap)+'</p>'+(days.length>=9?'<p>'+l.firm.name+' · '+money(l.cost)+'</p>':''):days.length>=9?'<p>'+l.firm.name+' · '+l.firm.months+' ay garanti · '+money(l.repair)+'</p>':''));
     const skills=weeks.map((w,i)=>'<p>'+w+' <b>'+hintCount(days.slice(5*i,5*i+5))+' ipucu</b></p>').join('');
+    if (openingDay() && !state.reviewed) tools.splice(1);
     panel.innerHTML='<div class="job-head"> '+heading+'</div>'+info+
       (finished?skills+'<button class="primary" data-print>Başarı belgesini yazdır</button>':'<button class="primary" data-next>'+(days.length+1)+'. güne başla →</button>')+
       '<button data-exit>Ana sayfa</button>';
@@ -232,10 +273,13 @@ export function mountMonth(desk,progress,guide,reveal,name,key) {
   }
   function onEvent(ev) {
     if (!active) return;
+    if (job.filter && ev.type==='xl-filter-off') state.filtered=false;
     if (job.filter && ev.type==='xl-filter' && ev.col==='D') {
       const sheet=desk.wins.find(w=>w.id===ev.win)?.api;
       const rows=job.filterRows||(accounting?l.accounts.slice(0,4).map(a=>[a[0],a[4]]):units.map((u,i)=>[u,l.debts[i]]));
-      state.filtered=ev.shown===rows.filter(r=>r[1]>0).length && !!sheet && rows.every(([unit,balance],i)=>{
+      // TOPLA ve tek tek toplama formülleri toplam satırını filtreye farklı biçimde dahil edebilir.
+      // Yalnızca görevdeki veri satırlarının görünürlüğünü değerlendir.
+      state.filtered=!!sheet && rows.every(([unit,balance],i)=>{
         const row=i+2, cell=sheet.cell('D'+row);
         return sheet.cell('A'+row).text===unit && cell.value===balance && cell.hidden===(balance===0);
       });
@@ -268,17 +312,25 @@ export function mountMonth(desk,progress,guide,reveal,name,key) {
     days=s.days;
     day=days.length+1;
     if (day>20) return summary();
+    // Eski çalışma kitabının adı işlem türünü açıklıyordu. Açık taslağı ve ekini birlikte taşı.
+    if (accounting && day===16) {
+      for (const file of [...(draft.files||[]),draft.table,draft.editing,...(draft.mail?.attachments||[])]) {
+        if (file?.name==='Virman.xlsx') file.name='V-16.xlsx';
+      }
+    }
     l=ledger(days,initialValue?.(name));
     if (lodging) weekStart=Math.max(4,Math.min(23,l.today-3));
     state=draft[key]||{answers:Array(assignment(day,l).fields.length).fill(""),reviewed:false,filtered:false};
     hints=s.hints;
-    issue=s.issue;
+    // Eski sürümde kaydedilmiş hata metinleri beklenen yanıtı içerebilir.
+    issue=/^(PDF içinde eksik bilgi var|İleti metninde şu bilgileri kontrol edin)/.test(s.issue) ? 'Eksik bilgileri görev yönergesiyle karşılaştırın.' : s.issue;
     tab=0;
     job=current();
+    if (key==='magaza' && day===18) marketJobs.updateCashDraft(draft,job.sheet);
     sidebar();
     try {
       seed(fs,day,draft,false);
-      if (!draft.files) prepare(fs,job,l,days);
+      if (!draft.files && !(deferSheet() && job.sheet && !state.reviewed)) prepare(fs,job,l,days);
     } catch {notify('Taslak açılamadı. Bu günü baştan başlatabilirsiniz.');return;}
     if (job.slides) {
       desk.siteChart=key==='magaza'?null:key;
@@ -286,7 +338,7 @@ export function mountMonth(desk,progress,guide,reveal,name,key) {
     }
     desk.mail={mails:[],unsub:[],signature:'',storageBase:0,contacts:[board,job.out.to,...job.out.bcc].filter((a,i,list)=>list.indexOf(a)===i).map(email=>({name:email.split('@')[0],email}))};
     send(job.title,job.brief,true);
-    if (state.reviewed) send('Yeni talep',job.change,true);
+    if (state.reviewed) send('Yeni talep',instructions().join('\n'),true);
     dashboard();
     const w=draft.word;
     if (w) desk.open('word',{officeDraft:{html:rebuild(w).html,node:fs.find(w.folder,w.name)?.id}});

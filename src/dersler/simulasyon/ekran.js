@@ -170,9 +170,9 @@ export function mountOffice(desk, progress, guide, reveal, studentName, market, 
     reminderSent = draft.event;
     response = draft.response || '';
     panel.innerHTML = `<div class="job-head">${brand} · GÜN ${day} / 20</div>
+      <div class="job-tools">${tools.map(([app, label]) => `<button data-tool="${app}">${label}</button>`).join('')}</div>
       <h2>${job.subject}</h2><b>${job.fromName}</b> · ${job.role}
       <p>${job.body}</p>${market ? '<small class="market-file">Belgeler → '+job.file+'</small>' : ''}${market || day >= 2 ? '<p class="job-address">' + (job.to || SALES) + '</p>' : ''}
-      <div class="job-tools">${tools.map(([app, label]) => `<button data-tool="${app}">${label}</button>`).join('')}</div>
       <div class="job-revision" role="status"></div>
       <div class="job-feedback" role="status"></div>
       ${!market && day === 1 ? '<button class="primary" data-submit>İşi teslim et</button>' : '<small>E-postayı gönderdiğinizde teslim kontrol edilir.</small>'}

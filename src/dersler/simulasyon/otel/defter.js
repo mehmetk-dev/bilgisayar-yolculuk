@@ -45,6 +45,12 @@ export function ledger(days,r0=1000) {
     ['Son hafta',nights(bookings.filter(b=>b.code.startsWith('R5')))]];
   return {brand:'Mavi Kıyı Otel',n,today,r,suite,price,bookings,entries,received,expense,cash:received-expense,chart};
 }
+// Takvim gecelemeyi gösterir. Sabah vardiyasında önceki misafir henüz çıkış yapabilir.
+export function shiftStatus(l,id) {
+  const night = status(l,id,l.today);
+  if (!l.bookings.some(b=>b.room===id && b.end===l.today)) return night;
+  return night==='Boş' ? 'Bugün çıkış' : 'Bugün çıkış · Ardından '+night;
+}
 export function status(l,id,date) {
   if(id==='103' && (date<7 || (l.n>=7 && date>=12 && date<15))) return 'Bakım';
   if(id==='104' && date===4) return 'Temizlik';
@@ -56,13 +62,20 @@ export function schedule(l,table,start) {
     '<button data-week="0">Bugün · '+l.today+' Ocak</button>'+
     '<button data-week="7" '+(start>=23?'disabled':'')+'>Sonraki →</button></div>';
   const range=Array.from({length:7},(_,i)=>start+i);
+  const showNights=l.n<18;
   return '<h2>Oda takvimi · Ocak</h2><p>Devir ve onaylı kayıtlar. Çıkış günü gecelemeye dahil değildir.</p>'+
     controls+'<div class="hotel-plan">'+table([['Oda',...range],...rooms.map(id=>[id,...range.map(d=>status(l,id,d))])])+'</div>'+
-    '<h3>Rezervasyon defteri</h3>'+table([['Kod','Oda','Tür','Giriş','Çıkış','Gece'],...l.bookings.map(b=>[b.code,b.room,roomType(b.room),b.start,b.end,b.end-b.start])]);
+    '<h3>Rezervasyon defteri</h3>'+table([['Kod','Oda','Tür','Giriş','Çıkış',...(showNights?['Gece']:[])],...l.bookings.map(b=>[b.code,b.room,roomType(b.room),b.start,b.end,...(showNights?[b.end-b.start]:[])])]);
 }
 export function transactions(l,table) {
-  return '<h2>Kasa defteri</h2><p>Sadece teslim edilmiş vardiyalar · TL</p>'+
-    table([['Ocak','Kod','İşlem','Hareket','Bakiye'],...l.entries.map(([d,c,t,v],i)=>[dates[d-1],c,t,v,l.entries.slice(0,i+1).reduce((s,row)=>s+row[3],0)])]);
+  const showBalance=l.n<18;
+  let balance=0;
+  const rows=l.entries.map(([d,c,t,v])=>{
+    balance+=v;
+    return [dates[d-1],c,t,v,...(showBalance?[balance]:[])];
+  });
+  return '<h2>Kasa defteri</h2><p>Sadece teslim edilmiş vardiyalar · Açılış bakiyesi 0 TL</p>'+
+    table([['Ocak','Kod','İşlem','Hareket',...(showBalance?['Bakiye']:[])],...rows]);
 }
 
 export function bindWeek(root,l,start,setWeek) {

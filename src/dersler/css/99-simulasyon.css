@@ -104,3 +104,43 @@
 .cm-desk.magaza header,.camlik.magaza .job-head { background:#155341 }
 .cm-desk.magaza td:not(:first-child),.cm-desk.magaza th:not(:first-child) { text-align:right }
 .cm-desk.magaza article h2 + p { font-weight:600; color:#175641 }
+
+/* Teslim bilgileri hem çalışma masasında hem rehberde okunabilsin. */
+.job-revision > div { overflow-wrap:anywhere; user-select:text }
+.job-revision > div + div { margin-top:.35em }
+.job-revision > div:nth-last-child(3) { font-weight:700 }
+
+/* Uzun görevlerde uygulamalara erişim metinle birlikte kaybolmasın. */
+.job-mode #guide { overflow-y:auto; scroll-padding-top:9em }
+.job-panel { flex:none }
+.job-panel .job-tools {
+  position:sticky; top:0; z-index:2; background:var(--card);
+  margin:0 -.35em .6em; padding:.45em .35em; border-bottom:1px solid var(--line);
+}
+@media (max-height:560px), (max-width:900px) {
+  .job-mode #guide { scroll-padding-top:4em }
+  .job-mode .job-panel .job-tools {
+    display:flex; flex-wrap:nowrap; overflow-x:auto;
+  }
+  .job-mode .job-panel .job-tools button[data-tool] { flex:1 0 auto; white-space:nowrap }
+}
+
+.job-tools [data-check] { flex-basis:100%; color:white }
+
+.cm-desk.muhasebe { container-type:inline-size }
+.muhasebe .cm-fields span { font-weight:650 }
+.muhasebe .cm-fields small { font-size:13px; line-height:1.35; margin:2px 0 5px; color:#405371 }
+.muhasebe .cm-fields input:focus { outline:2px solid #3463ae; outline-offset:1px }
+.opening-entry { padding-top:14px; display:grid; gap:18px; grid-template-columns:minmax(0,1fr) }
+.opening-entry h3 { margin:0 0 10px; font-size:16px }
+.cm-desk.muhasebe .opening-entry td:last-child { text-align:left }
+.opening-entry th:nth-child(2) { text-align:right }
+.opening-entry [role=alert]:empty { margin:9px 0 0 }
+.opening-entry td:nth-child(2) { font-variant-numeric:tabular-nums; white-space:nowrap }
+.opening-entry form button { width:100% }
+.opening-entry input { text-align:right; font-variant-numeric:tabular-nums }
+@container (min-width: 640px) {
+  .opening-entry { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) }
+  .opening-entry .cm-fields { grid-template-columns:1fr }
+  .opening-entry td,.opening-entry th { padding:7px 5px }
+}

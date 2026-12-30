@@ -12,9 +12,18 @@ export async function runSite({page,click,key,input,title,wait,reload},continuat
   for(const [index,{job,first,answers,mail,last}] of cases.entries()) {
     const day=index+(continuation?6:1);
     await wait(job.title);
+    if(accounting && day===1) {
+      assert.equal(await page.$$eval('.opening-entry label small',els=>els.length),4);
+      assert.equal(await page.$('.cm-balances,[data-tool=sheet]'),null);
+      assert.equal(await page.$$eval('.opening-entry tbody tr',els=>els.length),7);
+      assert.equal(await page.$$eval('.opening-entry input',els=>els.every(e=>!e.value)),true);
+    }
+    if(day>=18) assert.equal(await page.$('.cm-balances'),null);
+    if(day>=18 || (hotel && day===6)) assert.equal(await page.$('[data-tool=sheet]'),null);
     if(day===6 && continuation) {
       await click('.cm-desk nav button:nth-child(2)');
       await page.waitForSelector('.cm-desk article table');
+      if (role==='buro') assert.doesNotMatch(await page.$eval('.cm-desk article',el=>el.innerText),/\b(?:1[. ]?200|3[. ]?600|4[. ]?800)\b/);
       await click('.cm-desk nav button:first-child');
       if(process.env.JOB_SCREEN) await page.screenshot({path:process.env.JOB_SCREEN+'.'+role+'.png'});
     }
@@ -28,6 +37,10 @@ export async function runSite({page,click,key,input,title,wait,reload},continuat
       el.value=values[i];
       el.dispatchEvent(new Event('input',{bubbles:true}));
     }),answers);
+    if(hotel && [4,20].includes(day)) {
+      assert.equal(await page.$('.hotel-rooms'),null);
+      assert.ok(await page.$('.cm-fields select'));
+    }
     if(hotel && job.pick!=null) {
       await click('[data-room="'+answers[job.pick]+'"]');
       if(day===17){
@@ -43,13 +56,32 @@ export async function runSite({page,click,key,input,title,wait,reload},continuat
     if(day===3) await reload();
     await click('.cm-desk form button');
     await wait('İnceleme tamamlandı');
+    if(!first.pending) {
+      const visible=await page.$eval('#guide',guide=>{
+        const panel=guide.getBoundingClientRect();
+        const buttons=[...guide.querySelectorAll('[data-tool],[data-check]')];
+        const fits=()=>buttons.length>0 && buttons.every(b=>{
+          const r=b.getBoundingClientRect();
+          return r.top>=panel.top && r.bottom<=panel.bottom && r.left>=panel.left && r.right<=panel.right;
+        });
+        const start=fits();
+        guide.scrollTop=guide.scrollHeight;
+        const end=fits();
+        guide.scrollTop=0;
+        return start && end;
+      });
+      assert.ok(visible,role+' '+day+' uygulama düğmeleri görünmüyor');
+    }
     if(job.folders) await page.evaluate(names=>{
       const fs=DERS.desk.fs,root=fs.create('docs',{type:'folder',name:'Ocak'}).id;
       ['Daire listesi','Devir fişi','Bakım planı'].forEach((n,i)=>fs.move(fs.find('desktop',n+'.docx').id,fs.create(root,{type:'folder',name:names[i]}).id));
     },job.folders);
     async function fillSheet() {
       await click('[data-tool=sheet]');
-      for(const [a,e] of job.sheet.checks) await input(a,'='+e);
+      for(const [a,e] of job.sheet.checks) {
+        // Toplam satırı filtre menüsüne dahil olsa da kullanıcı yalnız sıfırı gizleyebilmeli.
+        await input(a,hotel && day===5 && a==='D5'?'=D2+D3+D4':'='+e);
+      }
       await key('KeyS');
       if(job.filter) {
         await click('td[data-a=D2]');
@@ -77,7 +109,9 @@ export async function runSite({page,click,key,input,title,wait,reload},continuat
         await click('.wd-menu [data-file=pdf]');
         await click('.dlg-ok');
         await wait(first.pending.message);
-        await reload();
+        await click('[data-check]');
+        assert.doesNotMatch(await page.$eval('.job-feedback',el=>el.innerText),/İptal edilen bilgi/);
+        if(!hotel) await reload();
         await wait(first.pending.message);
         await click('.wd-page');
         await key('KeyA');
@@ -108,6 +142,19 @@ export async function runSite({page,click,key,input,title,wait,reload},continuat
       await page.keyboard.sendCharacter('Ocak.pptx');
       await click('.dlg-ok');
     }
+    const guide=await page.$eval('.job-panel .job-revision',el=>el.innerText);
+    for (const term of ['Konu →','Mesaj →',job.work,job.change,job.out.to,...job.out.bcc])
+      assert.ok(guide.includes(String(term)),role+' gün '+day+' yönergede eksik '+term);
+    for (const terms of [job.out.terms,job.doc?.terms]) {
+      if (terms?.length>1) assert.ok(!guide.includes(terms.join(' · ')),role+' gün '+day+' cevap listesi görünüyor');
+    }
+    if (role==='buro' && day===6) {
+      assert.match(guide,/avans/i);
+      assert.match(guide,/kalan/i);
+      const requests=await page.evaluate(()=>DERS.desk.mail.mails.filter(m=>m.folder==='inbox').map(m=>m.body).join(' '));
+      assert.doesNotMatch(guide+' '+requests,/\b(?:1[. ]?200|3[. ]?600|4[. ]?800)\b/);
+    }
+    if (job.sheet) assert.ok(guide.includes('kaynak hücrelere bağlı'));
     await click('[data-check]');
     await wait('Çalışma hazır');
     await click('[data-tool=mail]');
@@ -125,7 +172,8 @@ export async function runSite({page,click,key,input,title,wait,reload},continuat
       await click('.dlg-side [data-folder=docs]');
       await click('.dlg-files [data-file="'+a.name+'"]',2);
     }
-    await reload();
+    // Revizyonlarda gönderim ilk denemede ve sayfa yenilenmeden de çalışmalı.
+    if(!first.pending) await reload();
     assert.equal(await page.$eval('.w11ml-body',el=>el.value),mail.body);
     if(continuation && day===6){
       await page.$eval('.w11ml-to',el=>el.value='yanlis@ornek.com');

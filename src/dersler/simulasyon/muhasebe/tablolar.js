@@ -24,7 +24,7 @@ export function sheet(day,l) {
     case 12:return total(grid('Ödeme',[['Belge','Borç','Ödenen','Kalan'],['Devir',6000,6000],['A-21',8400,4200]],{D:minus}),'D');
     case 13:return invoice('İade',[['Dosya',5,100]]);
     case 14:return grid('Baskı',[['Firma','Net','KDV','Ödeme','Banka','Kalan'],[firm.name,firm.net,vat,null,bank]],{D:plus,F:r=>'E'+r+'-D'+r});
-    case 16:return grid('Virman',[['Hesap','Önce','Hareket','Sonra'],['Kasa',l.till,-1000],['Banka',bank,1000]],{D:plus});
+    case 16:return grid('V-16',[['Hesap','Önce','Hareket','Sonra'],['Kasa',l.till,-1000],['Banka',bank,1000]],{D:plus});
     case 17:return grid('Vergi',[['Tür','İlk','İade','Diğer','Net'],['Satış',720,72,2080],['Alış',1400,100,vat]],{E:r=>minus(r)+'+D'+r});
     case 18:return grid('Banka',[['Hesap','Defter','Ücret','Net','Ekstre','Fark'],['Banka',bank,80,null,bank-80]],{D:minus,F:r=>'D'+r+'-E'+r});
     case 19:return total(grid('Dağılım',[['Kalem','İlk','Ek','Toplam'],['Tuna',6000,4200],['Baskı',cost,0],['Kasa',360,240],['Banka',120,80]],{D:plus}),'D');

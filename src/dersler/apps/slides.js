@@ -95,8 +95,9 @@ export function updateSlideOrder(deck, change) {
 export function slides({ desk, body, args, emit, setTitle }) {
   body.classList.add('pp');
   body.innerHTML = `
-    <div class="pp-tabs"><button type="button" class="pp-file">Dosya</button><button type="button" data-tab="home" class="on">Giriş</button><button type="button" data-tab="insert">Ekle</button><button type="button" data-tab="design">Tasarım</button><button type="button" data-tab="trans">Geçişler</button><button type="button" data-tab="anim">Animasyonlar</button><button type="button" data-tab="show">Slayt Gösterisi</button><button type="button" data-tab="view">Görünüm</button><button type="button" data-tab="master" class="pp-mtab" hidden>Asıl Slayt</button><button type="button" data-tab="shape" class="pp-stab" hidden>Şekil Biçimi</button><button type="button" data-tab="pic" class="pp-stab pp-ptab" hidden>Resim Biçimi</button><button type="button" data-tab="audio" class="pp-stab pp-utab" hidden>Kayıttan Yürütme</button></div>
+    <div class="pp-tabs"><button type="button" class="pp-file">Dosya</button><button type="button" data-tab="home" class="on">Giriş</button><button type="button" data-tab="insert">Ekle</button><button type="button" data-tab="design">Tasarım</button><button type="button" data-tab="trans">Geçişler</button><button type="button" data-tab="anim">Animasyonlar</button><button type="button" data-tab="show">Slayt Gösterisi</button><button type="button" data-tab="view">Görünüm</button><button type="button" data-tab="master" class="pp-mtab" hidden>Asıl Slayt</button><button type="button" data-tab="shape" class="pp-stab" hidden>Şekil Biçimi</button><button type="button" data-tab="pic" class="pp-stab pp-ptab" hidden>Resim Biçimi</button><button type="button" data-tab="audio" class="pp-stab pp-utab" hidden>Kayıttan Yürütme</button><button type="button" class="pp-delete-selected" hidden>🗑 Şekli sil (Delete)</button></div>
     <div class="pp-rib" data-tab="home"><span class="pp-newwrap"><button type="button" class="pp-new">➕ Yeni Slayt ▾</button><span class="pp-lay" hidden>${Object.entries(LAYOUTS).map(([k, v]) => `<button type="button" data-layout="${k}">${v}</button>`).join('')}<b class="pp-laysub"></b><button type="button" data-dupsel>⧉ Seçili Slaytları Çoğalt</button></span></span><span class="pp-sep"></span>
+      <button type="button" class="pp-add-item">• Madde Ekle</button>
       <button type="button" data-cmd="bold" title="Kalın (Ctrl + B)"><b>K</b></button><button type="button" data-cmd="italic" title="İtalik (Ctrl + I)"><i>T</i></button><label class="pp-fsz" title="Yazı Tipi Boyutu (punto): önce yazı kutusuna tıklayın">Yazı Tipi Boyutu <select class="pp-fs">${FSIZES.map((n) => `<option>${n}</option>`).join('')}</select></label>
       <span class="pp-newwrap"><button type="button" class="pp-fcbtn" title="Yazı Tipi Rengi: önce yazı kutusuna tıklayın"><u>A</u> Yazı Tipi Rengi ▾</button><span class="pp-lay pp-fclist" hidden><b class="pp-laysub">Standart Renkler</b><span class="pp-fcgrid">${TCOLORS.map(([k, n]) => `<button type="button" class="pp-mcol" data-fcolor="${k}" title="${n}">${k ? `<i style="background:${k}"></i>` : 'Otomatik'}</button>`).join('')}</span></span></span><span class="pp-sep"></span>
       ${ALIGNS.map(([k, n, tip]) => `<button type="button" data-align="${k}" title="${tip}">${n}</button>`).join('')}<span class="pp-sep"></span>
@@ -135,7 +136,7 @@ export function slides({ desk, body, args, emit, setTitle }) {
       <button type="button" class="pp-mclose">✖ Asıl Görünümü Kapat</button></div>
     <div class="pp-rib" data-tab="show" hidden><button type="button" class="pp-play">▶ Baştan başla <small>F5</small></button><button type="button" class="pp-play-cur">▶ Geçerli slayttan <small>Shift + F5</small></button><span class="pp-sep"></span><button type="button" class="pp-rehearse" title="Gösteriyi izlerken her slaytta ne kadar kaldığınızı ölçer">⏱ Zamanlamaları Prova Et</button></div>
     <div class="pp-menu" hidden><button type="button" data-file="save">💾 Kaydet <small>Ctrl + S</small></button><button type="button" data-file="saveas">💾 Farklı Kaydet…</button><button type="button" data-file="export">📤 Dışarı Aktar ▸</button><span class="pp-expl" hidden><button type="button" data-file="pdf">📕 PDF/XPS Belgesi Oluştur</button><button type="button" data-file="video">🎬 Video Oluştur</button></span><button type="button" data-file="print">🖨 Yazdır… <small>Ctrl + P</small></button></div>
-    <div class="pp-main"><div class="pp-thumbs" tabindex="0"></div><div class="pp-stage"><div class="pp-slide"></div></div><div class="pp-sorter" hidden tabindex="0"></div>
+    <div class="pp-main"><div class="pp-thumbs" tabindex="0"></div><div class="pp-stage"><div class="pp-slide" tabindex="-1"></div></div><div class="pp-sorter" hidden tabindex="0"></div>
       <div class="pp-master" hidden><div class="pp-mside"><b>Asıl Slayt</b><div class="pp-mini pp-mbig"></div><p>Burada yaptığınız her değişiklik <b>bütün slaytlara</b> birden uygulanır. Slaytlardaki yazılar değişmez. Alt bilginin slaytlarda görünmesi için <b>Ekle → Üst Bilgi ve Alt Bilgi</b>'de <b>Alt bilgi</b> işaretlenmelidir.</p></div><div class="pp-mall"></div></div>
       <div class="pp-npage" hidden><div class="pp-np-nav"><button type="button" class="pp-np-prev">◀ Önceki</button><span class="pp-np-no"></span><button type="button" class="pp-np-next">Sonraki ▶</button></div>
         <div class="pp-np-paper"><div class="pp-mini pp-np-sl"></div><textarea class="pp-npt" placeholder="Metin eklemek için tıklayın" spellcheck="false"></textarea></div></div>
@@ -377,6 +378,7 @@ export function slides({ desk, body, args, emit, setTitle }) {
     $('.pp-slide').querySelectorAll('.pp-shp').forEach((el) => el.classList.toggle('sel', +el.dataset.si === selShape));
     const o = deck.slides[cur].shapes?.[selShape];
     $('.pp-stab').hidden = !o;
+    $('.pp-delete-selected').hidden = !o || view !== 'normal';
     if (!o && $('.pp-stab').classList.contains('on')) showTab('home');
     body.querySelectorAll('[data-fill]').forEach((b) => b.classList.toggle('on', !!o && b.dataset.fill === o.fill));
   }
@@ -1227,6 +1229,23 @@ export function slides({ desk, body, args, emit, setTitle }) {
     if (ar) { const a = deck.slides[cur].anims[+ar.dataset.ai]; pickObj(a.t, +ar.dataset.ai); emit('ppt-anim-pick', { t: a.t, at: +ar.dataset.ai, index: cur }); return; }
     const t = e.target.closest('button');
     if (!t) return;
+    if (t.matches('.pp-add-item')) {
+      const list = (lastK === 'body2' && $('.pp-slide .pp-body[data-k="body2"]')) || $('.pp-slide .pp-body[data-k="body"]');
+      if (!list || view !== 'normal') {
+        desk.toast('Madde Ekle', 'Başlık ve içerik veya İki içerik düzeninde bir madde kutusu seçin.', 'ℹ');
+        return;
+      }
+      list.focus();
+      let item = list.lastElementChild;
+      if (!item || item.tagName !== 'LI' || item.textContent.trim()) {
+        item = document.createElement('li');
+        item.append(document.createElement('br'));
+        list.append(item);
+      }
+      getSelection().collapse(item, 0);
+      item.scrollIntoView({block:'nearest'});
+      return;
+    }
     if (t.dataset.tab) { showTab(t.dataset.tab); emit('ppt-tab', { tab: t.dataset.tab }); return; }
     if (t.classList.contains('pp-file')) { $('.pp-menu').hidden = !$('.pp-menu').hidden; return; }
     if (t.dataset.file === 'export') { $('.pp-expl').hidden = !$('.pp-expl').hidden; t.classList.toggle('on', !$('.pp-expl').hidden); emit('ppt-file', { item: 'export' }); return; }
@@ -1331,7 +1350,7 @@ export function slides({ desk, body, args, emit, setTitle }) {
       emit('ppt-shape-fill', { fill: o.fill, kind: o.kind, index: cur });
       return;
     }
-    if (t.classList.contains('pp-shdel')) {
+    if (t.matches('.pp-shdel, .pp-delete-selected')) {
       const s = deck.slides[cur];
       if (!s.shapes?.[selShape]) return;
       pull(); const [o] = s.shapes.splice(selShape, 1);
@@ -1702,6 +1721,12 @@ export function slides({ desk, body, args, emit, setTitle }) {
   $('.pp-slide').addEventListener('dblclick', (e) => { if (e.target.closest('.pp-chart')) { chartOpen = true; renderChartData(); } });
   // Tablo hücrelerinde Tab sonraki hücreye, Shift + Tab öncekine geçer; son hücrede Tab yeni satır ekler
   $('.pp-slide').addEventListener('keydown', (e) => {
+    if (e.key === 'Delete' && selShape >= 0 && (e.target === $('.pp-slide') ||
+        (e.target.matches('.pp-shtx') && !e.target.textContent))) {
+      e.preventDefault();
+      $('.pp-shdel').click();
+      return;
+    }
     const td = e.target.closest('.pp-tc');
     if (!td || !['Tab', 'Enter'].includes(e.key)) return;
     e.preventDefault();
@@ -1791,6 +1816,7 @@ export function slides({ desk, body, args, emit, setTitle }) {
     const onImg = !!e.target.closest('.pp-img');
     if (onImg !== selImg) { selImg = onImg; if (!onImg) cropOn = false; $('.pp-ptab').hidden = !selImg; if (!selImg && $('.pp-ptab').classList.contains('on')) showTab('home'); drawImgSel(); if (onImg) emit('ppt-pic-pick', { index: cur }); }
     const sp = e.target.closest('.pp-shp');
+    if (sp && !e.target.closest('[contenteditable="true"]')) $('.pp-slide').focus({preventScroll:true});
     const i = sp ? +sp.dataset.si : -1;
     if (i !== selShape) { selShape = i; markSel(); }
     // Animasyon verilecek nesne: şekil, resim, yazı kutusu ya da SmartArt (boş yere tıklayınca seçim kalkar)

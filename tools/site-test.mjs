@@ -48,6 +48,14 @@ export function scenario(fee,firm,key='site') {
       const root=fs.create('docs',{type:'folder',name:'Ocak'}).id;
       ['Daire listesi','Devir fişi','Bakım planı'].forEach((n,i)=>fs.move(fs.find('desktop',n+'.docx').id,fs.create(root,{type:'folder',name:job.folders[i]}).id));
     }
+    if(key==='magaza' && day===18) {
+      const draft={table:{cells:{A1:'Dönem',A2:'Ocak',F1:'Fark',B2:'100',C2:'40',E2:'60',D2:'=B2-C2',F2:'=D2-E2'}}};
+      ctx.site.magaza.updateCashDraft(draft,job.sheet);
+      assert.equal(draft.table.cells.D2,'=B2-C2');
+      assert.equal(draft.table.cells.F2,'=D2-E2');
+      for(const addr of ['B2','C2','E2']) assert.equal(draft.table.cells[addr],undefined);
+      assert.ok(draft.table.cells.A3);
+    }
     const t=job.sheet;
     if(t) {
       const c=fs.find('docs',t.name).content.cells;
@@ -55,7 +63,11 @@ export function scenario(fee,firm,key='site') {
       assert.equal(verifySheet(t,c),'',day+' Excel');
       assert.ok(verifySheet(t,{...c,[t.checks[0][0]]:'=0'}));
     }
-    if(job.doc) fs.write('docs','Not.pdf',{format:'pdf',html:job.doc.terms.join(' · ')});
+    if(job.doc) {
+      const pdf=fs.write('docs','Not.pdf',{format:'pdf',html:'Eksik belge'});
+      assert.equal(check().error,'PDF içinde eksik veya hatalı bilgi var. Belgeyi görevde istenen bilgilerle karşılaştırın.');
+      pdf.content.html=job.doc.terms.join(' · ');
+    }
     if(job.slides) fs.write('docs','Ocak.pptx',{slides:[{title:legacy?l.brand:hotel?'Mavi Kıyı Otel':accounting?'Ufuk Ofis':'Çamlık Sitesi'},{title:'Gider',chart:{type:'bar',data:chart(l)}},{title:[l.received,l.expense,l.cash].join(' · ')}]});
     if(job.archive) {
       const id=fs.find('docs','Ocak kapanış').id;
@@ -75,9 +87,24 @@ export function scenario(fee,firm,key='site') {
     p=open();
     seed(fs,day,p.state().draft,false);
     assert.ok(check({ ...mail,cc:to }).error);
+    assert.equal(check({...mail,body:''}).error,'İleti metninde eksik veya hatalı bilgi var. Mesaj bölümünü kontrol edin. '+job.change);
     if((legacy||accounting||hotel) && job.forbidden?.length) assert.ok(check({...mail,body:mail.body+' '+job.forbidden[0]}).error);
     if(job.filter) assert.ok(assess(fs,job,l,days,{...state,filtered:false},mail).error);
     if(!legacy && !hotel && !accounting && (job.privateUnit||job.archive)) assert.ok(check({...mail,body:mail.body+' B3'}).error);
+    if(hotel && day===6) {
+      const total=9*(fee-100);
+      for (const rooms of ['101 102 103','101, 102, 103','101 / 102 / 103','101,102,103']) {
+        assert.ok(check({...mail,body:'G21 odaları '+rooms+' için indirimli toplam '+total+' TL.'}).ok,rooms);
+      }
+      for (const body of ['G21 101 102 '+total,'G21 101 102 103 '+(total+1),'G21 101 102 103 '+total+',50 TL'])
+        assert.ok(check({...mail,body}).error,body);
+    }
+    if(key==='site' && day===1) {
+      for (const amount of ['8500','8.500','8 500','8.500,00','₺8500','8500TL'])
+        assert.ok(check({...mail,body:'Gerçek devir '+amount+', değişen daire B6.'}).ok,amount);
+      for (const amount of ['850','18500','8.501','8500,25'])
+        assert.ok(check({...mail,body:'Devir '+amount+' TL, B6'}).error,amount);
+    }
     if(first.pending) {
       const stale=structuredClone(mail);
       stale.attachments[0].content.html=first.doc.terms.join(' · ');

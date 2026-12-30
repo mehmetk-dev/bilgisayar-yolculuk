@@ -109,6 +109,24 @@ try{
   key(p('.pp-slide'),'m');
   await wait();
   assert.equal(ppt.info().slides.length,3);
+  const list = p('.pp-slide .pp-body');
+  for (const text of ['Bir','İki','Üç']) {
+    p('.pp-add-item').click();
+    assert.equal(getSelection().anchorNode,list.lastElementChild);
+    list.lastElementChild.textContent=text;
+    list.dispatchEvent(new w.Event('input',{bubbles:true}));
+  }
+  assert.deepEqual([...list.children].map(li=>li.textContent),['Bir','İki','Üç']);
+  for (const viaKey of [false,true]) {
+    p('[data-shape="arrow"]').click();
+    assert(p('.pp-slide .pp-shp-arrow'));
+    assert(!p('.pp-delete-selected').hidden);
+    if (viaKey) key(p('.pp-slide'),'Delete',false);
+    else p('.pp-delete-selected').click();
+    assert(!p('.pp-slide .pp-shp'));
+    assert(p('.pp-delete-selected').hidden);
+  }
+  assert.equal(p('.pp-slide .pp-body').children.length,3);
   assert.equal(ppt.info().slides[0].links[0].href,'slayt:3');
   assert.equal(ppt.info().musicAt,2);
   key(p('.pp-thumbs'),'Delete',false);
